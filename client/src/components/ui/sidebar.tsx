@@ -8,6 +8,7 @@ import { useIsMobile } from "@/hooks/use-mobile"
 import { cn } from "@/lib/utils"
 import { focusPageHeading } from "@/hooks/focus-handoff"
 import { trackSidebarToggled } from "@/lib/analytics"
+import { safeGetItem } from "@/lib/safeStorage"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
@@ -128,7 +129,7 @@ const SidebarProvider = React.forwardRef<
     const [_open, _setOpen] = React.useState<boolean>(() => {
       if (initialOpen !== undefined) return initialOpen
       if (typeof window === "undefined") return defaultOpen
-      const stored = window.localStorage.getItem(SIDEBAR_COOKIE_NAME)
+      const stored = safeGetItem(SIDEBAR_COOKIE_NAME)
       return stored === null ? defaultOpen : stored === "true"
     })
     const open = openProp ?? _open
