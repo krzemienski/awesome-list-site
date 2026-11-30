@@ -1,12 +1,11 @@
 import type { MouseEvent } from "react";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
+import type { NextStepPlacement } from "@/lib/analytics";
 
 /** Analytics `surface` of the links in this block. */
 export const TOP_SURFACE = "resource_top";
 export const TOP_RELATED_LIMIT = 3;
-
-export type NextStepPlacement = "top" | "after_description";
 
 export interface TopRelated {
   id: number;
@@ -23,10 +22,12 @@ interface ResourceTopNextStepsProps {
 }
 
 /**
- * Compact "More like this" under the title. Most visitors arrive from search
- * and leave after one page, so the closest neighbours sit above the fold; the
- * rows keep their loaded height so the description below never shifts: the
- * list reserves three rows, and a resource with no close matches says so in
+ * Compact "More like this". Most visitors arrive from search and leave after
+ * one page, so the closest neighbours sit where they will see them: under the
+ * title from 640 px up, after the description on phones (they land scrolled to
+ * the matched text). The page renders two copies and CSS shows one. The rows
+ * keep their loaded height so the description below never shifts: the list
+ * reserves three rows, and a resource with no close matches says so in
  * place instead of removing the block.
  */
 export default function ResourceTopNextSteps({ related, loading, failed, placement, onRelatedClick }: ResourceTopNextStepsProps) {

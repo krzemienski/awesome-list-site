@@ -877,12 +877,15 @@ export type ResourceNextStep =
   | { kind: 'category'; categorySlug: string }
   | { kind: 'related'; targetId: string | number; position: number };
 
-/** A visitor followed a next-step link near the top of a resource page. */
+/** Where on the page the next-step link sat: under the title, or (phones) after the description. */
+export type NextStepPlacement = 'top' | 'after_description';
+
+/** A visitor followed a next-step link on a resource page. */
 export const trackResourceNextStepClicked = (
   surface: 'resource_top',
   fromResourceId: string | number,
   step: ResourceNextStep,
-  placement: 'top' | 'after_description' = 'top',
+  placement: NextStepPlacement,
 ) => {
   track('resource_next_step_clicked', {
     surface,

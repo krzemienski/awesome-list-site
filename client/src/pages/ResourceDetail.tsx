@@ -35,7 +35,7 @@ import BookmarkNotesDialog from "@/components/resource/BookmarkNotesDialog";
 import { labeledToggleName } from "@/lib/a11y-labels";
 import ReportLinkAction from "@/components/resource/ReportLinkAction";
 import ResourceOnwardPaths from "@/components/resource/ResourceOnwardPaths";
-import ResourceTopNextSteps, { TOP_RELATED_LIMIT, TOP_SURFACE, type NextStepPlacement } from "@/components/resource/ResourceTopNextSteps";
+import ResourceTopNextSteps, { TOP_RELATED_LIMIT, TOP_SURFACE } from "@/components/resource/ResourceTopNextSteps";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
@@ -48,6 +48,7 @@ import {
   type ResourceLinkPlacement,
   trackRelatedResourceOpened,
   trackResourceNextStepClicked,
+  type NextStepPlacement,
 } from "@/lib/analytics";
 import { flushAmplitude } from "@/lib/amplitude";
 import { trackCollectionMembershipResults } from "@/lib/analytics-collections";
@@ -791,7 +792,7 @@ export default function ResourceDetail() {
                     href={`/category/${taxonomySlugs.category}`}
                     className="resource-detail-chip-link"
                     data-testid="badge-category"
-                    onClick={() => trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "category", categorySlug: taxonomySlugs.category! })}
+                    onClick={() => trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "category", categorySlug: taxonomySlugs.category! }, "top")}
                   >
                     <span className="chip">
                       <span aria-hidden="true">{categoryGlyph(taxonomySlugs.category || resource.category)}</span>
