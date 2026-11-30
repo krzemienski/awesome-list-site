@@ -75,6 +75,23 @@
   gap: 0.5rem;
 }
 
+.home-kind-status {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--text-2);
+  font-size: 0.8125rem;
+}
+
+.home-kind-status:empty {
+  display: block;
+  height: 0;
+}
+
+/* The phone scroll after a chip tap lands the first group below the sticky header. */
+.home-category-grid {
+  scroll-margin-top: 4.5rem;
+}
+
 .home-kind-strip {
   min-width: 0;
   max-width: 100%;

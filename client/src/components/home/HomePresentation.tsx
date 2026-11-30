@@ -224,6 +224,8 @@ function KindStrip({
             // which unmounts this chip; return focus to its remounted twin.
             handoffFocusOnUnmount(event.currentTarget, () =>
               document.querySelector<HTMLElement>(`[data-testid="home-kind-chip-${kind}"]`),
+              // The page scrolls to the results itself; refocusing must not undo that.
+              { preventScroll: true },
             );
             onKindChange?.(selectedKind === kind ? null : kind);
           }}
@@ -304,6 +306,13 @@ function PageMeta({
         selectedKind={selectedKind}
         onKindChange={onKindChange}
       />
+      {/* Announces the filtered count; PageMeta only renders once the filtered
+          data is ready, and the text is empty with no chip selected. */}
+      <p className="home-kind-status" role="status" data-testid="home-kind-status">
+        {selectedKind && layout === "index" && stats.matching !== undefined
+          ? `Showing ${formatCount(stats.matching)} ${KIND_LABELS[selectedKind]} of ${formatCount(stats.scopeTotal ?? stats.total)}`
+          : ""}
+      </p>
     </div>
   );
 }

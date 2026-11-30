@@ -520,8 +520,12 @@ export default function Home({ nav, navLoading }: HomeProps) {
     writeFilterParams({ sort: safeNext === "default" ? null : safeNext });
   };
 
+  // Set by a chip tap that selects a kind; consumed once the filtered groups
+  // are on screen (below). Clearing the chip moves no results, so it never sets it.
+  const scrollToResultsRef = useRef(false);
   const handleKindChange = (next: ResourceKind | null) => {
     if (next !== selectedKind) queueAnalytics({ kind: "filter", type: "kind", value: next ?? "all" });
+    scrollToResultsRef.current = next !== null && next !== selectedKind;
     writeFilterParams({ kind: next });
   };
 
@@ -793,6 +797,19 @@ export default function Home({ nav, navLoading }: HomeProps) {
     layoutLoading ||
     homeLoading ||
     (corpusFilterActive && !awesomeList && corpusLoading);
+
+  // On phones the filtered groups sit far below the chip strip, so a chip tap
+  // looked like it did nothing. Bring the first group into view once the
+  // filtered corpus has rendered; focus stays on the chip (nothing is focused here).
+  useEffect(() => {
+    if (!scrollToResultsRef.current || isLoading || !corpusFilterActive || !rawCorpus) return;
+    scrollToResultsRef.current = false;
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .querySelector('[data-testid="list-categories"]')
+      ?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
+  }, [isLoading, corpusFilterActive, rawCorpus, selectedKind]);
 
   if (isLoading) {
     return (
