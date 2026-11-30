@@ -90,6 +90,8 @@ import { resolveDuplicateTarget } from "../../lib/duplicateTarget";
 import { ensureSubSubcategoryExists } from "../../repositories/ensureSubSubcategory";
 import { ensureMinDescription, decodeResourceTextFields } from "../../github/importHygiene";
 import { loadRelatedResources } from "../../services/relatedResources";
+import { buildRemovedResourcePayload } from "../../services/removedResource";
+import { storage } from "../../storage";
 import { stripInternalResourceFields } from "../../lib/publicResource";
 import { getPublicCacheValue } from "../../cache/publicCache";
 import { isDatabaseUnavailableError } from "../../db/errors";
@@ -711,7 +713,18 @@ export function registerCatalogContributionsRoutes(
             res.set('Cache-Control', req.dbUser ? SESSION_CACHE_CONTROL : UNCACHED_CATALOG_CACHE_CONTROL);
             return res.redirect(301, `/api/resources/${keptId}`);
           }
-          return res.status(404).json({ message: 'Resource not found' });
+          // Archived rows were public once: 410 with a minimal way back into
+          // the catalog. Pending and rejected rows stay a plain 404.
+          const removed = resource.status === 'archived'
+            ? await buildRemovedResourcePayload(
+                resource,
+                await storage.getAwesomeListFromDatabase(),
+                (filter) => resourceRepo.listResources({ status: 'approved', ...filter }),
+              )
+            : undefined;
+          return res.status(removed ? 410 : 404).json(
+            removed ? { message: 'Resource removed', ...removed } : { message: 'Resource not found' },
+          );
         }
       }
 

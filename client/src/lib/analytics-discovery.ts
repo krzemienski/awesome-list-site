@@ -20,8 +20,14 @@ export function trackSearchPageRendered(attempt: SearchPageAttempt, renderedPage
   track("search_page_rendered", { ...attempt, rendered_page: renderedPage }, journeyOutcomeVendors);
 }
 
-export function trackMissingRoute(event: "navigation_not_found" | "not_found_suggestion_clicked", destination?: string) {
+export type MissingRouteReason = "resource_removed";
+
+export function trackMissingRoute(
+  event: "navigation_not_found" | "not_found_suggestion_clicked",
+  destination?: string,
+  reason?: MissingRouteReason,
+) {
   // Destinations come from the site's suggestion builder. Discard discovery parameters.
   const suggestionPath = destination?.split(/[?#]/, 1)[0];
-  track(event, suggestionPath ? { suggestion_path: suggestionPath } : {}, journeyOutcomeVendors);
+  track(event, { ...(suggestionPath ? { suggestion_path: suggestionPath } : {}), ...(reason ? { reason } : {}) }, journeyOutcomeVendors);
 }

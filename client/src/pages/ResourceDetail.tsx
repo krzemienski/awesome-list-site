@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import SEOHead from "@/components/layout/SEOHead";
 import { resourceSeoDescription } from "@shared/seo-templates";
 import { parseRouteId } from "@shared/route-id";
-import NotFound from "@/pages/not-found";
+import NotFound, { type RemovedResource } from "@/pages/not-found";
 import { categoryGlyph } from "@/lib/category-glyph";
 import {
   ArrowLeft,
@@ -166,6 +166,24 @@ function visitLabel(url: string): string {
   return `Open on ${host}`;
 }
 
+// The 410 body of an archived resource; anything else is a plain missing page.
+function parseRemovedResource(body: string): RemovedResource | undefined {
+  try {
+    const data: unknown = JSON.parse(body);
+    if (!data || typeof data !== "object") return undefined;
+    const { status, title, category, subcategory, related } = data as Record<string, unknown>;
+    if (status !== "archived" || typeof title !== "string") return undefined;
+    return {
+      title,
+      category: (category ?? null) as RemovedResource["category"],
+      subcategory: (subcategory ?? null) as RemovedResource["subcategory"],
+      related: Array.isArray(related) ? (related as RemovedResource["related"]) : [],
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 export default function ResourceDetail() {
   const { id } = useParams<{ id: string }>();
   const { user, isAuthenticated, isAuthPending } = useAuth();
@@ -194,7 +212,8 @@ export default function ResourceDetail() {
         : undefined,
   });
   const { data: resource, isLoading, error } = resourceQuery;
-  const resourceMissing = !validId || (error instanceof ApiError && error.status === 404);
+  const resourceGone = error instanceof ApiError && error.status === 410;
+  const resourceMissing = !validId || (error instanceof ApiError && error.status === 404) || resourceGone;
 
   const { data: favorites } = useQuery<Resource[]>({
     queryKey: ['/api/favorites'],
@@ -706,7 +725,12 @@ export default function ResourceDetail() {
 
   // The shared not-found page owns the 404 head, h1 and dead-link telemetry.
   if (resourceMissing) {
-    return <NotFound suggestion={{ label: "Search resources", href: "/search" }} />;
+    return (
+      <NotFound
+        suggestion={{ label: "Search resources", href: "/search" }}
+        removedResource={error instanceof ApiError && resourceGone ? parseRemovedResource(error.body) : undefined}
+      />
+    );
   }
 
   if (isLoading) {
