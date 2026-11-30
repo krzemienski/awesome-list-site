@@ -35,7 +35,7 @@ import BookmarkNotesDialog from "@/components/resource/BookmarkNotesDialog";
 import { labeledToggleName } from "@/lib/a11y-labels";
 import ReportLinkAction from "@/components/resource/ReportLinkAction";
 import ResourceOnwardPaths from "@/components/resource/ResourceOnwardPaths";
-import ResourceTopNextSteps, { TOP_RELATED_LIMIT, TOP_SURFACE } from "@/components/resource/ResourceTopNextSteps";
+import ResourceTopNextSteps, { TOP_RELATED_LIMIT, TOP_SURFACE, type NextStepPlacement } from "@/components/resource/ResourceTopNextSteps";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
@@ -645,8 +645,9 @@ export default function ResourceDetail() {
     e: React.MouseEvent<HTMLAnchorElement>,
     relatedResource: { id: number },
     position: number,
+    placement: NextStepPlacement,
   ) => {
-    trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "related", targetId: relatedResource.id, position });
+    trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "related", targetId: relatedResource.id, position }, placement);
     followRelatedLink(e, relatedResource.id);
   };
 
@@ -972,6 +973,7 @@ export default function ResourceDetail() {
       )}
 
       <ResourceTopNextSteps
+        placement="top"
         related={topRelated}
         loading={relatedQuery.isLoading}
         failed={relatedQuery.isError}
@@ -996,6 +998,14 @@ export default function ResourceDetail() {
           </a>
         )}
       </section>
+
+      <ResourceTopNextSteps
+        placement="after_description"
+        related={topRelated}
+        loading={relatedQuery.isLoading}
+        failed={relatedQuery.isError}
+        onRelatedClick={handleTopRelatedClick}
+      />
 
       <BookmarkNotesDialog
         open={notesDialogOpen}

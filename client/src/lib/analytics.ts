@@ -882,9 +882,11 @@ export const trackResourceNextStepClicked = (
   surface: 'resource_top',
   fromResourceId: string | number,
   step: ResourceNextStep,
+  placement: 'top' | 'after_description' = 'top',
 ) => {
   track('resource_next_step_clicked', {
     surface,
+    placement,
     kind: step.kind,
     from_resource_id: String(fromResourceId),
     ...(step.kind === 'category'
