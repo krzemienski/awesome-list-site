@@ -115,18 +115,25 @@ function ContactResourceAction(props: { onSuggestEdit: () => void; fallback: Rea
 // Runs `task` exactly once, after the frame the tap produced, so vendor SDK
 // work never sits between a tap and its paint. The Visit CTA opens a new tab,
 // which hides this one and stops requestAnimationFrame; iOS Safari also
-// suspends timers. Hiding or pagehide therefore runs the task synchronously
-// and flushes the Amplitude queue.
+// suspends timers. The first hide or pagehide runs the task if it is still
+// pending and always flushes the Amplitude queue, even when the task already
+// ran while the page was visible. The listeners expire after a few seconds.
+const LEAVE_WATCH_MS = 5000;
+
 function runAfterPaint(task: () => void) {
   let done = false;
   const run = () => {
     if (done) return;
     done = true;
-    document.removeEventListener("visibilitychange", onHide);
-    window.removeEventListener("pagehide", onLeave);
     task();
   };
+  const stopWatching = () => {
+    document.removeEventListener("visibilitychange", onHide);
+    window.removeEventListener("pagehide", onLeave);
+    clearTimeout(expiry);
+  };
   const onLeave = () => {
+    stopWatching();
     run();
     flushAmplitude();
   };
@@ -135,6 +142,7 @@ function runAfterPaint(task: () => void) {
   };
   document.addEventListener("visibilitychange", onHide);
   window.addEventListener("pagehide", onLeave);
+  const expiry = setTimeout(stopWatching, LEAVE_WATCH_MS);
   requestAnimationFrame(() => setTimeout(run, 0));
   setTimeout(run, 250);
 }
@@ -984,7 +992,7 @@ export default function ResourceDetail() {
             className="resource-detail-description-visit"
             data-testid="link-visit-after-description"
           >
-            Visit {visitHost(resource.url)} ↗
+            Visit {visitHost(resource.url)} <span aria-hidden="true">↗</span>
           </a>
         )}
       </section>
