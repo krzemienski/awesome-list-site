@@ -559,7 +559,7 @@ Funnel: journeys list view (`page_view`) → `journey_start` → `journey_step_c
 | Event | Fires when / where | Key params |
 |---|---|---|
 | `page_engaged` | Leaving a page / tab hide — `use-analytics.tsx` | `page_path`, `engagement_time_msec` |
-| `resource_click` + `outbound_link` | Opening an external resource link from a detail page or resource card emits both GA4 events via `trackResourceClick`. | `content_*` / `link_url`, `link_domain` |
+| `resource_click` + `outbound_link` | Opening an external resource link from a detail page or resource card emits both GA4 events via `trackResourceClick`. | `content_*`, `surface`, `placement` / `link_url`, `link_domain` |
 | `category_view` | Category / Subcategory / Sub-subcategory pages — `TaxonomyListing.tsx`, once per resolved node (filtering, sorting and paging within the node do not re-fire it) | `content_category` |
 | `theme_change` | Theme settings pickers — `ThemeSettings.tsx` | `theme_name`, `theme_type: "color" \| "font" \| "system"` |
 | `resource_favorite` | Favorite toggle — `ResourceDetail.tsx` | `action: "add" \| "remove"`, `content_name`, `content_category` |

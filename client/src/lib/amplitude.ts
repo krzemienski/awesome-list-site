@@ -329,6 +329,9 @@ export function ampTrack(name: string, props: Record<string, unknown> = {}): voi
   } catch {
     // Analytics must never break the app.
   }
+  // A hidden page's SDK flush timer is suspended, so an event tracked now
+  // (including the init replay) would sit unsent until the page returns.
+  if (document.visibilityState === "hidden") flushAmplitude();
 }
 
 // The SDK's flush timers stop when iOS Safari suspends a page that opened a

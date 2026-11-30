@@ -504,6 +504,7 @@ export const trackResourceClick = (
           content_name: resourceTitle,
           content_category: category,
           surface,
+          placement,
           value: 1,
         },
       },
