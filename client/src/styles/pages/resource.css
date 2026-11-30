@@ -151,6 +151,20 @@
   line-height: 1.7;
 }
 
+.resource-detail-description-visit {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 4px;
+  color: var(--text);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  text-decoration: underline;
+  text-decoration-color: var(--text-3);
+  text-underline-offset: 4px;
+  overflow-wrap: anywhere;
+}
+
 .resource-detail-sections dt {
   color: var(--text-2);
   font-family: var(--font-mono);

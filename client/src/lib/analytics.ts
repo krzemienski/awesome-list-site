@@ -476,11 +476,14 @@ export const trackResourceSaveToggle = (
       : saved ? 'resource_favorited' : 'resource_unfavorited';
   track(name, { resource_id: String(resourceId) }, { ga: false });
 };
+export type ResourceLinkPlacement = 'header' | 'after_description' | 'canonical_url';
+
 export const trackResourceClick = (
   resourceTitle: string,
   resourceUrl: string,
   category: string,
   surface?: string,
+  placement?: ResourceLinkPlacement,
 ) => {
   const linkDomain = domainOf(resourceUrl);
   track(
@@ -491,6 +494,7 @@ export const trackResourceClick = (
       link_domain: linkDomain,
       category,
       surface,
+      placement,
     },
     {
       ga: {

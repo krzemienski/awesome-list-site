@@ -45,9 +45,11 @@ import {
   trackShare,
   trackResourceFavorite,
   trackResourceClick,
+  type ResourceLinkPlacement,
   trackRelatedResourceOpened,
   trackResourceNextStepClicked,
 } from "@/lib/analytics";
+import { flushAmplitude } from "@/lib/amplitude";
 import { trackCollectionMembershipResults } from "@/lib/analytics-collections";
 import { useToast } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
@@ -111,42 +113,48 @@ function ContactResourceAction(props: { onSuggestEdit: () => void; fallback: Rea
 }
 
 // Runs `task` exactly once, after the frame the tap produced, so vendor SDK
-// work (GA, Mixpanel, PostHog, Amplitude) never sits between a tap and its
-// paint. The Visit CTA opens a new tab, which hides this one and stops
-// requestAnimationFrame; the timer, the hide and pagehide guarantee the task
-// still runs and the event is still delivered. Hiding only schedules the task
-// on its own macrotask, so it never runs inside the task that opened the tab;
-// pagehide runs it synchronously because an unloading page gets no later task.
+// work never sits between a tap and its paint. The Visit CTA opens a new tab,
+// which hides this one and stops requestAnimationFrame; iOS Safari also
+// suspends timers. Hiding or pagehide therefore runs the task synchronously
+// and flushes the Amplitude queue.
 function runAfterPaint(task: () => void) {
   let done = false;
   const run = () => {
     if (done) return;
     done = true;
     document.removeEventListener("visibilitychange", onHide);
-    window.removeEventListener("pagehide", run);
+    window.removeEventListener("pagehide", onLeave);
     task();
   };
+  const onLeave = () => {
+    run();
+    flushAmplitude();
+  };
   const onHide = () => {
-    if (document.visibilityState === "hidden") setTimeout(run, 0);
+    if (document.visibilityState === "hidden") onLeave();
   };
   document.addEventListener("visibilitychange", onHide);
-  window.addEventListener("pagehide", run);
+  window.addEventListener("pagehide", onLeave);
   requestAnimationFrame(() => setTimeout(run, 0));
   setTimeout(run, 250);
 }
 
 // Name where the button goes ("View on GitHub", "Open on dashif.org") so a
 // visitor knows what they get before leaving the site.
-function visitLabel(url: string): string {
-  let host: string;
+function visitHost(url: string): string | null {
   try {
-    host = new URL(url).hostname.replace(/^www\./, "");
+    return new URL(url).hostname.replace(/^www\./, "") || null;
   } catch {
-    return "Open resource";
+    return null;
   }
+}
+
+function visitLabel(url: string): string {
+  const host = visitHost(url);
+  if (!host) return "Open resource";
   if (host === "github.com") return "View on GitHub";
   if (host === "gitlab.com") return "View on GitLab";
-  return host ? `Open on ${host}` : "Open resource";
+  return `Open on ${host}`;
 }
 
 export default function ResourceDetail() {
@@ -570,10 +578,16 @@ export default function ResourceDetail() {
   // asChild), so navigation is native and can never silently no-op;
   // middle-click/cmd-click also work. The click handler records the visit
   // and fires the toast.
-  const handleVisitResource = () => {
+  const handleVisitResource = (placement: ResourceLinkPlacement) => {
     if (resource) {
       runAfterPaint(() => {
-        trackResourceClick(resource.title, resource.url, resource.category ?? "uncategorized", "resource_detail");
+        trackResourceClick(
+          resource.title,
+          resource.url,
+          resource.category ?? "uncategorized",
+          "resource_detail",
+          placement,
+        );
         // The analytics event above never reaches the user's interaction
         // history; record the visit there like the page view.
         if (user?.id) {
@@ -846,7 +860,7 @@ export default function ResourceDetail() {
       <div className="resource-detail-actions" data-testid="resource-actions">
           <Button asChild>
             <a href={resource.url} target="_blank" rel="noopener noreferrer"
-              onClick={handleVisitResource} data-testid="button-visit">
+              onClick={() => handleVisitResource("header")} data-testid="button-visit">
               {visitLabel(resource.url)} <ExternalLink size={14} aria-hidden="true" />
             </a>
           </Button>
@@ -961,6 +975,18 @@ export default function ResourceDetail() {
         <p data-testid="text-description">
           {resource.description || 'No description available for this resource.'}
         </p>
+        {visitHost(resource.url) && (
+          <a
+            href={resource.url}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={() => handleVisitResource("after_description")}
+            className="resource-detail-description-visit"
+            data-testid="link-visit-after-description"
+          >
+            Visit {visitHost(resource.url)} ↗
+          </a>
+        )}
       </section>
 
       <BookmarkNotesDialog
@@ -1247,7 +1273,7 @@ export default function ResourceDetail() {
                   href={resource.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  onClick={handleVisitResource}
+                  onClick={() => handleVisitResource("canonical_url")}
                   className="text-foreground underline underline-offset-4 hover:opacity-80 break-all flex items-center gap-2 text-sm md:text-base min-h-[32px]"
                   data-testid="link-url"
                 >
