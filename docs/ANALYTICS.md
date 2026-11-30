@@ -364,7 +364,7 @@ taxonomy further down and are not repeated here.
 |---|---|---|---|---|
 | `page_viewed` | `page_view` | all four | `page_title`, `referrer_origin` (GA4: page context only) | `trackPageView` ← `use-analytics` |
 | `resource_viewed` | `select_content` | all four | `resource_id` + caller extras (GA4: `content_type`, `content_id`, extras) | `trackSelectContent('resource', …)` |
-| `resource_link_opened` | `resource_click` (+ GA4-only `outbound_link`) | all four | `resource_title`, `link_url` (origin+path), `link_domain`, `category`, `surface` (`resource_detail` \| `resource_card` \| `taxonomy_card` \| `home_card` \| `home_recent_rail` \| `home_recent_list`) | `trackResourceClick` ← detail page, `ResourceCard`, home cards |
+| `resource_link_opened` | `resource_click` (+ GA4-only `outbound_link`) | all four | `resource_title`, `link_url` (origin+path), `link_domain`, `category`, `surface` (`resource_detail` \| `resource_card` \| `taxonomy_card` \| `home_card` \| `home_recent_rail` \| `home_recent_list`), `placement` (detail page only: `header` \| `after_description` \| `canonical_url`) | `trackResourceClick` ← detail page, `ResourceCard`, home cards |
 | `search_performed` | `search` | all four | `search_term`, `result_count`, `surface` | `trackSearch` |
 | `search_page_requested` | — | PostHog, Amplitude | A search-page pagination control or online Retry starts a transition. `attempt_id` is unique to that action, with `requested_page` and `trigger`. | `startSearchPageAttempt` |
 | `search_page_rendered` | — | PostHog, Amplitude | The committed search results and API response are available. `rendered_page` comes from response metadata. Join on `attempt_id` and compare pages. | `trackSearchPageRendered` |
@@ -559,7 +559,7 @@ Funnel: journeys list view (`page_view`) → `journey_start` → `journey_step_c
 | Event | Fires when / where | Key params |
 |---|---|---|
 | `page_engaged` | Leaving a page / tab hide — `use-analytics.tsx` | `page_path`, `engagement_time_msec` |
-| `resource_click` + `outbound_link` | Opening an external resource link from a detail page or resource card emits both GA4 events via `trackResourceClick`. | `content_*` / `link_url`, `link_domain` |
+| `resource_click` + `outbound_link` | Opening an external resource link from a detail page or resource card emits both GA4 events via `trackResourceClick`. | `content_*`, `surface`, `placement` / `link_url`, `link_domain` |
 | `category_view` | Category / Subcategory / Sub-subcategory pages — `TaxonomyListing.tsx`, once per resolved node (filtering, sorting and paging within the node do not re-fire it) | `content_category` |
 | `theme_change` | Theme settings pickers — `ThemeSettings.tsx` | `theme_name`, `theme_type: "color" \| "font" \| "system"` |
 | `resource_favorite` | Favorite toggle — `ResourceDetail.tsx` | `action: "add" \| "remove"`, `content_name`, `content_category` |
