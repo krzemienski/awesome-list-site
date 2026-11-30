@@ -87,6 +87,32 @@
   border-radius: var(--radius-sm);
 }
 
+/* Phones read one sentence and open the settings dialog for the rest; wider
+   screens keep the full disclosure inline. */
+.system-consent-banner__short {
+  display: none;
+}
+
+.system-consent-banner__details {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  margin-block: -4px;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--text);
+  font: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.2em;
+  cursor: pointer;
+}
+
+.system-consent-banner__details:hover {
+  color: var(--accent-ink);
+}
+
 @media (min-width: 640px) {
   .system-consent-banner__inner {
     padding-inline: var(--page-pad-x);
@@ -96,6 +122,14 @@
 @media (max-width: 639px) {
   .system-consent-banner__inner {
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
+  }
+
+  .system-consent-banner__short {
+    display: inline;
+  }
+
+  .system-consent-banner__full {
+    display: none;
   }
 }
 

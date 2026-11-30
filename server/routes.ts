@@ -68,6 +68,7 @@ import { registerLinkRemediationRoutes } from "./routes/domains/link-remediation
 import { registerNonApiRoutes } from "./routes/non-api";
 import { registerAdminUsageRoutes } from "./routes/domains/admin-usage";
 import { registerAdminTrafficRoutes } from "./routes/domains/admin-traffic";
+import { registerConsentTelemetryRoutes } from "./routes/domains/consent-telemetry";
 import { registerQaCleanupRoutes } from "./routes/domains/qa-cleanup";
 import { registerOperationsRoutes } from "./routes/domains/operations";
 import { registerAdminLogsRoutes } from "./routes/domains/admin-logs";
@@ -340,6 +341,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   registerAdminUsageRoutes(app, { isAuthenticated, isAdmin });
   registerAdminTrafficRoutes(app, { isAuthenticated, isAdmin });
+  registerConsentTelemetryRoutes(app, { publicWriteLimiter: resourceReadLimiter, isAuthenticated, isAdmin });
   registerQaCleanupRoutes(app, { isAuthenticated, isAdmin, learningJourneyRepo });
 
   const exportContext: ExportLinkHealthContext = {

@@ -1,3 +1,4 @@
+import type { DocTemplate } from "@shared/doc-template";
 import { createLogger } from "../lib/logger";
 
 const logger = createLogger("ops");
@@ -180,35 +181,7 @@ export function recordEndpointLatency(
   updateAggregate(endpointMetrics, label, durationMs, statusCode >= 500, 1_000);
 }
 
-export type DocTemplate =
-  | "home"
-  | "category"
-  | "subcategory"
-  | "subsubcategory"
-  | "resource"
-  | "search"
-  | "tag"
-  | "journey"
-  | "journeys"
-  | "collection"
-  | "other";
-
-const DOC_TEMPLATE_PREFIXES: ReadonlyArray<readonly [string, DocTemplate]> = [
-  ["/category/", "category"],
-  ["/subcategory/", "subcategory"],
-  ["/sub-subcategory/", "subsubcategory"],
-  ["/resource/", "resource"],
-  ["/tag/", "tag"],
-  ["/journey/", "journey"],
-  ["/collection/", "collection"],
-];
-
-export function documentTemplate(path: string): DocTemplate {
-  if (path === "/" || path === "") return "home";
-  if (path === "/search") return "search";
-  if (path === "/journeys") return "journeys";
-  return DOC_TEMPLATE_PREFIXES.find(([prefix]) => path.startsWith(prefix))?.[1] ?? "other";
-}
+export { documentTemplate, type DocTemplate } from "@shared/doc-template";
 
 export type ClientClass = "human" | "bot-search" | "bot-ai" | "bot-other" | "qa";
 

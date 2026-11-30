@@ -626,6 +626,31 @@ the counts for the next one. Rows older than 400 days are pruned once a day.
 template × class × status and a per-day series. The since-boot counters on
 `/api/admin/operations/health` are unchanged.
 
+## Consent-outcome counter
+
+Amplitude, GA4, Mixpanel and PostHog only see visitors who click "Allow
+analytics", so none of them can say what share that is. A first-party counter
+does, and it is **not Amplitude** (or any consent-gated tool): `consent_hourly`
+holds `hour × template × outcome × viewport_class → count`, the same
+counts-only shape as `traffic_hourly`. No IP, path, user agent, cookie or id is
+stored, and the endpoint sets no cookie.
+
+- **Client:** `consent-banner.tsx` sends `shown` once per page load in which
+  the banner renders, then `granted`, `declined` or `dismissed` (Escape) when
+  the visitor answers the banner. Changes made later through Cookie settings
+  are not counted. It uses `navigator.sendBeacon` with a JSON blob and falls back
+  to `fetch(..., { keepalive: true })`. `template` comes from
+  `documentTemplate()` in `shared/doc-template.ts`, the same classifier the
+  server uses for `traffic_hourly`; `viewport_class` is `phone` (< 640 px),
+  `tablet` (< 1024 px) or `desktop` by `window.innerWidth` at send time.
+- **Server:** `POST /api/telemetry/consent` (public, rate limited, 204) accepts
+  exactly `{ outcome, template, viewport_class }`; anything else is a 400.
+  Deltas accumulate in `server/ops/consentTelemetry.ts` and are flushed with the
+  traffic deltas (`trafficFlush.ts`, every 5 minutes, same 400-day retention).
+- **Readback:** `GET /api/admin/consent?days=28` (admin; 1 to 400) returns daily
+  rows by outcome × viewport class × template. Allow rate = `granted / shown`
+  for the same days and viewport class.
+
 ## Interaction helpers
 
 Search and taxonomy browse pages call `trackFilterUsage`, `trackSortChange`, and
