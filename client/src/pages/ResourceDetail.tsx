@@ -117,8 +117,8 @@ function ContactResourceAction(props: { onSuggestEdit: () => void; fallback: Rea
 // which hides this one and stops requestAnimationFrame; iOS Safari also
 // suspends timers. The first hide or pagehide runs the task if it is still
 // pending and always flushes the Amplitude queue, even when the task already
-// ran while the page was visible. The listeners expire after a few seconds.
-const LEAVE_WATCH_MS = 5000;
+// ran while the page was visible. The listeners expire after ten seconds.
+const LEAVE_WATCH_MS = 10000;
 
 function runAfterPaint(task: () => void) {
   let done = false;
