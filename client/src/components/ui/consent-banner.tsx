@@ -121,7 +121,9 @@ export default function ConsentBanner() {
   const restoreFocusRef = useRef(false);
   const closeBanner = useCallback(() => {
     const banner = bannerRef.current;
-    restoreFocusRef.current = !!banner && banner.contains(document.activeElement);
+    // A duplicate close after the banner node detached must not clear a
+    // handoff the first close already queued for the focus effect.
+    if (banner) restoreFocusRef.current = banner.contains(document.activeElement);
     setChoiceMade(true);
   }, []);
 
@@ -222,16 +224,23 @@ export default function ConsentBanner() {
   // focus handling); an open, untouched settings draft follows the stored
   // choice, while a draft the visitor edited is left for them to Save/Cancel.
   useEffect(() => {
-    const onStorage = (e: StorageEvent) => {
-      if (e.key !== "analytics-consent" || e.storageArea !== window.localStorage) return;
+    const apply = () => {
       const stored = getAnalyticsConsent();
       if (stored === null) return;
       if (!choiceMade) closeBanner();
       if (settingsOpen && !draftEditedRef.current) setDraft(stored);
     };
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== "analytics-consent" || e.storageArea !== window.localStorage) return;
+      apply();
+    };
     window.addEventListener("storage", onStorage);
+    // Render/open read the preference before this listener existed; re-read
+    // once now that it is registered so a save in that gap is not lost. Wait
+    // for the one-time legacy reconciliation so it keeps owning that path.
+    if (legacyConsentReconciled) apply();
     return () => window.removeEventListener("storage", onStorage);
-  }, [choiceMade, settingsOpen, closeBanner]);
+  }, [choiceMade, settingsOpen, legacyConsentReconciled, closeBanner]);
 
   if (!hasAnalyticsVendors) return null;
 
