@@ -3,7 +3,8 @@ import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import type { Resource } from "@/types/awesome-list";
 import type { ResourceKind } from "@shared/resourceKinds";
-import { STRIP_KINDS, type ResourceKindCounts } from "@/lib/static-data";
+import { KIND_LABELS, kindStatusText } from "@/components/home/home-kind-status";
+import { STRIP_KINDS,type ResourceKindCounts } from "@/lib/static-data";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryGlyph } from "@/components/layout/new/category-glyphs";
 import { ChipButton } from "@/components/ui/chip-button";
@@ -62,14 +63,6 @@ export interface HomePresentationProps {
   emptyTagParamNotice?: ReactNode;
   accountFeatures?: ReactNode;
 }
-
-const KIND_LABELS: Record<string, string> = {
-  tools: "Tools & SDKs",
-  libraries: "Libraries",
-  standards: "Standards",
-  events: "Events",
-  protocols: "Protocols",
-};
 
 /* The index lists a category's first six subcategories, then links to the rest. */
 const INDEX_SUBCATEGORY_LIMIT = 6;
@@ -282,6 +275,7 @@ function PageMeta({
           ? `INDEX · ${formatCount(stats.matching)} ENTRIES`
           : `INDEX · ${formatCount(stats.matching)} OF ${formatCount(stats.scopeTotal ?? stats.total)} ENTRIES`
       : `CURATED · WEEK ${isoWeekNumber(new Date())} · ${formatCount(stats.total)} INDEXED`;
+  const kindStatus = kindStatusText(stats, selectedKind);
   return (
     <div className="home-meta-row">
       <div className="home-eyebrow eyebrow">
@@ -306,13 +300,12 @@ function PageMeta({
         selectedKind={selectedKind}
         onKindChange={onKindChange}
       />
-      {/* Announces the filtered count; PageMeta only renders once the filtered
-          data is ready, and the text is empty with no chip selected. */}
-      <p className="home-kind-status" role="status" data-testid="home-kind-status">
-        {selectedKind && layout === "index" && stats.matching !== undefined
-          ? `Showing ${formatCount(stats.matching)} ${KIND_LABELS[selectedKind]} of ${formatCount(stats.scopeTotal ?? stats.total)}`
-          : ""}
-      </p>
+      {/* Visible twin of the live region Home keeps mounted; role-less so it is announced once. */}
+      {kindStatus ? (
+        <p className="home-kind-status" aria-hidden="true" data-testid="home-kind-status">
+          {kindStatus}
+        </p>
+      ) : null}
     </div>
   );
 }

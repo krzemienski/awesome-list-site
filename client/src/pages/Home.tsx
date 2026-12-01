@@ -42,6 +42,7 @@ import HomePresentation, {
   type HomeCategoryView,
   type HomeStats,
 } from "@/components/home/HomePresentation";
+import { kindStatusText } from "@/components/home/home-kind-status";
 import "@/styles/pages/home.css";
 
 // Account-only home features remain available in an explicit account context
@@ -802,7 +803,12 @@ export default function Home({ nav, navLoading }: HomeProps) {
   // looked like it did nothing. Bring the first group into view once the
   // filtered corpus has rendered; focus stays on the chip (nothing is focused here).
   useEffect(() => {
-    if (!scrollToResultsRef.current || isLoading || !corpusFilterActive || !rawCorpus) return;
+    if (!scrollToResultsRef.current) return;
+    if (!selectedKind) {
+      scrollToResultsRef.current = false;
+      return;
+    }
+    if (isLoading || !corpusFilterActive || !rawCorpus) return;
     scrollToResultsRef.current = false;
     if (!window.matchMedia("(max-width: 767px)").matches) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -811,9 +817,18 @@ export default function Home({ nav, navLoading }: HomeProps) {
       ?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
   }, [isLoading, corpusFilterActive, rawCorpus, selectedKind]);
 
+  // One live region for the filtered count, first in every branch below so it
+  // stays mounted across the skeleton swap and exists before the first tap.
+  const kindStatusLive = (
+    <p className="sr-only" role="status" data-testid="home-kind-status-live">
+      {isLoading || !nav ? "" : kindStatusText(stats, selectedKind)}
+    </p>
+  );
+
   if (isLoading) {
     return (
       <>
+        {kindStatusLive}
         <SEOHead />
         <HomeSkeleton layout={layout === "curated" ? "curated" : "index"} nav={nav} />
       </>
@@ -830,6 +845,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
         : "We couldn't load the catalog. Please try again.";
     return (
       <>
+        {kindStatusLive}
         <SEOHead />
         <CatalogError
           onRetry={() => {
@@ -848,6 +864,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
 
   return (
     <>
+      {kindStatusLive}
       <SEOHead
         title={homeSeoTitle(nav.totalResources, selectedTags)}
         description={homeSeoDescription(nav.totalResources, nav.categories.length)}
