@@ -167,7 +167,7 @@ export default function TagLanding() {
     return <Redirect to={`${canonicalPath}${search ? `?${search}` : ""}`} replace />;
   }
 
-  if (notFound) return <NotFound />;
+  if (notFound) return <NotFound reason="tag_unknown" />;
   if (showingOffline) {
     return <OfflinePageState onRetry={() => void listing.refetch()} testId="tag-offline" panelRef={offlinePanelRef} />;
   }
@@ -199,7 +199,7 @@ export default function TagLanding() {
   }
 
   const data = listing.data;
-  if (!data || data.total === 0) return <NotFound />;
+  if (!data || data.total === 0) return <NotFound reason="tag_unknown" />;
   const totalPages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
 
   const name = tagDisplayNameBranded(slug);

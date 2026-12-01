@@ -33,3 +33,31 @@ export function documentTemplate(path: string): DocTemplate {
   if (path === "/journeys") return "journeys";
   return DOC_TEMPLATE_PREFIXES.find(([prefix]) => path.startsWith(prefix))?.[1] ?? "other";
 }
+
+/** The `page_type` of a client `performance` event (docs/ANALYTICS.md). */
+export type PerformancePageType =
+  | "home"
+  | "category"
+  | "subcategory"
+  | "sub_subcategory"
+  | "tag"
+  | "resource"
+  | "search"
+  | "other";
+
+export function performancePageType(path: string): PerformancePageType {
+  const template = documentTemplate(path);
+  switch (template) {
+    case "subsubcategory":
+      return "sub_subcategory";
+    case "home":
+    case "category":
+    case "subcategory":
+    case "tag":
+    case "resource":
+    case "search":
+      return template;
+    default:
+      return "other";
+  }
+}

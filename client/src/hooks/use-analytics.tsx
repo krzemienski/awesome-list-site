@@ -13,6 +13,24 @@ import {
   isForeignScriptError,
   syncReplitPageviewOptOut,
 } from '../lib/analytics-suppression';
+import { performancePageType } from '@shared/doc-template';
+
+// Web vitals describe the document they measured, and CLS and INP are
+// reported only when the page is hidden, often after SPA navigations. So the
+// page type comes from the metric's own navigationURL (web-vitals README: use
+// it "rather than assuming the current URL is the page URL"), falling back to
+// the landing path read when this module first evaluated.
+const LANDING_PATH = typeof window === 'undefined' ? '/' : window.location.pathname;
+const pageTypeOf = (metric: { navigationURL?: string }) => {
+  if (metric.navigationURL) {
+    try {
+      return performancePageType(new URL(metric.navigationURL, window.location.origin).pathname);
+    } catch {
+      // Fall through to the landing path.
+    }
+  }
+  return performancePageType(LANDING_PATH);
+};
 
 // Single source of GA4 page views + page-engagement duration.
 // gtag is configured with send_page_view:false, so page_view is fired here on
@@ -97,11 +115,11 @@ export const useAnalytics = () => {
 
       if (!vitalsStartedRef.current) {
         vitalsStartedRef.current = true;
-        onLCP((metric) => trackPerformance('lcp', metric.value));
-        onCLS((metric) => trackPerformance('cls', metric.value));
-        onINP((metric) => trackPerformance('inp', metric.value));
-        onFCP((metric) => trackPerformance('fcp', metric.value));
-        onTTFB((metric) => trackPerformance('ttfb', metric.value));
+        onLCP((metric) => trackPerformance('lcp', metric.value, pageTypeOf(metric)));
+        onCLS((metric) => trackPerformance('cls', metric.value, pageTypeOf(metric)));
+        onINP((metric) => trackPerformance('inp', metric.value, pageTypeOf(metric)));
+        onFCP((metric) => trackPerformance('fcp', metric.value, pageTypeOf(metric)));
+        onTTFB((metric) => trackPerformance('ttfb', metric.value, pageTypeOf(metric)));
       }
 
       if (!errorsAttached) {
@@ -115,13 +133,18 @@ export const useAnalytics = () => {
     // text, route/query values, or third-party URLs.
     const handleError = (event: ErrorEvent) => {
       if (isForeignScriptError(event)) return;
-      trackError('javascript_error', messageShapeOf(event.message));
+      trackError(
+        'javascript_error',
+        messageShapeOf(event.message),
+        { kind: 'error', error: event.error, filename: event.filename, lineno: event.lineno },
+      );
     };
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
       if (isCancelledRequestError(event.reason)) return;
       trackError(
         'unhandled_promise_rejection',
         messageShapeOf(event.reason instanceof Error ? event.reason.message : event.reason),
+        { kind: 'error', error: event.reason },
       );
     };
 

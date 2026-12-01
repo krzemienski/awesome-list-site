@@ -373,7 +373,8 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
 
   componentDidCatch(error: Error) {
     if (navigator.onLine !== false) {
-      trackSiteError(isChunkLoadError(error) ? "chunk_load_failed" : "route_crash");
+      if (isChunkLoadError(error)) trackSiteError("chunk_load_failed", { kind: "chunk", error });
+      else trackSiteError("route_crash", { kind: "error", error });
     }
     if (isChunkLoadError(error)) {
       if (navigator.onLine === false) this.setState({ failedOffline: true });

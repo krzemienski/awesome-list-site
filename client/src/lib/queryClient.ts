@@ -164,7 +164,11 @@ const getQueryFn: <T>(options: {
       // outcome, not an application error — don't report it to analytics.
       const is401 = error instanceof ApiError && error.status === 401;
       if (!is401 && !isCancelledRequestError(error)) {
-        trackError('api_error', `${url}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        trackError(
+          'api_error',
+          `${url}: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          { kind: 'api', url, status: error instanceof ApiError ? error.status : undefined },
+        );
       }
 
       throw error;
