@@ -1,0 +1,42 @@
+{
+  "jsDisabledPage": {
+    "reactMounted": false,
+    "form": {
+      "action": "/search",
+      "method": "get"
+    }
+  },
+  "scriptResponsesWhileDisabled": 48,
+  "historyEntries": [
+    "about:blank",
+    "/",
+    "/search?q=ffmpeg"
+  ],
+  "submittedUrl": "/search?q=ffmpeg",
+  "destination": {
+    "path": "/search?q=ffmpeg",
+    "heading": "Search",
+    "resultLinks": [
+      {
+        "href": "/resource/185214",
+        "text": "FFmpeg"
+      },
+      {
+        "href": "/resource/188325",
+        "text": "FFmpeg IRC channels (#ffmpeg, #ffmpeg-devel on Libera.Chat)"
+      },
+      {
+        "href": "/resource/184882",
+        "text": "ffmpeg-wasm"
+      },
+      {
+        "href": "/resource/187996",
+        "text": "FFmpeg Mailing Lists & IRC (Official)"
+      },
+      {
+        "href": "/resource/184884",
+        "text": "ffmpeg-static"
+      }
+    ]
+  }
+}

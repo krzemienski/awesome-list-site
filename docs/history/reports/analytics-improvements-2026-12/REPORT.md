@@ -1,6 +1,6 @@
 # Analytics improvements, December 2026
 
-Status: IN PROGRESS. Workstreams 3 to 5 are not started yet. This file is updated after each workstream.
+Status: IN PROGRESS. Workstreams 0 to 3 have a disposition; 4 and 5 are next. This file is updated after each workstream.
 
 Base: `origin/main` was `f02f32e2` when the brief arrived. Workstream 0 was rebased onto `03818a91` and merged as #504 (`1d41b4a2`) after the owner allowed pushes to `main`. When the brief was re-issued, workstreams 2 to 5 were pinned to `1d41b4a2` and stay on their own branches; nothing further is pushed to `main` or deployed. Local data: a disposable clone of a 4,034-resource QA database (`awesome_analytics_ws`), with one resource (184759) set to `archived` locally to exercise the 410 path. Production is read only throughout.
 
@@ -11,7 +11,7 @@ Base: `origin/main` was `f02f32e2` when the brief arrived. Workstream 0 was reba
 | 0 | `page_type` on web vitals, `reason` on `page_not_found`, safe `detail` on `site_error` | **ready**, merged to `main` as #504 (not yet live: the last publish failed, see the end of this report) | `analytics/0-measurement` `4f1ded1d` |
 | 1 | Category LCP | **hold**: no code change; the field number is a measurement error that workstream 0 fixes | none |
 | 2 | Related list ranked once, on the server (crawler and page agree) | **ready** for the ranking fix; phone placement **hold** | `analytics/2-resource-next-step` `d0ba4b71` |
-| 3 | Home search + categories | not started | |
+| 3 | Four largest categories as links under the home search field (the field itself was already on main) | **ready** | `analytics/3-home-first-screen` `772f235e` |
 | 4 | Error recovery + removed/missing pages | not started | |
 | 5 | Broad search ranking | not started | |
 
@@ -68,6 +68,30 @@ Deploy order so far: ship workstream 0 first. It changes what every later field 
 **Measurement mistake, corrected.** A first "main" parity run read a server whose client files had been rebuilt under it (old server code, new page code). Those results ([INVALID file kept locally]) were discarded and re-measured on a separate clean build.
 
 **Field query (first complete 7-day UTC window after deploy; Replit Analytics; filter `NOT (screen = '1280x1200' AND country IN ('SG','CN'))`).** Unit: session. Denominator: sessions with `resource_viewed`. Numerator: those sessions with a later `resource_next_step_clicked` OR `related_resource_opened` (count each session once; report the two events' sessions and their intersection separately). Baseline: 53 top-rail sessions and 13 related-card sessions of 900; union unknown, so at most 66 of 900 (7.3%). Target: ≥12%. Also split `resource_next_step_clicked` by `placement` (`top` vs `after_description`).
+
+## Workstream 3: home first screen
+
+**Disposition: ready.** `analytics/3-home-first-screen` `772f235e`, from `1d41b4a2`.
+
+**What was already there.** The labeled search field the brief asks for is already on main: `HomeSearch` (`client/src/components/home/HomePresentation.tsx:628-652`) renders `<form role="search" action="/search" method="get">` with an input named `q`, and it is in the server HTML for visitors and crawlers alike. The default home layout is `index` (`shared/onboarding-values.ts:26`). What was missing was a way into the catalog's large shelves on the first screen: on main the phone first screen goes kind chips, title, search field, stat strip, then the featured card ([main, 390x844](evidence/ws3/home-first-screen-5023-390x844.png)).
+
+**Change.** `HomeTopCategories` (new file, 46 lines) lists the four largest categories as real anchors under the search field, with counts from the same `totalResourceCount` nav tree the server HTML and the full category index use (Media Tools 704, Encoding & Codecs 628, General Tools 514, Protocols & Transport 467 on the local data, which match `/api/categories`). It is hidden while a tag or kind filter is on, because filtered counts would differ. A click sends `home_category_link_clicked` (`category_slug`, `position`), documented in `docs/ANALYTICS.md`. `HomePresentation.tsx` grows by 2 lines; it was already 910 lines, over the 500-line rule, before this change (pre-existing, not fixed here).
+
+**Evidence** (local production builds, same database: main `1d41b4a2` on :5023, workstream 3 on :5025; [positions](evidence/ws3/home-first-screen.txt)):
+- First screen, scroll 0. At 390x844 the field sits at 346 to 394 px and the four links at 406 to 606 px; at 1440x900 the field is at 226 to 270 px and the links in one row at 282 to 326 px. All inside the viewport ([phone](evidence/ws3/home-first-screen-5025-390x844.png), [desktop](evidence/ws3/home-first-screen-5025-1440x900.png)).
+- Server HTML: a Googlebot request and a visitor request to workstream 3 both carry the form (`action="/search" method="get"`, input `name="q"`) and the four `/category/…` links in that order; the hydrated page shows the same four hrefs. Main's HTML has the form and no such row.
+- Submit before scripts run ([driver](evidence/nojs-submit.mjs), [result](evidence/ws3/nojs-submit.json)): JavaScript disabled through CDP, React not mounted, real click, typed `ffmpeg`, Enter. The browser's native GET landed on `/search?q=ffmpeg`. Loaded normally, that page lists FFmpeg, FFmpeg IRC channels, ffmpeg-wasm, FFmpeg Mailing Lists, ffmpeg-static ([screenshot](evidence/ws3/nojs-submit-destination.png)).
+- Filters: `/?tags=hls` and `/?kind=libraries` show no row; `/` and an invalid `/?kind=bogus` show four.
+- Mobile LCP (profile as in workstream 1, 3 runs, [main](evidence/ws3/lcp-home-5023.json), [ws3](evidence/ws3/lcp-home-5025.json)): main 1,636 / 1,632 / 1,616 ms (median 1,632, element: the "Hand-picked highlights" h2); workstream 3 1,612 / 1,628 / 1,616 ms (median 1,616, element: the page h1, since the featured block is now below the fold). No regression; document arrival matched (first byte 166 to 169 ms in all six runs).
+- Build exit 0 (`tsc --noEmit` included). Touched-file eslint: `HomePresentation.tsx` 1 error at base and 1 at head, `analytics.ts` 5 and 5, `HomeTopCategories.tsx` 0. No new findings.
+
+**The five `/` errors (read-only, brought forward from workstream 4).** Umami/Replit Analytics, which holds the 17 `site_error` events, is not reachable from here, so the five cannot be listed one by one. PostHog's consented sample for the same window has 118 pageviews and no `site_error` events (that event is not sent to PostHog), but one `$exception`: path `/`, 2026-11-30 13:14 UTC, Chrome on Android, `DOMException` "NotFoundError: Failed to execute 'removeChild' on 'Node'". That message is the browser-translation DOM failure #498 (`c741fbed`, merged 2026-12-01) addresses. Hypothesis, not established: it may be one of the five. The other four are unattributed.
+
+**Not done or not verified.**
+- `home_category_link_clicked` was not seen leaving the browser. The tracker is suppressed on any host but awesome.video (`client/src/lib/analytics-suppression.ts:75,114`), and an attempt to load the local build under the awesome.video name failed (the browser showed an error page). Blocked locally.
+- Bounce outcome: needs post-deploy field data.
+
+**Field query (first complete 7-day UTC window after deploy; Replit Analytics; filter `NOT (screen = '1280x1200' AND country IN ('SG','CN'))`).** Unit: session. Denominator: sessions whose first pageview is `/`. Numerator: those with no second pageview (the review's bounce definition). Baseline: 136 of 179 (76%). Target: ≤60%. Secondary: sessions with `home_category_link_clicked`, by `position`; and sessions whose second pageview is `/search` (baseline 22) or `/category/*`.
 
 ## Workstream 1: category LCP
 

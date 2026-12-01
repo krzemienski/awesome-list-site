@@ -1,0 +1,2 @@
+BEFORE "{\"url\":\"http://localhost:5025/\",\"jsLoaded\":44,\"jsAttempted\":45,\"reactMounted\":true,\"input\":true}"
+AFTER_SUBMIT url=http://localhost:5025/search?q=ffmpeg "{\"nav\":\"/\",\"type\":\"navigate\",\"reactMounted\":true}"

@@ -1,0 +1,1020 @@
+{
+ "url": "http://localhost:5025/",
+ "profile": "390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, default visible tab with cache, cookies and site storage cleared before each run",
+ "runs": [
+  {
+   "run": 1,
+   "lcpMs": 1612,
+   "lcpElement": {
+    "startTime": 1612,
+    "size": 5597,
+    "url": "",
+    "tag": "h1",
+    "cls": "home-index-title mono",
+    "text": "~/awesome.videoAwesome Video Resources"
+   },
+   "page": {
+    "title": "Awesome Video — 3,872+ Curated Video & Streaming Resources",
+    "h1": "~/awesome.videoAwesome Video Resources",
+    "cards": 7,
+    "innerWidth": 390,
+    "visibility": "visible"
+   },
+   "timeline": [
+    {
+     "name": "document",
+     "status": 200,
+     "start": 0,
+     "firstByte": 166,
+     "end": 1868
+    },
+    {
+     "name": "/assets/index-MohrfLoW.js",
+     "status": 200,
+     "start": 323,
+     "firstByte": 2942,
+     "end": 2939
+    },
+    {
+     "name": "/assets/index-CMCJ-qQ8.js",
+     "status": 200,
+     "start": 323,
+     "firstByte": 924,
+     "end": 924
+    },
+    {
+     "name": "/assets/jsx-runtime-D7j2mC9N.js",
+     "status": 200,
+     "start": 324,
+     "firstByte": 1089,
+     "end": 1088
+    },
+    {
+     "name": "/assets/index-C7-6WTLg.js",
+     "status": 200,
+     "start": 324,
+     "firstByte": 1325,
+     "end": 1325
+    },
+    {
+     "name": "/assets/Home-BconDZzZ.js",
+     "status": 200,
+     "start": 2981,
+     "firstByte": 3276,
+     "end": 3275
+    },
+    {
+     "name": "/assets/card-CtW9FXsF.js",
+     "status": 200,
+     "start": 2981,
+     "firstByte": 3190,
+     "end": 3189
+    },
+    {
+     "name": "/assets/resourceKinds-core-Dz8cDD7Y.js",
+     "status": 200,
+     "start": 2981,
+     "firstByte": 3197,
+     "end": 3197
+    },
+    {
+     "name": "/assets/seo-content-templates-COW-KHtF.js",
+     "status": 200,
+     "start": 2981,
+     "firstByte": 3205,
+     "end": 3204
+    },
+    {
+     "name": "/assets/resourceFacets-Dmv3m9B5.js",
+     "status": 200,
+     "start": 2981,
+     "firstByte": 3190,
+     "end": 3189
+    },
+    {
+     "name": "/assets/resourceFacets-core-DMw7vNpP.js",
+     "status": 200,
+     "start": 2981,
+     "firstByte": 3212,
+     "end": 3212
+    },
+    {
+     "name": "/assets/tags-h7GIBc_m.js",
+     "status": 200,
+     "start": 2981,
+     "firstByte": 3363,
+     "end": 3362
+    },
+    {
+     "name": "/assets/url-filter-state-hUMXr8Zj.js",
+     "status": 200,
+     "start": 2982,
+     "firstByte": 3377,
+     "end": 3377
+    },
+    {
+     "name": "/assets/use-home-layout-CPOGV3ub.js",
+     "status": 200,
+     "start": 2982,
+     "firstByte": 3403,
+     "end": 3403
+    },
+    {
+     "name": "/assets/page-headings-C-ugWSU6.js",
+     "status": 200,
+     "start": 2982,
+     "firstByte": 3404,
+     "end": 3404
+    },
+    {
+     "name": "/assets/badge-C4iE5MJO.js",
+     "status": 200,
+     "start": 2982,
+     "firstByte": 3415,
+     "end": 3414
+    },
+    {
+     "name": "/assets/chip-button-C2my9jZh.js",
+     "status": 200,
+     "start": 2982,
+     "firstByte": 3444,
+     "end": 3444
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 3522,
+     "firstByte": 3692,
+     "end": 3692
+    },
+    {
+     "name": "/assets/search-dialog-DpVzOCnz.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 3848,
+     "end": 3847
+    },
+    {
+     "name": "/assets/useDebounce-COVvrRCZ.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 3776,
+     "end": 3775
+    },
+    {
+     "name": "/assets/wifi-off-DZ8NgRwT.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 3784,
+     "end": 3784
+    },
+    {
+     "name": "/assets/folder-Bsd-yi6F.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 3799,
+     "end": 3799
+    },
+    {
+     "name": "/assets/clock-C2NenBQt.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 3963,
+     "end": 3962
+    },
+    {
+     "name": "/assets/loader-circle-DaPZpFfT.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 3992,
+     "end": 3992
+    },
+    {
+     "name": "/assets/ResourceDetail-CFHrOuZd.js",
+     "status": 200,
+     "start": 3570,
+     "firstByte": 4079,
+     "end": 4078
+    },
+    {
+     "name": "/assets/returnUrl-CMCUNaFI.js",
+     "status": 200,
+     "start": 3570,
+     "firstByte": 4019,
+     "end": 4019
+    },
+    {
+     "name": "/assets/route-id-DZEqA2vP.js",
+     "status": 200,
+     "start": 3570,
+     "firstByte": 4050,
+     "end": 4049
+    },
+    {
+     "name": "/assets/not-found-B2BGFA6p.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4135,
+     "end": 4135
+    },
+    {
+     "name": "/assets/analytics-discovery-BDuqX-73.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4150,
+     "end": 4149
+    },
+    {
+     "name": "/assets/arrow-right-Q2XUnrU3.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4168,
+     "end": 4167
+    },
+    {
+     "name": "/assets/analytics-collections-CV-SZ5xj.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4234,
+     "end": 4233
+    },
+    {
+     "name": "/assets/textarea-CjRwf0GP.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4188,
+     "end": 4188
+    },
+    {
+     "name": "/assets/checkbox-D2zgalOb.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4257,
+     "end": 4257
+    },
+    {
+     "name": "/assets/link-2-nd78kw-F.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4307,
+     "end": 4306
+    },
+    {
+     "name": "/assets/SearchEntryButton-hJkao8as.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4320,
+     "end": 4319
+    },
+    {
+     "name": "/assets/vendor-blurhash-C5fTp4Q_.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4342,
+     "end": 4341
+    },
+    {
+     "name": "/assets/OfflinePageState-DC2pc6j7.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4359,
+     "end": 4359
+    },
+    {
+     "name": "/assets/arrow-left-B3lXY2dI.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4410,
+     "end": 4409
+    },
+    {
+     "name": "/assets/external-link-CAuK9Rmv.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4421,
+     "end": 4421
+    },
+    {
+     "name": "/assets/heart-DBZOYU42.js",
+     "status": 200,
+     "start": 3571,
+     "firstByte": 4481,
+     "end": 4479
+    },
+    {
+     "name": "/assets/square-pen-BMPQGJ5N.js",
+     "status": 200,
+     "start": 3572,
+     "firstByte": 4494,
+     "end": 4494
+    },
+    {
+     "name": "/assets/folder-tree-CPVwFlpG.js",
+     "status": 200,
+     "start": 3572,
+     "firstByte": 4509,
+     "end": 4509
+    },
+    {
+     "name": "/assets/trending-up-Bb63_7RS.js",
+     "status": 200,
+     "start": 3572,
+     "firstByte": 4524,
+     "end": 4524
+    },
+    {
+     "name": "/assets/tag-BoveVxBs.js",
+     "status": 200,
+     "start": 3572,
+     "firstByte": 4579,
+     "end": 4578
+    },
+    {
+     "name": "/assets/calendar-2t96-i-_.js",
+     "status": 200,
+     "start": 3572,
+     "firstByte": 4593,
+     "end": 4592
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "lcpMs": 1628,
+   "lcpElement": {
+    "startTime": 1628,
+    "size": 5597,
+    "url": "",
+    "tag": "h1",
+    "cls": "home-index-title mono",
+    "text": "~/awesome.videoAwesome Video Resources"
+   },
+   "page": {
+    "title": "Awesome Video — 3,872+ Curated Video & Streaming Resources",
+    "h1": "~/awesome.videoAwesome Video Resources",
+    "cards": 7,
+    "innerWidth": 390,
+    "visibility": "visible"
+   },
+   "timeline": [
+    {
+     "name": "document",
+     "status": 200,
+     "start": 0,
+     "firstByte": 166,
+     "end": 1952
+    },
+    {
+     "name": "/assets/index-MohrfLoW.js",
+     "status": 200,
+     "start": 322,
+     "firstByte": 2942,
+     "end": 2939
+    },
+    {
+     "name": "/assets/index-CMCJ-qQ8.js",
+     "status": 200,
+     "start": 323,
+     "firstByte": 1188,
+     "end": 1188
+    },
+    {
+     "name": "/assets/jsx-runtime-D7j2mC9N.js",
+     "status": 200,
+     "start": 323,
+     "firstByte": 1623,
+     "end": 1622
+    },
+    {
+     "name": "/assets/index-C7-6WTLg.js",
+     "status": 200,
+     "start": 323,
+     "firstByte": 1416,
+     "end": 1415
+    },
+    {
+     "name": "/assets/Home-BconDZzZ.js",
+     "status": 200,
+     "start": 2983,
+     "firstByte": 3284,
+     "end": 3283
+    },
+    {
+     "name": "/assets/card-CtW9FXsF.js",
+     "status": 200,
+     "start": 2984,
+     "firstByte": 3199,
+     "end": 3198
+    },
+    {
+     "name": "/assets/resourceKinds-core-Dz8cDD7Y.js",
+     "status": 200,
+     "start": 2984,
+     "firstByte": 3211,
+     "end": 3210
+    },
+    {
+     "name": "/assets/seo-content-templates-COW-KHtF.js",
+     "status": 200,
+     "start": 2984,
+     "firstByte": 3218,
+     "end": 3218
+    },
+    {
+     "name": "/assets/resourceFacets-Dmv3m9B5.js",
+     "status": 200,
+     "start": 2984,
+     "firstByte": 3198,
+     "end": 3198
+    },
+    {
+     "name": "/assets/resourceFacets-core-DMw7vNpP.js",
+     "status": 200,
+     "start": 2984,
+     "firstByte": 3225,
+     "end": 3225
+    },
+    {
+     "name": "/assets/tags-h7GIBc_m.js",
+     "status": 200,
+     "start": 2984,
+     "firstByte": 3376,
+     "end": 3376
+    },
+    {
+     "name": "/assets/url-filter-state-hUMXr8Zj.js",
+     "status": 200,
+     "start": 2985,
+     "firstByte": 3392,
+     "end": 3392
+    },
+    {
+     "name": "/assets/use-home-layout-CPOGV3ub.js",
+     "status": 200,
+     "start": 2985,
+     "firstByte": 3415,
+     "end": 3415
+    },
+    {
+     "name": "/assets/page-headings-C-ugWSU6.js",
+     "status": 200,
+     "start": 2985,
+     "firstByte": 3418,
+     "end": 3418
+    },
+    {
+     "name": "/assets/badge-C4iE5MJO.js",
+     "status": 200,
+     "start": 2985,
+     "firstByte": 3428,
+     "end": 3427
+    },
+    {
+     "name": "/assets/chip-button-C2my9jZh.js",
+     "status": 200,
+     "start": 2986,
+     "firstByte": 3448,
+     "end": 3447
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 3526,
+     "firstByte": 3698,
+     "end": 3697
+    },
+    {
+     "name": "/assets/search-dialog-DpVzOCnz.js",
+     "status": 200,
+     "start": 3577,
+     "firstByte": 3864,
+     "end": 3864
+    },
+    {
+     "name": "/assets/useDebounce-COVvrRCZ.js",
+     "status": 200,
+     "start": 3578,
+     "firstByte": 3783,
+     "end": 3783
+    },
+    {
+     "name": "/assets/wifi-off-DZ8NgRwT.js",
+     "status": 200,
+     "start": 3578,
+     "firstByte": 3790,
+     "end": 3790
+    },
+    {
+     "name": "/assets/folder-Bsd-yi6F.js",
+     "status": 200,
+     "start": 3578,
+     "firstByte": 3798,
+     "end": 3798
+    },
+    {
+     "name": "/assets/clock-C2NenBQt.js",
+     "status": 200,
+     "start": 3578,
+     "firstByte": 3979,
+     "end": 3977
+    },
+    {
+     "name": "/assets/loader-circle-DaPZpFfT.js",
+     "status": 200,
+     "start": 3578,
+     "firstByte": 3998,
+     "end": 3998
+    },
+    {
+     "name": "/assets/ResourceDetail-CFHrOuZd.js",
+     "status": 200,
+     "start": 3579,
+     "firstByte": 4084,
+     "end": 4083
+    },
+    {
+     "name": "/assets/returnUrl-CMCUNaFI.js",
+     "status": 200,
+     "start": 3579,
+     "firstByte": 4042,
+     "end": 4041
+    },
+    {
+     "name": "/assets/route-id-DZEqA2vP.js",
+     "status": 200,
+     "start": 3579,
+     "firstByte": 4063,
+     "end": 4063
+    },
+    {
+     "name": "/assets/not-found-B2BGFA6p.js",
+     "status": 200,
+     "start": 3579,
+     "firstByte": 4166,
+     "end": 4166
+    },
+    {
+     "name": "/assets/analytics-discovery-BDuqX-73.js",
+     "status": 200,
+     "start": 3579,
+     "firstByte": 4178,
+     "end": 4177
+    },
+    {
+     "name": "/assets/arrow-right-Q2XUnrU3.js",
+     "status": 200,
+     "start": 3579,
+     "firstByte": 4183,
+     "end": 4183
+    },
+    {
+     "name": "/assets/analytics-collections-CV-SZ5xj.js",
+     "status": 200,
+     "start": 3579,
+     "firstByte": 4239,
+     "end": 4239
+    },
+    {
+     "name": "/assets/textarea-CjRwf0GP.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4240,
+     "end": 4240
+    },
+    {
+     "name": "/assets/checkbox-D2zgalOb.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4263,
+     "end": 4262
+    },
+    {
+     "name": "/assets/link-2-nd78kw-F.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4335,
+     "end": 4334
+    },
+    {
+     "name": "/assets/SearchEntryButton-hJkao8as.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4364,
+     "end": 4364
+    },
+    {
+     "name": "/assets/vendor-blurhash-C5fTp4Q_.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4369,
+     "end": 4369
+    },
+    {
+     "name": "/assets/OfflinePageState-DC2pc6j7.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4420,
+     "end": 4419
+    },
+    {
+     "name": "/assets/arrow-left-B3lXY2dI.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4428,
+     "end": 4427
+    },
+    {
+     "name": "/assets/external-link-CAuK9Rmv.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4446,
+     "end": 4445
+    },
+    {
+     "name": "/assets/heart-DBZOYU42.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4508,
+     "end": 4507
+    },
+    {
+     "name": "/assets/square-pen-BMPQGJ5N.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4527,
+     "end": 4527
+    },
+    {
+     "name": "/assets/folder-tree-CPVwFlpG.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4546,
+     "end": 4544
+    },
+    {
+     "name": "/assets/trending-up-Bb63_7RS.js",
+     "status": 200,
+     "start": 3580,
+     "firstByte": 4584,
+     "end": 4583
+    },
+    {
+     "name": "/assets/tag-BoveVxBs.js",
+     "status": 200,
+     "start": 3581,
+     "firstByte": 4598,
+     "end": 4598
+    },
+    {
+     "name": "/assets/calendar-2t96-i-_.js",
+     "status": 200,
+     "start": 3581,
+     "firstByte": 4616,
+     "end": 4615
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "lcpMs": 1616,
+   "lcpElement": {
+    "startTime": 1616,
+    "size": 5597,
+    "url": "",
+    "tag": "h1",
+    "cls": "home-index-title mono",
+    "text": "~/awesome.videoAwesome Video Resources"
+   },
+   "page": {
+    "title": "Awesome Video — 3,872+ Curated Video & Streaming Resources",
+    "h1": "~/awesome.videoAwesome Video Resources",
+    "cards": 7,
+    "innerWidth": 390,
+    "visibility": "visible"
+   },
+   "timeline": [
+    {
+     "name": "document",
+     "status": 200,
+     "start": 0,
+     "firstByte": 169,
+     "end": 1962
+    },
+    {
+     "name": "/assets/index-MohrfLoW.js",
+     "status": 200,
+     "start": 324,
+     "firstByte": 2944,
+     "end": 2941
+    },
+    {
+     "name": "/assets/index-CMCJ-qQ8.js",
+     "status": 200,
+     "start": 324,
+     "firstByte": 1188,
+     "end": 1188
+    },
+    {
+     "name": "/assets/jsx-runtime-D7j2mC9N.js",
+     "status": 200,
+     "start": 324,
+     "firstByte": 1418,
+     "end": 1417
+    },
+    {
+     "name": "/assets/index-C7-6WTLg.js",
+     "status": 200,
+     "start": 324,
+     "firstByte": 1648,
+     "end": 1625
+    },
+    {
+     "name": "/assets/Home-BconDZzZ.js",
+     "status": 200,
+     "start": 2982,
+     "firstByte": 3284,
+     "end": 3284
+    },
+    {
+     "name": "/assets/card-CtW9FXsF.js",
+     "status": 200,
+     "start": 2983,
+     "firstByte": 3200,
+     "end": 3199
+    },
+    {
+     "name": "/assets/resourceKinds-core-Dz8cDD7Y.js",
+     "status": 200,
+     "start": 2983,
+     "firstByte": 3205,
+     "end": 3204
+    },
+    {
+     "name": "/assets/seo-content-templates-COW-KHtF.js",
+     "status": 200,
+     "start": 2983,
+     "firstByte": 3213,
+     "end": 3212
+    },
+    {
+     "name": "/assets/resourceFacets-Dmv3m9B5.js",
+     "status": 200,
+     "start": 2983,
+     "firstByte": 3199,
+     "end": 3199
+    },
+    {
+     "name": "/assets/resourceFacets-core-DMw7vNpP.js",
+     "status": 200,
+     "start": 2983,
+     "firstByte": 3219,
+     "end": 3219
+    },
+    {
+     "name": "/assets/tags-h7GIBc_m.js",
+     "status": 200,
+     "start": 2983,
+     "firstByte": 3385,
+     "end": 3385
+    },
+    {
+     "name": "/assets/url-filter-state-hUMXr8Zj.js",
+     "status": 200,
+     "start": 2983,
+     "firstByte": 3399,
+     "end": 3399
+    },
+    {
+     "name": "/assets/use-home-layout-CPOGV3ub.js",
+     "status": 200,
+     "start": 2983,
+     "firstByte": 3416,
+     "end": 3416
+    },
+    {
+     "name": "/assets/page-headings-C-ugWSU6.js",
+     "status": 200,
+     "start": 2984,
+     "firstByte": 3421,
+     "end": 3420
+    },
+    {
+     "name": "/assets/badge-C4iE5MJO.js",
+     "status": 200,
+     "start": 2984,
+     "firstByte": 3428,
+     "end": 3427
+    },
+    {
+     "name": "/assets/chip-button-C2my9jZh.js",
+     "status": 200,
+     "start": 2984,
+     "firstByte": 3452,
+     "end": 3452
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 3521,
+     "firstByte": 3692,
+     "end": 3692
+    },
+    {
+     "name": "/assets/search-dialog-DpVzOCnz.js",
+     "status": 200,
+     "start": 3566,
+     "firstByte": 3843,
+     "end": 3843
+    },
+    {
+     "name": "/assets/useDebounce-COVvrRCZ.js",
+     "status": 200,
+     "start": 3566,
+     "firstByte": 3763,
+     "end": 3762
+    },
+    {
+     "name": "/assets/wifi-off-DZ8NgRwT.js",
+     "status": 200,
+     "start": 3567,
+     "firstByte": 3772,
+     "end": 3772
+    },
+    {
+     "name": "/assets/folder-Bsd-yi6F.js",
+     "status": 200,
+     "start": 3567,
+     "firstByte": 3777,
+     "end": 3777
+    },
+    {
+     "name": "/assets/clock-C2NenBQt.js",
+     "status": 200,
+     "start": 3567,
+     "firstByte": 3959,
+     "end": 3958
+    },
+    {
+     "name": "/assets/loader-circle-DaPZpFfT.js",
+     "status": 200,
+     "start": 3567,
+     "firstByte": 3970,
+     "end": 3970
+    },
+    {
+     "name": "/assets/ResourceDetail-CFHrOuZd.js",
+     "status": 200,
+     "start": 3567,
+     "firstByte": 4067,
+     "end": 4065
+    },
+    {
+     "name": "/assets/returnUrl-CMCUNaFI.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4021,
+     "end": 4021
+    },
+    {
+     "name": "/assets/route-id-DZEqA2vP.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4043,
+     "end": 4042
+    },
+    {
+     "name": "/assets/not-found-B2BGFA6p.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4157,
+     "end": 4157
+    },
+    {
+     "name": "/assets/analytics-discovery-BDuqX-73.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4150,
+     "end": 4149
+    },
+    {
+     "name": "/assets/arrow-right-Q2XUnrU3.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4167,
+     "end": 4165
+    },
+    {
+     "name": "/assets/analytics-collections-CV-SZ5xj.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4221,
+     "end": 4220
+    },
+    {
+     "name": "/assets/textarea-CjRwf0GP.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4214,
+     "end": 4214
+    },
+    {
+     "name": "/assets/checkbox-D2zgalOb.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4243,
+     "end": 4242
+    },
+    {
+     "name": "/assets/link-2-nd78kw-F.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4334,
+     "end": 4332
+    },
+    {
+     "name": "/assets/SearchEntryButton-hJkao8as.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4347,
+     "end": 4345
+    },
+    {
+     "name": "/assets/vendor-blurhash-C5fTp4Q_.js",
+     "status": 200,
+     "start": 3568,
+     "firstByte": 4359,
+     "end": 4358
+    },
+    {
+     "name": "/assets/OfflinePageState-DC2pc6j7.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 4378,
+     "end": 4378
+    },
+    {
+     "name": "/assets/arrow-left-B3lXY2dI.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 4397,
+     "end": 4397
+    },
+    {
+     "name": "/assets/external-link-CAuK9Rmv.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 4408,
+     "end": 4407
+    },
+    {
+     "name": "/assets/heart-DBZOYU42.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 4500,
+     "end": 4499
+    },
+    {
+     "name": "/assets/square-pen-BMPQGJ5N.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 4514,
+     "end": 4514
+    },
+    {
+     "name": "/assets/folder-tree-CPVwFlpG.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 4533,
+     "end": 4532
+    },
+    {
+     "name": "/assets/trending-up-Bb63_7RS.js",
+     "status": 200,
+     "start": 3569,
+     "firstByte": 4544,
+     "end": 4544
+    },
+    {
+     "name": "/assets/tag-BoveVxBs.js",
+     "status": 200,
+     "start": 3570,
+     "firstByte": 4557,
+     "end": 4557
+    },
+    {
+     "name": "/assets/calendar-2t96-i-_.js",
+     "status": 200,
+     "start": 3570,
+     "firstByte": 4574,
+     "end": 4573
+    }
+   ]
+  }
+ ],
+ "lcpMsRuns": [
+  1612,
+  1628,
+  1616
+ ],
+ "lcpMsMedian": 1616
+}
