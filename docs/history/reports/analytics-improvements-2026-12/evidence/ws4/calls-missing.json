@@ -1,0 +1,22 @@
+{
+ "url": "/resource/191325",
+ "landed": {
+  "path": "/resource/191325",
+  "h1": "Page Not Found",
+  "webdriver": false
+ },
+ "clicked": null,
+ "events": [
+  {
+   "name": "page_not_found",
+   "path": "/resource/191325",
+   "data": {
+    "page_path": "/resource/191325",
+    "reason": "resource_missing"
+   }
+  }
+ ],
+ "otherEventNames": [
+  "performance"
+ ]
+}

@@ -1,0 +1,22 @@
+{
+ "url": "/tag/zzz-not-a-tag",
+ "landed": {
+  "path": "/tag/zzz-not-a-tag",
+  "h1": "Page Not Found",
+  "webdriver": false
+ },
+ "clicked": null,
+ "events": [
+  {
+   "name": "page_not_found",
+   "path": "/tag/zzz-not-a-tag",
+   "data": {
+    "page_path": "/tag/zzz-not-a-tag",
+    "reason": "tag_unknown"
+   }
+  }
+ ],
+ "otherEventNames": [
+  "performance"
+ ]
+}

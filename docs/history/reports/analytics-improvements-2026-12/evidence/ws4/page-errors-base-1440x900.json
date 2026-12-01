@@ -1,0 +1,58 @@
+{
+ "origin": "http://localhost:5023",
+ "viewport": "1440x900",
+ "results": [
+  {
+   "requested": "!/about",
+   "path": "/about",
+   "h1": "A field journal for video engineers",
+   "scrollY": 3376,
+   "errorCard": false,
+   "exceptions": [
+    "TypeError: sanity-probe"
+   ],
+   "consoleErrors": [],
+   "httpErrors": []
+  },
+  {
+   "requested": "/resource/189869",
+   "path": "/resource/189869",
+   "h1": "widevine-l3-decryptor",
+   "scrollY": 1464,
+   "errorCard": false,
+   "exceptions": [],
+   "consoleErrors": [],
+   "httpErrors": []
+  },
+  {
+   "requested": "/",
+   "path": "/",
+   "h1": "~/awesome.videoAwesome Video Resources",
+   "scrollY": 2208,
+   "errorCard": false,
+   "exceptions": [],
+   "consoleErrors": [],
+   "httpErrors": []
+  },
+  {
+   "requested": "/category/players-clients",
+   "path": "/category/players-clients",
+   "h1": "Players & Clients",
+   "scrollY": 4391,
+   "errorCard": false,
+   "exceptions": [],
+   "consoleErrors": [],
+   "httpErrors": []
+  },
+  {
+   "requested": "/subcategory/color-grading-correction-tools",
+   "path": "/subcategory/color-grading-correction-tools",
+   "h1": "Color Grading & Correction Tools",
+   "scrollY": 2774,
+   "errorCard": false,
+   "exceptions": [],
+   "consoleErrors": [],
+   "httpErrors": []
+  }
+ ]
+}

@@ -1,0 +1,429 @@
+[
+ {
+  "query": "video",
+  "crawler": {
+   "categories": [
+    "/subcategory/video-analytics-benchmarking",
+    "/subcategory/video-codec-specifications",
+    "/subcategory/video-streaming-tutorials"
+   ],
+   "results": [
+    "/resource/185179",
+    "/resource/185282",
+    "/resource/185398",
+    "/resource/185155",
+    "/resource/184920",
+    "/resource/185237",
+    "/resource/185077",
+    "/resource/185171",
+    "/resource/185206",
+    "/resource/185162",
+    "/resource/185198",
+    "/resource/185441",
+    "/resource/184754",
+    "/resource/185160",
+    "/resource/185288",
+    "/resource/185222",
+    "/resource/185305",
+    "/resource/184797",
+    "/resource/185268",
+    "/resource/185285",
+    "/resource/186179",
+    "/resource/184755",
+    "/resource/185296",
+    "/resource/184915"
+   ]
+  },
+  "hydrated": {
+   "categories": [
+    "/subcategory/video-analytics-benchmarking",
+    "/subcategory/video-codec-specifications",
+    "/subcategory/video-streaming-tutorials"
+   ],
+   "categoryText": [
+    "Video Analytics & Benchmarking25",
+    "Video Codec Specifications18",
+    "Video Streaming Tutorials17"
+   ],
+   "results": [
+    "/resource/185179",
+    "/resource/185282",
+    "/resource/185398",
+    "/resource/185155",
+    "/resource/184920",
+    "/resource/185237",
+    "/resource/185077",
+    "/resource/185171",
+    "/resource/185206",
+    "/resource/185162",
+    "/resource/185198",
+    "/resource/185441",
+    "/resource/184754",
+    "/resource/185160",
+    "/resource/185288",
+    "/resource/185222",
+    "/resource/185305",
+    "/resource/184797",
+    "/resource/185268",
+    "/resource/185285",
+    "/resource/186179",
+    "/resource/184755",
+    "/resource/185296",
+    "/resource/184915"
+   ],
+   "count": "Page 1 of 70 · showing 1–24 of 1670 results for “video”",
+   "empty": null,
+   "emptyCategories": []
+  },
+  "categoriesMatch": true,
+  "first24Match": true
+ },
+ {
+  "query": "streaming",
+  "crawler": {
+   "categories": [
+    "/subcategory/adaptive-streaming",
+    "/subcategory/low-latency-streaming-tools",
+    "/subcategory/streaming-servers",
+    "/subcategory/adaptive-streaming-standards"
+   ],
+   "results": [
+    "/resource/185293",
+    "/resource/185151",
+    "/resource/184834",
+    "/resource/185294",
+    "/resource/184774",
+    "/resource/189572",
+    "/resource/185384",
+    "/resource/184920",
+    "/resource/185341",
+    "/resource/184816",
+    "/resource/185100",
+    "/resource/189597",
+    "/resource/184813",
+    "/resource/185840",
+    "/resource/184989",
+    "/resource/185233",
+    "/resource/185165",
+    "/resource/185055",
+    "/resource/186276",
+    "/resource/185304",
+    "/resource/185126",
+    "/resource/184817",
+    "/resource/185325",
+    "/resource/186286"
+   ]
+  },
+  "hydrated": {
+   "categories": [
+    "/subcategory/adaptive-streaming",
+    "/subcategory/low-latency-streaming-tools",
+    "/subcategory/streaming-servers",
+    "/subcategory/adaptive-streaming-standards"
+   ],
+   "categoryText": [
+    "Adaptive Streaming123",
+    "Low-Latency Streaming Tools51",
+    "Streaming Servers46",
+    "Adaptive Streaming Standards26"
+   ],
+   "results": [
+    "/resource/185293",
+    "/resource/185151",
+    "/resource/184834",
+    "/resource/185294",
+    "/resource/184774",
+    "/resource/189572",
+    "/resource/185384",
+    "/resource/184920",
+    "/resource/185341",
+    "/resource/184816",
+    "/resource/185100",
+    "/resource/189597",
+    "/resource/184813",
+    "/resource/185840",
+    "/resource/184989",
+    "/resource/185233",
+    "/resource/185165",
+    "/resource/185055",
+    "/resource/186276",
+    "/resource/185304",
+    "/resource/185126",
+    "/resource/184817",
+    "/resource/185325",
+    "/resource/186286"
+   ],
+   "count": "Page 1 of 40 · showing 1–24 of 954 results for “streaming”",
+   "empty": null,
+   "emptyCategories": []
+  },
+  "categoriesMatch": true,
+  "first24Match": true
+ },
+ {
+  "query": "player",
+  "crawler": {
+   "categories": [
+    "/category/players-clients",
+    "/subcategory/mobile-web-players",
+    "/subcategory/hardware-players",
+    "/subcategory/smart-tv-players"
+   ],
+   "results": [
+    "/resource/185692",
+    "/resource/184758",
+    "/resource/186294",
+    "/resource/185259",
+    "/resource/185408",
+    "/resource/185258",
+    "/resource/185067",
+    "/resource/188395",
+    "/resource/188393",
+    "/resource/185175",
+    "/resource/188615",
+    "/resource/184906",
+    "/resource/184918",
+    "/resource/185225",
+    "/resource/184887",
+    "/resource/184957",
+    "/resource/185421",
+    "/resource/184805",
+    "/resource/185243",
+    "/resource/185462",
+    "/resource/185130",
+    "/resource/189559",
+    "/resource/185461",
+    "/resource/184913"
+   ]
+  },
+  "hydrated": {
+   "categories": [
+    "/category/players-clients",
+    "/subcategory/mobile-web-players",
+    "/subcategory/hardware-players",
+    "/subcategory/smart-tv-players"
+   ],
+   "categoryText": [
+    "Players & Clients446",
+    "Mobile & Web Players81",
+    "Hardware Players46",
+    "Smart TV Players38"
+   ],
+   "results": [
+    "/resource/185692",
+    "/resource/184758",
+    "/resource/186294",
+    "/resource/185259",
+    "/resource/185408",
+    "/resource/185258",
+    "/resource/185067",
+    "/resource/188395",
+    "/resource/188393",
+    "/resource/185175",
+    "/resource/188615",
+    "/resource/184906",
+    "/resource/184918",
+    "/resource/185225",
+    "/resource/184887",
+    "/resource/184957",
+    "/resource/185421",
+    "/resource/184805",
+    "/resource/185243",
+    "/resource/185462",
+    "/resource/185130",
+    "/resource/189559",
+    "/resource/185461",
+    "/resource/184913"
+   ],
+   "count": "Page 1 of 16 · showing 1–24 of 374 results for “player”",
+   "empty": null,
+   "emptyCategories": []
+  },
+  "categoriesMatch": true,
+  "first24Match": true
+ },
+ {
+  "query": "ffmpeg",
+  "crawler": {
+   "categories": [
+    "/sub-subcategory/ffmpeg",
+    "/subcategory/ffmpeg-based-tools",
+    "/subcategory/ffmpeg-tools"
+   ],
+   "results": [
+    "/resource/185214",
+    "/resource/188325",
+    "/resource/184882",
+    "/resource/187996",
+    "/resource/184884",
+    "/resource/184819",
+    "/resource/185344",
+    "/resource/185343",
+    "/resource/188951",
+    "/resource/188932",
+    "/resource/184883",
+    "/resource/184802",
+    "/resource/186334",
+    "/resource/185345",
+    "/resource/188601",
+    "/resource/188024",
+    "/resource/186567",
+    "/resource/186459",
+    "/resource/185450",
+    "/resource/188365",
+    "/resource/185248",
+    "/resource/186414",
+    "/resource/184924",
+    "/resource/186482"
+   ]
+  },
+  "hydrated": {
+   "categories": [
+    "/sub-subcategory/ffmpeg",
+    "/subcategory/ffmpeg-based-tools",
+    "/subcategory/ffmpeg-tools"
+   ],
+   "categoryText": [
+    "FFmpeg65",
+    "FFmpeg-Based Tools18",
+    "FFMPEG & Tools16"
+   ],
+   "results": [
+    "/resource/185214",
+    "/resource/188325",
+    "/resource/184882",
+    "/resource/187996",
+    "/resource/184884",
+    "/resource/184819",
+    "/resource/185344",
+    "/resource/185343",
+    "/resource/188951",
+    "/resource/188932",
+    "/resource/184883",
+    "/resource/184802",
+    "/resource/186334",
+    "/resource/185345",
+    "/resource/188601",
+    "/resource/188024",
+    "/resource/186567",
+    "/resource/186459",
+    "/resource/185450",
+    "/resource/188365",
+    "/resource/185248",
+    "/resource/186414",
+    "/resource/184924",
+    "/resource/186482"
+   ],
+   "count": "Page 1 of 19 · showing 1–24 of 433 results for “ffmpeg”",
+   "empty": null,
+   "emptyCategories": []
+  },
+  "categoriesMatch": true,
+  "first24Match": true
+ },
+ {
+  "query": "encoding",
+  "crawler": {
+   "categories": [
+    "/category/encoding-codecs",
+    "/subcategory/encoding-tools",
+    "/subcategory/cloud-based-encoding-solutions",
+    "/subcategory/real-time-encoding-solutions"
+   ],
+   "results": [
+    "/resource/186276",
+    "/resource/184835",
+    "/resource/185219",
+    "/resource/185054",
+    "/resource/185005",
+    "/resource/185372",
+    "/resource/185003",
+    "/resource/185089",
+    "/resource/185192",
+    "/resource/188882",
+    "/resource/185076",
+    "/resource/186496",
+    "/resource/185474",
+    "/resource/189873",
+    "/resource/185997",
+    "/resource/185261",
+    "/resource/189717",
+    "/resource/185362",
+    "/resource/185400",
+    "/resource/185311",
+    "/resource/185519",
+    "/resource/188399",
+    "/resource/187946",
+    "/resource/185328"
+   ]
+  },
+  "hydrated": {
+   "categories": [
+    "/category/encoding-codecs",
+    "/subcategory/encoding-tools",
+    "/subcategory/cloud-based-encoding-solutions",
+    "/subcategory/real-time-encoding-solutions"
+   ],
+   "categoryText": [
+    "Encoding & Codecs628",
+    "Encoding Tools136",
+    "Cloud-Based Encoding Solutions18",
+    "Real-Time Encoding Solutions16"
+   ],
+   "results": [
+    "/resource/186276",
+    "/resource/184835",
+    "/resource/185219",
+    "/resource/185054",
+    "/resource/185005",
+    "/resource/185372",
+    "/resource/185003",
+    "/resource/185089",
+    "/resource/185192",
+    "/resource/188882",
+    "/resource/185076",
+    "/resource/186496",
+    "/resource/185474",
+    "/resource/189873",
+    "/resource/185997",
+    "/resource/185261",
+    "/resource/189717",
+    "/resource/185362",
+    "/resource/185400",
+    "/resource/185311",
+    "/resource/185519",
+    "/resource/188399",
+    "/resource/187946",
+    "/resource/185328"
+   ],
+   "count": "Page 1 of 21 · showing 1–24 of 493 results for “encoding”",
+   "empty": null,
+   "emptyCategories": []
+  },
+  "categoriesMatch": true,
+  "first24Match": true
+ },
+ {
+  "query": "zzqqxxvv",
+  "crawler": {
+   "categories": [],
+   "results": []
+  },
+  "hydrated": {
+   "categories": [],
+   "categoryText": [],
+   "results": [],
+   "empty": "── NO RESULTSNo resources match this combinationTry broadening your filters or search terms.Or start from a popular cate",
+   "emptyCategories": [
+    "/category/media-tools",
+    "/category/encoding-codecs",
+    "/category/general-tools",
+    "/category/protocols-transport",
+    "/category/players-clients",
+    "/category/infrastructure-delivery"
+   ]
+  },
+  "categoriesMatch": true,
+  "first24Match": true
+ }
+]

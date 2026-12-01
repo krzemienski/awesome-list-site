@@ -1,6 +1,8 @@
 # Analytics improvements, December 2026
 
-Status: IN PROGRESS. Workstreams 0 to 3 have a disposition; 4 and 5 are next. This file is updated after each workstream.
+**Ship:** workstream 0 (already on `main` as #504, not yet live), then 3 (home category links), 2 (related ranking) and 5 (search ranking and category links). **Hold:** workstream 1 (no change needed; the 5.3 s category number is a mislabeled measurement that 0 corrects) and workstream 4 (the recovery the brief asks for already exists and works; nothing else reproduced). No production outcome is claimed: every result below is local, and each workstream ends with the query that will measure it after deploy.
+
+Status: all six workstreams have a disposition. Report branch `analytics/report`.
 
 Base: `origin/main` was `f02f32e2` when the brief arrived. Workstream 0 was rebased onto `03818a91` and merged as #504 (`1d41b4a2`) after the owner allowed pushes to `main`. When the brief was re-issued, workstreams 2 to 5 were pinned to `1d41b4a2` and stay on their own branches; nothing further is pushed to `main` or deployed. Local data: a disposable clone of a 4,034-resource QA database (`awesome_analytics_ws`), with one resource (184759) set to `archived` locally to exercise the 410 path. Production is read only throughout.
 
@@ -8,14 +10,14 @@ Base: `origin/main` was `f02f32e2` when the brief arrived. Workstream 0 was reba
 
 | WS | Change | Disposition | Branch / commit |
 |---|---|---|---|
-| 0 | `page_type` on web vitals, `reason` on `page_not_found`, safe `detail` on `site_error` | **ready**, merged to `main` as #504 (not yet live: the last publish failed, see the end of this report) | `analytics/0-measurement` `4f1ded1d` |
+| 0 | `page_type` on web vitals, `reason` on `page_not_found`, safe `detail` on `site_error` | **ready**, merged to `main` as #504; not live (production serves `3edcb11a`, read 2026-12-01) | `analytics/0-measurement` `4f1ded1d` |
 | 1 | Category LCP | **hold**: no code change; the field number is a measurement error that workstream 0 fixes | none |
 | 2 | Related list ranked once, on the server (crawler and page agree) | **ready** for the ranking fix; phone placement **hold** | `analytics/2-resource-next-step` `d0ba4b71` |
 | 3 | Four largest categories as links under the home search field (the field itself was already on main) | **ready** | `analytics/3-home-first-screen` `772f235e` |
-| 4 | Error recovery + removed/missing pages | not started | |
-| 5 | Broad search ranking | not started | |
+| 4 | Error recovery + removed/missing pages | **hold**: no commit. Stale-tab recovery and removed/missing pages already work on main; no other cause reproduced | none |
+| 5 | Title matches first in search; matching category links above results | **ready**, with gaps: no tag tier, and +1 to +4 ms per search | `analytics/5-search-ranking` `254a106e` |
 
-Deploy order so far: ship workstream 0 first. It changes what every later field query measures.
+Deployment order and dependencies are at the end of this report.
 
 ## Workstream 0: measurement the later work can rely on
 
@@ -88,10 +90,89 @@ Deploy order so far: ship workstream 0 first. It changes what every later field 
 **The five `/` errors (read-only, brought forward from workstream 4).** Umami/Replit Analytics, which holds the 17 `site_error` events, is not reachable from here, so the five cannot be listed one by one. PostHog's consented sample for the same window has 118 pageviews and no `site_error` events (that event is not sent to PostHog), but one `$exception`: path `/`, 2026-11-30 13:14 UTC, Chrome on Android, `DOMException` "NotFoundError: Failed to execute 'removeChild' on 'Node'". That message is the browser-translation DOM failure #498 (`c741fbed`, merged 2026-12-01) addresses. Hypothesis, not established: it may be one of the five. The other four are unattributed.
 
 **Not done or not verified.**
-- `home_category_link_clicked` was not seen leaving the browser. The tracker is suppressed on any host but awesome.video (`client/src/lib/analytics-suppression.ts:75,114`), and an attempt to load the local build under the awesome.video name failed (the browser showed an error page). Blocked locally.
+- `home_category_link_clicked` was captured as a tracker call, not on the network: on a build that treats localhost as the production host (the tracker is otherwise suppressed off awesome.video, `client/src/lib/analytics-suppression.ts:75,114`), a real click on the first link sent `{"category_slug":"media-tools","position":1}` and landed on "Media Tools" ([capture](evidence/ws3/calls-home-top-category.json)). Collector receipt is not verified.
 - Bounce outcome: needs post-deploy field data.
 
 **Field query (first complete 7-day UTC window after deploy; Replit Analytics; filter `NOT (screen = '1280x1200' AND country IN ('SG','CN'))`).** Unit: session. Denominator: sessions whose first pageview is `/`. Numerator: those with no second pageview (the review's bounce definition). Baseline: 136 of 179 (76%). Target: ≤60%. Secondary: sessions with `home_category_link_clicked`, by `position`; and sessions whose second pageview is `/search` (baseline 22) or `/category/*`.
+
+## Workstream 4: error recovery and removed pages
+
+**Disposition: hold. No commit.** Every behavior the brief asks for already exists on `1d41b4a2` and was exercised; no new failure cause was demonstrated, so there is nothing to fix at its source.
+
+**Historical evidence (read-only).**
+- Server logs for the whole baseline window (`/api/admin/logs`, 44 pages, 7,875 records scanned, not truncated, 0 failed reads): 0 error-level records, and 0 warnings for `/resource/189869`. The server answered every request for that page without a 4xx or 5xx, so its 3 site errors were client-side. The `q` filter was checked with a query known to match (173 records).
+- The 17 `site_error` events and their 18 type counts live in Umami/Replit Analytics, which this session cannot query, so the discrepancy is not reconciled: both figures stand. None of them carry `detail` yet; workstream 0 adds it.
+- PostHog's consented sample has one exception in the window: `/`, 2026-11-30 13:14 UTC, Chrome on Android, `NotFoundError: Failed to execute 'removeChild' on 'Node'`. That is the browser-translation failure #498 fixes; #498 (`c741fbed`) is an ancestor of the live revision `3edcb11a`.
+- API 4xx warnings in the window: `/api/resources/:id` 404 ×23 and 410 ×9, `/api/resources/:id/related` 404 ×19, `/api/resources` 400 ×19, plus scanner probes (`/api/.env` and similar). The resource and related lookups go through `apiRequest`, which does not report `api_error` (`client/src/lib/queryClient.ts:77-107`; only the default query function at `:131-172` does), so the removed/missing visits are not counted as site errors.
+
+**Per error type** (local production build of `1d41b4a2`; [probe](evidence/page-errors.mjs) records uncaught exceptions, `console.error` and ≥400 responses while loading and scrolling; each run starts with a page that throws on purpose, and that throw was caught every time):
+
+| Type | Historical | Local reproduction | Disposition |
+|---|---|---|---|
+| `chunk_load_failed` (3) | no detail recorded | Tab on build A (`1d41b4a2`) at `/category/players-clients`; the server on the same port replaced with build B (`772f235e`, whose Home chunk differs); click the logo. The old `Home-selkd4A7.js` request failed, the page reloaded **once** to `/`, loaded `Home-BconDZzZ.js` and rendered home ([run](evidence/ws4/stale-tab-recovery.json), [driver](evidence/stale-tab.mjs)). With every `Home-*.js` request failing, exactly one reload, then the "This page failed to load" retry card, no loop over 15 s ([run](evidence/ws4/persistent-chunk-failure.json)). | Recovery already shipped (`client/src/App.tsx:379-430`). Cause of the three November events unattributed |
+| `javascript_error` (5) | 1 attributable: translator `removeChild` on `/` | Not reproduced on the four reported pages at 390 and 1440 wide ([390](evidence/ws4/page-errors-base-390x844.json), [1440](evidence/ws4/page-errors-base-1440x900.json)) | 1 evidenced external cause (browser translation), fixed by #498 and live; 4 unresolved |
+| `route_crash` (3), `page_load_failed` (4), `api_error` (3) | no server errors in the window | Not reproduced on any of the four pages | Unresolved: missing per-event detail; workstream 0's `detail` will name the route and status |
+
+Not reproduced does not mean absent: the local data is a clone and the probe does not interact beyond scrolling.
+
+**Removed and missing pages** (production, plain GETs, no JavaScript run):
+
+| Path | Status | robots | Recovery links in the HTML |
+|---|---|---|---|
+| `/resource/190633` | 410 | noindex, nofollow | `/category/encoding-codecs`, `/subcategory/next-generation-codecs-av1-vvc`, 3 related |
+| `/resource/190676` | 410 | noindex, nofollow | `/category/encoding-codecs`, `/subcategory/benchmarking-performance-tools-for-codecs`, 3 related |
+| `/resource/191325` | 404 | noindex, nofollow | none (missing) |
+| `/tag/deployment` | 404 | noindex, nofollow | none |
+
+On the local copy of a removed resource (184759) the page reads "No longer listed: DPlayer"; a real click on its category link lands on "Players & Clients" and on its first related link on "webrtc-externals" ([category](evidence/ws4/calls-removed-category.json), [related](evidence/ws4/calls-removed-related.json)). `/tag/deployment`: production's 1,650 tags contain `cloud-deployment` but no `deployment` or `deployments`, and the shared matcher (`normalizeTagFilter`, `shared/tagNormalize.ts:122`) only maps plural to singular, so there is no close tag to suggest; the honest 404 stays.
+
+**Workstream 0 reason payloads** (tracker calls on a local build that treats localhost as the production host, in a browser that maps every analytics vendor host to 127.0.0.1; call capture, not network evidence, ingestion not verified):
+- `/resource/184759` (removed): `{"page_path":"/resource/184759","reason":"resource_removed"}`
+- `/resource/191325` (missing): `{"page_path":"/resource/191325","reason":"resource_missing"}` ([file](evidence/ws4/calls-missing.json))
+- `/no-such-route`: `{"reason":"route_unknown"}`; `/tag/zzz-not-a-tag`: `{"reason":"tag_unknown"}`
+- `/resource/999999999` sends nothing at all: it matches the QA sentinel pattern `/^\/resource\/9{8,}\/?$/` (`client/src/lib/analytics-suppression.ts:32`), which suppresses analytics on purpose. Use a real missing ID when checking this after deploy.
+- `navigation_not_found` goes to the journey-outcome product vendors, not the Replit tracker (`client/src/lib/analytics-discovery.ts:32`), so it was not in this capture.
+
+**Measurement mistakes, corrected.** A first stale-tab run used `ResourceDetail` as the changed chunk, but every page warms that chunk on idle (`App.tsx:133-149`), so the old tab never requested a stale file; that run was discarded. A first error probe hung because headless Chrome does not deliver input to a background tab; a run with agent-browser's `errors` command was discarded because that command did not report a deliberately thrown error.
+
+**Field query (first complete 7-day UTC window after workstream 0 is live; Replit Analytics; filter `NOT (screen = '1280x1200' AND country IN ('SG','CN'))`).** Unit: session. Numerator: distinct sessions with any `site_error`. Denominator: all filtered sessions. Target: < 0.5%. Baseline: 14 sessions; the filtered session total was not supplied (1,592 is visitors), so the baseline rate is not computable from the review. Break down by `error_type` and `detail`, and by `page_not_found.reason`.
+
+## Workstream 5: broad search
+
+**Disposition: ready, with two gaps.** `analytics/5-search-ranking` `254a106e`, from `1d41b4a2`.
+
+**Cause.** `search_tsv` is title, description and URL concatenated with no weights (`shared/schema.ts:326-329`), and relevance order after an exact-title match is `ts_rank_cd` on that vector (`server/repositories/ResourceRepository.ts:621-631` at base). The prefix query also stems: `streaming:*` becomes `stream:*`, so "streamlit-WebRTC", whose title does not contain "streaming", ranked #6 for "streaming" ahead of title matches. The `/search` page had no category links; only the zero-result state named popular categories.
+
+**Change.**
+- One rank tier after the exact-title tier: every query word appears as a whole word of the title (plural "s"/"es" allowed). Description- and URL-only matches follow. The existing order inside each tier is kept and still ends on `id`.
+- Up to four category, subcategory or sub-subcategory links whose name contains every query word, largest first, above the results, from one shared matcher (`shared/search-category-matches.ts`) used by the crawler render (`server/og-middleware.ts`, `server/seo-content.ts`) and the hydrated page (`client/src/components/search/SearchCategoryMatches.tsx`). The server reads the nav through the cached `loadHomeNav`, so it adds no uncached lookup; a nav failure omits the links and keeps the page.
+
+**Before and after** (local, same database, `/api/search?q=…&limit=10`; [script](evidence/search-top10.py), [before](evidence/ws5/search-base.json), [after](evidence/ws5/search-ws5.json); each entry says whether the word is in the title, a tag, or neither):
+
+| Query | Total | Body-only in top 10 | Left the top 10 | Entered |
+|---|---|---|---|---|
+| video | 1,670 → 1,670 | 0 → 0 | Kapwing, media-tools (tag only) | Digital Video, Canon Video Forums (title) |
+| streaming | 954 → 954 | 1 → 0 | streamlit-WebRTC (body only) | Agora.io Live Streaming SDK (title, tag) |
+| player | 374 → 374 | 0 → 0 | Common Media Library (tag only) | a title match |
+| ffmpeg | 433 → 433 | 0 → 0 | none | none |
+| encoding | 493 → 493 | 0 → 0 | mp4-wasm-encoder, Adobe Media Encoder, wasm-media-encoders (tag only) | Video Encoding - OTTVerse, ORI Encoding Guidelines: HDR Encoding, ASWF Encoding Guidelines (title) |
+
+- Category destinations ([parity](evidence/ws5/search-parity.json)): video → 3 subcategories (Video Analytics & Benchmarking, Video Codec Specifications, Video Streaming Tutorials); streaming → Adaptive Streaming 123, Low-Latency Streaming Tools 51, Streaming Servers 46, Adaptive Streaming Standards 26; player → Players & Clients 446 and three player subcategories; ffmpeg → FFmpeg 65 and two FFmpeg tool subcategories; encoding → Encoding & Codecs 628 and three encoding subcategories. All 18 links answer 200 ([status](evidence/ws5/category-link-status.txt)). [Phone screenshot](evidence/ws5/search-streaming-390.png).
+- Crawler HTML (Googlebot) and the hydrated page list the same category links and the same first 24 results, in order, for all five queries.
+- Reachability: walking every page with `nextOffset` returns each of the 1,670 "video" and 954 "streaming" results exactly once on both base and this branch ([walk](evidence/ws5/pagination-walk.txt)).
+- Empty state: `zzqqxxvv` still shows "No resources match this combination" with its six popular-category links.
+- Build exit 0. Touched-file eslint equals base: `Search.tsx` 2/2, `og-middleware.ts` 343/343, `ResourceRepository.ts` 28/28, `seo-content.ts` 128/128; the two new files 0.
+- Pre-existing size violations of the 500-line rule in touched files, not fixed here: `server/og-middleware.ts`, `server/repositories/ResourceRepository.ts`, `server/seo-content.ts`.
+
+**Response time** ([run](evidence/ws5/timing-interleaved.txt)). `/api/search?q=…&limit=10&offset=k`, base and this branch interleaved on the same database, 11 runs per query, each with an offset neither server had seen (so every request runs the full query; the ORDER BY covers every match whatever the offset), at most 55 requests per server per ~70 s so the 100/min limiter never answered, only HTTP 200 kept (0 dropped). Medians, base → branch: video 21.4 → 24.1 ms (+2.7), streaming 16.2 → 20.0 (+3.8), player 8.2 → 10.2 (+1.9), ffmpeg 10.7 → 11.7 (+1.0), encoding 12.5 → 13.8 (+1.3). **This is a regression of 1 to 4 ms (8 to 23%), not "no regression".** The title regex runs on every matching row before the limit; it is the cost of the tier.
+
+Measurement mistakes, corrected: three earlier timing tables were discarded. One compared a freshly started branch server with a base server that had run for hours (+11 to +18 ms, warm-up). Two reported ~2 ms for every request on both servers: those were rate-limited 429 answers, found by checking status codes, which the final protocol records.
+
+**Gaps.**
+- Tags are not part of the tier. A tag-equals-query tier was built and timed: the canonical tag comparison (`canonicalTagSql`, the SQL mirror of `normalizeTagFilter`) over the tags table added about 13 ms to every search, and the per-row `metadata.tags` check about 4 ms more; 505 of 5,279 metadata tag pairs have no `resource_tags` row, so neither store can be dropped. Resources that match only by tag (Kapwing for "video") now rank with description-only matches. Doing tags cheaply needs a precomputed canonical tag column or a cached tag-id lookup, which is a separate change.
+- On a phone the four category chips take about 240 px above the result count; the first result still starts on the first screen.
+
+**Field readout (first complete 7-day UTC window after deploy; Replit Analytics; filter `NOT (screen = '1280x1200' AND country IN ('SG','CN'))`).** Search volume: count of `search_performed` events (`client/src/lib/analytics.ts:524-530`, properties `search_term`, `result_count`, `surface`) and distinct sessions with one. Cohort: sessions with a `search_performed` where `surface = 'search_page'`, `search_term` is one word and `result_count > 100` (broad search). Unit: session. Numerator: those sessions with a later pageview on `/resource/*`, `/category/*`, `/subcategory/*` or `/sub-subcategory/*` (ordered by timestamp). Denominator: the cohort. No numerical target was set. Baseline: the review reports 11 visitors and 39 searches with result counts from 1 to 1,008; the share is not in the review. PostHog's consented sample has 1 search session in the baseline window, too few to estimate it.
 
 ## Workstream 1: category LCP
 
@@ -114,3 +195,18 @@ Deploy order so far: ship workstream 0 first. It changes what every later field 
 **Unmet criteria.** The "within 10% of a subcategory" criterion holds locally (1,252 and 1,260 vs 1,236 ms) but not in the production medians (1,932 vs 1,484 ms), and that gap tracks document TTFB per run, not page structure. Three production runs are too few to separate server variance from a real difference.
 
 **Field query (after workstream 0 is live).** p75 of `value` for `performance` events with `metric_name = 'lcp'` and `page_type = 'category'`, bot filter as above, with the sample count. Baseline: unknown, because the old number mixes pages. Owner target: ≤ 2,500 ms.
+
+## Deployment order, dependencies, conflicts
+
+Anchors read on 2026-12-01: `origin/main` = `1d41b4a2` (#504); production `/api/version` = `3edcb11a`, nine commits behind `main`, so workstream 0 is not live.
+
+1. **Publish `main` as it is** through `.claude/skills/replit-deploy/SKILL.md`. That puts workstream 0 live. Every field query in this report depends on its `page_type`, `reason` and `detail` properties, so start the 7-day windows from this deploy.
+2. **Workstream 3** (`analytics/3-home-first-screen` `772f235e`): home first screen.
+3. **Workstream 2** (`analytics/2-resource-next-step` `d0ba4b71`): related list ranked once on the server. Its phone placement change stays on hold until card D's 28-day readout (from 2026-12-02).
+4. **Workstream 5** (`analytics/5-search-ranking` `254a106e`): search tier and category links.
+
+Workstreams 2, 3 and 5 each branch from `1d41b4a2`, touch disjoint files, and merge pairwise without conflicts (`git merge-tree`, all three pairs clean). They can ship in any order or together; shipping them in separate deploys keeps each field window attributable to one change. No integration worktree was needed: no acceptance check required two branches at once.
+
+Not recommended for shipment: nothing on a branch. Workstreams 1 and 4 have no commit.
+
+Local servers and data used: production builds on ports 5023 (base `1d41b4a2`), 5024 (`d0ba4b71`), 5025 (`772f235e`, rebuilt with `PUBLIC_SITE_URL=http://localhost:5025` for call capture), 5027 (stale-tab swaps) and 5028 (`254a106e`), all on the local clone `awesome_analytics_ws`. No production write, deploy or analytics delivery was made.

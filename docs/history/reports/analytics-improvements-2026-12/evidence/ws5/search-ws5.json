@@ -1,0 +1,517 @@
+{
+ "origin": "http://localhost:5028",
+ "report": [
+  {
+   "query": "video",
+   "total": 1670,
+   "timingsMs": [
+    19.0,
+    17.4,
+    24.6,
+    16.1,
+    15.0
+   ],
+   "medianMs": 17.4,
+   "top10": [
+    {
+     "id": 185179,
+     "title": "Renee Video Editor Pro",
+     "category": "Media Tools",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185282,
+     "title": "Cloudinary Video Management Platform",
+     "category": "Infrastructure & Delivery",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185398,
+     "title": "Cloudinary Video API",
+     "category": "Infrastructure & Delivery",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185155,
+     "title": "Cloudinary Video CDN",
+     "category": "Infrastructure & Delivery",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 184920,
+     "title": "Hardware Video Streaming",
+     "category": "Players & Clients",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185237,
+     "title": "Digital Video Talk Forum on DPReview",
+     "category": "Community & Events",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185077,
+     "title": "Awesome Video: A Curated List of Streaming Video Tools and Resources",
+     "category": "Standards & Industry",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185171,
+     "title": "The State of Video Codecs: Evolution of Compression in a Video-First E",
+     "category": "Intro & Learning",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185206,
+     "title": "Digital Video",
+     "category": "Intro & Learning",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185162,
+     "title": "Canon Video Forums",
+     "category": "Community & Events",
+     "why": [
+      "title",
+      "tag"
+     ]
+    }
+   ],
+   "bodyOnlyInTop10": 0
+  },
+  {
+   "query": "streaming",
+   "total": 954,
+   "timingsMs": [
+    13.8,
+    13.4,
+    12.6,
+    12.6,
+    12.2
+   ],
+   "medianMs": 12.6,
+   "top10": [
+    {
+     "id": 185293,
+     "title": "Dynamic Adaptive Streaming over HTTP (DASH)",
+     "category": "Infrastructure & Delivery",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185151,
+     "title": "Streaming Learning Center's Beginner's Guide to Live Streaming",
+     "category": "Intro & Learning",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 184834,
+     "title": "Wowza Streaming Engine",
+     "category": "Infrastructure & Delivery",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185294,
+     "title": "HTTP Live Streaming (HLS)",
+     "category": "Infrastructure & Delivery",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 184774,
+     "title": "Streaming Media 101: Technical Onboarding for Streaming Media Professi",
+     "category": "Intro & Learning",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 189572,
+     "title": "Streaming Tech Sweden",
+     "category": "Community & Events",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 185384,
+     "title": "Storm Streaming Server",
+     "category": "Infrastructure & Delivery",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 184920,
+     "title": "Hardware Video Streaming",
+     "category": "Players & Clients",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185341,
+     "title": "TCP Video Streaming Tools",
+     "category": "Protocols & Transport",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 184816,
+     "title": "Agora.io Live Streaming SDK",
+     "category": "Players & Clients",
+     "why": [
+      "title",
+      "tag"
+     ]
+    }
+   ],
+   "bodyOnlyInTop10": 0
+  },
+  {
+   "query": "player",
+   "total": 374,
+   "timingsMs": [
+    7.1,
+    8.0,
+    6.5,
+    7.0,
+    6.9
+   ],
+   "medianMs": 7.0,
+   "top10": [
+    {
+     "id": 185692,
+     "title": "Player",
+     "category": "Players & Clients",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 184758,
+     "title": "Fluid Player",
+     "category": "Players & Clients",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 186294,
+     "title": "Akamai Players",
+     "category": "Players & Clients",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 185259,
+     "title": "Shaka Player Embedded",
+     "category": "Players & Clients",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 185408,
+     "title": "Kaltura HTML5 Video Player",
+     "category": "Players & Clients",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185258,
+     "title": "React Native VLC Media Player",
+     "category": "Players & Clients",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185067,
+     "title": "Brightcove Player Advertising Integration",
+     "category": "Media Tools",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 188395,
+     "title": "awesome_video_player \u2014 Flutter HLS/DASH/DRM player",
+     "category": "Players & Clients",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 188393,
+     "title": "pro_video_player \u2014 cross-platform Flutter HLS/DASH player",
+     "category": "Players & Clients",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 185175,
+     "title": "JW Player",
+     "category": "General Tools",
+     "why": [
+      "title",
+      "tag"
+     ]
+    }
+   ],
+   "bodyOnlyInTop10": 0
+  },
+  {
+   "query": "ffmpeg",
+   "total": 433,
+   "timingsMs": [
+    8.8,
+    9.3,
+    9.0,
+    8.8,
+    9.8
+   ],
+   "medianMs": 9.0,
+   "top10": [
+    {
+     "id": 185214,
+     "title": "FFmpeg",
+     "category": "Encoding & Codecs",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 188325,
+     "title": "FFmpeg IRC channels (#ffmpeg, #ffmpeg-devel on Libera.Chat)",
+     "category": "Community & Events",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 184882,
+     "title": "ffmpeg-wasm",
+     "category": "Intro & Learning",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 187996,
+     "title": "FFmpeg Mailing Lists & IRC (Official)",
+     "category": "Community & Events",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 184884,
+     "title": "ffmpeg-static",
+     "category": "General Tools",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 184819,
+     "title": "ffmpeg-tools",
+     "category": "General Tools",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185344,
+     "title": "FFmpeg General Documentation",
+     "category": "General Tools",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185343,
+     "title": "FFmpeg Utilities Documentation",
+     "category": "General Tools",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 188951,
+     "title": "ffmpeg-the-third \u2014 maintained Rust FFmpeg bindings",
+     "category": "General Tools",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 188932,
+     "title": "ffmpeg-autobuild \u2014 GitHub Actions FFmpeg Windows builds",
+     "category": "General Tools",
+     "why": [
+      "title"
+     ]
+    }
+   ],
+   "bodyOnlyInTop10": 0
+  },
+  {
+   "query": "encoding",
+   "total": 493,
+   "timingsMs": [
+    9.9,
+    9.3,
+    9.7,
+    10.2,
+    10.5
+   ],
+   "medianMs": 9.9,
+   "top10": [
+    {
+     "id": 186276,
+     "title": "Saving on Encoding and Streaming: Deploy Capped CRF \u2013 Streaming Learni",
+     "category": "Intro & Learning",
+     "why": [
+      "title"
+     ]
+    },
+    {
+     "id": 184835,
+     "title": "Bitmovin Encoding API",
+     "category": "Infrastructure & Delivery",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185219,
+     "title": "ORI Encoding Guidelines",
+     "category": "Standards & Industry",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185054,
+     "title": "HandBrake HDR Encoding Documentation",
+     "category": "Standards & Industry",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185005,
+     "title": "What Is Video Encoding? Encoding Formats and How-To",
+     "category": "Intro & Learning",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185372,
+     "title": "Video Encoding 101: A Beginner's Guide to Key Concepts",
+     "category": "Intro & Learning",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185003,
+     "title": "Video Encoding: The Big Streaming Technology Guide [2023]",
+     "category": "Intro & Learning",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185089,
+     "title": "Video Encoding - OTTVerse",
+     "category": "Intro & Learning",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 185192,
+     "title": "ORI Encoding Guidelines: HDR Encoding",
+     "category": "Standards & Industry",
+     "why": [
+      "title",
+      "tag"
+     ]
+    },
+    {
+     "id": 188882,
+     "title": "ASWF Encoding Guidelines \u2014 Encoding with OpenAPV",
+     "category": "Encoding & Codecs",
+     "why": [
+      "title"
+     ]
+    }
+   ],
+   "bodyOnlyInTop10": 0
+  }
+ ]
+}

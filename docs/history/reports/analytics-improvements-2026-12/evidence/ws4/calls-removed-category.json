@@ -1,0 +1,27 @@
+{
+ "url": "/resource/184759",
+ "landed": {
+  "path": "/resource/184759",
+  "h1": "No longer listed: DPlayer",
+  "webdriver": false
+ },
+ "clicked": {
+  "href": "/category/players-clients",
+  "path": "/category/players-clients",
+  "h1": "Players & Clients"
+ },
+ "events": [
+  {
+   "name": "page_not_found",
+   "path": "/resource/184759",
+   "data": {
+    "page_path": "/resource/184759",
+    "reason": "resource_removed"
+   }
+  }
+ ],
+ "otherEventNames": [
+  "performance",
+  "category_viewed"
+ ]
+}

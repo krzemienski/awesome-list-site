@@ -1,0 +1,27 @@
+{
+ "url": "/",
+ "landed": {
+  "path": "/",
+  "h1": "~/awesome.videoAwesome Video Resources",
+  "webdriver": false
+ },
+ "clicked": {
+  "href": "/category/media-tools",
+  "path": "/category/media-tools",
+  "h1": "Media Tools"
+ },
+ "events": [
+  {
+   "name": "home_category_link_clicked",
+   "path": "/",
+   "data": {
+    "category_slug": "media-tools",
+    "position": 1
+   }
+  }
+ ],
+ "otherEventNames": [
+  "performance",
+  "category_viewed"
+ ]
+}

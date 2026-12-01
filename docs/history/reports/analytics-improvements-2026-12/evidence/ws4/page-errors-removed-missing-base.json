@@ -1,0 +1,34 @@
+{
+ "origin": "http://localhost:5023",
+ "viewport": "390x844",
+ "results": [
+  {
+   "requested": "/resource/184759",
+   "path": "/resource/184759",
+   "h1": "No longer listed: DPlayer",
+   "scrollY": 1112,
+   "errorCard": false,
+   "exceptions": [],
+   "consoleErrors": [],
+   "httpErrors": [
+    "410 /resource/184759",
+    "410 /api/resources/184759",
+    "404 /api/resources/184759/related"
+   ]
+  },
+  {
+   "requested": "/resource/999999999",
+   "path": "/resource/999999999",
+   "h1": "Page Not Found",
+   "scrollY": 1112,
+   "errorCard": false,
+   "exceptions": [],
+   "consoleErrors": [],
+   "httpErrors": [
+    "404 /resource/999999999",
+    "404 /api/resources/999999999",
+    "404 /api/resources/999999999/related"
+   ]
+  }
+ ]
+}

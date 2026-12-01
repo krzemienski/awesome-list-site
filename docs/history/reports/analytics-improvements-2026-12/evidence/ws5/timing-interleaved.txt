@@ -1,0 +1,8 @@
+GET /api/search?q=<q>&limit=10&offset=<k>, same local database, both servers warm, offsets 401..411 unseen by either.
+<=55 requests per server per ~70 s (limit 100/min); only HTTP 200 kept. 11 interleaved runs per query. ms.
+query      5023 median (min) | 5028 median (min) | delta median | non-200 dropped
+video        21.4 (18.7) |   24.1 (22.2) |  +2.7 | 0
+streaming    16.2 (13.4) |   20.0 (17.9) |  +3.8 | 0
+player        8.2 ( 7.4) |   10.2 ( 8.7) |  +1.9 | 0
+ffmpeg       10.7 ( 9.7) |   11.7 (10.6) |  +1.0 | 0
+encoding     12.5 (10.8) |   13.8 (10.9) |  +1.3 | 0

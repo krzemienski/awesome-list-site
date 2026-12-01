@@ -1,0 +1,7 @@
+Walk every page of /api/search (limit 200, following nextOffset) and check each result appears exactly once.
+video      5023: total=1670 pages=9 returned=1670 unique=1670 duplicates=0
+video      5028: total=1670 pages=9 returned=1670 unique=1670 duplicates=0
+
+streaming  5023: total=954 pages=5 returned=954 unique=954 duplicates=0
+streaming  5028: total=954 pages=5 returned=954 unique=954 duplicates=0
+

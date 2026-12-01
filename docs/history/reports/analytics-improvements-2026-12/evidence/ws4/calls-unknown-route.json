@@ -1,0 +1,22 @@
+{
+ "url": "/no-such-route",
+ "landed": {
+  "path": "/no-such-route",
+  "h1": "Page Not Found",
+  "webdriver": false
+ },
+ "clicked": null,
+ "events": [
+  {
+   "name": "page_not_found",
+   "path": "/no-such-route",
+   "data": {
+    "page_path": "/no-such-route",
+    "reason": "route_unknown"
+   }
+  }
+ ],
+ "otherEventNames": [
+  "performance"
+ ]
+}

@@ -1,0 +1,265 @@
+{
+ "swap": "ready /Users/nick/Desktop/awesome-list-site/.claude/worktrees/ws3",
+ "blocked": null,
+ "clicked": "/",
+ "clickedAt": 9967,
+ "documentLoads": [
+  {
+   "at": 292,
+   "url": "/category/players-clients"
+  },
+  {
+   "at": 10312,
+   "url": "/"
+  }
+ ],
+ "reloadsAfterClick": 1,
+ "chunkRequestsBeforeClick": 51,
+ "chunkRequestsAfterClick": [
+  {
+   "at": 10021,
+   "url": "/assets/Home-selkd4A7.js",
+   "status": "failed:net::ERR_ABORTED"
+  },
+  {
+   "at": 10021,
+   "url": "/assets/url-filter-state-hUMXr8Zj.js",
+   "status": 200
+  },
+  {
+   "at": 10021,
+   "url": "/assets/use-home-layout-DSlRQYnf.js",
+   "status": "failed:net::ERR_ABORTED"
+  },
+  {
+   "at": 10021,
+   "url": "/assets/page-headings-C-ugWSU6.js",
+   "status": 200
+  },
+  {
+   "at": 10021,
+   "url": "/assets/chip-button-BQ5gfL_m.js",
+   "status": "failed:net::ERR_ABORTED"
+  },
+  {
+   "at": 10315,
+   "url": "/assets/index-MohrfLoW.js",
+   "status": 200
+  },
+  {
+   "at": 10315,
+   "url": "/assets/index-CMCJ-qQ8.js",
+   "status": 200
+  },
+  {
+   "at": 10315,
+   "url": "/assets/jsx-runtime-D7j2mC9N.js",
+   "status": 200
+  },
+  {
+   "at": 10315,
+   "url": "/assets/index-C7-6WTLg.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/Home-BconDZzZ.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/card-CtW9FXsF.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/resourceKinds-core-Dz8cDD7Y.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/seo-content-templates-COW-KHtF.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/resourceFacets-Dmv3m9B5.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/resourceFacets-core-DMw7vNpP.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/tags-h7GIBc_m.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/url-filter-state-hUMXr8Zj.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/use-home-layout-CPOGV3ub.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/page-headings-C-ugWSU6.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/badge-C4iE5MJO.js",
+   "status": 200
+  },
+  {
+   "at": 10372,
+   "url": "/assets/chip-button-C2my9jZh.js",
+   "status": 200
+  },
+  {
+   "at": 11101,
+   "url": "/assets/search-dialog-DpVzOCnz.js",
+   "status": 200
+  },
+  {
+   "at": 11101,
+   "url": "/assets/useDebounce-COVvrRCZ.js",
+   "status": 200
+  },
+  {
+   "at": 11101,
+   "url": "/assets/wifi-off-DZ8NgRwT.js",
+   "status": 200
+  },
+  {
+   "at": 11101,
+   "url": "/assets/folder-Bsd-yi6F.js",
+   "status": 200
+  },
+  {
+   "at": 11101,
+   "url": "/assets/clock-C2NenBQt.js",
+   "status": 200
+  },
+  {
+   "at": 11101,
+   "url": "/assets/loader-circle-DaPZpFfT.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/ResourceDetail-CFHrOuZd.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/returnUrl-CMCUNaFI.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/route-id-DZEqA2vP.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/not-found-B2BGFA6p.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/analytics-discovery-BDuqX-73.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/arrow-right-Q2XUnrU3.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/analytics-collections-CV-SZ5xj.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/textarea-CjRwf0GP.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/checkbox-D2zgalOb.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/link-2-nd78kw-F.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/SearchEntryButton-hJkao8as.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/vendor-blurhash-C5fTp4Q_.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/OfflinePageState-DC2pc6j7.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/arrow-left-B3lXY2dI.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/external-link-CAuK9Rmv.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/heart-DBZOYU42.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/square-pen-BMPQGJ5N.js",
+   "status": 200
+  },
+  {
+   "at": 11106,
+   "url": "/assets/folder-tree-CPVwFlpG.js",
+   "status": 200
+  },
+  {
+   "at": 11107,
+   "url": "/assets/trending-up-Bb63_7RS.js",
+   "status": 200
+  },
+  {
+   "at": 11107,
+   "url": "/assets/tag-BoveVxBs.js",
+   "status": 200
+  },
+  {
+   "at": 11107,
+   "url": "/assets/calendar-2t96-i-_.js",
+   "status": 200
+  }
+ ],
+ "end": {
+  "path": "/",
+  "h1": "~/awesome.videoAwesome Video Resources",
+  "errorCard": false
+ }
+}
