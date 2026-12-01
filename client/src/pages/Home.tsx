@@ -813,7 +813,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
     if (!window.matchMedia("(max-width: 767px)").matches) return;
     const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     document
-      .querySelector('[data-testid="list-categories"]')
+      .querySelector("[data-kind-scroll-target]")
       ?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
   }, [isLoading, corpusFilterActive, rawCorpus, selectedKind]);
 

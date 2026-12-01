@@ -463,7 +463,7 @@ function NoFilterMatches({ onClearFilters, headingSelector }: {
   headingSelector: string;
 }) {
   return (
-    <div className="home-empty-categories" data-testid="empty-categories">
+    <div className="home-empty-categories" data-testid="empty-categories" data-kind-scroll-target>
       <p>No categories match the selected filters.</p>
       <Button variant="outline" size="sm" onClick={(e) => { /* C6-SWEEP-02: the card unmounts once categories return; focus the page heading */ handoffFocusOnUnmount(e.currentTarget, () => document.querySelector<HTMLElement>(headingSelector)); onClearFilters(); }} data-testid="button-clear-filters">
         Clear filters
@@ -490,7 +490,7 @@ function CategoryIndex({ categories, selectedTags, selectedKind, onClearFilters 
   })();
 
   return (
-    <div className="home-category-grid" data-testid="list-categories">
+    <div className="home-category-grid" data-testid="list-categories" data-kind-scroll-target>
       {/* Outline level for the per-category h3s (h1 → h2 → h3); the frozen
           index paints no visible section title here. */}
       <h2 className="sr-only">Categories</h2>
@@ -785,7 +785,7 @@ function CuratedLayout({
         {categories.length === 0 ? (
           <NoFilterMatches onClearFilters={onClearFilters} headingSelector=".home-hero-title" />
         ) : (
-          <div className="home-curated-category-grid" data-testid="list-categories">
+          <div className="home-curated-category-grid" data-testid="list-categories" data-kind-scroll-target>
             {categories.map((category) => (
               <Link
                 key={category.slug}
