@@ -1,3 +1,4 @@
+import "./lib/translator-dom-guard";
 import "./lib/zod-jitless";
 import type { ComponentType } from "react";
 import { hydrateRoot, createRoot } from "react-dom/client";
