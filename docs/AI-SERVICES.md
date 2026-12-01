@@ -72,7 +72,7 @@ shared resolver unchanged.
 `GET /api/health/ai` (admin shape) returns `config` — a secret-free snapshot
 (endpoint kind/host, tier models, per-flow models) that the Researcher and
 Enrichment panels use for their placeholders. `?deep=1` performs a real
-round-trip. Unit coverage: `tests/unit/anthropic-config-precedence.test.ts`.
+round-trip.
 
 - Embeddings: **`text-embedding-3-small`** (1536 dimensions).
 

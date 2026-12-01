@@ -144,9 +144,6 @@ rg --type css '#[0-9a-f]{3,6}\b' src/styles.css | grep -v design-systems
 # Find missing aria-labels
 rg 'btn icon' src/ | grep -v 'aria-label'
 
-# Run axe via Playwright
-npx playwright test --grep accessibility
-
 # Check bundle size
 gzip -c styles.css | wc -c       # should be ~6 KB
 gzip -c design-systems.js | wc -c # should be ~4 KB
