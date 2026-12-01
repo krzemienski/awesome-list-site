@@ -79,3 +79,20 @@ export function pageNoticeFor(parsed: ParsedPageParam): string | null {
   }
   return null;
 }
+
+// Same bound the command palette uses for echoed text (search-dialog ECHO_QUERY_MAX).
+const ECHO_PAGE_TEXT_MAX = 80;
+
+/**
+ * Notice copy for a page request that was replaced. Typed or URL text is
+ * echoed bounded and only when there is something to echo, so a blank box
+ * never reads "Page  is not available" and a pasted paragraph cannot flood
+ * the notice. The wording for text matches the direct ?page=abc notice.
+ */
+export function pageAdjustedMessage(requested: number | string, adjusted: number): string {
+  if (typeof requested === "number") return `Page ${requested} is not available; showing page ${adjusted} instead.`;
+  const text = requested.trim();
+  if (!text) return `No page number was entered, so page ${adjusted} is shown.`;
+  const echo = text.length > ECHO_PAGE_TEXT_MAX ? `${text.slice(0, ECHO_PAGE_TEXT_MAX).trimEnd()}…` : text;
+  return `Page “${echo}” doesn't exist, so page ${adjusted} is shown.`;
+}

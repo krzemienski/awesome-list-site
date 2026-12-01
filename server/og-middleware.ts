@@ -2,7 +2,7 @@ import type { Request, Response, NextFunction } from "express";
 import { storage } from "./storage";
 import { getAboutFaqs } from "@shared/faq";
 import { corpusTotalCount, type CorpusCountNode } from "@shared/catalog-counts";
-import { parsePageNumber, parseUrlPageStrict } from "@shared/page-param";
+import { MAX_PAGE, parsePageNumber, parseUrlPageStrict } from "@shared/page-param";
 import { parseRouteId } from "@shared/route-id";
 import { isSearchableQuery, normalizeSearchQuery } from "@shared/searchNormalize";
 import { readSearchState, searchCanBrowse, searchStateValid, discoveryRedirect, legacyHomeSearchRedirect } from "@shared/discovery-params";
@@ -700,7 +700,7 @@ async function resolveRouteUncachedInner(
   state: { degraded: boolean },
 ): Promise<ResolvedRoute> {
   const path = url.split("?")[0].replace(/\/+$/, "") || "/";
-  const page = parsePage(url);
+  let page = parsePage(url);
 
   // A lookup that failed for a reason other than a bounded dependency failure
   // is swallowed and the route renders without that data. Record it so the
@@ -1421,23 +1421,31 @@ function homeShellChrome(): string {
     const slug = normalizeTagPathSegment(tagMatch[1]);
     if (!slug) return { meta: notFoundMeta(path), found: false };
     try {
-      const result = await storage.listResources({
-        status: "approved",
-        tags: [slug],
-        offset: (page - 1) * LISTING_PAGE_SIZE,
-        limit: LISTING_PAGE_SIZE,
-        facets: ["categories"],
-      } as any) as Awaited<ReturnType<typeof storage.listResources>> & {
+      type TagPage = Awaited<ReturnType<typeof storage.listResources>> & {
         facets?: {
           categories?: Array<{ value: string; count: number }>;
         };
       };
+      const fetchTagPage = (n: number) =>
+        storage.listResources({
+          status: "approved",
+          tags: [slug],
+          offset: (n - 1) * LISTING_PAGE_SIZE,
+          limit: LISTING_PAGE_SIZE,
+          facets: ["categories"],
+        } as any) as Promise<TagPage>;
+      const requestedPage = page;
+      // An offset past int4 would fail the query; the total is the same from
+      // page 1, and the clamp below picks the real last page.
+      let result = await fetchTagPage((page - 1) * LISTING_PAGE_SIZE <= MAX_PAGE ? page : 1);
       if (result.total === 0) {
         return { meta: notFoundMeta(path), found: false };
       }
       const totalPages = Math.max(1, Math.ceil(result.total / LISTING_PAGE_SIZE));
-      if (page > totalPages) {
-        return { meta: notFoundMeta(path), found: false };
+      if (requestedPage > totalPages) {
+        // Past the end: serve the last page, like the taxonomy listings.
+        page = totalPages;
+        result = await fetchTagPage(page);
       }
 
       const name = tagDisplayNameBranded(slug);
@@ -2355,6 +2363,32 @@ export function ogInjectionMiddleware() {
 
     // Tolerant redirects for URL shapes that circulate but were never routes.
     const aliasTarget = (path: string) => discoveryRedirect(path, (req.originalUrl || req.url).split("?")[1] || "");
+    // Plural / nested spellings of real routes. Each Location is a fixed
+    // same-origin prefix plus an encoded segment, so it always starts with a
+    // single "/". Deeper shapes (/tags/a/b) are not matched and 404.
+    const rawQuery = (req.originalUrl || req.url).split("?")[1] || "";
+    const withQuery = (target: string) => target + (rawQuery ? `?${rawQuery}` : "");
+    const pluralTag = /^\/tags\/([^/]+)$/.exec(urlPath);
+    if (pluralTag) {
+      return res.redirect(301, withQuery(`/tag/${encodeURIComponent(safeDecode(pluralTag[1]))}`));
+    }
+    const pluralResource = /^\/resources\/(\d+)$/.exec(urlPath);
+    if (pluralResource) {
+      return res.redirect(301, withQuery(`/resource/${pluralResource[1]}`));
+    }
+    const pluralCategory = /^\/categories\/([^/]+)$/.exec(urlPath);
+    if (pluralCategory) {
+      return res.redirect(301, withQuery(`/category/${encodeURIComponent(safeDecode(pluralCategory[1]))}`));
+    }
+    const searchPath = /^\/search\/([^/]+)$/.exec(urlPath);
+    if (searchPath) {
+      const searchParams = new URLSearchParams(rawQuery);
+      searchParams.set("q", safeDecode(searchPath[1]));
+      return res.redirect(301, discoveryRedirect("/search", searchParams.toString()));
+    }
+    if (urlPath === "/collections") {
+      return res.redirect(301, withQuery("/bookmarks"));
+    }
     // Nested /category/:cat/:sub deep links 301 to the canonical flat
     // /subcategory/:sub when the subcategory exists; unknown ones fall through
     // to the normal resolver and get the standard 404 treatment.
@@ -2590,11 +2624,11 @@ export function ogInjectionMiddleware() {
     // (shared/page-param.ts parseUrlPageStrict — the exact verdict the
     // hydrated client renders as the same 404 page) doesn't
     // accept as a canonical page spelling (0, -1, abc, 2.5, 1e3, 007 …) is a
-    // 404 on /tag and a page-1 render with a notice on the taxonomy listings.
-    // Out-of-range pages 404 inside the resolver, which knows totalPages.
+    // page-1 render with a notice on every listing, /tag included.
+    // Out-of-range pages clamp onto the last page inside the resolver, which
+    // knows totalPages.
     // /search keeps the client's clamp behaviour on purpose (noindex, lenient
     // parsePageNumber on both passes), and every other route ignores ?page.
-    let forcedNotFound = false;
     let pageParamStripped: string | null = null;
     if (/^\/(?:category|subcategory|sub-subcategory|tag)\/[^\/]+$/.test(urlPath)) {
       const qs = (req.originalUrl || req.url).split("?")[1] || "";
@@ -2607,16 +2641,12 @@ export function ogInjectionMiddleware() {
           return res.redirect(301, `${urlPath}${rest ? `?${rest}` : ""}`);
         }
         if (parseUrlPageStrict(rawPage).kind !== "page") {
-          if (urlPath.startsWith("/tag/")) {
-            forcedNotFound = true;
-          } else {
-            // Taxonomy listings: not a canonical page spelling, so serve
-            // page 1 (canonical carries no ?page) like the client, which
-            // shows a page-adjusted notice. /tag keeps the strict 404.
-            params.delete("page");
-            const rest = params.toString();
-            pageParamStripped = `${urlPath}${rest ? `?${rest}` : ""}`;
-          }
+          // Not a canonical page spelling, so serve page 1 (canonical
+          // carries no ?page) like the client, which shows a page-adjusted
+          // notice. Applies to /tag too, same as the taxonomy listings.
+          params.delete("page");
+          const rest = params.toString();
+          pageParamStripped = `${urlPath}${rest ? `?${rest}` : ""}`;
         }
       }
     }
@@ -2633,99 +2663,91 @@ export function ogInjectionMiddleware() {
     // Route-chunk hints for pages main.tsx renders only once their chunk is in.
     let headPreload: { href: string; tag: string }[] =
       urlPath === "/sign-in" || urlPath === "/sign-up" ? CLERK_AUTH_PAGE_PRELOADS : [];
-    if (forcedNotFound) {
-      // Malformed ?page short-circuits the resolver entirely so the junk URL
-      // never lands in the public route-meta cache (parsePage would collapse it onto the
-      // page-1 cache key) and gets the standard soft-404 + noindex treatment.
-      meta = notFoundMeta(urlPath);
-      notFound = true;
-    } else {
-      const routeResolutionAbort = new AbortController();
-      const abortRouteResolution = () => routeResolutionAbort.abort();
-      req.once("aborted", abortRouteResolution);
-      res.once("close", abortRouteResolution);
-      try {
-        // Pass the full URL (with ?page=/?q=) so the resolver can paginate and
-        // render search results; resolveRoute keys its cache on path + page.
-        const resolution = resolveRouteWithSaturationRetry(
-          pageParamStripped ?? (req.originalUrl || req.url),
-          urlPath,
-          routeResolutionAbort.signal,
-        );
-        // The homepage shares one response deadline with the SSR step: its nav
-        // lookup can wait a full cold connect, which would hold the request past
-        // the hosting limit before the SPA fallback is reached.
-        const resolved = urlPath === "/" ? await withinHomeDeadline(res, resolution) : await resolution;
-        if (resolved === HOME_DEADLINE_PASSED) {
-          logger.warn("[og-middleware] homepage metadata not ready by the response deadline; serving the default shell");
-          res.locals.shed = true;
-          res.locals.shedReason = "deadline";
-          // defaultMeta("/") is the real homepage title, description and
-          // canonical, so a crawler that arrives on a cold instance still
-          // indexes the homepage instead of reading a noindex shell.
-          meta = defaultMeta(urlPath);
-          notFound = false;
-        } else if (resolved.redirectTo) {
-          const qs = (req.originalUrl || req.url).split("?")[1];
-          res.setHeader("Cache-Control", UNCACHED_CATALOG_CACHE_CONTROL);
-          return res.redirect(301, resolved.redirectTo + (qs ? `?${qs}` : ""));
-        } else {
-          meta = resolved.meta;
-          notFound = !resolved.found;
-          gone = resolved.gone === true;
-          goneBodyHtml = resolved.goneBodyHtml;
-          bodyHtml = resolved.bodyHtml;
-          if (resolved.found && bodyHtml && /^\/resource\/\d+$/.test(urlPath)) {
-            headPreload = await routeChunkPreloadTags(RESOURCE_DETAIL_MANIFEST_KEY);
-          }
+    const routeResolutionAbort = new AbortController();
+    const abortRouteResolution = () => routeResolutionAbort.abort();
+    req.once("aborted", abortRouteResolution);
+    res.once("close", abortRouteResolution);
+    try {
+      // Pass the full URL (with ?page=/?q=) so the resolver can paginate and
+      // render search results; resolveRoute keys its cache on path + page.
+      const resolution = resolveRouteWithSaturationRetry(
+        pageParamStripped ?? (req.originalUrl || req.url),
+        urlPath,
+        routeResolutionAbort.signal,
+      );
+      // The homepage shares one response deadline with the SSR step: its nav
+      // lookup can wait a full cold connect, which would hold the request past
+      // the hosting limit before the SPA fallback is reached.
+      const resolved = urlPath === "/" ? await withinHomeDeadline(res, resolution) : await resolution;
+      if (resolved === HOME_DEADLINE_PASSED) {
+        logger.warn("[og-middleware] homepage metadata not ready by the response deadline; serving the default shell");
+        res.locals.shed = true;
+        res.locals.shedReason = "deadline";
+        // defaultMeta("/") is the real homepage title, description and
+        // canonical, so a crawler that arrives on a cold instance still
+        // indexes the homepage instead of reading a noindex shell.
+        meta = defaultMeta(urlPath);
+        notFound = false;
+      } else if (resolved.redirectTo) {
+        const qs = (req.originalUrl || req.url).split("?")[1];
+        res.setHeader("Cache-Control", UNCACHED_CATALOG_CACHE_CONTROL);
+        return res.redirect(301, resolved.redirectTo + (qs ? `?${qs}` : ""));
+      } else {
+        meta = resolved.meta;
+        notFound = !resolved.found;
+        gone = resolved.gone === true;
+        goneBodyHtml = resolved.goneBodyHtml;
+        bodyHtml = resolved.bodyHtml;
+        if (resolved.found && bodyHtml && /^\/resource\/\d+$/.test(urlPath)) {
+          headPreload = await routeChunkPreloadTags(RESOURCE_DETAIL_MANIFEST_KEY);
         }
-      } catch (e) {
-        if (req.aborted || res.destroyed) return;
-        if (isBoundedDependencyFailure(e)) {
-          if (e instanceof ServiceUnavailableError) res.locals.shed = true;
-          res.locals.shedReason = shedReason(e);
-          logger.warn(
-            "[og-middleware] bounded dependency failure for",
-            urlPath,
-            String((e as any)?.message ?? e),
-          );
-          // Task 592 V20: an HTML client used to get a raw JSON body here, so
-          // a visitor saw `{"message":…}` instead of the app's catalog error
-          // card + Retry. HTML clients now get the SPA shell: a real browser
-          // navigation with 200 (#336), anything else with 503 + Retry-After
-          // (crawlers treat 5xx as transient and ignore the body). Non-HTML
-          // clients — including the cheap cache-admission rejection probed by
-          // the resilience gate — keep the generic JSON 503.
-          if (!String(req.headers.accept ?? "").includes("text/html")) {
-            return res
-              .status(503)
-              .set("Retry-After", "1")
-              .json({ message: "Service is temporarily unavailable" });
-          }
-          meta = defaultMeta(urlPath);
-          notFound = false;
-          if (isBrowserNavigation(req)) {
-            // A real visitor is never answered with a 5xx for our own capacity
-            // limit: the shell boots the SPA, which fetches its own data. The
-            // degraded shell carries a generic title and no prerender, so it is
-            // noindex and (like every buffered document) no-store. Flagging it
-            // shed keeps it visible: index.ts logs a "shed" line with the
-            // client class and reason even though the status is no longer 5xx.
-            res.locals.shed = true;
-            meta.noindex = true;
-          } else {
-            dependencyUnavailable = true;
-          }
-        } else {
-          logger.warn("[og-middleware] meta lookup failed for", urlPath, e);
-          // Fail open: never demote a real page to 404 on a transient lookup error.
-          meta = defaultMeta(urlPath);
-          notFound = false;
-        }
-      } finally {
-        req.off("aborted", abortRouteResolution);
-        res.off("close", abortRouteResolution);
       }
+    } catch (e) {
+      if (req.aborted || res.destroyed) return;
+      if (isBoundedDependencyFailure(e)) {
+        if (e instanceof ServiceUnavailableError) res.locals.shed = true;
+        res.locals.shedReason = shedReason(e);
+        logger.warn(
+          "[og-middleware] bounded dependency failure for",
+          urlPath,
+          String((e as any)?.message ?? e),
+        );
+        // Task 592 V20: an HTML client used to get a raw JSON body here, so
+        // a visitor saw `{"message":…}` instead of the app's catalog error
+        // card + Retry. HTML clients now get the SPA shell: a real browser
+        // navigation with 200 (#336), anything else with 503 + Retry-After
+        // (crawlers treat 5xx as transient and ignore the body). Non-HTML
+        // clients — including the cheap cache-admission rejection probed by
+        // the resilience gate — keep the generic JSON 503.
+        if (!String(req.headers.accept ?? "").includes("text/html")) {
+          return res
+            .status(503)
+            .set("Retry-After", "1")
+            .json({ message: "Service is temporarily unavailable" });
+        }
+        meta = defaultMeta(urlPath);
+        notFound = false;
+        if (isBrowserNavigation(req)) {
+          // A real visitor is never answered with a 5xx for our own capacity
+          // limit: the shell boots the SPA, which fetches its own data. The
+          // degraded shell carries a generic title and no prerender, so it is
+          // noindex and (like every buffered document) no-store. Flagging it
+          // shed keeps it visible: index.ts logs a "shed" line with the
+          // client class and reason even though the status is no longer 5xx.
+          res.locals.shed = true;
+          meta.noindex = true;
+        } else {
+          dependencyUnavailable = true;
+        }
+      } else {
+        logger.warn("[og-middleware] meta lookup failed for", urlPath, e);
+        // Fail open: never demote a real page to 404 on a transient lookup error.
+        meta = defaultMeta(urlPath);
+        notFound = false;
+      }
+    } finally {
+      req.off("aborted", abortRouteResolution);
+      res.off("close", abortRouteResolution);
     }
 
     if (notFound && goneBodyHtml) {
