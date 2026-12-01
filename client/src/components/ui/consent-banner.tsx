@@ -41,11 +41,15 @@ export function openCookieSettings() {
 function sendConsentOutcome(outcome: ConsentOutcome) {
   // Automated, QA and admin sessions stay out of the counts, as in every other analytics path.
   if (isAnalyticsSuppressed()) return;
-  const body = JSON.stringify({
-    outcome,
-    template: documentTemplate(window.location.pathname),
-    viewport_class: viewportClass(window.innerWidth),
-  });
+  // The page type and screen class are fixed when `shown` is sent, so the
+  // visitor's answer is counted against the page that showed the banner.
+  if (outcome === "shown" || !shownContext) {
+    shownContext = {
+      template: documentTemplate(window.location.pathname),
+      viewport_class: viewportClass(window.innerWidth),
+    };
+  }
+  const body = JSON.stringify({ outcome, ...shownContext });
   const url = "/api/telemetry/consent";
   try {
     if (navigator.sendBeacon?.(url, new Blob([body], { type: "application/json" }))) return;
@@ -59,6 +63,8 @@ function sendConsentOutcome(outcome: ConsentOutcome) {
     // Telemetry never gets in the way of the consent choice.
   }
 }
+
+let shownContext: { template: ReturnType<typeof documentTemplate>; viewport_class: ReturnType<typeof viewportClass> } | null = null;
 
 /** One `shown` per page load: SPA navigation and re-renders keep this module alive. */
 let shownReported = false;

@@ -16,6 +16,7 @@ import { consentBeaconSchema } from "@shared/consent-telemetry";
 import { db } from "../../db";
 import { asyncHandler } from "../../middleware/asyncHandler";
 import { recordConsentOutcome } from "../../ops/consentTelemetry";
+import { clientClass } from "../../ops/operationalTelemetry";
 import { TRAFFIC_RETENTION_DAYS } from "../../ops/trafficFlush";
 
 interface ConsentTelemetryContext {
@@ -33,6 +34,11 @@ export function registerConsentTelemetryRoutes(app: Express, ctx: ConsentTelemet
     const parsed = consentBeaconSchema.safeParse(req.body);
     if (!parsed.success) {
       res.status(400).json({ message: "Invalid payload" });
+      return;
+    }
+    // Crawlers that run scripts show the banner and never answer; only people count.
+    if (clientClass(req.get("user-agent"), req.get("x-audit-run")) !== "human") {
+      res.status(204).end();
       return;
     }
     const { template, outcome, viewport_class } = parsed.data;
