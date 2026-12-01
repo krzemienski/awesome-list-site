@@ -552,6 +552,11 @@ export const trackCategoryView = (categoryName: string) => {
   );
 };
 
+// A visitor opened one of the largest categories listed under the home search field.
+export const trackHomeCategoryLinkClicked = (categorySlug: string, position: number) => {
+  track('home_category_link_clicked', { category_slug: categorySlug, position });
+};
+
 // Track theme / appearance changes (themeType e.g. "color" | "font" | "system").
 export const trackThemeChange = (themeName: string, themeType = 'color') => {
   track('theme_change', { theme_name: themeName, theme_type: themeType }, { product: false });

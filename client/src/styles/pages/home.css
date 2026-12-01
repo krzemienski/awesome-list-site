@@ -42,6 +42,26 @@
   min-width: 0;
 }
 
+/* The search field gives up its bottom gap to this row, so the two read as
+   one first-screen block above the stat strip. */
+.home-index-search:has(+ .home-top-categories) {
+  margin-bottom: 0.75rem;
+}
+
+.home-top-categories {
+  margin-bottom: 2.25rem;
+}
+
+.home-top-categories ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.home-top-category {
+  min-height: var(--profile-control-height);
+}
+
 .home-hero {
   margin-bottom: 2.5rem;
 }
