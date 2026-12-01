@@ -31,8 +31,10 @@ const MAX_PENDING_EVENTS = 100;
 let pendingEvents: { name: string; props: Record<string, unknown> }[] = [];
 
 function clearAmplitudeStorage(): void {
-  for (const storage of [localStorage, sessionStorage]) {
+  for (const area of ["localStorage", "sessionStorage"] as const) {
     try {
+      // The property read itself throws when site storage is blocked.
+      const storage = window[area];
       for (let index = storage.length - 1; index >= 0; index -= 1) {
         const key = storage.key(index);
         if (key && /^(AMP_|AMP_MKTG_|amplitude[._-])/i.test(key)) {
