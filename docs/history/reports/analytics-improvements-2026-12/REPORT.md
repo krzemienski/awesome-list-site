@@ -1,16 +1,16 @@
 # Analytics improvements, December 2026
 
-Status: IN PROGRESS. Workstreams 2 to 5 are not started yet. This file is updated after each workstream.
+Status: IN PROGRESS. Workstreams 3 to 5 are not started yet. This file is updated after each workstream.
 
-Base: `origin/main` was `f02f32e2` when the brief arrived; branches are rebased onto `03818a91` (main after the owner allowed pushes to `main`). Local data: a disposable clone of a 4,034-resource QA database (`awesome_analytics_ws`), with one resource (184759) set to `archived` locally to exercise the 410 path. Production is read only throughout.
+Base: `origin/main` was `f02f32e2` when the brief arrived. Workstream 0 was rebased onto `03818a91` and merged as #504 (`1d41b4a2`) after the owner allowed pushes to `main`. When the brief was re-issued, workstreams 2 to 5 were pinned to `1d41b4a2` and stay on their own branches; nothing further is pushed to `main` or deployed. Local data: a disposable clone of a 4,034-resource QA database (`awesome_analytics_ws`), with one resource (184759) set to `archived` locally to exercise the 410 path. Production is read only throughout.
 
 ## Ship or hold
 
 | WS | Change | Disposition | Branch / commit |
 |---|---|---|---|
-| 0 | `page_type` on web vitals, `reason` on `page_not_found`, safe `detail` on `site_error` | **ready** (in review, PR #504) | `analytics/0-measurement` `0ed504f9` |
+| 0 | `page_type` on web vitals, `reason` on `page_not_found`, safe `detail` on `site_error` | **ready**, merged to `main` as #504 (not yet live: the last publish failed, see the end of this report) | `analytics/0-measurement` `4f1ded1d` |
 | 1 | Category LCP | **hold**: no code change; the field number is a measurement error that workstream 0 fixes | none |
-| 2 | Resource next step | not started | |
+| 2 | Related list ranked once, on the server (crawler and page agree) | **ready** for the ranking fix; phone placement **hold** | `analytics/2-resource-next-step` `d0ba4b71` |
 | 3 | Home search + categories | not started | |
 | 4 | Error recovery + removed/missing pages | not started | |
 | 5 | Broad search ranking | not started | |
@@ -46,6 +46,28 @@ Deploy order so far: ship workstream 0 first. It changes what every later field 
 - Coverage: count of `performance` events by `metric_name` and `page_type`; share with `page_type` present (expect 100% of events after the deploy). Supported population: CLS from Chromium only; LCP, INP, FCP, TTFB from Chromium, Firefox, Safari (web-vitals README).
 - `page_not_found` count by `reason`.
 - `site_error` count by `error_type` and `detail`.
+
+## Workstream 2: resource next step
+
+**Disposition.** The ranking fix is **ready** (`analytics/2-resource-next-step` `d0ba4b71`). Moving the phone "More like this" rail back to the first screen is on **hold**.
+
+**What main shows (local build of `1d41b4a2`, five resources from five categories: 190152, 190093, 190134, 190121, 190100; [first-screen-main.json](evidence/ws2/first-screen-main.json)).**
+- At 1440x900 the rail sits under the title (top 503 to 551 px) and 3 next-step links are on the first screen after the Visit button on all five.
+- At 390x844 no next step is on the first screen after the header Visit button on any of the five: the rail starts at 834 to 1,420 px. This is yesterday's card D (#496), which moved the phone rail after the description because Google lands phone visitors at the matched text (y≈770 to 820) and only 47% of phone viewers ever see the page top. At that landing position (the after-description Visit at 25% of the screen) all three rail links are fully visible 65 px below the Visit link on 5 of 5 ([phone-landing-position.json](evidence/ws2/phone-landing-position.json)).
+- Relevance: every suggestion shares the resource's category (the pool is the category), and most share its subcategory or topic; 190100's five all share "SRT". Rail and card never repeat an item (8 of 8).
+
+**Cause found and fixed.** The page re-sorted the related list by shared tags (`client/src/pages/ResourceDetail.tsx:714-720` on main), a second ranking the server scorer (`server/services/relatedResources.ts`) did not apply. The crawler HTML uses the server order (`server/og-middleware.ts:1895`), so on a clean local main build the crawler list and the hydrated list differed on 3 of 8 resources ([parity-main.json](evidence/ws2/parity-main.json)); in a wider API sample 12 of 119 differed in order and 4 in which three items the rail shows ([client-rerank.json](evidence/ws2/client-rerank.json)). The server now applies the same shared-tags-then-score order and the page renders it as is.
+
+**After.** Crawler and hydrated lists agree on 8 of 8, and the order visitors see is unchanged on 8 of 8 ([parity-ws2.json](evidence/ws2/parity-ws2.json)). Build exit 0; touched-file eslint 21 errors at base and 21 at head (0 new). Resource LCP on the mobile profile, 3 runs: main 1,352 / 1,396 / 1,380 ms (median 1,380), workstream 2 1,384 / 1,404 / 1,388 ms (median 1,388), same LCP element; no regression.
+
+**Not done or not verified.**
+- First-screen next step on phones at scroll 0: not met, on purpose. Card D's 28-day readout runs from 2026-12-02; adding a top phone surface now would confound it. Revisit after that readout.
+- The related limit (5) was not raised: the card is not starved (it shows the 2 items after the rail's 3 on every sampled page).
+- Modified clicks and event placement: this change does not touch links or events; they were verified in card D's release QA and not re-exercised here.
+
+**Measurement mistake, corrected.** A first "main" parity run read a server whose client files had been rebuilt under it (old server code, new page code). Those results ([INVALID file kept locally]) were discarded and re-measured on a separate clean build.
+
+**Field query (first complete 7-day UTC window after deploy; Replit Analytics; filter `NOT (screen = '1280x1200' AND country IN ('SG','CN'))`).** Unit: session. Denominator: sessions with `resource_viewed`. Numerator: those sessions with a later `resource_next_step_clicked` OR `related_resource_opened` (count each session once; report the two events' sessions and their intersection separately). Baseline: 53 top-rail sessions and 13 related-card sessions of 900; union unknown, so at most 66 of 900 (7.3%). Target: ≥12%. Also split `resource_next_step_clicked` by `placement` (`top` vs `after_description`).
 
 ## Workstream 1: category LCP
 

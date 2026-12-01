@@ -55,19 +55,28 @@ const interesting = (u) => {
 };
 
 async function oneRun(index) {
-  const { browserContextId } = await send('Target.createBrowserContext', { disposeOnDetach: true });
-  const { targetId } = await send('Target.createTarget', { url: 'about:blank', browserContextId });
+  // Headless Chrome reports only its default tab as visible, and a hidden page
+  // records no LCP, so every run uses that tab and starts from cleared
+  // cache, cookies and site storage (a first visit).
+  const list = await (await fetch(`http://127.0.0.1:${port}/json/list`)).json();
+  const targetId = list.find((t) => t.type === 'page').id;
   const { sessionId } = await send('Target.attachToTarget', { targetId, flatten: true });
   const s = (m, p) => send(m, p, sessionId);
   await s('Page.enable');
+  await s('Page.bringToFront');
   await s('Network.enable');
+  await s('Page.navigate', { url: 'about:blank' });
+  await new Promise((r) => setTimeout(r, 300));
+  await s('Network.clearBrowserCache');
+  await s('Network.clearBrowserCookies');
+  await s('Storage.clearDataForOrigin', { origin: new URL(url).origin, storageTypes: 'local_storage,session_storage,indexeddb,cache_storage,service_workers,cookies' });
   await s('Network.setCacheDisabled', { cacheDisabled: true });
   await s('Network.emulateNetworkConditions', {
     offline: false, latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8,
   });
   await s('Emulation.setCPUThrottlingRate', { rate: 4 });
   await s('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
-  await s('Page.addScriptToEvaluateOnNewDocument', { source: OBSERVER });
+  const { identifier } = await s('Page.addScriptToEvaluateOnNewDocument', { source: OBSERVER });
 
   const reqs = new Map();
   let t0 = null;
@@ -89,23 +98,26 @@ async function oneRun(index) {
   await s('Page.navigate', { url });
   await new Promise((r) => setTimeout(r, 15000));
   const { result } = await s('Runtime.evaluate', {
-    expression: `JSON.stringify({lcp: window.__lcp, title: document.title, h1: document.querySelector('h1')?.textContent?.trim().slice(0,60), cards: document.querySelectorAll('a[href^="/resource/"]').length, innerWidth})`,
+    expression: `JSON.stringify({visibility: document.visibilityState, lcp: window.__lcp, title: document.title, h1: document.querySelector('h1')?.textContent?.trim().slice(0,60), cards: document.querySelectorAll('a[href^="/resource/"]').length, innerWidth})`,
     returnByValue: true,
   });
   listeners.splice(listeners.indexOf(listener), 1);
-  await send('Target.disposeBrowserContext', { browserContextId });
+  await s('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+  await s('Emulation.setCPUThrottlingRate', { rate: 1 });
+  await s('Network.emulateNetworkConditions', { offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1 });
+  await send('Target.detachFromTarget', { sessionId });
   const page = JSON.parse(result.value);
   const ms = (t) => (t === undefined || t0 === null ? null : Math.round((t - t0) * 1000));
   const timeline = [...reqs.values()]
     .map((r) => ({ name: r.name, status: r.status, start: ms(r.start), firstByte: ms(r.firstByte), end: ms(r.end) }))
     .sort((a, b) => a.start - b.start);
   const final = page.lcp.at(-1) ?? null;
-  return { run: index + 1, lcpMs: final?.startTime ?? null, lcpElement: final, page: { title: page.title, h1: page.h1, cards: page.cards, innerWidth: page.innerWidth }, timeline };
+  return { run: index + 1, lcpMs: final?.startTime ?? null, lcpElement: final, page: { title: page.title, h1: page.h1, cards: page.cards, innerWidth: page.innerWidth, visibility: page.visibility }, timeline };
 }
 
 const results = [];
 for (let i = 0; i < runs; i++) results.push(await oneRun(i));
 const sorted = results.map((r) => r.lcpMs).filter((v) => v !== null).sort((a, b) => a - b);
 const median = sorted.length ? sorted[Math.floor(sorted.length / 2)] : null;
-console.log(JSON.stringify({ url, profile: '390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, fresh context per run', runs: results, lcpMsRuns: results.map((r) => r.lcpMs), lcpMsMedian: median }, null, 1));
+console.log(JSON.stringify({ url, profile: '390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, default visible tab with cache, cookies and site storage cleared before each run', runs: results, lcpMsRuns: results.map((r) => r.lcpMs), lcpMsMedian: median }, null, 1));
 ws.close();

@@ -1,0 +1,15 @@
+{
+ "url": "http://localhost:5023/resource/190100",
+ "profile": "390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, default visible tab with cache, cookies and site storage cleared before each run",
+ "lcpMsRuns": [
+  1352,
+  1396,
+  1380
+ ],
+ "lcpMsMedian": 1380,
+ "lcpElements": [
+  "p",
+  "p",
+  "p"
+ ]
+}

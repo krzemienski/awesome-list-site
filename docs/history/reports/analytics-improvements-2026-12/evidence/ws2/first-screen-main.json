@@ -1,0 +1,666 @@
+[
+ {
+  "id": 190152,
+  "viewport": "390x844",
+  "innerWidth": 390,
+  "primary": {
+   "text": "Open on docs.qencode.com",
+   "testid": "button-visit",
+   "top": 436,
+   "bottom": 480,
+   "visible": true
+  },
+  "nextStepsOnFirstScreen": 2,
+  "nextStepsOnFirstScreenAfterPrimary": 0,
+  "railTop": {
+   "testid": "resource-top-next-after-description",
+   "top": 1420,
+   "bottom": 1580,
+   "visible": true
+  },
+  "cardTop": {
+   "top": 1985,
+   "bottom": 2339,
+   "visible": true
+  },
+  "railIds": [
+   189036,
+   188683,
+   188684
+  ],
+  "cardIds": [
+   189162,
+   189796
+  ]
+ },
+ {
+  "id": 190152,
+  "viewport": "1440x900",
+  "innerWidth": 1440,
+  "primary": {
+   "text": "Open on docs.qencode.com",
+   "testid": "button-visit",
+   "top": 383,
+   "bottom": 427,
+   "visible": true
+  },
+  "nextStepsOnFirstScreen": 13,
+  "nextStepsOnFirstScreenAfterPrimary": 9,
+  "railTop": {
+   "testid": "resource-top-next",
+   "top": 503,
+   "bottom": 663,
+   "visible": true
+  },
+  "cardTop": {
+   "top": 1031,
+   "bottom": 1365,
+   "visible": true
+  },
+  "railIds": [
+   189036,
+   188683,
+   188684
+  ],
+  "cardIds": [
+   189162,
+   189796
+  ]
+ },
+ {
+  "id": 190152,
+  "related": [
+   {
+    "id": 189036,
+    "title": "Qencode Transcoding API reference",
+    "category": "Encoding & Codecs",
+    "subcategory": "Cloud-Based Encoding Solutions",
+    "score": 50,
+    "reasons": [
+     "Shared topic terms: qencode, output, mp4"
+    ]
+   },
+   {
+    "id": 188683,
+    "title": "VVenC \u2014 Fraunhofer Versatile Video Encoder (Offici",
+    "category": "Encoding & Codecs",
+    "subcategory": "Next-Generation Codecs AV1 VVC",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Next-Generation Codecs AV1 VVC"
+    ]
+   },
+   {
+    "id": 188684,
+    "title": "AVM \u2014 AV2 Reference Model (AOMedia, GitLab)",
+    "category": "Encoding & Codecs",
+    "subcategory": "Next-Generation Codecs AV1 VVC",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Next-Generation Codecs AV1 VVC"
+    ]
+   },
+   {
+    "id": 189162,
+    "title": "DCVC-RT: Towards Practical Real-Time Neural Video ",
+    "category": "Encoding & Codecs",
+    "subcategory": "Next-Generation Codecs AV1 VVC",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Next-Generation Codecs AV1 VVC"
+    ]
+   },
+   {
+    "id": 189796,
+    "title": "Open-Source Software Encode/Decode For H.266/VVC P",
+    "category": "Encoding & Codecs",
+    "subcategory": "Next-Generation Codecs AV1 VVC",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Next-Generation Codecs AV1 VVC"
+    ]
+   }
+  ],
+  "self": {
+   "category": "Encoding & Codecs",
+   "subcategory": "Next-Generation Codecs AV1 VVC",
+   "subSubcategory": null,
+   "tags": [
+    "av1",
+    "svt-av1",
+    "libsvtav1",
+    "codecs",
+    "encoding",
+    "crf",
+    "presets",
+    "transcoding"
+   ]
+  }
+ },
+ {
+  "id": 190093,
+  "viewport": "390x844",
+  "innerWidth": 390,
+  "primary": {
+   "text": "Open on arxiv.org",
+   "testid": "button-visit",
+   "top": 467,
+   "bottom": 511,
+   "visible": true
+  },
+  "nextStepsOnFirstScreen": 2,
+  "nextStepsOnFirstScreenAfterPrimary": 0,
+  "railTop": {
+   "testid": "resource-top-next-after-description",
+   "top": 941,
+   "bottom": 1101,
+   "visible": true
+  },
+  "cardTop": {
+   "top": 1381,
+   "bottom": 1735,
+   "visible": true
+  },
+  "railIds": [
+   188744,
+   188050,
+   188741
+  ],
+  "cardIds": [
+   190092,
+   189988
+  ]
+ },
+ {
+  "id": 190093,
+  "viewport": "1440x900",
+  "innerWidth": 1440,
+  "primary": {
+   "text": "Open on arxiv.org",
+   "testid": "button-visit",
+   "top": 431,
+   "bottom": 475,
+   "visible": true
+  },
+  "nextStepsOnFirstScreen": 7,
+  "nextStepsOnFirstScreenAfterPrimary": 3,
+  "railTop": {
+   "testid": "resource-top-next",
+   "top": 551,
+   "bottom": 711,
+   "visible": true
+  },
+  "cardTop": {
+   "top": 926,
+   "bottom": 1260,
+   "visible": true
+  },
+  "railIds": [
+   188744,
+   188050,
+   188741
+  ],
+  "cardIds": [
+   190092,
+   189988
+  ]
+ },
+ {
+  "id": 190093,
+  "related": [
+   {
+    "id": 188744,
+    "title": "Standardizing Multimedia QoE Telemetry from Teleco",
+    "category": "Infrastructure & Delivery",
+    "subcategory": "Streaming Analytics & Monitoring",
+    "score": 80,
+    "reasons": [
+     "Same subcategory: Streaming Analytics & Monitoring",
+     "Shared topic terms: multimedia, qoe, networks"
+    ]
+   },
+   {
+    "id": 188050,
+    "title": "OpenQoE \u2014 Open-Source Video QoE Analytics",
+    "category": "Infrastructure & Delivery",
+    "subcategory": "Streaming Analytics & Monitoring",
+    "score": 60,
+    "reasons": [
+     "Same subcategory: Streaming Analytics & Monitoring",
+     "Shared topic terms: qoe"
+    ]
+   },
+   {
+    "id": 188741,
+    "title": "videojs_observability \u2014 OpenTelemetry Tracing for ",
+    "category": "Infrastructure & Delivery",
+    "subcategory": "Streaming Analytics & Monitoring",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Streaming Analytics & Monitoring"
+    ]
+   },
+   {
+    "id": 190092,
+    "title": "Common Media Client Data (CMCD)",
+    "category": "Infrastructure & Delivery",
+    "subcategory": "Streaming Analytics & Monitoring",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Streaming Analytics & Monitoring"
+    ]
+   },
+   {
+    "id": 189988,
+    "title": "eBandit: eBPF Kernel-Level Network Monitoring with",
+    "category": "Infrastructure & Delivery",
+    "subcategory": "Streaming Analytics & Monitoring",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Streaming Analytics & Monitoring"
+    ]
+   }
+  ],
+  "self": {
+   "category": "Infrastructure & Delivery",
+   "subcategory": "Streaming Analytics & Monitoring",
+   "subSubcategory": null,
+   "tags": []
+  }
+ },
+ {
+  "id": 190134,
+  "viewport": "390x844",
+  "innerWidth": 390,
+  "primary": {
+   "text": "Open on arxiv.org",
+   "testid": "button-visit",
+   "top": 423,
+   "bottom": 467,
+   "visible": true
+  },
+  "nextStepsOnFirstScreen": 2,
+  "nextStepsOnFirstScreenAfterPrimary": 0,
+  "railTop": {
+   "testid": "resource-top-next-after-description",
+   "top": 922,
+   "bottom": 1082,
+   "visible": true
+  },
+  "cardTop": {
+   "top": 1362,
+   "bottom": 1716,
+   "visible": true
+  },
+  "railIds": [
+   190132,
+   190133,
+   189226
+  ],
+  "cardIds": [
+   188219,
+   189086
+  ]
+ },
+ {
+  "id": 190134,
+  "viewport": "1440x900",
+  "innerWidth": 1440,
+  "primary": {
+   "text": "Open on arxiv.org",
+   "testid": "button-visit",
+   "top": 431,
+   "bottom": 475,
+   "visible": true
+  },
+  "nextStepsOnFirstScreen": 7,
+  "nextStepsOnFirstScreenAfterPrimary": 3,
+  "railTop": {
+   "testid": "resource-top-next",
+   "top": 551,
+   "bottom": 711,
+   "visible": true
+  },
+  "cardTop": {
+   "top": 926,
+   "bottom": 1260,
+   "visible": true
+  },
+  "railIds": [
+   190132,
+   190133,
+   189226
+  ],
+  "cardIds": [
+   188219,
+   189086
+  ]
+ },
+ {
+  "id": 190134,
+  "related": [
+   {
+    "id": 190132,
+    "title": "GHVQ: Benchmark and Metric for AI-Generated Human-",
+    "category": "Media Tools",
+    "subcategory": "Video Analytics & Benchmarking",
+    "score": 68,
+    "reasons": [
+     "Same subcategory: Video Analytics & Benchmarking",
+     "Shared topic terms: metric, academic, paper"
+    ]
+   },
+   {
+    "id": 190133,
+    "title": "Evaluating Video Quality Metrics for Neural and Tr",
+    "category": "Media Tools",
+    "subcategory": "Video Analytics & Benchmarking",
+    "score": 68,
+    "reasons": [
+     "Same subcategory: Video Analytics & Benchmarking",
+     "Shared topic terms: metric, academic, vmaf"
+    ]
+   },
+   {
+    "id": 189226,
+    "title": "A Low-Complexity Perceptual Video Quality Metric f",
+    "category": "Media Tools",
+    "subcategory": "Quality Analysis & Metrics",
+    "score": 47,
+    "reasons": [
+     "Shared topic terms: metric, low, encoder"
+    ]
+   },
+   {
+    "id": 188219,
+    "title": "psy-ex/metrics",
+    "category": "Media Tools",
+    "subcategory": "Ads & QoE",
+    "score": 45,
+    "reasons": [
+     "Shared topic terms: metric, weighted, vmaf"
+    ]
+   },
+   {
+    "id": 189086,
+    "title": "MSU Super-Resolution for Video Compression Benchma",
+    "category": "Media Tools",
+    "subcategory": "Video Analytics & Benchmarking",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Video Analytics & Benchmarking"
+    ]
+   }
+  ],
+  "self": {
+   "category": "Media Tools",
+   "subcategory": "Video Analytics & Benchmarking",
+   "subSubcategory": null,
+   "tags": []
+  }
+ },
+ {
+  "id": 190121,
+  "viewport": "390x844",
+  "innerWidth": 390,
+  "primary": {
+   "text": "View on GitHub",
+   "testid": "button-visit",
+   "top": 361,
+   "bottom": 405,
+   "visible": true
+  },
+  "nextStepsOnFirstScreen": 2,
+  "nextStepsOnFirstScreenAfterPrimary": 0,
+  "railTop": {
+   "testid": "resource-top-next-after-description",
+   "top": 834,
+   "bottom": 994,
+   "visible": true
+  },
+  "cardTop": {
+   "top": 1274,
+   "bottom": 1628,
+   "visible": true
+  },
+  "railIds": [
+   188794,
+   188795,
+   188802
+  ],
+  "cardIds": [
+   188803,
+   189185
+  ]
+ },
+ {
+  "id": 190121,
+  "viewport": "1440x900",
+  "innerWidth": 1440,
+  "primary": {
+   "text": "View on GitHub",
+   "testid": "button-visit",
+   "top": 383,
+   "bottom": 427,
+   "visible": true
+  },
+  "nextStepsOnFirstScreen": 7,
+  "nextStepsOnFirstScreenAfterPrimary": 3,
+  "railTop": {
+   "testid": "resource-top-next",
+   "top": 503,
+   "bottom": 663,
+   "visible": true
+  },
+  "cardTop": {
+   "top": 878,
+   "bottom": 1212,
+   "visible": true
+  },
+  "railIds": [
+   188794,
+   188795,
+   188802
+  ],
+  "cardIds": [
+   188803,
+   189185
+  ]
+ },
+ {
+  "id": 190121,
+  "related": [
+   {
+    "id": 188794,
+    "title": "mpv Manual (stable)",
+    "category": "Players & Clients",
+    "subcategory": "Desktop Players",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Desktop Players"
+    ]
+   },
+   {
+    "id": 188795,
+    "title": "Clapper \u2014 GTK4/GStreamer Player and Reusable Libra",
+    "category": "Players & Clients",
+    "subcategory": "Desktop Players",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Desktop Players"
+    ]
+   },
+   {
+    "id": 188802,
+    "title": "awesome-mpv \u2014 mpv Scripts, Frontends and Tooling",
+    "category": "Players & Clients",
+    "subcategory": "Desktop Players",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Desktop Players"
+    ]
+   },
+   {
+    "id": 188803,
+    "title": "Jellyfin Media Player",
+    "category": "Players & Clients",
+    "subcategory": "Desktop Players",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Desktop Players"
+    ]
+   },
+   {
+    "id": 189185,
+    "title": "mpv HDR Guide 2026: HDR10, HDR10+, Dolby Vision an",
+    "category": "Players & Clients",
+    "subcategory": "Desktop Players",
+    "score": 45,
+    "reasons": [
+     "Same subcategory: Desktop Players"
+    ]
+   }
+  ],
+  "self": {
+   "category": "Players & Clients",
+   "subcategory": "Desktop Players",
+   "subSubcategory": null,
+   "tags": []
+  }
+ },
+ {
+  "id": 190100,
+  "viewport": "390x844",
+  "innerWidth": 390,
+  "primary": {
+   "text": "View on GitHub",
+   "testid": "button-visit",
+   "top": 436,
+   "bottom": 480,
+   "visible": true
+  },
+  "nextStepsOnFirstScreen": 3,
+  "nextStepsOnFirstScreenAfterPrimary": 0,
+  "railTop": {
+   "testid": "resource-top-next-after-description",
+   "top": 858,
+   "bottom": 1018,
+   "visible": true
+  },
+  "cardTop": {
+   "top": 1298,
+   "bottom": 1652,
+   "visible": true
+  },
+  "railIds": [
+   190101,
+   188693,
+   188902
+  ],
+  "cardIds": [
+   189077,
+   189078
+  ]
+ },
+ {
+  "id": 190100,
+  "viewport": "1440x900",
+  "innerWidth": 1440,
+  "primary": {
+   "text": "View on GitHub",
+   "testid": "button-visit",
+   "top": 383,
+   "bottom": 427,
+   "visible": true
+  },
+  "nextStepsOnFirstScreen": 8,
+  "nextStepsOnFirstScreenAfterPrimary": 3,
+  "railTop": {
+   "testid": "resource-top-next",
+   "top": 503,
+   "bottom": 663,
+   "visible": true
+  },
+  "cardTop": {
+   "top": 878,
+   "bottom": 1212,
+   "visible": true
+  },
+  "railIds": [
+   190101,
+   188693,
+   188902
+  ],
+  "cardIds": [
+   189077,
+   189078
+  ]
+ },
+ {
+  "id": 190100,
+  "related": [
+   {
+    "id": 190101,
+    "title": "SRT CookBook: Wireshark/TShark Analysis",
+    "category": "Protocols & Transport",
+    "subcategory": "Transport Protocols",
+    "score": 100,
+    "reasons": [
+     "Same topic: SRT",
+     "Same subcategory: Transport Protocols",
+     "Shared topic terms: wireshark, traffic, analysis"
+    ]
+   },
+   {
+    "id": 188693,
+    "title": "MistServer SRT Protocol Deep Dive",
+    "category": "Protocols & Transport",
+    "subcategory": "Transport Protocols",
+    "score": 95,
+    "reasons": [
+     "Same topic: SRT",
+     "Same subcategory: Transport Protocols"
+    ]
+   },
+   {
+    "id": 188902,
+    "title": "The SRT Protocol \u2014 IETF Internet-Draft (rendered)",
+    "category": "Protocols & Transport",
+    "subcategory": "Transport Protocols",
+    "score": 95,
+    "reasons": [
+     "Same topic: SRT",
+     "Same subcategory: Transport Protocols"
+    ]
+   },
+   {
+    "id": 189077,
+    "title": "IETF Draft: Tunnelling SRT over QUIC",
+    "category": "Protocols & Transport",
+    "subcategory": "Transport Protocols",
+    "score": 95,
+    "reasons": [
+     "Same topic: SRT",
+     "Same subcategory: Transport Protocols"
+    ]
+   },
+   {
+    "id": 189078,
+    "title": "SRT Alliance: Interoperability Between RTP and SRT",
+    "category": "Protocols & Transport",
+    "subcategory": "Transport Protocols",
+    "score": 95,
+    "reasons": [
+     "Same topic: SRT",
+     "Same subcategory: Transport Protocols"
+    ]
+   }
+  ],
+  "self": {
+   "category": "Protocols & Transport",
+   "subcategory": "Transport Protocols",
+   "subSubcategory": "SRT",
+   "tags": []
+  }
+ }
+]
