@@ -3,7 +3,8 @@ import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import type { Resource } from "@/types/awesome-list";
 import type { ResourceKind } from "@shared/resourceKinds";
-import { STRIP_KINDS, type ResourceKindCounts } from "@/lib/static-data";
+import { KIND_LABELS, kindStatusText } from "@/components/home/home-kind-status";
+import { STRIP_KINDS,type ResourceKindCounts } from "@/lib/static-data";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryGlyph } from "@/components/layout/new/category-glyphs";
 import { ChipButton } from "@/components/ui/chip-button";
@@ -62,14 +63,6 @@ export interface HomePresentationProps {
   emptyTagParamNotice?: ReactNode;
   accountFeatures?: ReactNode;
 }
-
-const KIND_LABELS: Record<string, string> = {
-  tools: "Tools & SDKs",
-  libraries: "Libraries",
-  standards: "Standards",
-  events: "Events",
-  protocols: "Protocols",
-};
 
 /* The index lists a category's first six subcategories, then links to the rest. */
 const INDEX_SUBCATEGORY_LIMIT = 6;
@@ -224,6 +217,8 @@ function KindStrip({
             // which unmounts this chip; return focus to its remounted twin.
             handoffFocusOnUnmount(event.currentTarget, () =>
               document.querySelector<HTMLElement>(`[data-testid="home-kind-chip-${kind}"]`),
+              // The page scrolls to the results itself; refocusing must not undo that.
+              { preventScroll: true },
             );
             onKindChange?.(selectedKind === kind ? null : kind);
           }}
@@ -280,6 +275,7 @@ function PageMeta({
           ? `INDEX · ${formatCount(stats.matching)} ENTRIES`
           : `INDEX · ${formatCount(stats.matching)} OF ${formatCount(stats.scopeTotal ?? stats.total)} ENTRIES`
       : `CURATED · WEEK ${isoWeekNumber(new Date())} · ${formatCount(stats.total)} INDEXED`;
+  const kindStatus = kindStatusText(stats, selectedKind);
   return (
     <div className="home-meta-row">
       <div className="home-eyebrow eyebrow">
@@ -304,6 +300,12 @@ function PageMeta({
         selectedKind={selectedKind}
         onKindChange={onKindChange}
       />
+      {/* Visible twin of the live region Home keeps mounted; role-less so it is announced once. */}
+      {kindStatus ? (
+        <p className="home-kind-status" aria-hidden="true" data-testid="home-kind-status">
+          {kindStatus}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -461,7 +463,7 @@ function NoFilterMatches({ onClearFilters, headingSelector }: {
   headingSelector: string;
 }) {
   return (
-    <div className="home-empty-categories" data-testid="empty-categories">
+    <div className="home-empty-categories" data-testid="empty-categories" data-kind-scroll-target>
       <p>No categories match the selected filters.</p>
       <Button variant="outline" size="sm" onClick={(e) => { /* C6-SWEEP-02: the card unmounts once categories return; focus the page heading */ handoffFocusOnUnmount(e.currentTarget, () => document.querySelector<HTMLElement>(headingSelector)); onClearFilters(); }} data-testid="button-clear-filters">
         Clear filters
@@ -488,7 +490,7 @@ function CategoryIndex({ categories, selectedTags, selectedKind, onClearFilters 
   })();
 
   return (
-    <div className="home-category-grid" data-testid="list-categories">
+    <div className="home-category-grid" data-testid="list-categories" data-kind-scroll-target>
       {/* Outline level for the per-category h3s (h1 → h2 → h3); the frozen
           index paints no visible section title here. */}
       <h2 className="sr-only">Categories</h2>
@@ -783,7 +785,7 @@ function CuratedLayout({
         {categories.length === 0 ? (
           <NoFilterMatches onClearFilters={onClearFilters} headingSelector=".home-hero-title" />
         ) : (
-          <div className="home-curated-category-grid" data-testid="list-categories">
+          <div className="home-curated-category-grid" data-testid="list-categories" data-kind-scroll-target>
             {categories.map((category) => (
               <Link
                 key={category.slug}
