@@ -29,7 +29,7 @@ export const staticPageHeads = {
   },
   "/settings/theme": {
     heading: "Theme Settings",
-    lead: "Pick a design system, accent, and (optionally) override the font. Changes apply instantly and persist across reloads.",
+    lead: "Pick a design system, accent, and (optionally) override the font. Changes apply immediately.",
   },
   "/design-system": {
     heading: "Design System",

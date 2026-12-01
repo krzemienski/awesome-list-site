@@ -142,7 +142,7 @@ export default function ThemeSettings() {
           className="mt-3 flex flex-wrap items-center gap-3 text-sm text-[color:var(--text-2)]"
           data-testid="text-account-sync"
         >
-          {accountSync === "local" && <p>Theme choices are saved on this device.</p>}
+          {accountSync === "local" && <p>This browser remembers theme choices if site storage is available.</p>}
           {accountSync === "syncing" && <p>Saving theme to your account…</p>}
           {accountSync === "queued" && <p>You&rsquo;re offline. This theme is saved on this device and will be saved to your account when you reconnect.</p>}
           {accountSync === "saved" && <p>Theme saved to your account.</p>}
