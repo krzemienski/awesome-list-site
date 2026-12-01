@@ -19,6 +19,7 @@ import { initMixpanel, optOutMixpanel } from "@/lib/mixpanel";
 import { initPosthog, optOutPosthog } from "@/lib/posthog";
 import { initAmplitude, optOutAmplitude } from "@/lib/amplitude";
 import { clearAcquisition } from "@/lib/acquisition";
+import { isAnalyticsSuppressed } from "@/lib/analytics-suppression";
 import { documentTemplate } from "@shared/doc-template";
 import { viewportClass, type ConsentOutcome } from "@shared/consent-telemetry";
 import "@/styles/pages/system-overlays.css";
@@ -38,6 +39,8 @@ export function openCookieSettings() {
  * measure how many visitors the consent-gated analytics tools never see.
  */
 function sendConsentOutcome(outcome: ConsentOutcome) {
+  // Automated, QA and admin sessions stay out of the counts, as in every other analytics path.
+  if (isAnalyticsSuppressed()) return;
   const body = JSON.stringify({
     outcome,
     template: documentTemplate(window.location.pathname),
@@ -239,9 +242,13 @@ export default function ConsentBanner() {
         <DialogHeader>
           <DialogTitle>Cookie settings</DialogTitle>
           <DialogDescription>
-            Analytics ({vendorList}) load only if you allow them. Unless you decline, our host Replit
-            counts page views without cookies; Decline stops that on this browser. Your current choice
-            is selected; Cancel keeps it unchanged.{" "}
+            We use analytics ({vendorList}) to understand how the site is used — only if you allow
+            it. Decline and none of them load. Unless you decline, our host Replit counts page views
+            without cookies; Decline stops that on this browser.
+            {ANALYTICS_VENDORS.includes("Mixpanel")
+              ? " Allow and, if you are signed in, your name and email are attached to your analytics profile."
+              : ""}{" "}
+            Your current choice is selected; Cancel keeps it unchanged. See our{" "}
             <Link href="/privacy" onClick={() => setSettingsOpen(false)} className="system-consent-banner__privacy-link" data-testid="cookie-settings-privacy-link">
               Privacy Policy
             </Link>
