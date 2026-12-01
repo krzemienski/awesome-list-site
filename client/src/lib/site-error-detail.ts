@@ -1,4 +1,6 @@
-// The `detail` of a site_error event (docs/ANALYTICS.md). It is built only from
+// The `detail` of a site_error event (docs/ANALYTICS.md). This module is
+// imported only by analytics-dispatch.ts, so it loads with the first event and
+// never ships in the entry bundle. It is built only from
 // allowlisted parts — a known error name, the file and line of the first
 // frame in this site's own bundle, a failed chunk's file name, or an API route
 // template with its HTTP status — so it can never carry copied text, URLs,
@@ -90,7 +92,7 @@ const firstBundleFrame = (stack: unknown): string | null => {
  * `location` is the ErrorEvent's own file and line, used when the error object
  * carries no usable stack (some browsers, or a thrown non-Error value).
  */
-export function errorDetail(error: unknown, location?: { filename?: string; lineno?: number }): string {
+function errorDetail(error: unknown, location?: { filename?: string; lineno?: number }): string {
   const name = errorName(error);
   const frame =
     firstBundleFrame((error as { stack?: unknown } | null)?.stack) ??
@@ -104,7 +106,7 @@ export function errorDetail(error: unknown, location?: { filename?: string; line
 }
 
 /** "chunk Category-AbCdEf12.js": the hashed file a lazy import failed to load. */
-export function chunkDetail(error: unknown): string {
+function chunkDetail(error: unknown): string {
   const message = error instanceof Error ? error.message : '';
   for (const match of message.slice(0, 2000).matchAll(/https?:\/\/[^\s'"]+|\/assets\/[^\s'"]+/g)) {
     const file = bundleFileName(match[0]);
@@ -117,7 +119,7 @@ export function chunkDetail(error: unknown): string {
  * "/api/resources/:id/related 503" — the route template and HTTP status of a
  * failed API read; "network" when no response arrived.
  */
-export function apiDetail(rawUrl: string, status?: number): string {
+function apiDetail(rawUrl: string, status?: number): string {
   const url = sameOriginUrl(rawUrl);
   const segments = url ? url.pathname.split('/').filter(Boolean) : [];
   if (segments[0] !== 'api') return UNRECOGNIZED_DETAIL;
@@ -127,4 +129,24 @@ export function apiDetail(rawUrl: string, status?: number): string {
     .join('/');
   const code = status !== undefined && Number.isInteger(status) && status >= 100 && status <= 599 ? status : 'network';
   return clamp(`/api/${template} ${code}`);
+}
+
+/** What a site_error call site knows; turned into `detail` only in the dispatch chunk. */
+export type SiteErrorSource =
+  | { kind: 'error'; error: unknown; filename?: string; lineno?: number }
+  | { kind: 'chunk'; error: unknown }
+  | { kind: 'api'; url: string; status?: number }
+  | { kind: 'page'; error: unknown; status?: number; network: boolean };
+
+export function siteErrorDetail(source: SiteErrorSource): string {
+  switch (source.kind) {
+    case 'error':
+      return errorDetail(source.error, { filename: source.filename, lineno: source.lineno });
+    case 'chunk':
+      return chunkDetail(source.error);
+    case 'api':
+      return apiDetail(source.url, source.status);
+    case 'page':
+      return source.status !== undefined ? `api ${source.status}` : source.network ? 'network' : errorDetail(source.error);
+  }
 }

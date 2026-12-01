@@ -13,7 +13,6 @@ import {
   isForeignScriptError,
   syncReplitPageviewOptOut,
 } from '../lib/analytics-suppression';
-import { errorDetail } from '../lib/site-error-detail';
 import { performancePageType } from '@shared/doc-template';
 
 // Web vitals describe the document they measured, and CLS and INP are
@@ -137,7 +136,7 @@ export const useAnalytics = () => {
       trackError(
         'javascript_error',
         messageShapeOf(event.message),
-        errorDetail(event.error, { filename: event.filename, lineno: event.lineno }),
+        { kind: 'error', error: event.error, filename: event.filename, lineno: event.lineno },
       );
     };
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
@@ -145,7 +144,7 @@ export const useAnalytics = () => {
       trackError(
         'unhandled_promise_rejection',
         messageShapeOf(event.reason instanceof Error ? event.reason.message : event.reason),
-        errorDetail(event.reason),
+        { kind: 'error', error: event.reason },
       );
     };
 

@@ -21,7 +21,6 @@ import { findRouteSuggestion } from "./lib/not-found-suggestion";
 import { pendingRouteTitle } from "./lib/pending-route-title";
 import { useAnalytics } from "./hooks/use-analytics";
 import { trackSiteError } from "./lib/analytics";
-import { chunkDetail, errorDetail } from "./lib/site-error-detail";
 import { useCrossTabSync } from "./lib/crossTabSync";
 import { hasClerkSessionHint, requestClerk, routeNeedsClerk, useClerkBridge } from "./lib/clerk-bridge";
 import {
@@ -374,8 +373,8 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
 
   componentDidCatch(error: Error) {
     if (navigator.onLine !== false) {
-      if (isChunkLoadError(error)) trackSiteError("chunk_load_failed", chunkDetail(error));
-      else trackSiteError("route_crash", errorDetail(error));
+      if (isChunkLoadError(error)) trackSiteError("chunk_load_failed", { kind: "chunk", error });
+      else trackSiteError("route_crash", { kind: "error", error });
     }
     if (isChunkLoadError(error)) {
       if (navigator.onLine === false) this.setState({ failedOffline: true });

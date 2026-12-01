@@ -22,6 +22,7 @@ import { captureAcquisition, getAcquisition } from './acquisition';
 import type { AnalyticsDispatchRequest, SubmitAnalyticsFlow } from './analytics-dispatch';
 import { isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
 import type { PerformancePageType } from '@shared/doc-template';
+import type { SiteErrorSource } from './site-error-detail';
 
 // Define the gtag function globally
 declare global {
@@ -591,10 +592,10 @@ export const trackPerformance = (metric: string, value: number, pageType: Perfor
   );
 };
 
-// Track error events. `detail` comes from lib/site-error-detail.ts only.
-export const trackError = (errorType: SiteErrorType, errorMessage: string, detail?: string) => {
+// Track error events.
+export const trackError = (errorType: SiteErrorType, errorMessage: string, source?: SiteErrorSource) => {
   track('error', { error_type: errorType, error_message: errorMessage }, { product: false });
-  trackSiteError(errorType, detail);
+  trackSiteError(errorType, source);
 };
 
 export type SiteErrorType =
@@ -607,13 +608,14 @@ export type SiteErrorType =
   | 'page_load_failed';
 
 // Replit and consented Amplitude receive the error TYPE and an allowlisted
-// `detail` (lib/site-error-detail.ts) — never the raw message, which can carry
-// URLs, copied text or query values.
-export const trackSiteError = (errorType: SiteErrorType, detail?: string) => {
+// `detail`, which analytics-dispatch.ts builds from `source` with
+// lib/site-error-detail.ts — never the raw message, which can carry URLs,
+// copied text or query values.
+export const trackSiteError = (errorType: SiteErrorType, source?: SiteErrorSource) => {
   track(
     'site_error',
-    detail ? { error_type: errorType, detail } : { error_type: errorType },
-    { ga: false, product: false, amplitude: true, replit: true },
+    { error_type: errorType },
+    { ga: false, product: false, amplitude: true, replit: true, siteErrorSource: source },
   );
 };
 
@@ -737,6 +739,7 @@ export const track = (name: string, props: EventProps = {}, options: TrackOption
     amplitudeSubmitFlow: consent === 'granted' ? options.amplitudeSubmitFlow : undefined,
     replit,
     pageUrl: location.href,
+    siteErrorSource: options.siteErrorSource,
   };
   if (dispatch) {
     dispatch(request);
@@ -800,6 +803,8 @@ interface TrackOptions {
    * site_error, sign_up_completed, resource_submitted).
    */
   replit?: boolean;
+  /** site_error only: raw context the dispatch chunk turns into `detail`. */
+  siteErrorSource?: SiteErrorSource;
 }
 
 export const journeyOutcomeVendors: TrackOptions = { amplitude: true, posthog: true, product: false, ga: false, replit: false };

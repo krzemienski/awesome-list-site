@@ -32,6 +32,7 @@ import { phCapture } from './posthog';
 import { ampTrack } from './amplitude';
 import { replitTrack } from './replit-analytics';
 import { isAdminAnalyticsSession } from './analytics-suppression';
+import { siteErrorDetail, type SiteErrorSource } from './site-error-detail';
 
 type EventProps = Record<string, unknown>;
 
@@ -56,6 +57,8 @@ export interface AnalyticsDispatchRequest {
   replit: boolean;
   /** location.href when track() received the event, before the chunk loaded. */
   pageUrl: string;
+  /** site_error only. Never sent as is; becomes the allowlisted `detail`. */
+  siteErrorSource?: SiteErrorSource;
 }
 
 const EVENT_NAME = /^[a-z][a-z0-9_]*$/;
@@ -84,7 +87,11 @@ export const dispatchAnalyticsEvent = (request: AnalyticsDispatchRequest) => {
     console.warn(`[analytics] event "${request.name}" is not snake_case — see docs/ANALYTICS.md`);
   }
 
-  const props = sanitizeEventProps(request.props);
+  const props = sanitizeEventProps(
+    request.siteErrorSource
+      ? { ...request.props, detail: siteErrorDetail(request.siteErrorSource) }
+      : request.props,
+  );
   if (request.replit) safely(() => replitTrack(request.name, props, request.pageUrl));
   if (!granted) return;
 

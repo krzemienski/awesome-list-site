@@ -4,7 +4,6 @@ import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { focusPageHeading } from "@/hooks/focus-handoff";
 import { trackSiteError } from "@/lib/analytics";
 import { ApiError } from "@/lib/queryClient";
-import { errorDetail } from "@/lib/site-error-detail";
 
 /** Delays between automatic retries of a network-level failure while online. */
 const NETWORK_RETRY_DELAYS_MS = [1000, 2500, 5000];
@@ -103,10 +102,12 @@ export default function ErrorPage({ error, onRetry, retrying }: ErrorPageProps) 
     if (reportedRef.current || navigator.onLine === false) return;
     reportedRef.current = true;
     // An API failure has no request URL here, so its detail is the status only.
-    trackSiteError(
-      "page_load_failed",
-      error instanceof ApiError ? `api ${error.status}` : isNetworkFailure(error) ? "network" : errorDetail(error),
-    );
+    trackSiteError("page_load_failed", {
+      kind: "page",
+      error,
+      status: error instanceof ApiError ? error.status : undefined,
+      network: isNetworkFailure(error),
+    });
   }, [error]);
 
   // The offline copy promises a page "will load on its own when you
