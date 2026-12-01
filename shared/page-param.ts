@@ -44,9 +44,9 @@ export type UrlPageStrict =
   | { kind: "missing" }
   /** Canonical decimal ≥ 1, int32-capped (may still exceed the last page). */
   | { kind: "page"; page: number }
-  /** A whole-number spelling below 1 ("0", "-5") — a 404 on both passes. */
+  /** A whole-number spelling below 1 ("0", "-5") — replaced by page 1 on both passes. */
   | { kind: "below-range" }
-  /** Anything else ("", "1e3", "007", "+2", "2.7", "abc") — a 404 on both passes. */
+  /** Anything else ("", "1e3", "007", "+2", "2.7", "abc") — replaced by page 1 on both passes. */
   | { kind: "malformed" };
 
 /**
