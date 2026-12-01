@@ -72,6 +72,11 @@ const MAX_TERM_REASONS = 3;
 /** Score of a same-category filler: below every ranked match (which all score at least 0.15 + a signal). */
 const CATEGORY_FILL_SCORE = 0.1;
 
+const tagSet = (r: RelatedCandidate): Set<string> =>
+  new Set(((r.metadata as { tags?: unknown } | null)?.tags as unknown[] | undefined ?? [])
+    .filter((tag): tag is string => typeof tag === "string")
+    .map((tag) => tag.toLowerCase()));
+
 const stem = (w: string): string => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 
 /** Stem -> the first word in `text` that produced it, so labels show "libraries", not the stem "librarie". */
@@ -189,6 +194,12 @@ export function buildRelatedResources(
       similar.push(toItem({ resource: r, rawScore: CATEGORY_FILL_SCORE, reasons: [`Same category: ${r.category}`] }, "similar"));
     }
   }
+  // Final order of the list visitors see: shared tags first, then score. The
+  // page renders this order as is (and the crawler pass reads the same list),
+  // so this is the only ranking; a stable sort keeps ties in score order.
+  const currentTags = tagSet(current);
+  const sharedTags = (item: RelatedItem) => [...tagSet(item.resource)].filter((tag) => currentTags.has(tag)).length;
+  similar.sort((a, b) => sharedTags(b) - sharedTags(a) || b.score - a.score);
   const similarIds = new Set(similar.map((s) => s.resource.id));
 
   const rest = bySimilarity.filter((s) => !similarIds.has(s.resource.id));
