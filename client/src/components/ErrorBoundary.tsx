@@ -1,6 +1,7 @@
 import { Component, type ErrorInfo, type ReactNode } from "react";
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { trackSiteError } from "@/lib/analytics";
+import { errorDetail } from "@/lib/site-error-detail";
 import { isChunkLoadError } from "@/lib/chunk-load-error";
 
 interface ErrorBoundaryProps {
@@ -27,7 +28,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     if (isChunkLoadError(error)) return;
-    trackSiteError("component_crash");
+    trackSiteError("component_crash", errorDetail(error));
     console.error(`[ErrorBoundary${this.props.label ? `:${this.props.label}` : ""}]`, error, info.componentStack);
   }
 

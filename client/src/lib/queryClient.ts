@@ -2,6 +2,7 @@ import { QueryClient, QueryCache, MutationCache, QueryFunction } from "@tanstack
 import { trackApiPerformance, trackError } from "./analytics";
 import { humanizeStatusBody } from "./apiError";
 import { isCancelledRequestError } from "./analytics-suppression";
+import { apiDetail } from "./site-error-detail";
 import { isClerkRequested, whenClerkLoaded } from "./clerk-bridge";
 import { apiFetch } from "./api-fetch";
 
@@ -164,7 +165,11 @@ const getQueryFn: <T>(options: {
       // outcome, not an application error — don't report it to analytics.
       const is401 = error instanceof ApiError && error.status === 401;
       if (!is401 && !isCancelledRequestError(error)) {
-        trackError('api_error', `${url}: ${error instanceof Error ? error.message : 'Unknown error'}`);
+        trackError(
+          'api_error',
+          `${url}: ${error instanceof Error ? error.message : 'Unknown error'}`,
+          apiDetail(url, error instanceof ApiError ? error.status : undefined),
+        );
       }
 
       throw error;

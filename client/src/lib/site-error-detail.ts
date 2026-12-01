@@ -1,0 +1,130 @@
+// The `detail` of a site_error event (docs/ANALYTICS.md). It is built only from
+// allowlisted parts — a known error name, the file and line of the first
+// frame in this site's own bundle, a failed chunk's file name, or an API route
+// template with its HTTP status — so it can never carry copied text, URLs,
+// query values or ids. Anything outside the allowlist becomes "unrecognized".
+
+const MAX_DETAIL_LENGTH = 200;
+export const UNRECOGNIZED_DETAIL = 'unrecognized';
+
+const KNOWN_ERROR_NAMES = new Set([
+  'Error',
+  'TypeError',
+  'ReferenceError',
+  'RangeError',
+  'SyntaxError',
+  'URIError',
+  'EvalError',
+  'AggregateError',
+  'AbortError',
+  'NotFoundError',
+  'SecurityError',
+  'NetworkError',
+  'QuotaExceededError',
+  'InvalidStateError',
+  'HierarchyRequestError',
+  'NotAllowedError',
+  'ChunkLoadError',
+]);
+
+// Vite's content-hashed bundle files ("index-B3x9_kQa.js", "Home-C1d2e3f4.css").
+const HASHED_ASSET = /^[A-Za-z0-9_.-]{1,60}-[A-Za-z0-9_-]{8}\.(?:m?js|css)$/;
+
+// Static path words of the API routes the client calls. Any other segment is a
+// value (an id, slug, tag or typed text) and is replaced by a placeholder.
+const API_PATH_WORDS = new Set(
+  (
+    'admin admin-login ai api-keys apply approve audit-logs auth awesome-list bookmarks brief ' +
+    'broken-links bulk bulk-delete categories check-email check-links check-url collections config ' +
+    'consent contact contact-submissions continue-learning contributions counts database-backups ' +
+    'dead-link deletion-request digests discoveries edits enrichment events export export-csv ' +
+    'export-json export-opml favorites featured feedback github health history home ignore ' +
+    'import-github interactions items jobs journeys kind kinds link-health link-report link-reports ' +
+    'listing notification-preferences notifications operations pending-resources picker platforms ' +
+    'preferences preview profile progress public publish read read-all recent recommendations reject ' +
+    'related remediation reorder researcher resource-edits resources role search seed-database start ' +
+    'state stats status steps sub-subcategories subcategories sync-history sync-status tags telemetry ' +
+    'user users validate validation-status withdraw your-entities'
+  ).split(' '),
+);
+
+const clamp = (detail: string) => detail.slice(0, MAX_DETAIL_LENGTH);
+
+const sameOriginUrl = (raw: string): URL | null => {
+  try {
+    const url = new URL(raw, window.location.origin);
+    return url.origin === window.location.origin ? url : null;
+  } catch {
+    return null;
+  }
+};
+
+/** The file name of one of this site's hashed bundle files, or null. */
+const bundleFileName = (raw: string): string | null => {
+  const url = sameOriginUrl(raw);
+  if (!url?.pathname.startsWith('/assets/')) return null;
+  const name = url.pathname.slice('/assets/'.length);
+  return HASHED_ASSET.test(name) ? name : null;
+};
+
+const errorName = (error: unknown): string => {
+  const name = error instanceof Error || error instanceof DOMException ? error.name : '';
+  return KNOWN_ERROR_NAMES.has(name) ? name : UNRECOGNIZED_DETAIL;
+};
+
+// "at fn (https://site/assets/index-AbCdEf12.js:3:4512)" (V8) or
+// "fn@https://site/assets/index-AbCdEf12.js:3:4512" (Firefox, Safari).
+const FRAME_LOCATION = /(https?:\/\/[^\s()@]+?):(\d+):\d+/g;
+
+const firstBundleFrame = (stack: unknown): string | null => {
+  if (typeof stack !== 'string') return null;
+  for (const match of stack.slice(0, 4000).matchAll(FRAME_LOCATION)) {
+    const file = bundleFileName(match[1]);
+    if (file) return `${file}:${match[2]}`;
+  }
+  return null;
+};
+
+/**
+ * "TypeError at index-AbCdEf12.js:3" for an error thrown in this site's code.
+ * `location` is the ErrorEvent's own file and line, used when the error object
+ * carries no usable stack (some browsers, or a thrown non-Error value).
+ */
+export function errorDetail(error: unknown, location?: { filename?: string; lineno?: number }): string {
+  const name = errorName(error);
+  const frame =
+    firstBundleFrame((error as { stack?: unknown } | null)?.stack) ??
+    (location?.filename && Number.isInteger(location.lineno)
+      ? (() => {
+          const file = bundleFileName(location.filename);
+          return file ? `${file}:${location.lineno}` : null;
+        })()
+      : null);
+  return clamp(frame ? `${name} at ${frame}` : name);
+}
+
+/** "chunk Category-AbCdEf12.js": the hashed file a lazy import failed to load. */
+export function chunkDetail(error: unknown): string {
+  const message = error instanceof Error ? error.message : '';
+  for (const match of message.slice(0, 2000).matchAll(/https?:\/\/[^\s'"]+|\/assets\/[^\s'"]+/g)) {
+    const file = bundleFileName(match[0]);
+    if (file) return clamp(`chunk ${file}`);
+  }
+  return `chunk ${UNRECOGNIZED_DETAIL}`;
+}
+
+/**
+ * "/api/resources/:id/related 503" — the route template and HTTP status of a
+ * failed API read; "network" when no response arrived.
+ */
+export function apiDetail(rawUrl: string, status?: number): string {
+  const url = sameOriginUrl(rawUrl);
+  const segments = url ? url.pathname.split('/').filter(Boolean) : [];
+  if (segments[0] !== 'api') return UNRECOGNIZED_DETAIL;
+  const template = segments
+    .slice(1)
+    .map((segment) => (/^\d+$/.test(segment) ? ':id' : API_PATH_WORDS.has(segment) ? segment : ':param'))
+    .join('/');
+  const code = status !== undefined && Number.isInteger(status) && status >= 100 && status <= 599 ? status : 'network';
+  return clamp(`/api/${template} ${code}`);
+}

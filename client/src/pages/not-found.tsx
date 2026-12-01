@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Home, List, ArrowRight } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import SEOHead from "@/components/layout/SEOHead";
-import { trackPageNotFound } from "@/lib/analytics";
+import { trackPageNotFound, type NotFoundReason } from "@/lib/analytics";
 import { trackMissingRoute } from "@/lib/analytics-discovery";
 import { useMissingRouteTelemetry } from "@/lib/route-monitor";
 import { missingPageSeo } from "@shared/seo-templates";
@@ -33,20 +33,30 @@ interface NotFoundProps {
   suggestion?: { label: string; href: string };
   /** An archived resource: the page names it and links its former place in the catalog. */
   removedResource?: RemovedResource;
+  /**
+   * Why nothing was found, as resolved by the caller (a settled 404/410 or an
+   * unknown tag). Unknown paths and taxonomy slugs default to route_unknown.
+   */
+  reason?: NotFoundReason;
 }
 
-export default function NotFound({ suggestion, removedResource }: NotFoundProps) {
+export default function NotFound({ suggestion, removedResource, reason }: NotFoundProps) {
   useMissingRouteTelemetry(true);
   const [pathname] = useLocation();
+  const notFoundReason: NotFoundReason = reason ?? (removedResource ? "resource_removed" : "route_unknown");
   const lastMissingPath = useRef<string | null>(null);
   useEffect(() => {
     if (lastMissingPath.current === pathname) return;
     lastMissingPath.current = pathname;
-    trackMissingRoute("navigation_not_found", undefined, removedResource ? "resource_removed" : undefined);
+    trackMissingRoute(
+      "navigation_not_found",
+      undefined,
+      notFoundReason === "resource_removed" ? "resource_removed" : undefined,
+    );
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps -- the reason describes the same visit
   useEffect(() => {
-    trackPageNotFound(window.location.pathname);
-  }, []);
+    trackPageNotFound(window.location.pathname, notFoundReason);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- one report per not-found mount, as before
 
   // min-h-full, not a 100vh calc: <main> already fills whatever the app shell
   // leaves (see index.css), so filling main centers the panel without claiming

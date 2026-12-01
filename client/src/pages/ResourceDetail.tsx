@@ -728,6 +728,7 @@ export default function ResourceDetail() {
     return (
       <NotFound
         suggestion={{ label: "Search resources", href: "/search" }}
+        reason={resourceGone ? "resource_removed" : "resource_missing"}
         removedResource={error instanceof ApiError && resourceGone ? parseRemovedResource(error.body) : undefined}
       />
     );
