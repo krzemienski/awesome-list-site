@@ -16,7 +16,7 @@ let running = false;
 const runScheduledCycle = (): Promise<void> => runWithJobContext("contact-retention", "hourly", runCycle);
 
 async function runCycle(): Promise<void> {
-  if (process.env.NODE_ENV === "test" || process.env.VITEST || running) return;
+  if (process.env.NODE_ENV === "test" || running) return;
   running = true;
   let deletedCount = 0;
   try {
@@ -48,7 +48,7 @@ async function runCycle(): Promise<void> {
 }
 
 export function initializeContactRetentionScheduler(): void {
-  if (process.env.NODE_ENV === "test" || process.env.VITEST || timer) return;
+  if (process.env.NODE_ENV === "test" || timer) return;
   const tick = deferUntilServing(runScheduledCycle);
   const startup = setTimeout(tick, POST_BOOT_DELAY_MS);
   startup.unref();

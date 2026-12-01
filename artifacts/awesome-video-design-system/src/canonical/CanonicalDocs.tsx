@@ -107,7 +107,7 @@ export function CanonicalDocs() {
               <tr key={`${system}-${accent}`}><td>{system}</td><td>{theme.tokens["--text-3"]}</td><td>{accent}</td>{(() => { const ink = contrastRows.filter(row => row.system === system && row.accent === accent && row.ink === "--accent-ink"); return <><td>{Math.round((ink[0]?.inkShare ?? 1) * 100)}%</td><td>{Math.min(...ink.map(row => row.upstreamRatio)).toFixed(4)}:1</td><td>{Math.min(...ink.map(row => row.ratio)).toFixed(4)}:1</td></>; })()}</tr>
             ))}</tbody></table>
         </div>
-        <p>Reproduce: node scripts/validation/app-accent-contrast.mjs --json. These approved accessibility deviations never authorise lowering contrast for pixel parity.</p>
+        <p>These approved accessibility deviations never authorise lowering contrast for pixel parity.</p>
       </section>}
       <Page />
       <div className="docs-pager" style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 14, marginTop: 80, paddingTop: 32, borderTop: "var(--hairline-w) solid var(--border)" }}>

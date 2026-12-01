@@ -100,7 +100,7 @@ function flushTick(): void {
 }
 
 export function initializeTrafficFlush(): void {
-  if (process.env.NODE_ENV === "test" || process.env.VITEST || timer) return;
+  if (process.env.NODE_ENV === "test" || timer) return;
   lastTickAt = Date.now();
   timer = setInterval(flushTick, FLUSH_EVERY_MS);
   timer.unref();
