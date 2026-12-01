@@ -1,0 +1,12 @@
+{
+ "build": "analytics/0-measurement after moving detail into dispatch chunk",
+ "delivery": "none (vendor hosts mapped to 127.0.0.1); payload observed, ingestion not verified",
+ "trigger": "GET /api/tags aborted, /advanced",
+ "site_error": [
+  {
+   "detail": "/api/tags network",
+   "error_type": "api_error",
+   "page_path": "/advanced"
+  }
+ ]
+}

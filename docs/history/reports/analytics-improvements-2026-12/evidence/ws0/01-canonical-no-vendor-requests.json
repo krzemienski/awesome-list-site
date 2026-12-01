@@ -1,0 +1,24 @@
+{
+ "build": "analytics/0-measurement canonical (VITE_SITE_URL unset -> awesome.video)",
+ "server": "localhost:5021 NODE_ENV=production, DB awesome_analytics_ws",
+ "consent": "granted",
+ "navigator_webdriver": false,
+ "pages": [
+  "/category/players-clients",
+  "/resource/184757",
+  "/resource/184759 (410)",
+  "/resource/999999999 (404)",
+  "/no-such-page",
+  "/tag/zzz-not-a-tag"
+ ],
+ "requests": 372,
+ "hosts": {
+  "localhost": 360,
+  "replit.com": 6,
+  "data:": 6
+ },
+ "non_local": [
+  "GET https://replit.com/public/js/replit-dev-banner.js"
+ ],
+ "verdict": "0 analytics vendor requests: host suppression (analytics-suppression.ts:75,114) intact"
+}

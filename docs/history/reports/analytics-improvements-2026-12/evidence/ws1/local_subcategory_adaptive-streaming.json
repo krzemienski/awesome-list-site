@@ -1,0 +1,129 @@
+{
+ "url": "http://localhost:5022/subcategory/adaptive-streaming",
+ "profile": "390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, fresh context per run",
+ "lcpMsRuns": [
+  1228,
+  1236,
+  1432
+ ],
+ "lcpMsMedian": 1236,
+ "runs": [
+  {
+   "run": 1,
+   "lcpMs": 1228,
+   "lcpElement": {
+    "tag": "p",
+    "size": 35595,
+    "text": "Explore 123 curated Adaptive Streaming resources in Protocol"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 167,
+    "end": 403
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 290,
+     "firstByte": 468,
+     "end": 575
+    },
+    {
+     "name": "/api/awesome-list/listing?level=subcategory&slug=adaptive-streaming&page=1",
+     "status": 200,
+     "start": 291,
+     "firstByte": 505,
+     "end": 568
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2441,
+     "firstByte": 3858,
+     "end": 3723
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "lcpMs": 1236,
+   "lcpElement": {
+    "tag": "p",
+    "size": 35595,
+    "text": "Explore 123 curated Adaptive Streaming resources in Protocol"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 167,
+    "end": 404
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 291,
+     "firstByte": 503,
+     "end": 595
+    },
+    {
+     "name": "/api/awesome-list/listing?level=subcategory&slug=adaptive-streaming&page=1",
+     "status": 200,
+     "start": 292,
+     "firstByte": 471,
+     "end": 539
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2457,
+     "firstByte": 3744,
+     "end": 3728
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "lcpMs": 1432,
+   "lcpElement": {
+    "tag": "p",
+    "size": 35595,
+    "text": "Explore 123 curated Adaptive Streaming resources in Protocol"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 162,
+    "end": 397
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 283,
+     "firstByte": 494,
+     "end": 589
+    },
+    {
+     "name": "/api/awesome-list/listing?level=subcategory&slug=adaptive-streaming&page=1",
+     "status": 200,
+     "start": 285,
+     "firstByte": 464,
+     "end": 530
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2429,
+     "firstByte": 3770,
+     "end": 3702
+    }
+   ]
+  }
+ ]
+}

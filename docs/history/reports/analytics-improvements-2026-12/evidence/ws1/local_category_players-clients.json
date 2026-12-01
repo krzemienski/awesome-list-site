@@ -1,0 +1,129 @@
+{
+ "url": "http://localhost:5022/category/players-clients",
+ "profile": "390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, fresh context per run",
+ "lcpMsRuns": [
+  1272,
+  1260,
+  1252
+ ],
+ "lcpMsMedian": 1260,
+ "runs": [
+  {
+   "run": 1,
+   "lcpMs": 1272,
+   "lcpElement": {
+    "tag": "p",
+    "size": 54756,
+    "text": "Players & Clients brings together 446 curated resources from"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 167,
+    "end": 410
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 291,
+     "firstByte": 503,
+     "end": 609
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=players-clients&page=1",
+     "status": 200,
+     "start": 292,
+     "firstByte": 495,
+     "end": 639
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2456,
+     "firstByte": 3875,
+     "end": 3777
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "lcpMs": 1260,
+   "lcpElement": {
+    "tag": "p",
+    "size": 54756,
+    "text": "Players & Clients brings together 446 curated resources from"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 160,
+    "end": 403
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 285,
+     "firstByte": 494,
+     "end": 599
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=players-clients&page=1",
+     "status": 200,
+     "start": 286,
+     "firstByte": 495,
+     "end": 633
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2457,
+     "firstByte": 3752,
+     "end": 3749
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "lcpMs": 1252,
+   "lcpElement": {
+    "tag": "p",
+    "size": 54756,
+    "text": "Players & Clients brings together 446 curated resources from"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 169,
+    "end": 411
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 290,
+     "firstByte": 470,
+     "end": 575
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=players-clients&page=1",
+     "status": 200,
+     "start": 291,
+     "firstByte": 496,
+     "end": 632
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2461,
+     "firstByte": 3873,
+     "end": 3744
+    }
+   ]
+  }
+ ]
+}

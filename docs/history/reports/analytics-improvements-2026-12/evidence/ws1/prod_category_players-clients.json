@@ -1,0 +1,150 @@
+{
+ "url": "https://awesome.video/category/players-clients",
+ "profile": "390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, fresh context per run",
+ "lcpMsRuns": [
+  1572,
+  2308,
+  1528
+ ],
+ "lcpMsMedian": 1572,
+ "runs": [
+  {
+   "run": 1,
+   "lcpMs": 1572,
+   "lcpElement": {
+    "tag": "p",
+    "size": 54756,
+    "text": "Players & Clients brings together 460 curated resources from"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 303,
+    "end": 561
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 426,
+     "firstByte": 1127,
+     "end": 1234
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=players-clients&page=1",
+     "status": 200,
+     "start": 427,
+     "firstByte": 848,
+     "end": 989
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2521,
+     "firstByte": 2815,
+     "end": 2814
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 2527,
+     "firstByte": 2785,
+     "end": 2784
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "lcpMs": 2308,
+   "lcpElement": {
+    "tag": "p",
+    "size": 54756,
+    "text": "Players & Clients brings together 460 curated resources from"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 1226,
+    "end": 1483
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 1349,
+     "firstByte": 1634,
+     "end": 1806
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=players-clients&page=1",
+     "status": 200,
+     "start": 1350,
+     "firstByte": 1612,
+     "end": 1827
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 3441,
+     "firstByte": 3809,
+     "end": 3809
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 3446,
+     "firstByte": 3818,
+     "end": 3816
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "lcpMs": 1528,
+   "lcpElement": {
+    "tag": "p",
+    "size": 54756,
+    "text": "Players & Clients brings together 460 curated resources from"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 410,
+    "end": 666
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 534,
+     "firstByte": 948,
+     "end": 1103
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=players-clients&page=1",
+     "status": 200,
+     "start": 535,
+     "firstByte": 803,
+     "end": 1019
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2639,
+     "firstByte": 3029,
+     "end": 3028
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 2645,
+     "firstByte": 3095,
+     "end": 3042
+    }
+   ]
+  }
+ ]
+}

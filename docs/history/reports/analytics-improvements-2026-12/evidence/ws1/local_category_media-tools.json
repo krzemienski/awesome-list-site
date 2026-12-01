@@ -1,0 +1,129 @@
+{
+ "url": "http://localhost:5022/category/media-tools",
+ "profile": "390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, fresh context per run",
+ "lcpMsRuns": [
+  1260,
+  1252,
+  1244
+ ],
+ "lcpMsMedian": 1252,
+ "runs": [
+  {
+   "run": 1,
+   "lcpMs": 1260,
+   "lcpElement": {
+    "tag": "p",
+    "size": 55728,
+    "text": "Media Tools brings together 704 curated resources from acros"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 167,
+    "end": 416
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 289,
+     "firstByte": 467,
+     "end": 574
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=media-tools&page=1",
+     "status": 200,
+     "start": 291,
+     "firstByte": 504,
+     "end": 624
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2451,
+     "firstByte": 3787,
+     "end": 3720
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "lcpMs": 1252,
+   "lcpElement": {
+    "tag": "p",
+    "size": 55728,
+    "text": "Media Tools brings together 704 curated resources from acros"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 161,
+    "end": 410
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 282,
+     "firstByte": 494,
+     "end": 594
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=media-tools&page=1",
+     "status": 200,
+     "start": 283,
+     "firstByte": 461,
+     "end": 601
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2445,
+     "firstByte": 3872,
+     "end": 3742
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "lcpMs": 1244,
+   "lcpElement": {
+    "tag": "p",
+    "size": 55728,
+    "text": "Media Tools brings together 704 curated resources from acros"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 160,
+    "end": 410
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 283,
+     "firstByte": 463,
+     "end": 567
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=media-tools&page=1",
+     "status": 200,
+     "start": 284,
+     "firstByte": 496,
+     "end": 616
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2438,
+     "firstByte": 3906,
+     "end": 3794
+    }
+   ]
+  }
+ ]
+}

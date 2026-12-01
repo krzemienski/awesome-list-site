@@ -1,0 +1,47 @@
+{
+ "landUrl": "http://localhost:5021/resource/184757",
+ "clicked": "/category/players-clients",
+ "pathAfterClick": "/category/players-clients",
+ "performanceCalls": [
+  {
+   "metric": "fcp",
+   "value": 308,
+   "page_type": "resource",
+   "reportedUrl": "/resource/184757",
+   "at": 562
+  },
+  {
+   "metric": "ttfb",
+   "value": 127,
+   "page_type": "resource",
+   "reportedUrl": "/resource/184757",
+   "at": 618
+  },
+  {
+   "metric": "lcp",
+   "value": 308,
+   "page_type": "resource",
+   "reportedUrl": "/category/players-clients",
+   "at": 9825
+  },
+  {
+   "metric": "inp",
+   "value": 48,
+   "page_type": "resource",
+   "reportedUrl": "/category/players-clients",
+   "at": 15673
+  },
+  {
+   "metric": "cls",
+   "value": 0,
+   "page_type": "resource",
+   "reportedUrl": "/category/players-clients",
+   "at": 15673
+  }
+ ],
+ "otherCalls": [
+  "resource_viewed /resource/184757",
+  "resource_next_step_clicked /resource/184757",
+  "category_viewed /category/players-clients"
+ ]
+}

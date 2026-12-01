@@ -1,0 +1,12 @@
+{
+ "trigger": "uncaught TypeError thrown from injected (non-bundle) code holding an email/token-like string",
+ "site_error": [
+  {
+   "detail": "TypeError",
+   "error_type": "javascript_error",
+   "page_path": "/advanced"
+  }
+ ],
+ "sentinel_leaked": false,
+ "delivery": "none; payload observed"
+}

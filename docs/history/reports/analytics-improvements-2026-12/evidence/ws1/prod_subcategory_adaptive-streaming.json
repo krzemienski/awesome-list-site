@@ -1,0 +1,150 @@
+{
+ "url": "https://awesome.video/subcategory/adaptive-streaming",
+ "profile": "390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, fresh context per run",
+ "lcpMsRuns": [
+  1528,
+  1484,
+  1332
+ ],
+ "lcpMsMedian": 1484,
+ "runs": [
+  {
+   "run": 1,
+   "lcpMs": 1528,
+   "lcpElement": {
+    "tag": "p",
+    "size": 35595,
+    "text": "Explore 120 curated Adaptive Streaming resources in Protocol"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 425,
+    "end": 667
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 548,
+     "firstByte": 826,
+     "end": 976
+    },
+    {
+     "name": "/api/awesome-list/listing?level=subcategory&slug=adaptive-streaming&page=1",
+     "status": 200,
+     "start": 550,
+     "firstByte": 710,
+     "end": 752
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2613,
+     "firstByte": 2970,
+     "end": 2970
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 2618,
+     "firstByte": 3156,
+     "end": 3155
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "lcpMs": 1484,
+   "lcpElement": {
+    "tag": "p",
+    "size": 35595,
+    "text": "Explore 120 curated Adaptive Streaming resources in Protocol"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 303,
+    "end": 546
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 427,
+     "firstByte": 581,
+     "end": 696
+    },
+    {
+     "name": "/api/awesome-list/listing?level=subcategory&slug=adaptive-streaming&page=1",
+     "status": 200,
+     "start": 428,
+     "firstByte": 589,
+     "end": 666
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2494,
+     "firstByte": 2850,
+     "end": 2849
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 2501,
+     "firstByte": 2919,
+     "end": 2863
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "lcpMs": 1332,
+   "lcpElement": {
+    "tag": "p",
+    "size": 35595,
+    "text": "Explore 120 curated Adaptive Streaming resources in Protocol"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 220,
+    "end": 461
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 340,
+     "firstByte": 761,
+     "end": 869
+    },
+    {
+     "name": "/api/awesome-list/listing?level=subcategory&slug=adaptive-streaming&page=1",
+     "status": 200,
+     "start": 342,
+     "firstByte": 553,
+     "end": 681
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2424,
+     "firstByte": 2977,
+     "end": 2977
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 2429,
+     "firstByte": 2735,
+     "end": 2735
+    }
+   ]
+  }
+ ]
+}

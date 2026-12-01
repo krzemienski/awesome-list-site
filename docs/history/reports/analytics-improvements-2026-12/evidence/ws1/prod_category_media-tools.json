@@ -1,0 +1,150 @@
+{
+ "url": "https://awesome.video/category/media-tools",
+ "profile": "390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, fresh context per run",
+ "lcpMsRuns": [
+  1380,
+  1932,
+  2032
+ ],
+ "lcpMsMedian": 1932,
+ "runs": [
+  {
+   "run": 1,
+   "lcpMs": 1380,
+   "lcpElement": {
+    "tag": "p",
+    "size": 55728,
+    "text": "Media Tools brings together 752 curated resources from acros"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 238,
+    "end": 494
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 354,
+     "firstByte": 574,
+     "end": 768
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=media-tools&page=1",
+     "status": 200,
+     "start": 355,
+     "firstByte": 588,
+     "end": 852
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2458,
+     "firstByte": 2741,
+     "end": 2740
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 2464,
+     "firstByte": 2958,
+     "end": 2956
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "lcpMs": 1932,
+   "lcpElement": {
+    "tag": "p",
+    "size": 55728,
+    "text": "Media Tools brings together 752 curated resources from acros"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 890,
+    "end": 1146
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 1006,
+     "firstByte": 1527,
+     "end": 1633
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=media-tools&page=1",
+     "status": 200,
+     "start": 1007,
+     "firstByte": 1303,
+     "end": 1499
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 3101,
+     "firstByte": 3464,
+     "end": 3464
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 3108,
+     "firstByte": 3586,
+     "end": 3586
+    }
+   ]
+  },
+  {
+   "run": 3,
+   "lcpMs": 2032,
+   "lcpElement": {
+    "tag": "p",
+    "size": 55728,
+    "text": "Media Tools brings together 752 curated resources from acros"
+   },
+   "document": {
+    "name": "document",
+    "status": 200,
+    "start": 0,
+    "firstByte": 983,
+    "end": 1241
+   },
+   "api": [
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 1098,
+     "firstByte": 1253,
+     "end": 1275
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=media-tools&page=1",
+     "status": 200,
+     "start": 1100,
+     "firstByte": 1411,
+     "end": 1620
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 3172,
+     "firstByte": 3728,
+     "end": 3728
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 3177,
+     "firstByte": 3881,
+     "end": 3880
+    }
+   ]
+  }
+ ]
+}
