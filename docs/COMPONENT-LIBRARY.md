@@ -87,9 +87,8 @@ chips and ring-glow hovers). Interactive cards add `data-ds="card-hover"` (see `
 
 **Decision.** Generated shadcn files keep their **full upstream export surface**, even
 for members this app never renders (`SelectScrollUpButton`, `DropdownMenuRadioGroup`,
-`SidebarInput`, `AlertDialogPortal`, …). They are pinned **permanently** in
-`scripts/validation/dead-exports-allowlist.json`; a dead-export sweep must leave those
-entries alone rather than deleting the symbols.
+`SidebarInput`, `AlertDialogPortal`, …). A dead-export sweep must leave those
+symbols alone rather than deleting them.
 
 Why:
 
