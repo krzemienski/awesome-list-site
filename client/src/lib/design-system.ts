@@ -200,8 +200,11 @@ export function readAppliedTheme(): { system: SystemId; accent: AccentId } {
 export function selectSystem(id: string): { system: SystemId; accent: AccentId } | null {
   if (!hasWindow() || !isSystemId(id) || typeof window.applyDesignSystem !== "function") return null;
   const defaults = getSystemDefaultAccents();
-  const storedAccent = readStored(ACCENT_STORAGE_KEY);
-  const previousSystem = readStored(SYSTEM_STORAGE_KEY) ?? readAppliedTheme().system;
+  // When storage is unavailable or empty, the theme actually on <html> is the
+  // visitor's current choice; fall back to it so a switch keeps their accent.
+  const applied = readAppliedTheme();
+  const storedAccent = readStored(ACCENT_STORAGE_KEY) ?? applied.accent;
+  const previousSystem = readStored(SYSTEM_STORAGE_KEY) ?? applied.system;
   const previousNatural = defaults[resolveSystemId(previousSystem)];
 
   let accent: AccentId;
