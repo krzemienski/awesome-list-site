@@ -282,11 +282,19 @@ require_workspace_files_match_main() {
 
   if [ -L attached_assets ] || [ -e attached_assets ]; then
     local assets_entries
-    # In the production build copy (marker set) a populated directory is removed
-    # before the build, so only a symlink or non-directory is refused there.
-    if [ -L attached_assets ] || [ ! -d attached_assets ] \
-      || { ! is_publish_copy && { ! assets_entries=$(ls -A attached_assets) || [ -n "$assets_entries" ]; }; }; then
+    # A symlink or non-directory is refused everywhere. A populated directory is
+    # removed before the build in the production copy (marker set), so it is not
+    # refused there; in the interactive workspace the build is never published,
+    # so it only warns and the diagnostic run can reach the later checks.
+    if [ -L attached_assets ] || [ ! -d attached_assets ]; then
       refuse_publish "attached_assets is not a readable empty directory; vite.config.ts aliases it as @assets and Git ignores it, so its files cannot be vouched for."
+    fi
+    if ! is_publish_copy; then
+      assets_entries=$(ls -A attached_assets) \
+        || refuse_publish "attached_assets is not a readable empty directory; vite.config.ts aliases it as @assets and Git ignores it, so its files cannot be vouched for."
+      if [ -n "$assets_entries" ]; then
+        echo "publish-build: warning: attached_assets holds files that Git ignores; this is not the production copy, so the build is never published. The publish copy removes them before building." >&2
+      fi
     fi
   fi
 }
