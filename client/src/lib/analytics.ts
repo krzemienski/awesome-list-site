@@ -742,7 +742,11 @@ export const track = (name: string, props: EventProps = {}, options: TrackOption
     siteErrorSource: options.siteErrorSource,
   };
   if (dispatch) {
-    dispatch(request);
+    try {
+      dispatch(request);
+    } catch {
+      // Analytics must never throw into the caller (often a crash handler).
+    }
     return;
   }
   queuedDispatches.push(request);
@@ -751,7 +755,13 @@ export const track = (name: string, props: EventProps = {}, options: TrackOption
     .then(({ dispatchAnalyticsEvent }) => {
       dispatch = dispatchAnalyticsEvent;
       // FIFO flush keeps the order the helpers were called in.
-      for (const queued of queuedDispatches.splice(0)) dispatchAnalyticsEvent(queued);
+      for (const queued of queuedDispatches.splice(0)) {
+        try {
+          dispatchAnalyticsEvent(queued);
+        } catch {
+          // One bad event must not drop the rest of the queue.
+        }
+      }
     })
     .catch(() => {
       // Transient chunk failure: drop what was queued and allow a retry.

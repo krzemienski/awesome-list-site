@@ -78,9 +78,17 @@ const errorName = (error: unknown): string => {
 // "fn@https://site/assets/index-AbCdEf12.js:3:4512" (Firefox, Safari).
 const FRAME_LOCATION = /(https?:\/\/[^\s()@]+?):(\d+):\d+/g;
 
+// V8 stacks open with "Name: message" (message text can hold a URL), then
+// "    at ..." frame lines; Firefox and Safari stacks are frame lines only.
+const frameLines = (stack: string): string => {
+  const lines = stack.slice(0, 4000).split('\n');
+  const v8Frames = lines.filter((line) => /^\s+at\s/.test(line));
+  return (v8Frames.length > 0 ? v8Frames : lines).join('\n');
+};
+
 const firstBundleFrame = (stack: unknown): string | null => {
   if (typeof stack !== 'string') return null;
-  for (const match of stack.slice(0, 4000).matchAll(FRAME_LOCATION)) {
+  for (const match of frameLines(stack).matchAll(FRAME_LOCATION)) {
     const file = bundleFileName(match[1]);
     if (file) return `${file}:${match[2]}`;
   }
@@ -138,15 +146,21 @@ export type SiteErrorSource =
   | { kind: 'api'; url: string; status?: number }
   | { kind: 'page'; error: unknown; status?: number; network: boolean };
 
+// Reading an error can itself throw (a revoked Proxy, a throwing `stack` or
+// `name` getter), and this runs inside the app's crash handlers: never let it.
 export function siteErrorDetail(source: SiteErrorSource): string {
-  switch (source.kind) {
-    case 'error':
-      return errorDetail(source.error, { filename: source.filename, lineno: source.lineno });
-    case 'chunk':
-      return chunkDetail(source.error);
-    case 'api':
-      return apiDetail(source.url, source.status);
-    case 'page':
-      return source.status !== undefined ? `api ${source.status}` : source.network ? 'network' : errorDetail(source.error);
+  try {
+    switch (source.kind) {
+      case 'error':
+        return errorDetail(source.error, { filename: source.filename, lineno: source.lineno });
+      case 'chunk':
+        return chunkDetail(source.error);
+      case 'api':
+        return apiDetail(source.url, source.status);
+      case 'page':
+        return source.status !== undefined ? `api ${source.status}` : source.network ? 'network' : errorDetail(source.error);
+    }
+  } catch {
+    return UNRECOGNIZED_DETAIL;
   }
 }

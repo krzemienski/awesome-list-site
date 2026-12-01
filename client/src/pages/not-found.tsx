@@ -45,6 +45,8 @@ export default function NotFound({ suggestion, removedResource, reason }: NotFou
   const [pathname] = useLocation();
   const notFoundReason: NotFoundReason = reason ?? (removedResource ? "resource_removed" : "route_unknown");
   const lastMissingPath = useRef<string | null>(null);
+  // One report per missing path, including a second missing page reached by
+  // in-app navigation while this component stays mounted.
   useEffect(() => {
     if (lastMissingPath.current === pathname) return;
     lastMissingPath.current = pathname;
@@ -53,10 +55,8 @@ export default function NotFound({ suggestion, removedResource, reason }: NotFou
       undefined,
       notFoundReason === "resource_removed" ? "resource_removed" : undefined,
     );
+    trackPageNotFound(pathname, notFoundReason);
   }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps -- the reason describes the same visit
-  useEffect(() => {
-    trackPageNotFound(window.location.pathname, notFoundReason);
-  }, []); // eslint-disable-line react-hooks/exhaustive-deps -- one report per not-found mount, as before
 
   // min-h-full, not a 100vh calc: <main> already fills whatever the app shell
   // leaves (see index.css), so filling main centers the panel without claiming
