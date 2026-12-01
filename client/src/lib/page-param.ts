@@ -8,8 +8,9 @@
  *     /search clamp out-of-range instead of 404ing — it's noindex);
  *   • strictUrlPage — STRICT canonical-decimal rule for the indexable
  *     listings (/category, /subcategory, /sub-subcategory, /tag): the
- *     crawler pass 404s "1e3"/"007"/"abc"/"0", so the client renders the
- *     same not-found page, never a listing the crawler pass denies.
+ *     crawler pass serves page 1 for "1e3"/"007"/"abc"/"0" (or the last
+ *     page when past the end), and the client shows the same page with a
+ *     notice.
  */
 
 import { parsePageNumber, parseUrlPageStrict } from "@shared/page-param";
@@ -47,8 +48,8 @@ export function parsePageFromSearch(search: string): ParsedPageParam {
 
 /**
  * STRICT ?page= for the indexable listings: the page to fetch (1 when the
- * param is absent), or null when og-middleware 404s the spelling. The caller
- * still 404s a page past the end once it knows the last page.
+ * param is absent), or null when og-middleware replaces the spelling with
+ * page 1. The caller clamps a page past the end once it knows the last page.
  */
 export function strictUrlPage(raw: string | null): number | null {
   const verdict = parseUrlPageStrict(raw);

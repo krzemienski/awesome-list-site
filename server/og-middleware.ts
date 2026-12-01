@@ -2287,7 +2287,7 @@ export function ogInjectionMiddleware() {
       urlPath.startsWith("/@") ||
       urlPath.startsWith("/src/") ||
       urlPath.startsWith("/node_modules") ||
-      (/\.[a-z0-9]+$/i.test(urlPath) && !urlPath.startsWith("/tag/") && !isEntityRoutePath(urlPath))
+      (/\.[a-z0-9]+$/i.test(urlPath) && !/^\/(?:tag|tags|categories|search)\//.test(urlPath) && !isEntityRoutePath(urlPath))
     ) {
       return next();
     }
@@ -2368,9 +2368,13 @@ export function ogInjectionMiddleware() {
     // single "/". Deeper shapes (/tags/a/b) are not matched and 404.
     const rawQuery = (req.originalUrl || req.url).split("?")[1] || "";
     const withQuery = (target: string) => target + (rawQuery ? `?${rawQuery}` : "");
+    const pluralTagTarget = (seg: string) => {
+      const canonical = normalizeTagPathSegment(seg);
+      return canonical ? tagLandingPath(canonical) : `/tag/${encodeURIComponent(seg)}`;
+    };
     const pluralTag = /^\/tags\/([^/]+)$/.exec(urlPath);
     if (pluralTag) {
-      return res.redirect(301, withQuery(`/tag/${encodeURIComponent(safeDecode(pluralTag[1]))}`));
+      return res.redirect(301, withQuery(pluralTagTarget(safeDecode(pluralTag[1]))));
     }
     const pluralResource = /^\/resources\/(\d+)$/.exec(urlPath);
     if (pluralResource) {

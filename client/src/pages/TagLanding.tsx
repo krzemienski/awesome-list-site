@@ -66,7 +66,9 @@ export default function TagLanding() {
   // The API 400s an offset past int4; such a page is past the end like any
   // other, so fetch page 1 to learn the total and clamp from there.
   const offset = (page - 1) * PAGE_SIZE <= MAX_PAGE ? (page - 1) * PAGE_SIZE : 0;
-  const [pageNotice, setPageNotice] = useState<string | null>(null);
+  // Bound to the tag and page it describes, so a pager click or another tag drops it.
+  const [pageNotice, setPageNotice] = useState<{ message: string; resultSet: string } | null>(null);
+  const currentResultSet = `${slug}|${page}`;
   // The API rejects over-length tags with a 400 that no retry can fix; the
   // server already answers such URLs 404, so the page must agree.
   const tagIsQueryable = Boolean(slug) && slug.length <= TAG_MAX_LENGTH;
@@ -92,9 +94,14 @@ export default function TagLanding() {
   });
 
   const listedTotal = listing.data?.total;
-  const pastLastPage = listedTotal !== undefined
+  const pastLastPage = listedTotal !== undefined && listedTotal > 0
     && page > Math.max(1, Math.ceil(listedTotal / PAGE_SIZE));
-  const notFound = !tagIsQueryable;
+  const notFound = !tagIsQueryable || listedTotal === 0;
+
+  const notice = pageNotice?.resultSet === currentResultSet ? pageNotice.message : null;
+  useEffect(() => {
+    if (pageNotice && pageNotice.resultSet !== currentResultSet) setPageNotice(null);
+  }, [pageNotice, currentResultSet]);
 
   // Replace a page the server also corrects, so Back never returns to it.
   useEffect(() => {
@@ -102,7 +109,7 @@ export default function TagLanding() {
     const lastPage = listedTotal === undefined ? null : Math.max(1, Math.ceil(listedTotal / PAGE_SIZE));
     const target = rawPage !== null && urlPage === null ? 1 : pastLastPage ? lastPage : null;
     if (target === null) return;
-    setPageNotice(pageAdjustedMessage(urlPage === null ? rawPage ?? "" : page, target));
+    setPageNotice({ message: pageAdjustedMessage(urlPage === null ? rawPage ?? "" : page, target), resultSet: `${slug}|${target}` });
     const params = new URLSearchParams(search);
     if (target > 1) params.set("page", String(target)); else params.delete("page");
     const rest = params.toString();
@@ -276,9 +283,9 @@ export default function TagLanding() {
             Resources ({data.total})
           </h2>
         </div>
-        {pageNotice && (
+        {notice && (
           <div role="status" data-testid="notice-page-adjusted" className="rounded border p-3 text-sm">
-            {pageNotice}
+            {notice}
             <button type="button" className="btn ghost ml-2 min-h-8 max-lg:min-h-11" onClick={() => { setPageNotice(null); resultsCountRef.current?.focus({ preventScroll: true }); }}>Dismiss</button>
           </div>
         )}
