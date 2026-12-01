@@ -255,6 +255,13 @@
   min-height: calc(3 * 44px + 2 * 4px);
 }
 .resource-detail-top-next li { min-width: 0; }
+/* Two copies, one visible per width: phone visitors land scrolled to the
+   matched text, past the actions, so the strip follows the description there. */
+.resource-detail-top-next--after-description { display: none; }
+@media (max-width: 639px) {
+  .resource-detail-top-next--top { display: none; }
+  .resource-detail-top-next--after-description { display: grid; }
+}
 .resource-detail-top-next-empty {
   padding: 12px;
   color: var(--text-3);

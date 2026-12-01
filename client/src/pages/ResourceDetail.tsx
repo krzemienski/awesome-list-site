@@ -48,6 +48,7 @@ import {
   type ResourceLinkPlacement,
   trackRelatedResourceOpened,
   trackResourceNextStepClicked,
+  type NextStepPlacement,
 } from "@/lib/analytics";
 import { flushAmplitude } from "@/lib/amplitude";
 import { trackCollectionMembershipResults } from "@/lib/analytics-collections";
@@ -645,8 +646,9 @@ export default function ResourceDetail() {
     e: React.MouseEvent<HTMLAnchorElement>,
     relatedResource: { id: number },
     position: number,
+    placement: NextStepPlacement,
   ) => {
-    trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "related", targetId: relatedResource.id, position });
+    trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "related", targetId: relatedResource.id, position }, placement);
     followRelatedLink(e, relatedResource.id);
   };
 
@@ -790,7 +792,7 @@ export default function ResourceDetail() {
                     href={`/category/${taxonomySlugs.category}`}
                     className="resource-detail-chip-link"
                     data-testid="badge-category"
-                    onClick={() => trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "category", categorySlug: taxonomySlugs.category! })}
+                    onClick={() => trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "category", categorySlug: taxonomySlugs.category! }, "top")}
                   >
                     <span className="chip">
                       <span aria-hidden="true">{categoryGlyph(taxonomySlugs.category || resource.category)}</span>
@@ -972,6 +974,7 @@ export default function ResourceDetail() {
       )}
 
       <ResourceTopNextSteps
+        placement="top"
         related={topRelated}
         loading={relatedQuery.isLoading}
         failed={relatedQuery.isError}
@@ -996,6 +999,14 @@ export default function ResourceDetail() {
           </a>
         )}
       </section>
+
+      <ResourceTopNextSteps
+        placement="after_description"
+        related={topRelated}
+        loading={relatedQuery.isLoading}
+        failed={relatedQuery.isError}
+        onRelatedClick={handleTopRelatedClick}
+      />
 
       <BookmarkNotesDialog
         open={notesDialogOpen}
