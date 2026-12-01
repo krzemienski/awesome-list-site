@@ -87,6 +87,12 @@ import {
   findSubSubcategory,
 } from "./seo-content";
 import { loadRelatedResources } from "./services/relatedResources";
+import {
+  buildRemovedResourcePayload,
+  removedResourceHeading,
+  removedResourceLinks,
+  REMOVED_RESOURCE_LEAD,
+} from "./services/removedResource";
 import { stripInternalResourceFields } from "./lib/publicResource";
 import { CollectionRepository } from "./repositories/CollectionRepository";
 import { ResourceRepository } from "./repositories/ResourceRepository";
@@ -307,6 +313,8 @@ interface ResolvedRoute {
   found: boolean;
   /** true → the entity existed publicly and was removed → HTTP 410 instead of 404. */
   gone?: boolean;
+  /** Archived resource: the 410 page body with a way back into the catalog. */
+  goneBodyHtml?: string;
   /** Set → the entity is an archived duplicate: 301 here instead of 410. */
   redirectTo?: string;
   /**
@@ -1711,6 +1719,7 @@ function homeShellChrome(): string {
     // Ids past int4 are 404s too, not a failed lookup that falls back to 200.
     const idNum = parseRouteId(raw);
     let gone = false;
+    let goneBodyHtml: string | undefined;
     if (idNum !== null) {
       try {
         const resource = await storage.getResource(idNum);
@@ -1726,6 +1735,19 @@ function homeShellChrome(): string {
         // B10: an archived resource was public and then removed, so it answers
         // 410 Gone; rejected rows were never public and stay a plain 404.
         gone = resource?.status === "archived";
+        if (resource && gone) {
+          try {
+            const payload = await buildRemovedResourcePayload(resource, await getTreeCached(), (filter) =>
+              resourceRepo.listResources({ status: "approved", ...filter }));
+            goneBodyHtml = renderStaticPageContent({
+              heading: removedResourceHeading(payload.title),
+              description: REMOVED_RESOURCE_LEAD,
+              links: removedResourceLinks(payload),
+            });
+          } catch (error) {
+            tolerateLookupFailure(error);
+          }
+        }
         // Only approved resources are public/indexable (this mirrors the
         // sitemap, which lists approved resources only). A pending/rejected/
         // archived resource resolves to a soft-404 + noindex, no canonical.
@@ -1915,7 +1937,7 @@ function homeShellChrome(): string {
         return { meta: defaultMeta(path), found: true };
       }
     }
-    return { meta: notFoundMeta(path), found: false, gone };
+    return { meta: notFoundMeta(path), found: false, gone, goneBodyHtml };
   }
 
   // /journey/:id — found only if the journey exists.
@@ -2602,6 +2624,7 @@ export function ogInjectionMiddleware() {
     let meta: RouteMeta;
     let notFound = false;
     let gone = false;
+    let goneBodyHtml: string | undefined;
     // Task 592 V20: set when route resolution hit a bounded dependency failure
     // for a non-navigation HTML client — the SPA shell is still served (with
     // HTTP 503 + Retry-After) so the client can render its own error card.
@@ -2650,6 +2673,7 @@ export function ogInjectionMiddleware() {
           meta = resolved.meta;
           notFound = !resolved.found;
           gone = resolved.gone === true;
+          goneBodyHtml = resolved.goneBodyHtml;
           bodyHtml = resolved.bodyHtml;
           if (resolved.found && bodyHtml && /^\/resource\/\d+$/.test(urlPath)) {
             headPreload = await routeChunkPreloadTags(RESOURCE_DETAIL_MANIFEST_KEY);
@@ -2704,7 +2728,9 @@ export function ogInjectionMiddleware() {
       }
     }
 
-    if (notFound) {
+    if (notFound && goneBodyHtml) {
+      bodyHtml = goneBodyHtml;
+    } else if (notFound) {
       bodyHtml = renderStaticPageContent({
         heading: missingPageSeo.heading,
         description: missingPageSeo.lead,

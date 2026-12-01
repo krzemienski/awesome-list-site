@@ -13,6 +13,14 @@ import "@/styles/pages/system.css";
 // crawl-pass head byte-for-byte (same env-override rule as SEOHead's base).
 const SITE_BASE = (import.meta.env.VITE_SITE_URL || "https://awesome.video").replace(/\/+$/, "");
 
+/** The 410 payload for an archived resource: enough to point the visitor back into the catalog. */
+export interface RemovedResource {
+  title: string;
+  category: { name: string; slug: string } | null;
+  subcategory: { name: string; slug: string } | null;
+  related: { id: number; title: string }[];
+}
+
 interface NotFoundProps {
   /**
    * R5-050: the per-caller heading override ("This page doesn't exist.",
@@ -23,17 +31,19 @@ interface NotFoundProps {
   heading?: string;
   /** Optional "Did you mean …?" suggestion link. */
   suggestion?: { label: string; href: string };
+  /** An archived resource: the page names it and links its former place in the catalog. */
+  removedResource?: RemovedResource;
 }
 
-export default function NotFound({ suggestion }: NotFoundProps) {
+export default function NotFound({ suggestion, removedResource }: NotFoundProps) {
   useMissingRouteTelemetry(true);
   const [pathname] = useLocation();
   const lastMissingPath = useRef<string | null>(null);
   useEffect(() => {
     if (lastMissingPath.current === pathname) return;
     lastMissingPath.current = pathname;
-    trackMissingRoute("navigation_not_found");
-  }, [pathname]);
+    trackMissingRoute("navigation_not_found", undefined, removedResource ? "resource_removed" : undefined);
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps -- the reason describes the same visit
   useEffect(() => {
     trackPageNotFound(window.location.pathname);
   }, []);
@@ -61,8 +71,24 @@ export default function NotFound({ suggestion }: NotFoundProps) {
         <p className="system-state-kicker caret" aria-hidden="true">
           ~/awesome.video/404 → not_found
         </p>
-        <h1 className="display-h system-state-title">{missingPageSeo.heading}</h1>
-        <p className="system-state-copy">{missingPageSeo.lead}</p>
+        <h1 className="display-h system-state-title">
+          {removedResource ? `No longer listed: ${removedResource.title}` : missingPageSeo.heading}
+        </h1>
+        <p className="system-state-copy">
+          {removedResource ? "This resource was removed from the catalog. These pages are still here." : missingPageSeo.lead}
+        </p>
+        {removedResource && (
+          <ul className="system-state-copy" data-testid="removed-resource-links">
+            {[removedResource.category && { href: `/category/${removedResource.category.slug}`, label: removedResource.category.name },
+              removedResource.subcategory && { href: `/subcategory/${removedResource.subcategory.slug}`, label: removedResource.subcategory.name },
+              ...removedResource.related.map((item) => ({ href: `/resource/${item.id}`, label: item.title })),
+            ].filter((link): link is { href: string; label: string } => Boolean(link)).map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="system-state-suggestion min-h-[44px] inline-flex items-center">{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
         {suggestion && (
           <p className="system-state-copy">
             <Link
