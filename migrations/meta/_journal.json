@@ -253,6 +253,13 @@
       "when": 1792252800000,
       "tag": "0061_resource_duplicate_of",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1792339200000,
+      "tag": "0062_consent_hourly",
+      "breakpoints": true
     }
   ]
 }

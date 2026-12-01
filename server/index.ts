@@ -555,7 +555,9 @@ app.use((req, res, next) => {
         databaseUnavailable: res.statusCode === 503 && res.locals.databaseUnavailable === true,
         // Who did it, for mutating calls (admin actions included): the
         // pseudonymous account id only.
-        userId: req.method !== "GET" && req.method !== "HEAD" ? (req as { dbUser?: { id?: string } }).dbUser?.id : undefined,
+        // The anonymous consent counter is logged without identity, so a signed-in
+        // visitor's choice is never tied to their account.
+        userId: req.method !== "GET" && req.method !== "HEAD" && path !== "/api/telemetry/consent" ? (req as { dbUser?: { id?: string } }).dbUser?.id : undefined,
       });
     } else if (!path.startsWith("/assets/") && !path.startsWith("/@")) {
       // B15: count page documents by template and client class (counts only).

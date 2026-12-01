@@ -19,6 +19,9 @@ import { initMixpanel, optOutMixpanel } from "@/lib/mixpanel";
 import { initPosthog, optOutPosthog } from "@/lib/posthog";
 import { initAmplitude, optOutAmplitude } from "@/lib/amplitude";
 import { clearAcquisition } from "@/lib/acquisition";
+import { isAnalyticsSuppressed } from "@/lib/analytics-suppression";
+import { documentTemplate } from "@shared/doc-template";
+import { viewportClass, type ConsentOutcome } from "@shared/consent-telemetry";
 import "@/styles/pages/system-overlays.css";
 import { useHomeBoot } from "@/lib/home-boot";
 
@@ -29,6 +32,42 @@ const OPEN_COOKIE_SETTINGS_EVENT = "open-cookie-settings";
 export function openCookieSettings() {
   window.dispatchEvent(new CustomEvent(OPEN_COOKIE_SETTINGS_EVENT));
 }
+
+/**
+ * Anonymous outcome counter (`POST /api/telemetry/consent`): three enum values,
+ * no cookie, no id. It runs whatever the visitor chose, because the point is to
+ * measure how many visitors the consent-gated analytics tools never see.
+ */
+function sendConsentOutcome(outcome: ConsentOutcome) {
+  // Automated, QA and admin sessions stay out of the counts, as in every other analytics path.
+  if (isAnalyticsSuppressed()) return;
+  // The page type and screen class are fixed when `shown` is sent, so the
+  // visitor's answer is counted against the page that showed the banner.
+  if (outcome === "shown" || !shownContext) {
+    shownContext = {
+      template: documentTemplate(window.location.pathname),
+      viewport_class: viewportClass(window.innerWidth),
+    };
+  }
+  const body = JSON.stringify({ outcome, ...shownContext });
+  const url = "/api/telemetry/consent";
+  try {
+    if (navigator.sendBeacon?.(url, new Blob([body], { type: "application/json" }))) return;
+    void fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    // Telemetry never gets in the way of the consent choice.
+  }
+}
+
+let shownContext: { template: ReturnType<typeof documentTemplate>; viewport_class: ReturnType<typeof viewportClass> } | null = null;
+
+/** One `shown` per page load: SPA navigation and re-renders keep this module alive. */
+let shownReported = false;
 
 /** False when this build has no analytics vendor keys, so there is nothing to consent to. */
 export const hasAnalyticsVendors = ANALYTICS_VENDORS.length > 0;
@@ -144,25 +183,34 @@ export default function ConsentBanner() {
       // search palette preventDefault when they close) owns it; the banner
       // only dismisses on an Escape nothing else claimed.
       if (e.key !== "Escape" || e.defaultPrevented) return;
+      sendConsentOutcome("dismissed");
       closeBanner();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [choiceMade, closeBanner]);
 
+  const bannerVisible = hasAnalyticsVendors && !choiceMade && legacyConsentReconciled;
+  useEffect(() => {
+    if (!bannerVisible || shownReported) return;
+    shownReported = true;
+    sendConsentOutcome("shown");
+  }, [bannerVisible]);
+
+  const openSettings = useCallback(() => {
+    // The dialog preselects the saved choice; with none saved (the banner
+    // was dismissed with Escape) nothing is preselected and Save waits.
+    setDraft(getAnalyticsConsent() ?? "");
+    setSettingsOpen(true);
+  }, []);
+
   // R5-025 (run24): consent-reset path. "Cookie settings" links (Footer,
   // /privacy) dispatch this event to re-open the banner so a persisted choice
   // (or an Escape dismissal) can always be revisited in-product.
   useEffect(() => {
-    const onOpen = () => {
-      // The dialog preselects the saved choice; with none saved (the banner
-      // was dismissed with Escape) nothing is preselected and Save waits.
-      setDraft(getAnalyticsConsent() ?? "");
-      setSettingsOpen(true);
-    };
-    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, onOpen);
-    return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, onOpen);
-  }, []);
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
+    return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
+  }, [openSettings]);
 
   if (!hasAnalyticsVendors) return null;
 
@@ -170,6 +218,8 @@ export default function ConsentBanner() {
   // these controls: the Decline/Save click would otherwise be queued while
   // consent is still on and sent after the visitor said no.
   const decide = (value: "granted" | "denied") => {
+    // Count only answers to the banner itself, not later changes in Cookie settings.
+    if (!choiceMade) sendConsentOutcome(value === "granted" ? "granted" : "declined");
     setAnalyticsConsent(value);
     closeBanner();
     if (value === "granted") {
@@ -198,9 +248,13 @@ export default function ConsentBanner() {
         <DialogHeader>
           <DialogTitle>Cookie settings</DialogTitle>
           <DialogDescription>
-            Analytics ({vendorList}) load only if you allow them. Unless you decline, our host Replit
-            counts page views without cookies; Decline stops that on this browser. Your current choice
-            is selected; Cancel keeps it unchanged.{" "}
+            We use analytics ({vendorList}) to understand how the site is used — only if you allow
+            it. Decline and none of them load. Unless you decline, our host Replit counts page views
+            without cookies; Decline stops that on this browser.
+            {ANALYTICS_VENDORS.includes("Mixpanel")
+              ? " Allow and, if you are signed in, your name and email are attached to your analytics profile."
+              : ""}{" "}
+            Your current choice is selected; Cancel keeps it unchanged. See our{" "}
             <Link href="/privacy" onClick={() => setSettingsOpen(false)} className="system-consent-banner__privacy-link" data-testid="cookie-settings-privacy-link">
               Privacy Policy
             </Link>
@@ -253,6 +307,20 @@ export default function ConsentBanner() {
     >
       <div className="system-consent-banner__inner mx-auto w-full flex flex-col items-start gap-2 px-4 py-2 sm:flex-row sm:items-center sm:gap-3 sm:px-6 sm:py-3 md:px-12">
         <p className="system-consent-banner__copy flex-1 text-xs sm:text-sm">
+          {/* Phones get one sentence; Details opens the settings dialog, which keeps
+              the full vendor and Replit disclosure and the Privacy Policy link. */}
+          <span className="system-consent-banner__short">
+            We use analytics only if you allow it.{" "}
+            <button
+              type="button"
+              className="system-consent-banner__details"
+              onClick={openSettings}
+              data-testid="consent-details"
+            >
+              Details
+            </button>
+          </span>
+          <span className="system-consent-banner__full">
           We use analytics ({vendorList}) to understand how the site is used — only if you allow
           it.{" "}
           <span>
@@ -273,12 +341,13 @@ export default function ConsentBanner() {
             Privacy Policy
           </Link>
           .
+          </span>
         </p>
-        <div className="system-consent-banner__actions flex shrink-0 items-center gap-2">
+        <div className="system-consent-banner__actions flex shrink-0 items-center gap-2 max-sm:w-full">
           <Button
             variant="ghost"
             size="sm"
-            className="system-consent-banner__action min-h-[44px]"
+            className="system-consent-banner__action min-h-[44px] max-sm:flex-1"
             disabled={!interactive}
             onClick={() => decide("denied")}
             data-testid="consent-decline"
@@ -289,7 +358,7 @@ export default function ConsentBanner() {
           <Button
             variant="outline"
             size="sm"
-            className="system-consent-banner__action min-h-[44px]"
+            className="system-consent-banner__action min-h-[44px] max-sm:flex-1"
             disabled={!interactive}
             onClick={() => decide("granted")}
             data-testid="consent-accept"
