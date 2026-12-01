@@ -711,13 +711,9 @@ export default function ResourceDetail() {
     .slice(0, 6)
     .map((item) => ({ ...item.resource, score: item.score, reasons: item.reasons }));
 
-  // Shared tags first, then the server's score (same category / keywords).
-  const ownTags = new Set((tags ?? []).map((tag) => tag.toLowerCase()));
-  const sharedTagCount = (candidate: Resource) =>
-    ((candidate.metadata as { tags?: string[] } | null)?.tags ?? []).filter((tag) => ownTags.has(tag.toLowerCase())).length;
-  const topRelated = [...filteredRelatedResources].sort(
-    (a, b) => sharedTagCount(b) - sharedTagCount(a) || (b.score ?? 0) - (a.score ?? 0),
-  );
+  // Already in final order (shared tags, then score): the server ranks once,
+  // so this page and its crawler HTML list the same resources in the same order.
+  const topRelated = filteredRelatedResources;
 
   // The top "More like this" rail already shows the first few; the Related
   // Resources card lists only the rest so the two never repeat each other.
