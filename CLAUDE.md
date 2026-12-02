@@ -52,7 +52,9 @@ Each rule names what enforces it. When a correction repeats a rule whose enforce
 - Retry Radix radio groups with a held key before grading them.
 - Override `navigator.webdriver` only when judging analytics. Touch-emulation gaps are caveats, not failures, but touch rows run in touch Chrome (`qa-lane`).
 - On a daemon "os error 35", kill the daemon by PID and restart it.
-- Lane procedure: `.claude/skills/qa-lane/SKILL.md`.
+- Re-snapshot after every layout change (tab switch, width change, dialog open) before using a ref; for a native `<select>` use `agent-browser select`, not a click. A click that changed nothing is a miss to retry, not a PASS.
+- A lane signs in at most twice, then grades the rows NEEDS_YOU. It never clicks a control that writes (Approve, Reject, "Link is fine", Delete) unless its row says to, and it restores and re-checks any baseline it changed (bookmarks, theme, onboarding) before closing its own session.
+- Lane procedure: `.claude/skills/qa-lane/SKILL.md`. `agent-browser close --all`, `cookies get` and logout routes are blocked by `~/.claude/hooks/awesome-list-site/agent-browser-guard.py`.
 
 ## Code Review
 
@@ -74,6 +76,9 @@ Each rule names what enforces it. When a correction repeats a rule whose enforce
 - While agents run, the lead stays: check in about every 10 minutes, correct drift with `SendMessage`, restart stalled agents. A check-in loop is fine; background watchers, automatic repair loops and CI monitors are not.
 - Never call work done with a NOT-RUN, partial or unverified row open: run it. A call the owner delegated ("you choose") is decided and recorded, not asked again.
 - A `SendMessage` report is at most 5 lines: verdict, SHA, PASS/FAIL/NEEDS_YOU counts, evidence path. Full detail goes in the result JSON on disk.
+- Before dispatching lanes, check that no other agent or session is already driving production with the same audit account; give each lane its own `--session` and a disjoint row list.
+- A lane brief has at most 10 rows. Split a bigger brief into more lanes rather than accepting a partial one.
+- Every row in a report (findings and NOT COVERED alike) names what was attempted and its evidence path. A row nobody attempted is NOT-RUN, never invented.
 
 ## Production QA conventions
 
