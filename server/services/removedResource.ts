@@ -64,13 +64,6 @@ export async function buildRemovedResourcePayload(
   return { status: "archived", title: resource.title, ...where, related };
 }
 
-/** Server-rendered copy of the removed-resource page body. */
-export function removedResourceHeading(title: string): string {
-  return `No longer listed: ${title}`;
-}
-
-export const REMOVED_RESOURCE_LEAD = "This resource was removed from the catalog. These pages are still here.";
-
 export function removedResourceLinks(payload: RemovedResourcePayload): { path: string; label: string }[] {
   return [
     ...(payload.category ? [{ path: `/category/${payload.category.slug}`, label: payload.category.name }] : []),

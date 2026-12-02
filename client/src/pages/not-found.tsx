@@ -6,7 +6,7 @@ import SEOHead from "@/components/layout/SEOHead";
 import { trackPageNotFound, type NotFoundReason } from "@/lib/analytics";
 import { trackMissingRoute } from "@/lib/analytics-discovery";
 import { useMissingRouteTelemetry } from "@/lib/route-monitor";
-import { missingPageSeo } from "@shared/seo-templates";
+import { missingPageSeo, removedResourceSeo } from "@shared/seo-templates";
 import "@/styles/pages/system.css";
 
 // Must equal the server's SITE_URL so the 404 og:url/og:image match the
@@ -43,6 +43,7 @@ interface NotFoundProps {
 export default function NotFound({ suggestion, removedResource, reason }: NotFoundProps) {
   useMissingRouteTelemetry(true);
   const [pathname] = useLocation();
+  const seo = removedResource ? removedResourceSeo(removedResource.title) : null;
   const notFoundReason: NotFoundReason = reason ?? (removedResource ? "resource_removed" : "route_unknown");
   const lastMissingPath = useRef<string | null>(null);
   // One report per missing path, including a second missing page reached by
@@ -68,8 +69,8 @@ export default function NotFound({ suggestion, removedResource, reason }: NotFou
           notFoundMeta: same title/description/noindex, og tags kept, og:url
           pointing at the site card (never the dead URL). */}
       <SEOHead
-        title={missingPageSeo.title}
-        description={missingPageSeo.description}
+        title={seo?.title ?? missingPageSeo.title}
+        description={seo?.lead ?? missingPageSeo.description}
         noindex
         ogUrl={`${SITE_BASE}/`}
         image={`${SITE_BASE}/og-image.png?path=%2F`}
@@ -79,13 +80,13 @@ export default function NotFound({ suggestion, removedResource, reason }: NotFou
           typewriter beat. One primary action: back home. */}
       <div className="system-state-panel">
         <p className="system-state-kicker caret" aria-hidden="true">
-          ~/awesome.video/404 → not_found
+          {seo?.kicker ?? "~/awesome.video/404 → not_found"}
         </p>
         <h1 className="display-h system-state-title">
-          {removedResource ? `No longer listed: ${removedResource.title}` : missingPageSeo.heading}
+          {seo?.heading ?? missingPageSeo.heading}
         </h1>
         <p className="system-state-copy">
-          {removedResource ? "This resource was removed from the catalog. These pages are still here." : missingPageSeo.lead}
+          {seo?.lead ?? missingPageSeo.lead}
         </p>
         {removedResource && (
           <ul className="system-state-copy" data-testid="removed-resource-links">

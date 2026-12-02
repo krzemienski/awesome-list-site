@@ -49,6 +49,7 @@ import {
   authPageHeadings,
   designSystemSeoDescription,
   missingPageSeo,
+  removedResourceSeo,
   bookmarksPageSeo,
   continueLearningPageSeo,
   publicCollectionSeo,
@@ -89,9 +90,7 @@ import {
 import { loadRelatedResources } from "./services/relatedResources";
 import {
   buildRemovedResourcePayload,
-  removedResourceHeading,
   removedResourceLinks,
-  REMOVED_RESOURCE_LEAD,
 } from "./services/removedResource";
 import { stripInternalResourceFields } from "./lib/publicResource";
 import { CollectionRepository } from "./repositories/CollectionRepository";
@@ -1728,6 +1727,7 @@ function homeShellChrome(): string {
     const idNum = parseRouteId(raw);
     let gone = false;
     let goneBodyHtml: string | undefined;
+    let goneSeo: ReturnType<typeof removedResourceSeo> | undefined;
     if (idNum !== null) {
       try {
         const resource = await storage.getResource(idNum);
@@ -1747,9 +1747,10 @@ function homeShellChrome(): string {
           try {
             const payload = await buildRemovedResourcePayload(resource, await getTreeCached(), (filter) =>
               resourceRepo.listResources({ status: "approved", ...filter }));
+            goneSeo = removedResourceSeo(payload.title);
             goneBodyHtml = renderStaticPageContent({
-              heading: removedResourceHeading(payload.title),
-              description: REMOVED_RESOURCE_LEAD,
+              heading: goneSeo.heading,
+              description: goneSeo.lead,
               links: removedResourceLinks(payload),
             });
           } catch (error) {
@@ -1945,7 +1946,12 @@ function homeShellChrome(): string {
         return { meta: defaultMeta(path), found: true };
       }
     }
-    return { meta: notFoundMeta(path), found: false, gone, goneBodyHtml };
+    const meta = notFoundMeta(path);
+    if (goneSeo) {
+      meta.title = `${goneSeo.title} — ${SITE_NAME}`;
+      meta.description = goneSeo.lead;
+    }
+    return { meta, found: false, gone, goneBodyHtml };
   }
 
   // /journey/:id — found only if the journey exists.
