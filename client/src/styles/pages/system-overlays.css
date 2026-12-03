@@ -104,6 +104,17 @@
   body:has(.app-shell-row[data-browse-sidebar="true"]) .system-consent-banner {
     margin-inline-start: var(--shell-sidebar-w-tablet, 240px);
   }
+
+  /* The column beside the tablet sidebar is too narrow for the full
+     disclosure without growing the banner, so it reads like a phone: one
+     sentence and Details. */
+  body:has(.app-shell-row[data-browse-sidebar="true"]) .system-consent-banner__short {
+    display: inline;
+  }
+
+  body:has(.app-shell-row[data-browse-sidebar="true"]) .system-consent-banner__full {
+    display: none;
+  }
 }
 
 /* Phones read one sentence and open the settings dialog for the rest; wider
