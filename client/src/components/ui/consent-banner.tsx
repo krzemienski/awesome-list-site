@@ -10,6 +10,9 @@ import { useAppBottomInset } from "@/hooks/use-app-bottom-inset";
 import {
   ANALYTICS_VENDORS,
   getAnalyticsConsent,
+  isConsentDecidedOrDismissed,
+  isConsentDismissedForSession,
+  dismissConsentForSession,
   setAnalyticsConsent,
   initGA,
   optOutGA,
@@ -24,7 +27,6 @@ import { documentTemplate } from "@shared/doc-template";
 import { viewportClass, type ConsentOutcome } from "@shared/consent-telemetry";
 import "@/styles/pages/system-overlays.css";
 import { useHomeBoot } from "@/lib/home-boot";
-import { safeSessionGetItem, safeSessionSetItem } from "@/lib/safeStorage";
 
 // R5-025 (run24): custom event that re-opens the consent banner. Dispatched
 // by the "Cookie settings" links in Footer and /privacy via
@@ -33,13 +35,6 @@ const OPEN_COOKIE_SETTINGS_EVENT = "open-cookie-settings";
 export function openCookieSettings() {
   window.dispatchEvent(new CustomEvent(OPEN_COOKIE_SETTINGS_EVENT));
 }
-
-/**
- * An Escape dismissal lasts for the browser session (tab) and records no
- * consent choice. client/index.html reads this same key before first paint.
- */
-const SESSION_DISMISSED_KEY = "analytics-consent-dismissed";
-const isDismissedForSession = () => safeSessionGetItem(SESSION_DISMISSED_KEY) === "1";
 
 /**
  * Anonymous outcome counter (`POST /api/telemetry/consent`): three enum values,
@@ -95,7 +90,7 @@ export default function ConsentBanner() {
   const [choiceMade, setChoiceMade] = useState(
     () => isInitialHomeHydration
       ? homeBoot?.consent !== null
-      : getAnalyticsConsent() !== null || isDismissedForSession(),
+      : isConsentDecidedOrDismissed(),
   );
   // Cookie settings is a modal dialog, separate from the first-visit banner:
   // it shows the saved choice, lets the visitor change it, and Cancel/Escape
@@ -167,7 +162,7 @@ export default function ConsentBanner() {
       // its analytics semantics. This is intentionally post-hydration.
       setAnalyticsConsent(legacyConsent);
       setChoiceMade(true);
-    } else if (homeBoot?.consent === null && isDismissedForSession()) {
+    } else if (homeBoot?.consent === null && isConsentDismissedForSession()) {
       // SSR always renders the banner; the prepaint marker already hides it
       // for a session dismissal, and this commits that state before any `shown`.
       setChoiceMade(true);
@@ -202,7 +197,7 @@ export default function ConsentBanner() {
       // only dismisses on an Escape nothing else claimed.
       if (e.key !== "Escape" || e.defaultPrevented) return;
       sendConsentOutcome("dismissed");
-      safeSessionSetItem(SESSION_DISMISSED_KEY, "1");
+      dismissConsentForSession();
       closeBanner();
     };
     window.addEventListener("keydown", onKeyDown);

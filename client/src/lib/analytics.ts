@@ -18,6 +18,7 @@
 //    share) are ADDED with dedicated recommended parameters.
 //  - No PII is ever sent (no email/password/token/raw copied text).
 
+import { safeSessionGetItem, safeSessionSetItem } from '@/lib/safeStorage';
 import { captureAcquisition, getAcquisition } from './acquisition';
 import type { AnalyticsDispatchRequest, SubmitAnalyticsFlow } from './analytics-dispatch';
 import { isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
@@ -66,6 +67,19 @@ export const getAnalyticsConsent = (): AnalyticsConsent => {
     return null;
   }
 };
+
+/**
+ * An Escape dismissal of the consent banner lasts for the browser session (tab)
+ * and records no consent choice. client/index.html reads this same key before
+ * first paint.
+ */
+const CONSENT_DISMISSED_KEY = 'analytics-consent-dismissed';
+export const isConsentDismissedForSession = (): boolean =>
+  safeSessionGetItem(CONSENT_DISMISSED_KEY) === '1';
+export const dismissConsentForSession = (): void => safeSessionSetItem(CONSENT_DISMISSED_KEY, '1');
+/** True when the banner must stay hidden: a saved choice or a session dismissal. */
+export const isConsentDecidedOrDismissed = (): boolean =>
+  getAnalyticsConsent() !== null || isConsentDismissedForSession();
 
 /**
  * Gate for starting a vendor SDK (GA4, Mixpanel, PostHog, Amplitude): a
