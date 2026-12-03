@@ -19,6 +19,7 @@ import { NEW_MEMBER_LANDING } from "@/lib/auth-navigation";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { useClerkFocusRepair } from "@/hooks/use-clerk-focus-repair";
 import { humanizeApiError, OFFLINE_MESSAGE } from "@/lib/apiError";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
@@ -50,6 +51,7 @@ export function SignInPage() {
   const [location] = useLocation();
   const search = useSearch();
   const [urlReady, setUrlReady] = useState(false);
+  const cardRef = useClerkFocusRepair();
   useLayoutEffect(() => {
     sanitizeRedirectParam();
   }, [location, search]);
@@ -86,13 +88,15 @@ export function SignInPage() {
               {customForm ? (
                 <Suspense fallback={null}>{customStep}</Suspense>
               ) : (
-                <SignIn
-                  routing="path"
-                  path={`${basePath}/sign-in`}
-                  signUpUrl={`${basePath}/sign-up`}
-                  signUpFallbackRedirectUrl={NEW_MEMBER_LANDING}
-                  fallback={<ClerkUiFallback flow="sign-in" />}
-                />
+                <div ref={cardRef} className="contents">
+                  <SignIn
+                    routing="path"
+                    path={`${basePath}/sign-in`}
+                    signUpUrl={`${basePath}/sign-up`}
+                    signUpFallbackRedirectUrl={NEW_MEMBER_LANDING}
+                    fallback={<ClerkUiFallback flow="sign-in" />}
+                  />
+                </div>
               )}
             </StaleSessionGate>
           </ClerkSlot>
@@ -108,6 +112,7 @@ export function SignUpPage() {
   const [location] = useLocation();
   const search = useSearch();
   const [urlReady, setUrlReady] = useState(false);
+  const cardRef = useClerkFocusRepair();
   useLayoutEffect(() => {
     sanitizeRedirectParam();
     setUrlReady(true);
@@ -127,13 +132,15 @@ export function SignUpPage() {
         <OfflineNotice />
         <ClerkSlot fallback={<ClerkUiFallback flow="sign-up" />}>
           <StaleSessionGate flow="sign-up">
-            <SignUp
-              routing="path"
-              path={`${basePath}/sign-up`}
-              signInUrl={`${basePath}/sign-in`}
-              fallbackRedirectUrl={NEW_MEMBER_LANDING}
-              fallback={<ClerkUiFallback flow="sign-up" />}
-            />
+            <div ref={cardRef} className="contents">
+              <SignUp
+                routing="path"
+                path={`${basePath}/sign-up`}
+                signInUrl={`${basePath}/sign-in`}
+                fallbackRedirectUrl={NEW_MEMBER_LANDING}
+                fallback={<ClerkUiFallback flow="sign-up" />}
+              />
+            </div>
           </StaleSessionGate>
         </ClerkSlot>
       </div>
