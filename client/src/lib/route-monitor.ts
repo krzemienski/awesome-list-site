@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react";
 import { useLocation } from "wouter";
 import { apiFetch } from "./api-fetch";
+import { previousInAppPath } from "./nav-history";
 
 /** Report a confirmed missing page once per route visit, including StrictMode. */
 export function useMissingRouteTelemetry(missing: boolean): void {
@@ -11,7 +12,10 @@ export function useMissingRouteTelemetry(missing: boolean): void {
     // and back; that is the same visit, so only a path change re-arms.
     if (!missing || reported.current === pathname) return;
     reported.current = pathname;
-    reportDeadLink(pathname, document.referrer);
+    const previous = previousInAppPath(pathname);
+    // Client-side navigation: document.referrer still names how the first
+    // document loaded, so the page that linked here is the previous route.
+    reportDeadLink(pathname, previous ? `${window.location.origin}${previous}` : document.referrer);
   }, [missing, pathname]);
 }
 
@@ -32,7 +36,10 @@ function withoutQuery(url: string): string | null {
  * Any time the SPA lands on a 404 surface (hard unknown route via the wouter
  * catch-all, or a soft-404 rendered inline by Category/Subcategory pages —
  * both render <NotFound />, which calls this on mount), we report the dead
- * link so broken inbound/internal links surface in monitoring.
+ * link so broken inbound/internal links surface in monitoring. The referrer
+ * is the previous in-app page when the 404 was reached by client-side
+ * navigation, and document.referrer when it is the first route of the
+ * document (an external or typed entry).
  *
  * Dev → console only. Production → fire-and-forget POST to
  * /api/telemetry/dead-link (keepalive so it survives quick navigations).

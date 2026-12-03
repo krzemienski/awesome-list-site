@@ -783,7 +783,7 @@ function Router({
   // BUG-013 (run14): count wouter navigations so back buttons can tell a
   // deep-linked first page (no in-app history) from real in-app browsing.
   useEffect(() => {
-    noteLocationChange();
+    noteLocationChange(location);
   }, [location]);
 
   // MainLayout hands the capture off when it mounts. App mounting is the
