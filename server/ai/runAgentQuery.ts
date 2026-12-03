@@ -167,7 +167,7 @@ export interface RunAgentQueryResult {
   costBasis: CostBasis;
   tokensIn: number;
   tokensOut: number;
-  /** Orchestrator API turns (distinct message ids) seen in the stream; never the SDK's num_turns, which can exceed maxTurns. */
+  /** Orchestrator API turns (distinct message ids) seen in the stream. Never the SDK's num_turns, which can exceed maxTurns. A retry mints a new message id without advancing the SDK's counter, so this can run slightly high but never low. */
   numTurns: number;
   durationMs: number;
   webSearchCount: number;
