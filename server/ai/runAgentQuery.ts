@@ -167,7 +167,7 @@ export interface RunAgentQueryResult {
   costBasis: CostBasis;
   tokensIn: number;
   tokensOut: number;
-  /** SDK num_turns when a result arrived, else the orchestrator's API turns (message ids) seen in the stream. */
+  /** Orchestrator API turns (distinct message ids) seen in the stream; never the SDK's num_turns, which can exceed maxTurns. */
   numTurns: number;
   durationMs: number;
   webSearchCount: number;
@@ -812,10 +812,10 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
           result.costBasis = "reported";
           result.tokensIn = msg.usage?.input_tokens ?? 0;
           result.tokensOut = msg.usage?.output_tokens ?? 0;
-          // The SDK counts the turn it refused to start when it stops at the cap
-          // (num_turns = cap + 1); the run never completed more than the cap.
-          const reportedTurns: number = msg.num_turns ?? 0;
-          result.numTurns = isTurnCapStop(result) && maxTurns != null ? Math.min(reportedTurns, maxTurns) : reportedTurns;
+          // The SDK's num_turns also counts turns the orchestrator never ran
+          // (the one it refused to start at a cap, and scout work), so it can
+          // exceed maxTurns. The stream is the one source of orchestrator turns.
+          result.numTurns = streamed.totals().turns;
           result.durationMs = msg.duration_ms ?? 0;
           result.resultText = typeof msg.result === "string" ? msg.result : "";
           result.ok = msg.subtype === "success" && msg.is_error !== true;
@@ -865,6 +865,7 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
             detail: {
               subtype: msg.subtype,
               num_turns: result.numTurns,
+              sdk_num_turns: msg.num_turns,
               duration_api_ms: msg.duration_api_ms,
               is_error: msg.is_error,
               // What an abort at this point would have recorded, next to the
