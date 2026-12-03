@@ -18,7 +18,7 @@ export function safeRemoveItem(key: string): void {
   } catch {}
 }
 
-/** False when the browser denies this site both kinds of storage (blocked site data). */
+/** False when the browser denies this site either kind of storage, local or session (blocked site data). */
 export function canUseSiteStorage(): boolean {
   try {
     localStorage.getItem("");
