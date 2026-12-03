@@ -22,6 +22,7 @@ import { pendingRouteTitle } from "./lib/pending-route-title";
 import { useAnalytics } from "./hooks/use-analytics";
 import { trackSiteError } from "./lib/analytics";
 import { useCrossTabSync } from "./lib/crossTabSync";
+import { canUseSiteStorage } from "./lib/safeStorage";
 import { hasClerkSessionHint, requestClerk, routeNeedsClerk, useClerkBridge } from "./lib/clerk-bridge";
 import {
   applyProductProfile,
@@ -712,7 +713,9 @@ function ClerkHost() {
   useEffect(() => {
     if (routeNeedsClerk(location) || hasClerkSessionHint()) requestClerk();
   }, [location]);
-  if (!requested) return null;
+  // clerk-js cannot start without site storage and would only log an error;
+  // the auth surfaces show their storage-blocked state instead.
+  if (!requested || !canUseSiteStorage()) return null;
   return (
     <ClerkRuntimeBoundary>
       <Suspense fallback={null}>
