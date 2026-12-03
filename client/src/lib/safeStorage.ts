@@ -17,3 +17,14 @@ export function safeRemoveItem(key: string): void {
     localStorage.removeItem(key);
   } catch {}
 }
+
+/** False when the browser denies this site both kinds of storage (blocked site data). */
+export function canUseSiteStorage(): boolean {
+  try {
+    localStorage.getItem("");
+    sessionStorage.getItem("");
+    return true;
+  } catch {
+    return false;
+  }
+}
