@@ -12,8 +12,6 @@
   display: flex;
   flex: 0 0 var(--shell-sidebar-w, 280px);
   height: calc(100vh - var(--header-height, 60px));
-  /* Consent is an in-flow shell row: reserve it only while present. */
-  max-height: calc(100vh - var(--header-height, 60px) - var(--app-bottom-inset, 0px));
   min-height: 0;
   position: sticky;
   top: var(--header-height, 60px);
