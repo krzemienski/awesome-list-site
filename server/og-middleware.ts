@@ -598,6 +598,23 @@ function safeDecode(segment: string): string {
   }
 }
 
+/**
+ * Old slugs were generated from names like "Standards & Industry" without
+ * collapsing separators ("standards--industry"); current slugs collapse them.
+ * Look the literal slug up first and tidy only when it is unknown.
+ * `findTidied` lets a caller widen the lookup for the tidied slug only.
+ */
+function findBySlugOrTidied<T>(
+  slug: string,
+  findLiteral: (slug: string) => T | null | undefined,
+  findTidied: (slug: string) => T | null | undefined = findLiteral,
+): T | null {
+  const literal = findLiteral(slug);
+  if (literal) return literal;
+  const tidied = slug.replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "");
+  return (tidied && tidied !== slug ? findTidied(tidied) : null) ?? null;
+}
+
 // F027 first line of defense: cap concurrent UNCACHED route resolutions so a
 // crawler burst can never queue more DB work than the pg pool (max 8) can
 // absorb inside its 8s acquire window. A 12-way crawl of an all-cold cache
@@ -2315,15 +2332,12 @@ export function ogInjectionMiddleware() {
           level === "category" ? findCategory(tree, slug)
           : level === "subcategory" ? findSubcategory(tree, slug)
           : findSubSubcategory(tree, slug);
-        // Old slugs were generated from names like "Standards & Industry"
-        // without collapsing separators ("standards--industry"); current
-        // slugs collapse them. Tidy only when the literal slug is unknown.
-        const tidied = identity.replace(/-{2,}/g, "-").replace(/^-+|-+$/g, "");
-        const match = findAtLevel(identity)
-          ?? (tidied && tidied !== identity
-            ? findAtLevel(tidied) ?? findCategory(tree, tidied)
-              ?? findSubcategory(tree, tidied) ?? findSubSubcategory(tree, tidied)
-            : null);
+        const match = findBySlugOrTidied(
+          identity,
+          findAtLevel,
+          (slug) => findAtLevel(slug) ?? findCategory(tree, slug)
+            ?? findSubcategory(tree, slug) ?? findSubSubcategory(tree, slug),
+        );
         if (match && urlPath !== match.path) {
           const query = (req.originalUrl || req.url).split("?")[1];
           return res.redirect(301, match.path + (query ? `?${query}` : ""));
@@ -2401,12 +2415,13 @@ export function ogInjectionMiddleware() {
     }
     // Nested /category/:cat/:sub deep links 301 to the canonical flat
     // /subcategory/:sub when the subcategory exists; unknown ones fall through
-    // to the normal resolver and get the standard 404 treatment.
+    // to the normal resolver and get the standard 404 treatment. Legacy
+    // double-hyphen slugs are tidied the same way as the single-level block.
     const nestedSubMatch = urlPath.match(/^\/category\/[^\/]+\/([^\/]+)$/);
     if (nestedSubMatch) {
-      const subSlug = safeDecode(nestedSubMatch[1]);
+      const subSlug = safeDecode(nestedSubMatch[1]).toLowerCase();
       try {
-        const found = findSubcategory(await getTreeCached(), subSlug);
+        const found = findBySlugOrTidied(subSlug, findSubcategory.bind(null, await getTreeCached()));
         if (found) {
           return res.redirect(301, aliasTarget(found.path));
         }
