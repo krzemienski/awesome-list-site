@@ -87,6 +87,36 @@
   border-radius: var(--radius-sm);
 }
 
+/* From the tablet width up the banner sits beside the sticky sidebar, not
+   under it, so the sidebar always reaches the viewport bottom and closing the
+   banner moves nothing in it. Widths mirror sidebar-shell.css and sidebar.css. */
+@media (min-width: 768px) {
+  body:has(.app-shell-row[data-browse-sidebar="true"]) .system-consent-banner {
+    margin-inline-start: var(--shell-sidebar-w, 280px);
+  }
+
+  body:has(.app-shell-row[data-browse-sidebar="true"] .av-sidebar-rail-compact) .system-consent-banner {
+    margin-inline-start: var(--shell-rail-w, 56px);
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1024px) {
+  body:has(.app-shell-row[data-browse-sidebar="true"]) .system-consent-banner {
+    margin-inline-start: var(--shell-sidebar-w-tablet, 240px);
+  }
+
+  /* The column beside the tablet sidebar is too narrow for the full
+     disclosure without growing the banner, so it reads like a phone: one
+     sentence and Details. */
+  body:has(.app-shell-row[data-browse-sidebar="true"]) .system-consent-banner__short {
+    display: inline;
+  }
+
+  body:has(.app-shell-row[data-browse-sidebar="true"]) .system-consent-banner__full {
+    display: none;
+  }
+}
+
 /* Phones read one sentence and open the settings dialog for the rest; wider
    screens keep the full disclosure inline. */
 .system-consent-banner__short {
@@ -96,9 +126,12 @@
 .system-consent-banner__details {
   display: inline-flex;
   align-items: center;
-  min-height: 32px;
-  margin-block: -4px;
-  padding: 0;
+  /* 44px target; the negative margins leave the 24px the box occupied before,
+     so the banner keeps its height and the text its position. */
+  min-height: 44px;
+  margin-block: -10px;
+  padding-inline: 4px;
+  margin-inline: -4px;
   background: none;
   border: 0;
   color: var(--text);
