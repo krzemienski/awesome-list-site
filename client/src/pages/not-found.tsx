@@ -69,7 +69,7 @@ export default function NotFound({ suggestion, removedResource, reason }: NotFou
           notFoundMeta: same title/description/noindex, og tags kept, og:url
           pointing at the site card (never the dead URL). The one exception is
           a removed (410) resource: it takes removedResourceSeo's title and
-          description, as the server does, with the same noindex and og tags. */}
+          lead (used as the description), as the server does, with the same noindex and og tags. */}
       <SEOHead
         title={seo?.title ?? missingPageSeo.title}
         description={seo?.lead ?? missingPageSeo.description}

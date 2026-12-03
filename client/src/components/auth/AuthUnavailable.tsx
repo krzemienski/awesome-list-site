@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { canUseSiteStorage } from "@/lib/safeStorage";
+import { useClerkBridge } from "@/lib/clerk-bridge";
 
 const isOffline = () => typeof navigator !== "undefined" && navigator.onLine === false;
 
@@ -66,12 +67,13 @@ const reloadPage = () => window.location.reload();
 /**
  * clerk-js cannot start without this site's storage, so the sign-in UI never
  * loads and no network timeout can explain it: say so, and reload is what works
- * once the visitor allows site data.
+ * once the visitor allows site data. Shown only while Clerk has not loaded: a
+ * browser whose storage probe fails but whose Clerk still loads keeps its form.
  */
-export function StorageBlockedCard() {
+export function StorageBlockedCard({ flow }: { flow: "sign-in" | "sign-up" }) {
   return (
     <AuthUnavailableCard
-      title="Sign-in needs this site's cookies and storage"
+      title={`${flow === "sign-up" ? "Sign-up" : "Sign-in"} needs this site's cookies and storage`}
       body="Your browser is blocking them for awesome.video. Allow cookies and site data for awesome.video, then reload."
       onRetry={reloadPage}
       actionLabel="Reload"
@@ -88,7 +90,9 @@ export function StorageBlockedCard() {
  */
 export function ClerkUiFallback({ flow }: { flow: "sign-in" | "sign-up" }) {
   const [failed, setFailed] = useState(false);
-  const [storageBlocked] = useState(() => !canUseSiteStorage());
+  const { loaded } = useClerkBridge();
+  const [probeFailed] = useState(() => !canUseSiteStorage());
+  const storageBlocked = probeFailed && !loaded;
 
   useEffect(() => {
     if (storageBlocked) return;
@@ -99,7 +103,7 @@ export function ClerkUiFallback({ flow }: { flow: "sign-in" | "sign-up" }) {
     return () => clearTimeout(timer);
   }, [storageBlocked]);
 
-  if (storageBlocked) return <StorageBlockedCard />;
+  if (storageBlocked) return <StorageBlockedCard flow={flow} />;
   if (!failed) {
     return (
       <p className="text-sm text-muted-foreground" role="status" aria-busy="true">

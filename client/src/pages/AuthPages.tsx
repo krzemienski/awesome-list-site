@@ -82,7 +82,7 @@ export function SignInPage() {
         <div className="flex w-full min-w-0 flex-col items-center gap-4">
           <OfflineNotice />
           <ClerkSlot fallback={<ClerkUiFallback flow="sign-in" />}>
-            <StaleSessionGate>
+            <StaleSessionGate flow="sign-in">
               {customForm ? (
                 <Suspense fallback={null}>{customStep}</Suspense>
               ) : (
@@ -126,7 +126,7 @@ export function SignUpPage() {
       <div className="flex w-full min-w-0 flex-col items-center gap-4">
         <OfflineNotice />
         <ClerkSlot fallback={<ClerkUiFallback flow="sign-up" />}>
-          <StaleSessionGate>
+          <StaleSessionGate flow="sign-up">
             <SignUp
               routing="path"
               path={`${basePath}/sign-up`}
