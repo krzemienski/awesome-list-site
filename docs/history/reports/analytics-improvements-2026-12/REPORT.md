@@ -235,7 +235,7 @@ The brief was re-issued with all eight phases. Each phase was checked against `o
 - `package-lock.json` on main resolves vite **7.3.8** (7.3.7 is gone, #506). `npm ci` and `bash scripts/publish-build.sh` exit 0. This host has no Node 20, so the build ran on Node 22.23.5; the Replit workspace builds the same script, and it exited 0 there too.
 - At the start, production `/api/version` was `2b544a28` = `origin/main`, and ready returned 200.
 - **Initial JS was over every ceiling:** 671,227 B raw / 215,710 gzip / 181,937 brotli, measured from `.vite/manifest.json`, entry plus static imports. The cause: `shared/consent-telemetry.ts` built a zod schema, and `client/src/components/ui/consent-banner.tsx:27` (in the shell) imports `viewportClass` from that module, so #497 put all of zod (236 KB rendered) into the entry chunk.
-- **Fix (#525):** the schema moved to its only consumer, `server/routes/domains/consent-telemetry.ts`. Initial JS is now **584,453 / 190,592 / 160,697** locally and 593,930 / 194,098 / 163,606 as served by production (`dd773ed6`, with production's public config baked in), all within budget. The endpoint behaves as before: a valid body gets 204; an extra key, bad outcome or bad template gets 400. On production, a real click on Decline sent both `shown` and `declined` beacons with no page errors.
+- **Fix (#525):** the schema moved to its only consumer, `server/routes/domains/consent-telemetry.ts`. Initial JS is now **584,453 / 190,592 / 160,697** locally and 594,323 / 194,282 / 163,721 as served by production on `dd773ed6` (production's public config is baked in, and #526 adds about 400 B; `c5d46b26` served 593,930 / 194,098 / 163,606), all within budget. The endpoint behaves as before: a valid body gets 204; an extra key, bad outcome or bad template gets 400. On production, a real click on Decline sent both `shown` and `declined` beacons with no page errors.
 - Production mobile baseline, throttled profile from `docs/performance-budgets.md`, 3 runs each ([files](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase0)):
 
 | Route | LCP runs (ms) | Median |
@@ -275,7 +275,7 @@ Production `/` at 390 and 1440 wide: a GET form posting to `/search` with input 
 
 - **Shipped (#526):** `/tag/<unknown>` offers "Did you mean …?" for the closest real tag. The slug goes through `normalizeTagFilter`, then edit distance against each whole tag and each hyphen word, stricter for short slugs (`client/src/lib/not-found-suggestion.ts`, `findTagSuggestion`).
   - `TagLanding.tsx` fetches `/api/tags` only after the page resolves to not-found and the slug is at most `TAG_MAX_LENGTH + 2` characters. That guard came from the review: an 8,000-character slug had taken 828 ms per render.
-  - Live: at 390, `/tag/deployment` shows "Did you mean Cloud Deployment?", and a real click lands on `/tag/cloud-deployment`. At 1440, `/tag/stremaing` → `/tag/streaming` (48 resources). No page errors ([files](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase7)).
+  - Live: at 390, `/tag/deployment` shows "Did you mean Cloud Deployment?", and a real click lands on `/tag/cloud-deployment`. At 1440, `/tag/stremaing` → `/tag/streaming` (102 resources; 24 per page). No page errors ([files](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase7)).
   - Crawler responses are unchanged, and `page_not_found` still reports `tag_unknown` on the wire.
 - Removed and missing pages (crawler, now): `/resource/190633` and `/resource/190676` return 410, `/resource/191325` and `/tag/deployment` return 404, all four with `noindex, nofollow`.
 - Not re-done in this run: the five `site_error` classes and the stale-chunk reload. The earlier run (workstream 4) found the recovery already in `client/src/App.tsx` and exercised it locally; four of the error classes still have no attributed cause. Their `detail` values from #504 are the way to attribute them, once a week of production data exists.
@@ -284,7 +284,7 @@ Production `/` at 390 and 1440 wide: a GET form posting to `/search` with input 
 
 - Production `/api/search?q=…&limit=10`: video (1,733 results), streaming (1,005), player (381), ffmpeg (451) and encoding (533) each have **10 of 10** title matches in the top 10 ([list](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase6/search-top10-live.txt)).
 - `/search?q=streaming` at 390 shows four subcategory links above the results; the first result is at y=776.
-- `?page=42`, the last page, renders 42 resource links.
+- `?page=42`, the last page, shows the last 21 of 1,005 results.
 - `zzqqxxvv` keeps the "No resources match" state with six category links.
 
 ### Phase 7: deploys and live re-measure
@@ -306,7 +306,7 @@ Same five routes, same profile, on `dd773ed6`:
 
 **Resource LCP rose on production, and the cause is not this run's code.** Neither #525 nor #526 touches the resource page.
 
-A local A/B on the same database with production's public config, base `2b544a28` against head `dd773ed6`, 12 interleaved runs each ([files](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase7/ab)):
+A local A/B on the same database with production's public config, base `2b544a28` against head `dd773ed6`, interleaved, 12 runs per build on the resource page and 6 on the category page ([files](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase7/ab)):
 - Both builds fall into the same two clusters, 820 to 880 ms and 1,184 to 1,224 ms: base landed slow 5 times out of 12, head 6.
 - Within each cluster the two builds agree within about 20 ms.
 - On the category page, head was the same or faster: median 1,262 against base 1,358 ms.
