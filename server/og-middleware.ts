@@ -2110,27 +2110,6 @@ function renderJsonLd(data: unknown): string {
     .join("");
 }
 
-const MODULE_PRELOAD_TAG = /<link rel="modulepreload"[^>]*\shref="([^"]+)"[^>]*>/g;
-
-/**
- * Move every modulepreload hint from <head> to a body-end script that adds
- * them with the entry bundle, after the first paint (afterFirstPaint comes
- * from the entry loader, see paintBeforeHydrate in vite.config.ts). Left in
- * <head>, the ~210 KB entry and the route chunks share the connection with the
- * render-blocking stylesheets and fonts, so the first paint of the held server
- * markup waits behind JavaScript that only runs after that paint. Same
- * requests, same priority, started a frame later. Applied only where the
- * server lists route chunks (resource pages).
- */
-function deferModulePreloads(html: string): string {
-  const hrefs = [...html.matchAll(MODULE_PRELOAD_TAG)].map((match) => match[1]);
-  if (hrefs.length === 0 || !html.includes("</body>")) return html;
-  const loader =
-    `<script type="module">(function(){var h=${JSON.stringify(hrefs)};var done=false;var add=function(){if(done)return;done=true;h.forEach(function(u){var l=document.createElement("link");l.rel="modulepreload";l.crossOrigin="anonymous";l.href=u;document.head.appendChild(l);});};` +
-    `if(typeof window.afterFirstPaint==="function"){window.afterFirstPaint(add);}else{add();}})();</script>`;
-  return html.replace(MODULE_PRELOAD_TAG, "").replace(/<\/body>/, () => `${loader}</body>`);
-}
-
 // BUG-014: stamp the per-request CSP nonce onto every INLINE <script> and
 // <style> in the flushed HTML so they satisfy `script-src 'nonce-<value>'` /
 // `style-src 'nonce-<value>'` without the old blanket 'unsafe-inline'. This one
@@ -2869,6 +2848,14 @@ export function ogInjectionMiddleware() {
           if (bodyHtml && html.includes("<!--app-html-->")) {
             html = html.replace("<!--app-html-->", () => bodyHtml! + consentBannerHtml);
           }
+          // A resource page paints its held server markup in a metric-matched
+          // fallback face, so the font preloads only compete with the
+          // render-blocking stylesheets for the first paint (measured: first
+          // paint 300 ms later on a throttled phone). The faces still load
+          // when the text uses them.
+          if (bodyHtml && /^\/resource\/\d+$/.test(urlPath)) {
+            html = html.replace(/<link rel="preload" href="\/fonts\/[^>]*>\s*/g, "");
+          }
           const hints = headPreload
             .filter(({ href }) => !html.includes(`href="${href}"`))
             .map(({ tag }) => tag)
@@ -2876,7 +2863,6 @@ export function ogInjectionMiddleware() {
           if (hints && html.includes("</head>")) {
             html = html.replace("</head>", () => `${hints}</head>`);
           }
-          if (headPreload.length) html = deferModulePreloads(html);
           // BUG-014: stamp the per-request CSP nonce onto every inline
           // <script>/<style> now that the head rewrite and SSR body injection
           // are both applied. res.locals.cspNonce is set by the security-header
