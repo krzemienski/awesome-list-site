@@ -1,0 +1,2099 @@
+{
+ "url": "https://awesome.video/resource/190152",
+ "profile": "390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, default visible tab with cache, cookies and site storage cleared before each run",
+ "runs": [
+  {
+   "diag": {
+    "paint": [
+     [
+      "first-paint",
+      1336
+     ],
+     [
+      "first-contentful-paint",
+      1336
+     ]
+    ],
+    "res": [
+     [
+      "site.webmanifest",
+      205,
+      444,
+      "link",
+      858,
+      558,
+      "non-blocking"
+     ],
+     [
+      "nav",
+      281,
+      1017,
+      "fetch",
+      4785,
+      4485,
+      "non-blocking"
+     ],
+     [
+      "fonts.css",
+      294,
+      487,
+      "link",
+      2190,
+      1890,
+      "blocking"
+     ],
+     [
+      "design-system.css",
+      295,
+      817,
+      "link",
+      5450,
+      5150,
+      "blocking"
+     ],
+     [
+      "design-system.js",
+      303,
+      496,
+      "script",
+      2791,
+      2491,
+      "blocking"
+     ],
+     [
+      "jsx-runtime-D7j2mC9N.js",
+      332,
+      682,
+      "other",
+      1017,
+      717,
+      "non-blocking"
+     ],
+     [
+      "index-C7-6WTLg.js",
+      332,
+      696,
+      "other",
+      1029,
+      729,
+      "non-blocking"
+     ],
+     [
+      "index-CMCJ-qQ8.js",
+      332,
+      852,
+      "other",
+      3374,
+      3074,
+      "non-blocking"
+     ],
+     [
+      "index-CmzEBkxe.js",
+      332,
+      2297,
+      "other",
+      188490,
+      188190,
+      "non-blocking"
+     ],
+     [
+      "returnUrl-CMCUNaFI.js",
+      332,
+      666,
+      "other",
+      983,
+      683,
+      "non-blocking"
+     ],
+     [
+      "ResourceDetail-DMH2WOnZ.js",
+      332,
+      1045,
+      "other",
+      11115,
+      10815,
+      "non-blocking"
+     ],
+     [
+      "index-DLN4Qor2.css",
+      332,
+      1282,
+      "link",
+      28301,
+      28001,
+      "blocking"
+     ],
+     [
+      "card-6v7OnCgN.js",
+      332,
+      508,
+      "other",
+      708,
+      408,
+      "non-blocking"
+     ],
+     [
+      "badge-B3gufX8w.js",
+      332,
+      781,
+      "other",
+      724,
+      424,
+      "non-blocking"
+     ],
+     [
+      "route-id-DZEqA2vP.js",
+      333,
+      689,
+      "other",
+      421,
+      121,
+      "non-blocking"
+     ],
+     [
+      "arrow-right-DNBZcQs1.js",
+      333,
+      544,
+      "other",
+      461,
+      161,
+      "non-blocking"
+     ],
+     [
+      "analytics-discovery-EiGt1S3k.js",
+      333,
+      552,
+      "other",
+      750,
+      450,
+      "non-blocking"
+     ],
+     [
+      "textarea-BKVKrKbs.js",
+      333,
+      565,
+      "other",
+      734,
+      434,
+      "non-blocking"
+     ],
+     [
+      "folder-DuqgvgBo.js",
+      333,
+      573,
+      "other",
+      525,
+      225,
+      "non-blocking"
+     ],
+     [
+      "not-found-DkXdK2Bd.js",
+      333,
+      724,
+      "other",
+      1798,
+      1498,
+      "non-blocking"
+     ],
+     [
+      "checkbox-CPv0ivHK.js",
+      333,
+      803,
+      "other",
+      2369,
+      2069,
+      "non-blocking"
+     ],
+     [
+      "analytics-collections-BwLA9ser.js",
+      333,
+      897,
+      "other",
+      4794,
+      4494,
+      "non-blocking"
+     ],
+     [
+      "link-2-DcclgLKd.js",
+      337,
+      588,
+      "other",
+      705,
+      405,
+      "non-blocking"
+     ],
+     [
+      "SearchEntryButton-BPGCyvae.js",
+      337,
+      660,
+      "other",
+      715,
+      415,
+      "non-blocking"
+     ],
+     [
+      "vendor-blurhash-C5fTp4Q_.js",
+      337,
+      823,
+      "other",
+      2105,
+      1805,
+      "non-blocking"
+     ],
+     [
+      "OfflinePageState-EFh8Zd61.js",
+      337,
+      595,
+      "other",
+      1305,
+      1005,
+      "non-blocking"
+     ],
+     [
+      "seo-content-templates-B0ttECUZ.js",
+      337,
+      601,
+      "other",
+      1062,
+      762,
+      "non-blocking"
+     ],
+     [
+      "resourceFacets-Dre2v4hL.js",
+      337,
+      674,
+      "other",
+      426,
+      126,
+      "non-blocking"
+     ],
+     [
+      "external-link-AjMuOvwr.js",
+      338,
+      609,
+      "other",
+      547,
+      247,
+      "non-blocking"
+     ],
+     [
+      "arrow-left-DPDA9G1a.js",
+      338,
+      718,
+      "other",
+      461,
+      161,
+      "non-blocking"
+     ],
+     [
+      "heart-Du8nOJjc.js",
+      338,
+      760,
+      "other",
+      537,
+      237,
+      "non-blocking"
+     ],
+     [
+      "resourceFacets-core-DMw7vNpP.js",
+      338,
+      768,
+      "other",
+      879,
+      579,
+      "non-blocking"
+     ],
+     [
+      "schemas-DRquIvQw.js",
+      338,
+      1260,
+      "other",
+      25409,
+      25109,
+      "non-blocking"
+     ],
+     [
+      "square-pen-C6S3jwDH.js",
+      338,
+      616,
+      "other",
+      616,
+      316,
+      "non-blocking"
+     ],
+     [
+      "tag-BDodWvI1.js",
+      338,
+      623,
+      "other",
+      623,
+      323,
+      "non-blocking"
+     ],
+     [
+      "calendar-C44dbNEi.js",
+      338,
+      633,
+      "other",
+      554,
+      254,
+      "non-blocking"
+     ],
+     [
+      "clock-Co86lea2.js",
+      338,
+      638,
+      "other",
+      475,
+      175,
+      "non-blocking"
+     ],
+     [
+      "folder-tree-CF9nRRf9.js",
+      338,
+      703,
+      "other",
+      775,
+      475,
+      "non-blocking"
+     ],
+     [
+      "trending-up--eN-V4vf.js",
+      338,
+      732,
+      "other",
+      501,
+      201,
+      "non-blocking"
+     ],
+     [
+      "ResourceDetail-DPN4tYyE.css",
+      338,
+      811,
+      "link",
+      1929,
+      1629,
+      "non-blocking"
+     ],
+     [
+      "script.js",
+      466,
+      1052,
+      "script",
+      0,
+      0,
+      "non-blocking"
+     ],
+     [
+      "inter-bec94a.woff2",
+      1306,
+      1927,
+      "css",
+      48732,
+      48432,
+      "non-blocking"
+     ],
+     [
+      "analytics-hygiene-BRMs0onE.js",
+      2414,
+      2712,
+      "script",
+      1269,
+      969,
+      "non-blocking"
+     ],
+     [
+      "analytics-dispatch-C73IYa_d.js",
+      2414,
+      2754,
+      "script",
+      2824,
+      2524,
+      "non-blocking"
+     ],
+     [
+      "jetbrains-mono-b87346.woff2",
+      2420,
+      3186,
+      "css",
+      31640,
+      31340,
+      "non-blocking"
+     ],
+     [
+      "category-glyphs-mono-D0YFCcQg.otf",
+      2424,
+      2769,
+      "css",
+      2030,
+      1730,
+      "non-blocking"
+     ],
+     [
+      "config",
+      2453,
+      2613,
+      "fetch",
+      940,
+      640,
+      "non-blocking"
+     ],
+     [
+      "consent",
+      2457,
+      2841,
+      "beacon",
+      300,
+      0,
+      "non-blocking"
+     ],
+     [
+      "favicon.svg",
+      2482,
+      2640,
+      "other",
+      1053,
+      753,
+      "non-blocking"
+     ],
+     [
+      "contact-dialog-CU8oEtj5.js",
+      2496,
+      2827,
+      "script",
+      2675,
+      2375,
+      "non-blocking"
+     ],
+     [
+      "form-BK58fsEU.js",
+      2496,
+      2969,
+      "script",
+      16880,
+      16580,
+      "non-blocking"
+     ],
+     [
+      "loader-circle-ByCEIHrT.js",
+      2497,
+      2804,
+      "script",
+      440,
+      140,
+      "non-blocking"
+     ],
+     [
+      "contact-fcBxsx-3.css",
+      2497,
+      2811,
+      "link",
+      738,
+      438,
+      "non-blocking"
+     ],
+     [
+      "favicon.svg",
+      2500,
+      2661,
+      "other",
+      1053,
+      753,
+      "non-blocking"
+     ],
+     [
+      "search-dialog-BYwuOcyv.js",
+      2521,
+      3035,
+      "script",
+      9707,
+      9407,
+      "non-blocking"
+     ],
+     [
+      "useDebounce-COVvrRCZ.js",
+      2521,
+      2685,
+      "script",
+      492,
+      192,
+      "non-blocking"
+     ],
+     [
+      "wifi-off-hyQIoUzD.js",
+      2521,
+      2691,
+      "script",
+      756,
+      456,
+      "non-blocking"
+     ],
+     [
+      "search-dialog-DmrWGfGt.css",
+      2521,
+      2735,
+      "link",
+      1853,
+      1553,
+      "non-blocking"
+     ],
+     [
+      "contact-footer-DkP1nsWM.js",
+      2619,
+      2935,
+      "script",
+      1433,
+      1133,
+      "non-blocking"
+     ],
+     [
+      "mail-jpCI55pz.js",
+      2619,
+      2941,
+      "script",
+      512,
+      212,
+      "non-blocking"
+     ],
+     [
+      "fraunces-1928b8.woff2",
+      2623,
+      3263,
+      "css",
+      36860,
+      36560,
+      "non-blocking"
+     ],
+     [
+      "category-glyphs-sans-DyCgjsAz.otf",
+      2623,
+      2985,
+      "css",
+      2014,
+      1714,
+      "non-blocking"
+     ],
+     [
+      "favicon.ico",
+      2658,
+      2884,
+      "other",
+      2793,
+      2493,
+      "non-blocking"
+     ]
+    ],
+    "lt": [
+     [
+      2348,
+      117
+     ]
+    ],
+    "fonts": [
+     [
+      "Fraunces",
+      "500",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "400",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "500",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "600",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "700",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "800",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "400",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "500",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "700",
+      "loaded"
+     ],
+     [
+      "Inter Fallback",
+      "normal",
+      "loaded"
+     ],
+     [
+      "Fraunces Fallback",
+      "normal",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono Fallback",
+      "normal",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "400",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "500",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "600",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "700",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "400",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "500",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "700",
+      "loaded"
+     ]
+    ],
+    "lcpAll": [
+     {
+      "startTime": 1336,
+      "size": 186186,
+      "url": "",
+      "tag": "p",
+      "cls": "ssr-lead",
+      "text": "The libsvtav1 encoder (SVT-AV1) is an AV1 implementation tun"
+     }
+    ]
+   },
+   "run": 1,
+   "lcpMs": 1336,
+   "lcpElement": {
+    "startTime": 1336,
+    "size": 186186,
+    "url": "",
+    "tag": "p",
+    "cls": "ssr-lead",
+    "text": "The libsvtav1 encoder (SVT-AV1) is an AV1 implementation tun"
+   },
+   "page": {
+    "title": "AV1 Encoding with libsvtav1 on Qencode — Awesome Video",
+    "h1": "AV1 Encoding with libsvtav1 on Qencode",
+    "cards": 8,
+    "innerWidth": 390,
+    "visibility": "visible"
+   },
+   "timeline": [
+    {
+     "name": "document",
+     "status": 200,
+     "start": 0,
+     "firstByte": 168,
+     "end": 465
+    },
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 280,
+     "firstByte": 904,
+     "end": 1016
+    },
+    {
+     "name": "/assets/index-CmzEBkxe.js",
+     "status": 200,
+     "start": 332,
+     "firstByte": 2299,
+     "end": 2297
+    },
+    {
+     "name": "/assets/index-CMCJ-qQ8.js",
+     "status": 200,
+     "start": 332,
+     "firstByte": 852,
+     "end": 852
+    },
+    {
+     "name": "/assets/jsx-runtime-D7j2mC9N.js",
+     "status": 200,
+     "start": 332,
+     "firstByte": 681,
+     "end": 681
+    },
+    {
+     "name": "/assets/index-C7-6WTLg.js",
+     "status": 200,
+     "start": 332,
+     "firstByte": 696,
+     "end": 696
+    },
+    {
+     "name": "/assets/ResourceDetail-DMH2WOnZ.js",
+     "status": 200,
+     "start": 332,
+     "firstByte": 1046,
+     "end": 1045
+    },
+    {
+     "name": "/assets/returnUrl-CMCUNaFI.js",
+     "status": 200,
+     "start": 332,
+     "firstByte": 666,
+     "end": 666
+    },
+    {
+     "name": "/assets/card-6v7OnCgN.js",
+     "status": 200,
+     "start": 332,
+     "firstByte": 508,
+     "end": 508
+    },
+    {
+     "name": "/assets/badge-B3gufX8w.js",
+     "status": 200,
+     "start": 332,
+     "firstByte": 782,
+     "end": 781
+    },
+    {
+     "name": "/assets/route-id-DZEqA2vP.js",
+     "status": 200,
+     "start": 333,
+     "firstByte": 690,
+     "end": 689
+    },
+    {
+     "name": "/assets/not-found-DkXdK2Bd.js",
+     "status": 200,
+     "start": 333,
+     "firstByte": 724,
+     "end": 724
+    },
+    {
+     "name": "/assets/analytics-discovery-EiGt1S3k.js",
+     "status": 200,
+     "start": 333,
+     "firstByte": 552,
+     "end": 551
+    },
+    {
+     "name": "/assets/arrow-right-DNBZcQs1.js",
+     "status": 200,
+     "start": 333,
+     "firstByte": 544,
+     "end": 544
+    },
+    {
+     "name": "/assets/analytics-collections-BwLA9ser.js",
+     "status": 200,
+     "start": 333,
+     "firstByte": 897,
+     "end": 896
+    },
+    {
+     "name": "/assets/textarea-BKVKrKbs.js",
+     "status": 200,
+     "start": 333,
+     "firstByte": 565,
+     "end": 565
+    },
+    {
+     "name": "/assets/checkbox-CPv0ivHK.js",
+     "status": 200,
+     "start": 333,
+     "firstByte": 804,
+     "end": 803
+    },
+    {
+     "name": "/assets/folder-DuqgvgBo.js",
+     "status": 200,
+     "start": 333,
+     "firstByte": 573,
+     "end": 572
+    },
+    {
+     "name": "/assets/link-2-DcclgLKd.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 589,
+     "end": 588
+    },
+    {
+     "name": "/assets/SearchEntryButton-BPGCyvae.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 660,
+     "end": 659
+    },
+    {
+     "name": "/assets/vendor-blurhash-C5fTp4Q_.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 823,
+     "end": 823
+    },
+    {
+     "name": "/assets/OfflinePageState-EFh8Zd61.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 595,
+     "end": 595
+    },
+    {
+     "name": "/assets/seo-content-templates-B0ttECUZ.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 601,
+     "end": 601
+    },
+    {
+     "name": "/assets/resourceFacets-Dre2v4hL.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 674,
+     "end": 674
+    },
+    {
+     "name": "/assets/resourceFacets-core-DMw7vNpP.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 768,
+     "end": 768
+    },
+    {
+     "name": "/assets/schemas-DRquIvQw.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 1261,
+     "end": 1259
+    },
+    {
+     "name": "/assets/arrow-left-DPDA9G1a.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 718,
+     "end": 718
+    },
+    {
+     "name": "/assets/external-link-AjMuOvwr.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 608,
+     "end": 608
+    },
+    {
+     "name": "/assets/heart-Du8nOJjc.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 761,
+     "end": 760
+    },
+    {
+     "name": "/assets/square-pen-C6S3jwDH.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 615,
+     "end": 615
+    },
+    {
+     "name": "/assets/folder-tree-CF9nRRf9.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 703,
+     "end": 703
+    },
+    {
+     "name": "/assets/trending-up--eN-V4vf.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 732,
+     "end": 732
+    },
+    {
+     "name": "/assets/tag-BDodWvI1.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 623,
+     "end": 623
+    },
+    {
+     "name": "/assets/calendar-C44dbNEi.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 633,
+     "end": 633
+    },
+    {
+     "name": "/assets/clock-Co86lea2.js",
+     "status": 200,
+     "start": 337,
+     "firstByte": 638,
+     "end": 637
+    },
+    {
+     "name": "/assets/analytics-dispatch-C73IYa_d.js",
+     "status": 200,
+     "start": 2414,
+     "firstByte": 2754,
+     "end": 2754
+    },
+    {
+     "name": "/assets/analytics-hygiene-BRMs0onE.js",
+     "status": 200,
+     "start": 2414,
+     "firstByte": 2712,
+     "end": 2711
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2452,
+     "firstByte": 2613,
+     "end": 2613
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 2457,
+     "firstByte": 2841,
+     "end": 2841
+    },
+    {
+     "name": "/assets/contact-dialog-CU8oEtj5.js",
+     "status": 200,
+     "start": 2496,
+     "firstByte": 2828,
+     "end": 2827
+    },
+    {
+     "name": "/assets/form-BK58fsEU.js",
+     "status": 200,
+     "start": 2496,
+     "firstByte": 2970,
+     "end": 2969
+    },
+    {
+     "name": "/assets/loader-circle-ByCEIHrT.js",
+     "status": 200,
+     "start": 2496,
+     "firstByte": 2804,
+     "end": 2804
+    },
+    {
+     "name": "/assets/search-dialog-BYwuOcyv.js",
+     "status": 200,
+     "start": 2520,
+     "firstByte": 3035,
+     "end": 3035
+    },
+    {
+     "name": "/assets/useDebounce-COVvrRCZ.js",
+     "status": 200,
+     "start": 2521,
+     "firstByte": 2687,
+     "end": 2685
+    },
+    {
+     "name": "/assets/wifi-off-hyQIoUzD.js",
+     "status": 200,
+     "start": 2521,
+     "firstByte": 2691,
+     "end": 2691
+    },
+    {
+     "name": "/assets/contact-footer-DkP1nsWM.js",
+     "status": 200,
+     "start": 2619,
+     "firstByte": 2935,
+     "end": 2935
+    },
+    {
+     "name": "/assets/mail-jpCI55pz.js",
+     "status": 200,
+     "start": 2619,
+     "firstByte": 2942,
+     "end": 2941
+    }
+   ]
+  },
+  {
+   "diag": {
+    "paint": [
+     [
+      "first-paint",
+      1360
+     ],
+     [
+      "first-contentful-paint",
+      1360
+     ]
+    ],
+    "res": [
+     [
+      "site.webmanifest",
+      224,
+      385,
+      "link",
+      858,
+      558,
+      "non-blocking"
+     ],
+     [
+      "nav",
+      300,
+      724,
+      "fetch",
+      4785,
+      4485,
+      "non-blocking"
+     ],
+     [
+      "fonts.css",
+      314,
+      823,
+      "link",
+      2190,
+      1890,
+      "blocking"
+     ],
+     [
+      "design-system.css",
+      314,
+      850,
+      "link",
+      5450,
+      5150,
+      "blocking"
+     ],
+     [
+      "design-system.js",
+      322,
+      529,
+      "script",
+      2791,
+      2491,
+      "blocking"
+     ],
+     [
+      "index-CMCJ-qQ8.js",
+      351,
+      895,
+      "other",
+      3374,
+      3074,
+      "non-blocking"
+     ],
+     [
+      "index-CmzEBkxe.js",
+      351,
+      2317,
+      "other",
+      188490,
+      188190,
+      "non-blocking"
+     ],
+     [
+      "returnUrl-CMCUNaFI.js",
+      351,
+      543,
+      "other",
+      983,
+      683,
+      "non-blocking"
+     ],
+     [
+      "card-6v7OnCgN.js",
+      351,
+      551,
+      "other",
+      708,
+      408,
+      "non-blocking"
+     ],
+     [
+      "index-C7-6WTLg.js",
+      351,
+      623,
+      "other",
+      1029,
+      729,
+      "non-blocking"
+     ],
+     [
+      "jsx-runtime-D7j2mC9N.js",
+      351,
+      772,
+      "other",
+      1017,
+      717,
+      "non-blocking"
+     ],
+     [
+      "ResourceDetail-DMH2WOnZ.js",
+      351,
+      1065,
+      "other",
+      11115,
+      10815,
+      "non-blocking"
+     ],
+     [
+      "index-DLN4Qor2.css",
+      351,
+      1317,
+      "link",
+      28301,
+      28001,
+      "blocking"
+     ],
+     [
+      "badge-B3gufX8w.js",
+      352,
+      558,
+      "other",
+      724,
+      424,
+      "non-blocking"
+     ],
+     [
+      "route-id-DZEqA2vP.js",
+      352,
+      571,
+      "other",
+      421,
+      121,
+      "non-blocking"
+     ],
+     [
+      "not-found-DkXdK2Bd.js",
+      352,
+      845,
+      "other",
+      1798,
+      1498,
+      "non-blocking"
+     ],
+     [
+      "analytics-discovery-EiGt1S3k.js",
+      352,
+      586,
+      "other",
+      750,
+      450,
+      "non-blocking"
+     ],
+     [
+      "arrow-right-DNBZcQs1.js",
+      352,
+      593,
+      "other",
+      461,
+      161,
+      "non-blocking"
+     ],
+     [
+      "textarea-BKVKrKbs.js",
+      352,
+      601,
+      "other",
+      734,
+      434,
+      "non-blocking"
+     ],
+     [
+      "folder-DuqgvgBo.js",
+      352,
+      738,
+      "other",
+      525,
+      225,
+      "non-blocking"
+     ],
+     [
+      "checkbox-CPv0ivHK.js",
+      352,
+      837,
+      "other",
+      2369,
+      2069,
+      "non-blocking"
+     ],
+     [
+      "analytics-collections-BwLA9ser.js",
+      352,
+      945,
+      "other",
+      4794,
+      4494,
+      "non-blocking"
+     ],
+     [
+      "link-2-DcclgLKd.js",
+      358,
+      651,
+      "other",
+      705,
+      405,
+      "non-blocking"
+     ],
+     [
+      "seo-content-templates-B0ttECUZ.js",
+      359,
+      658,
+      "other",
+      1062,
+      762,
+      "non-blocking"
+     ],
+     [
+      "resourceFacets-core-DMw7vNpP.js",
+      359,
+      665,
+      "other",
+      879,
+      579,
+      "non-blocking"
+     ],
+     [
+      "resourceFacets-Dre2v4hL.js",
+      359,
+      672,
+      "other",
+      426,
+      126,
+      "non-blocking"
+     ],
+     [
+      "OfflinePageState-EFh8Zd61.js",
+      359,
+      680,
+      "other",
+      1305,
+      1005,
+      "non-blocking"
+     ],
+     [
+      "arrow-left-DPDA9G1a.js",
+      359,
+      779,
+      "other",
+      461,
+      161,
+      "non-blocking"
+     ],
+     [
+      "SearchEntryButton-BPGCyvae.js",
+      359,
+      795,
+      "other",
+      715,
+      415,
+      "non-blocking"
+     ],
+     [
+      "external-link-AjMuOvwr.js",
+      359,
+      809,
+      "other",
+      547,
+      247,
+      "non-blocking"
+     ],
+     [
+      "vendor-blurhash-C5fTp4Q_.js",
+      359,
+      872,
+      "other",
+      2105,
+      1805,
+      "non-blocking"
+     ],
+     [
+      "schemas-DRquIvQw.js",
+      359,
+      1275,
+      "other",
+      25409,
+      25109,
+      "non-blocking"
+     ],
+     [
+      "heart-Du8nOJjc.js",
+      359,
+      687,
+      "other",
+      537,
+      237,
+      "non-blocking"
+     ],
+     [
+      "square-pen-C6S3jwDH.js",
+      359,
+      694,
+      "other",
+      616,
+      316,
+      "non-blocking"
+     ],
+     [
+      "folder-tree-CF9nRRf9.js",
+      359,
+      700,
+      "other",
+      775,
+      475,
+      "non-blocking"
+     ],
+     [
+      "tag-BDodWvI1.js",
+      359,
+      710,
+      "other",
+      623,
+      323,
+      "non-blocking"
+     ],
+     [
+      "calendar-C44dbNEi.js",
+      359,
+      787,
+      "other",
+      554,
+      254,
+      "non-blocking"
+     ],
+     [
+      "trending-up--eN-V4vf.js",
+      359,
+      801,
+      "other",
+      501,
+      201,
+      "non-blocking"
+     ],
+     [
+      "clock-Co86lea2.js",
+      359,
+      758,
+      "other",
+      475,
+      175,
+      "non-blocking"
+     ],
+     [
+      "ResourceDetail-DPN4tYyE.css",
+      359,
+      866,
+      "link",
+      1929,
+      1629,
+      "non-blocking"
+     ],
+     [
+      "script.js",
+      521,
+      1075,
+      "script",
+      0,
+      0,
+      "non-blocking"
+     ],
+     [
+      "inter-bec94a.woff2",
+      1337,
+      1954,
+      "css",
+      48732,
+      48432,
+      "non-blocking"
+     ],
+     [
+      "analytics-hygiene-BRMs0onE.js",
+      2424,
+      2588,
+      "script",
+      1269,
+      969,
+      "non-blocking"
+     ],
+     [
+      "analytics-dispatch-C73IYa_d.js",
+      2424,
+      2605,
+      "script",
+      2824,
+      2524,
+      "non-blocking"
+     ],
+     [
+      "jetbrains-mono-b87346.woff2",
+      2429,
+      3112,
+      "css",
+      31640,
+      31340,
+      "non-blocking"
+     ],
+     [
+      "category-glyphs-mono-D0YFCcQg.otf",
+      2434,
+      2625,
+      "css",
+      2030,
+      1730,
+      "non-blocking"
+     ],
+     [
+      "config",
+      2462,
+      2633,
+      "fetch",
+      940,
+      640,
+      "non-blocking"
+     ],
+     [
+      "consent",
+      2467,
+      2748,
+      "beacon",
+      300,
+      0,
+      "non-blocking"
+     ],
+     [
+      "favicon.svg",
+      2491,
+      2653,
+      "other",
+      1053,
+      753,
+      "non-blocking"
+     ],
+     [
+      "contact-dialog-CU8oEtj5.js",
+      2506,
+      2712,
+      "script",
+      2675,
+      2375,
+      "non-blocking"
+     ],
+     [
+      "loader-circle-ByCEIHrT.js",
+      2506,
+      2682,
+      "script",
+      440,
+      140,
+      "non-blocking"
+     ],
+     [
+      "form-BK58fsEU.js",
+      2506,
+      3047,
+      "script",
+      16880,
+      16580,
+      "non-blocking"
+     ],
+     [
+      "contact-fcBxsx-3.css",
+      2506,
+      2689,
+      "link",
+      738,
+      438,
+      "non-blocking"
+     ],
+     [
+      "favicon.svg",
+      2509,
+      2696,
+      "other",
+      1053,
+      753,
+      "non-blocking"
+     ],
+     [
+      "search-dialog-BYwuOcyv.js",
+      2531,
+      2960,
+      "script",
+      9707,
+      9407,
+      "non-blocking"
+     ],
+     [
+      "wifi-off-hyQIoUzD.js",
+      2531,
+      2731,
+      "script",
+      756,
+      456,
+      "non-blocking"
+     ],
+     [
+      "search-dialog-DmrWGfGt.css",
+      2531,
+      2769,
+      "link",
+      1853,
+      1553,
+      "non-blocking"
+     ],
+     [
+      "useDebounce-COVvrRCZ.js",
+      2531,
+      2775,
+      "script",
+      492,
+      192,
+      "non-blocking"
+     ],
+     [
+      "mail-jpCI55pz.js",
+      2640,
+      2818,
+      "script",
+      512,
+      212,
+      "non-blocking"
+     ],
+     [
+      "contact-footer-DkP1nsWM.js",
+      2640,
+      2824,
+      "script",
+      1433,
+      1133,
+      "non-blocking"
+     ],
+     [
+      "fraunces-1928b8.woff2",
+      2643,
+      3205,
+      "css",
+      36860,
+      36560,
+      "non-blocking"
+     ],
+     [
+      "category-glyphs-sans-DyCgjsAz.otf",
+      2643,
+      2904,
+      "css",
+      2014,
+      1714,
+      "non-blocking"
+     ],
+     [
+      "favicon.ico",
+      2680,
+      2912,
+      "other",
+      2793,
+      2493,
+      "non-blocking"
+     ]
+    ],
+    "lt": [
+     [
+      2364,
+      110
+     ]
+    ],
+    "fonts": [
+     [
+      "Fraunces",
+      "500",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "400",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "500",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "600",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "700",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "800",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "400",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "500",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "700",
+      "loaded"
+     ],
+     [
+      "Inter Fallback",
+      "normal",
+      "loaded"
+     ],
+     [
+      "Fraunces Fallback",
+      "normal",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono Fallback",
+      "normal",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "400",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "500",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "600",
+      "loaded"
+     ],
+     [
+      "Inter",
+      "700",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "400",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "500",
+      "loaded"
+     ],
+     [
+      "JetBrains Mono",
+      "700",
+      "loaded"
+     ]
+    ],
+    "lcpAll": [
+     {
+      "startTime": 1360,
+      "size": 186186,
+      "url": "",
+      "tag": "p",
+      "cls": "ssr-lead",
+      "text": "The libsvtav1 encoder (SVT-AV1) is an AV1 implementation tun"
+     }
+    ]
+   },
+   "run": 2,
+   "lcpMs": 1360,
+   "lcpElement": {
+    "startTime": 1360,
+    "size": 186186,
+    "url": "",
+    "tag": "p",
+    "cls": "ssr-lead",
+    "text": "The libsvtav1 encoder (SVT-AV1) is an AV1 implementation tun"
+   },
+   "page": {
+    "title": "AV1 Encoding with libsvtav1 on Qencode — Awesome Video",
+    "h1": "AV1 Encoding with libsvtav1 on Qencode",
+    "cards": 8,
+    "innerWidth": 390,
+    "visibility": "visible"
+   },
+   "timeline": [
+    {
+     "name": "document",
+     "status": 200,
+     "start": 0,
+     "firstByte": 186,
+     "end": 521
+    },
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 300,
+     "firstByte": 465,
+     "end": 724
+    },
+    {
+     "name": "/assets/index-CmzEBkxe.js",
+     "status": 200,
+     "start": 351,
+     "firstByte": 2319,
+     "end": 2316
+    },
+    {
+     "name": "/assets/index-CMCJ-qQ8.js",
+     "status": 200,
+     "start": 351,
+     "firstByte": 895,
+     "end": 895
+    },
+    {
+     "name": "/assets/jsx-runtime-D7j2mC9N.js",
+     "status": 200,
+     "start": 351,
+     "firstByte": 772,
+     "end": 771
+    },
+    {
+     "name": "/assets/index-C7-6WTLg.js",
+     "status": 200,
+     "start": 351,
+     "firstByte": 623,
+     "end": 622
+    },
+    {
+     "name": "/assets/ResourceDetail-DMH2WOnZ.js",
+     "status": 200,
+     "start": 351,
+     "firstByte": 1065,
+     "end": 1064
+    },
+    {
+     "name": "/assets/returnUrl-CMCUNaFI.js",
+     "status": 200,
+     "start": 351,
+     "firstByte": 543,
+     "end": 542
+    },
+    {
+     "name": "/assets/card-6v7OnCgN.js",
+     "status": 200,
+     "start": 351,
+     "firstByte": 551,
+     "end": 550
+    },
+    {
+     "name": "/assets/badge-B3gufX8w.js",
+     "status": 200,
+     "start": 352,
+     "firstByte": 558,
+     "end": 558
+    },
+    {
+     "name": "/assets/route-id-DZEqA2vP.js",
+     "status": 200,
+     "start": 352,
+     "firstByte": 571,
+     "end": 571
+    },
+    {
+     "name": "/assets/not-found-DkXdK2Bd.js",
+     "status": 200,
+     "start": 352,
+     "firstByte": 845,
+     "end": 845
+    },
+    {
+     "name": "/assets/analytics-discovery-EiGt1S3k.js",
+     "status": 200,
+     "start": 352,
+     "firstByte": 586,
+     "end": 586
+    },
+    {
+     "name": "/assets/arrow-right-DNBZcQs1.js",
+     "status": 200,
+     "start": 352,
+     "firstByte": 593,
+     "end": 593
+    },
+    {
+     "name": "/assets/analytics-collections-BwLA9ser.js",
+     "status": 200,
+     "start": 352,
+     "firstByte": 945,
+     "end": 945
+    },
+    {
+     "name": "/assets/textarea-BKVKrKbs.js",
+     "status": 200,
+     "start": 352,
+     "firstByte": 601,
+     "end": 601
+    },
+    {
+     "name": "/assets/checkbox-CPv0ivHK.js",
+     "status": 200,
+     "start": 352,
+     "firstByte": 838,
+     "end": 837
+    },
+    {
+     "name": "/assets/folder-DuqgvgBo.js",
+     "status": 200,
+     "start": 352,
+     "firstByte": 738,
+     "end": 738
+    },
+    {
+     "name": "/assets/link-2-DcclgLKd.js",
+     "status": 200,
+     "start": 358,
+     "firstByte": 651,
+     "end": 650
+    },
+    {
+     "name": "/assets/SearchEntryButton-BPGCyvae.js",
+     "status": 200,
+     "start": 358,
+     "firstByte": 795,
+     "end": 795
+    },
+    {
+     "name": "/assets/vendor-blurhash-C5fTp4Q_.js",
+     "status": 200,
+     "start": 358,
+     "firstByte": 872,
+     "end": 871
+    },
+    {
+     "name": "/assets/OfflinePageState-EFh8Zd61.js",
+     "status": 200,
+     "start": 358,
+     "firstByte": 680,
+     "end": 680
+    },
+    {
+     "name": "/assets/seo-content-templates-B0ttECUZ.js",
+     "status": 200,
+     "start": 358,
+     "firstByte": 658,
+     "end": 657
+    },
+    {
+     "name": "/assets/resourceFacets-Dre2v4hL.js",
+     "status": 200,
+     "start": 358,
+     "firstByte": 672,
+     "end": 671
+    },
+    {
+     "name": "/assets/resourceFacets-core-DMw7vNpP.js",
+     "status": 200,
+     "start": 358,
+     "firstByte": 665,
+     "end": 664
+    },
+    {
+     "name": "/assets/schemas-DRquIvQw.js",
+     "status": 200,
+     "start": 358,
+     "firstByte": 1275,
+     "end": 1275
+    },
+    {
+     "name": "/assets/arrow-left-DPDA9G1a.js",
+     "status": 200,
+     "start": 358,
+     "firstByte": 779,
+     "end": 779
+    },
+    {
+     "name": "/assets/external-link-AjMuOvwr.js",
+     "status": 200,
+     "start": 358,
+     "firstByte": 809,
+     "end": 809
+    },
+    {
+     "name": "/assets/heart-Du8nOJjc.js",
+     "status": 200,
+     "start": 359,
+     "firstByte": 687,
+     "end": 687
+    },
+    {
+     "name": "/assets/square-pen-C6S3jwDH.js",
+     "status": 200,
+     "start": 359,
+     "firstByte": 694,
+     "end": 693
+    },
+    {
+     "name": "/assets/folder-tree-CF9nRRf9.js",
+     "status": 200,
+     "start": 359,
+     "firstByte": 700,
+     "end": 700
+    },
+    {
+     "name": "/assets/trending-up--eN-V4vf.js",
+     "status": 200,
+     "start": 359,
+     "firstByte": 801,
+     "end": 801
+    },
+    {
+     "name": "/assets/tag-BDodWvI1.js",
+     "status": 200,
+     "start": 359,
+     "firstByte": 710,
+     "end": 709
+    },
+    {
+     "name": "/assets/calendar-C44dbNEi.js",
+     "status": 200,
+     "start": 359,
+     "firstByte": 787,
+     "end": 787
+    },
+    {
+     "name": "/assets/clock-Co86lea2.js",
+     "status": 200,
+     "start": 359,
+     "firstByte": 758,
+     "end": 758
+    },
+    {
+     "name": "/assets/analytics-dispatch-C73IYa_d.js",
+     "status": 200,
+     "start": 2423,
+     "firstByte": 2605,
+     "end": 2604
+    },
+    {
+     "name": "/assets/analytics-hygiene-BRMs0onE.js",
+     "status": 200,
+     "start": 2423,
+     "firstByte": 2588,
+     "end": 2588
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2462,
+     "firstByte": 2633,
+     "end": 2632
+    },
+    {
+     "name": "/api/telemetry/consent",
+     "status": 204,
+     "start": 2466,
+     "firstByte": 2748,
+     "end": 2748
+    },
+    {
+     "name": "/assets/contact-dialog-CU8oEtj5.js",
+     "status": 200,
+     "start": 2505,
+     "firstByte": 2712,
+     "end": 2712
+    },
+    {
+     "name": "/assets/form-BK58fsEU.js",
+     "status": 200,
+     "start": 2505,
+     "firstByte": 3047,
+     "end": 3047
+    },
+    {
+     "name": "/assets/loader-circle-ByCEIHrT.js",
+     "status": 200,
+     "start": 2505,
+     "firstByte": 2682,
+     "end": 2682
+    },
+    {
+     "name": "/assets/search-dialog-BYwuOcyv.js",
+     "status": 200,
+     "start": 2530,
+     "firstByte": 2961,
+     "end": 2960
+    },
+    {
+     "name": "/assets/useDebounce-COVvrRCZ.js",
+     "status": 200,
+     "start": 2531,
+     "firstByte": 2774,
+     "end": 2774
+    },
+    {
+     "name": "/assets/wifi-off-hyQIoUzD.js",
+     "status": 200,
+     "start": 2531,
+     "firstByte": 2731,
+     "end": 2731
+    },
+    {
+     "name": "/assets/contact-footer-DkP1nsWM.js",
+     "status": 200,
+     "start": 2639,
+     "firstByte": 2824,
+     "end": 2824
+    },
+    {
+     "name": "/assets/mail-jpCI55pz.js",
+     "status": 200,
+     "start": 2639,
+     "firstByte": 2817,
+     "end": 2817
+    }
+   ]
+  }
+ ],
+ "lcpMsRuns": [
+  1336,
+  1360
+ ],
+ "lcpMsMedian": 1360
+}
