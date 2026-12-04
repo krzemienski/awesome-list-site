@@ -15,6 +15,7 @@ import { trackTagInteraction } from "@/lib/analytics";
 import { pageAdjustedMessage, strictUrlPage } from "@/lib/page-param";
 import { slugify } from "@/lib/utils";
 import NotFound from "@/pages/not-found";
+import { findTagSuggestion } from "@/lib/not-found-suggestion";
 import type { Resource } from "@shared/schema";
 import { tagScopeIntro } from "@shared/seo-content-templates";
 import { MAX_PAGE } from "@shared/page-param";
@@ -97,6 +98,13 @@ export default function TagLanding() {
   const pastLastPage = listedTotal !== undefined && listedTotal > 0
     && page > Math.max(1, Math.ceil(listedTotal / PAGE_SIZE));
   const notFound = !tagIsQueryable || listedTotal === 0;
+  // The tag vocabulary is fetched only for an unknown tag, to offer the closest real one.
+  const vocabulary = useQuery<{ tags: { tag: string; count: number }[] }>({
+    queryKey: ["/api/tags"],
+    staleTime: 1000 * 60 * 5,
+    enabled: notFound,
+  });
+  const tagSuggestion = notFound ? findTagSuggestion(vocabulary.data?.tags, slug) : undefined;
 
   const notice = pageNotice?.resultSet === currentResultSet ? pageNotice.message : null;
   useEffect(() => {
@@ -167,7 +175,7 @@ export default function TagLanding() {
     return <Redirect to={`${canonicalPath}${search ? `?${search}` : ""}`} replace />;
   }
 
-  if (notFound) return <NotFound reason="tag_unknown" />;
+  if (notFound) return <NotFound reason="tag_unknown" suggestion={tagSuggestion} />;
   if (showingOffline) {
     return <OfflinePageState onRetry={() => void listing.refetch()} testId="tag-offline" panelRef={offlinePanelRef} />;
   }
