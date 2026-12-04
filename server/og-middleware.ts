@@ -5,6 +5,7 @@ import { corpusTotalCount, type CorpusCountNode } from "@shared/catalog-counts";
 import { MAX_PAGE, parsePageNumber, parseUrlPageStrict } from "@shared/page-param";
 import { parseRouteId } from "@shared/route-id";
 import { isSearchableQuery, normalizeSearchQuery } from "@shared/searchNormalize";
+import { searchCategoryMatches, type SearchCategoryMatch } from "@shared/search-category-matches";
 import { readSearchState, searchCanBrowse, searchStateValid, discoveryRedirect, legacyHomeSearchRedirect } from "@shared/discovery-params";
 import { listDiscoveryResources, resolveTaxonomyPage } from "./services/public-discovery";
 import { getAboutCatalogSummary, MAINTAINER } from "@shared/about-content";
@@ -1277,10 +1278,19 @@ function homeShellChrome(): string {
           tolerateLookupFailure(error);
         }
       }
+      let categoryMatches: SearchCategoryMatch[] = [];
+      if (q && results.length > 0) {
+        try {
+          categoryMatches = searchCategoryMatches((await loadHomeNav()).categories, q);
+        } catch (error) {
+          tolerateLookupFailure(error);
+        }
+      }
       bodyHtml = renderSearchContent({
         query: q,
         results,
         total,
+        categoryMatches,
         page: sPage,
         totalPages: sTotalPages,
         browse: canBrowse,
