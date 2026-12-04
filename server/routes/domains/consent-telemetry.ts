@@ -12,7 +12,8 @@
 import type { Express, RequestHandler } from "express";
 import { sql } from "drizzle-orm";
 import { z } from "zod";
-import { consentBeaconSchema } from "@shared/consent-telemetry";
+import { CONSENT_OUTCOMES, VIEWPORT_CLASSES } from "@shared/consent-telemetry";
+import { DOC_TEMPLATES } from "@shared/doc-template";
 import { db } from "../../db";
 import { asyncHandler } from "../../middleware/asyncHandler";
 import { recordConsentOutcome } from "../../ops/consentTelemetry";
@@ -24,6 +25,13 @@ interface ConsentTelemetryContext {
   isAuthenticated: RequestHandler;
   isAdmin: RequestHandler;
 }
+
+/** Body of `POST /api/telemetry/consent`: three enums and nothing else. */
+const consentBeaconSchema = z.object({
+  outcome: z.enum(CONSENT_OUTCOMES),
+  template: z.enum(DOC_TEMPLATES),
+  viewport_class: z.enum(VIEWPORT_CLASSES),
+}).strict();
 
 const querySchema = z.object({
   days: z.coerce.number().int().min(1).max(TRAFFIC_RETENTION_DAYS).default(28),
