@@ -259,6 +259,11 @@ if (!homeSsr) seedResourceBoot(queryClient);
     const removeOncePainted = () => {
       if (removing) return;
       removing = true;
+      // Browsers that never report LCP gain nothing from waiting.
+      if (!PerformanceObserver?.supportedEntryTypes?.includes("largest-contentful-paint")) {
+        remove();
+        return;
+      }
       let done = false;
       let observer: PerformanceObserver | undefined;
       const finish = () => {
