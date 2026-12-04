@@ -1,5 +1,5 @@
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
-import { Fragment, useEffect, useRef, useState } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import "@/styles/pages/taxonomy.css";
 import { ArrowLeft } from "lucide-react";
@@ -15,6 +15,7 @@ import { trackTagInteraction } from "@/lib/analytics";
 import { pageAdjustedMessage, strictUrlPage } from "@/lib/page-param";
 import { slugify } from "@/lib/utils";
 import NotFound from "@/pages/not-found";
+import { findTagSuggestion } from "@/lib/not-found-suggestion";
 import type { Resource } from "@shared/schema";
 import { tagScopeIntro } from "@shared/seo-content-templates";
 import { MAX_PAGE } from "@shared/page-param";
@@ -97,6 +98,20 @@ export default function TagLanding() {
   const pastLastPage = listedTotal !== undefined && listedTotal > 0
     && page > Math.max(1, Math.ceil(listedTotal / PAGE_SIZE));
   const notFound = !tagIsQueryable || listedTotal === 0;
+  // The tag vocabulary is fetched only for an unknown tag, to offer the closest
+  // real one. No real tag exceeds TAG_MAX_LENGTH, so a much longer slug cannot
+  // be within edit distance of one: skip the fetch and the scan.
+  const canSuggest = notFound && slug.length <= TAG_MAX_LENGTH + 2;
+  const vocabulary = useQuery<{ tags: { tag: string; count: number }[] }>({
+    queryKey: ["/api/tags"],
+    staleTime: 1000 * 60 * 5,
+    enabled: canSuggest,
+  });
+  const vocabularyTags = vocabulary.data?.tags;
+  const tagSuggestion = useMemo(
+    () => (canSuggest ? findTagSuggestion(vocabularyTags, slug) : undefined),
+    [canSuggest, vocabularyTags, slug],
+  );
 
   const notice = pageNotice?.resultSet === currentResultSet ? pageNotice.message : null;
   useEffect(() => {
@@ -167,7 +182,7 @@ export default function TagLanding() {
     return <Redirect to={`${canonicalPath}${search ? `?${search}` : ""}`} replace />;
   }
 
-  if (notFound) return <NotFound reason="tag_unknown" />;
+  if (notFound) return <NotFound reason="tag_unknown" suggestion={tagSuggestion} />;
   if (showingOffline) {
     return <OfflinePageState onRetry={() => void listing.refetch()} testId="tag-offline" panelRef={offlinePanelRef} />;
   }
