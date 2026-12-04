@@ -1,7 +1,6 @@
 import type { AwesomeListNav, AwesomeListNavNode, ListingLevel } from "@/lib/static-data";
 import { discoveryRedirect, searchPageQuery } from "@shared/discovery-params";
 import { normalizeTagFilter, tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
-
 const MAX_DISTANCE = 2;
 
 // Public pages a visitor might mistype. Auth-gated and admin pages are left
@@ -79,7 +78,7 @@ export function findTaxonomySuggestion(
  * ("stremaing" is streaming, not video-streaming), then more resources win.
  */
 export function findTagSuggestion(
-  tags: Array<{ tag: string; count: number }> | undefined,
+  tags: { tag: string; count: number }[] | undefined,
   slug: string,
 ): { label: string; href: string } | undefined {
   if (!tags || !slug) return undefined;
