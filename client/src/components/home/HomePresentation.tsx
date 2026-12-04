@@ -8,6 +8,7 @@ import { STRIP_KINDS,type ResourceKindCounts } from "@/lib/static-data";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryGlyph } from "@/components/layout/new/category-glyphs";
 import { ChipButton } from "@/components/ui/chip-button";
+import HomeTopCategories from "@/components/home/HomeTopCategories";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { tagLandingPath } from "@shared/tagNormalize";
@@ -669,6 +670,7 @@ function IndexLayout({
         <span className="sr-only">{homeHeading}</span>
       </h1>
       <HomeSearch />
+      {selectedTags.length === 0 && !selectedKind ? <HomeTopCategories categories={categories} /> : null}
       <StatStrip stats={stats} layout="index" />
       {shownFeatured.length > 0 ? (
         <section className="home-index-featured" aria-labelledby="home-index-featured-title" data-testid="home-featured-index">
