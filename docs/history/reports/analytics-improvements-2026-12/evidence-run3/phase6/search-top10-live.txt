@@ -1,0 +1,10 @@
+video 200 0.539854s
+ total 1733 title-matches in top10: 10 | Renee Video Editor Pro; Cloudinary Video Management ; Cloudinary Video API; Cloudinary Video CDN; Hardware Video Streaming
+streaming 200 0.300042s
+ total 1005 title-matches in top10: 10 | Dynamic Adaptive Streaming o; Streaming Learning Center's ; Wowza Streaming Engine; HTTP Live Streaming (HLS); Streaming Media 101: Technic
+player 200 0.205051s
+ total 381 title-matches in top10: 10 | Player; Fluid Player; Akamai Players; Shaka Player Embedded; React Native VLC Media Playe
+ffmpeg 200 0.232313s
+ total 451 title-matches in top10: 10 | FFmpeg; FFmpeg IRC channels (#ffmpeg; ffmpeg-wasm; FFmpeg Mailing Lists & IRC (; ffmpeg-static
+encoding 200 0.459025s
+ total 533 title-matches in top10: 10 | Saving on Encoding and Strea; Bitmovin Encoding API; JET Encoding Guide; ORI Encoding Guidelines; HandBrake HDR Encoding Docum

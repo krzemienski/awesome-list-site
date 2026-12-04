@@ -1,0 +1,24 @@
+{
+ "url": "https://awesome.video/tag/deployment",
+ "before": {
+  "ready": true,
+  "h1": "Page Not Found",
+  "link": {
+   "text": "Did you mean Cloud Deployment?",
+   "href": "/tag/cloud-deployment",
+   "x": 195,
+   "y": 294.546875,
+   "inView": true,
+   "hit": true
+  },
+  "robots": "noindex, nofollow",
+  "innerWidth": 390
+ },
+ "after": {
+  "path": "/tag/cloud-deployment",
+  "h1": "Cloud Deployment",
+  "cards": 2,
+  "title": "Cloud Deployment Video Resources & Tools — Awesome Video"
+ },
+ "errs": []
+}

@@ -1,0 +1,24 @@
+{
+ "url": "http://localhost:5031/tag/stremaing",
+ "before": {
+  "ready": true,
+  "h1": "Page Not Found",
+  "link": {
+   "text": "Did you mean Streaming?",
+   "href": "/tag/streaming",
+   "x": 195,
+   "y": 294.546875,
+   "inView": true,
+   "hit": true
+  },
+  "robots": "noindex, nofollow",
+  "innerWidth": 390
+ },
+ "after": {
+  "path": "/tag/streaming",
+  "h1": "Streaming",
+  "cards": 48,
+  "title": "Streaming Video Resources & Tools — Awesome Video"
+ },
+ "errs": []
+}

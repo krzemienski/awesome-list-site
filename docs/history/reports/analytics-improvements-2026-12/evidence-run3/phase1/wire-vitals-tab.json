@@ -1,0 +1,152 @@
+[
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": ""
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "fcp",
+     "value": 324,
+     "page_type": "category"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "ttfb",
+     "value": 113,
+     "page_type": "category"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": "",
+    "name": "category_viewed",
+    "data": {
+     "category": "Players & Clients"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "lcp",
+     "value": 324,
+     "page_type": "category"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "inp",
+     "value": 16,
+     "page_type": "category"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "cls",
+     "value": 0,
+     "page_type": "category"
+    }
+   }
+  }
+ },
+ {
+  "note": "visibility after tab switch",
+  "value": "hidden"
+ }
+]

@@ -1,0 +1,24 @@
+{
+ "url": "https://awesome.video/tag/stremaing",
+ "before": {
+  "ready": true,
+  "h1": "Page Not Found",
+  "link": {
+   "text": "Did you mean Streaming?",
+   "href": "/tag/streaming",
+   "x": 857,
+   "y": 320.546875,
+   "inView": true,
+   "hit": true
+  },
+  "robots": "noindex, nofollow",
+  "innerWidth": 1440
+ },
+ "after": {
+  "path": "/tag/streaming",
+  "h1": "Streaming",
+  "cards": 48,
+  "title": "Streaming Video Resources & Tools — Awesome Video"
+ },
+ "errs": []
+}

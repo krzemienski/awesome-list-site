@@ -1,0 +1,114 @@
+[
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/tag/deployment",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Page Not Found — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/tag/deployment",
+    "referrer": ""
+   }
+  }
+ },
+ {
+  "url": "https://awesome.video/api/telemetry/dead-link",
+  "doc": "https://awesome.video/tag/deployment",
+  "body": {
+   "path": "/tag/deployment",
+   "referrer": null,
+   "ts": "2026-12-04T17:44:27.232Z"
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/tag/deployment",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Page Not Found — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/tag/deployment",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "fcp",
+     "value": 404,
+     "page_type": "tag"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/tag/deployment",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Page Not Found — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/tag/deployment",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "ttfb",
+     "value": 300,
+     "page_type": "tag"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/tag/deployment",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Page Not Found — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/tag/deployment",
+    "referrer": "",
+    "name": "page_not_found",
+    "data": {
+     "page_path": "/tag/deployment",
+     "reason": "tag_unknown"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/tag/deployment",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Page Not Found — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/tag/deployment",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "lcp",
+     "value": 404,
+     "page_type": "tag"
+    }
+   }
+  }
+ }
+]

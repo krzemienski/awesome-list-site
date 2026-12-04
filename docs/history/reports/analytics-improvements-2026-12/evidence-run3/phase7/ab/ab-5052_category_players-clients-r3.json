@@ -1,0 +1,893 @@
+{
+ "url": "http://localhost:5052/category/players-clients",
+ "profile": "390x844@2x mobile, latency 150 ms, 1.6 Mbps down, 750 Kbps up, CPU 4x, cache disabled, default visible tab with cache, cookies and site storage cleared before each run",
+ "runs": [
+  {
+   "run": 1,
+   "lcpMs": 1252,
+   "lcpElement": {
+    "startTime": 1252,
+    "size": 54756,
+    "url": "",
+    "tag": "p",
+    "cls": "",
+    "text": "Players & Clients brings together 446 curated resources from"
+   },
+   "page": {
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "h1": "Players & Clients",
+    "cards": 48,
+    "innerWidth": 390,
+    "visibility": "visible"
+   },
+   "timeline": [
+    {
+     "name": "document",
+     "status": 200,
+     "start": 0,
+     "firstByte": 160,
+     "end": 431
+    },
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 283,
+     "firstByte": 453,
+     "end": 558
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=players-clients&page=1",
+     "status": 200,
+     "start": 283,
+     "firstByte": 460,
+     "end": 589
+    },
+    {
+     "name": "/assets/index-sHxNOwll.js",
+     "status": 200,
+     "start": 331,
+     "firstByte": 2183,
+     "end": 2181
+    },
+    {
+     "name": "/assets/index-CMCJ-qQ8.js",
+     "status": 200,
+     "start": 331,
+     "firstByte": 904,
+     "end": 903
+    },
+    {
+     "name": "/assets/jsx-runtime-D7j2mC9N.js",
+     "status": 200,
+     "start": 331,
+     "firstByte": 1023,
+     "end": 1023
+    },
+    {
+     "name": "/assets/index-C7-6WTLg.js",
+     "status": 200,
+     "start": 331,
+     "firstByte": 1118,
+     "end": 1118
+    },
+    {
+     "name": "/assets/Category-ToZyOqKU.js",
+     "status": 200,
+     "start": 2216,
+     "firstByte": 2434,
+     "end": 2433
+    },
+    {
+     "name": "/assets/TaxonomyListing-CJ1UOxAd.js",
+     "status": 200,
+     "start": 2217,
+     "firstByte": 2573,
+     "end": 2571
+    },
+    {
+     "name": "/assets/paginator-B5-p_csS.js",
+     "status": 200,
+     "start": 2217,
+     "firstByte": 2468,
+     "end": 2468
+    },
+    {
+     "name": "/assets/advanced-filter-l-AyqQW4.js",
+     "status": 200,
+     "start": 2217,
+     "firstByte": 2498,
+     "end": 2498
+    },
+    {
+     "name": "/assets/badge-wBAPF_Qo.js",
+     "status": 200,
+     "start": 2217,
+     "firstByte": 2429,
+     "end": 2428
+    },
+    {
+     "name": "/assets/select-wfspLkp4.js",
+     "status": 200,
+     "start": 2217,
+     "firstByte": 2549,
+     "end": 2549
+    },
+    {
+     "name": "/assets/chevron-down-DlBoF4ZH.js",
+     "status": 200,
+     "start": 2217,
+     "firstByte": 2807,
+     "end": 2807
+    },
+    {
+     "name": "/assets/collapsible-D-03MGQW.js",
+     "status": 200,
+     "start": 2217,
+     "firstByte": 2827,
+     "end": 2826
+    },
+    {
+     "name": "/assets/tags-VC_lUfyu.js",
+     "status": 200,
+     "start": 2217,
+     "firstByte": 2898,
+     "end": 2897
+    },
+    {
+     "name": "/assets/sliders-horizontal-w6PwxMCU.js",
+     "status": 200,
+     "start": 2217,
+     "firstByte": 2936,
+     "end": 2935
+    },
+    {
+     "name": "/assets/SearchFilters-g0iuLsQq.js",
+     "status": 200,
+     "start": 2217,
+     "firstByte": 2998,
+     "end": 2997
+    },
+    {
+     "name": "/assets/resourceFacets-core-DMw7vNpP.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 2984,
+     "end": 2984
+    },
+    {
+     "name": "/assets/ResourceCard-Bgq-ZNs9.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 3019,
+     "end": 3019
+    },
+    {
+     "name": "/assets/card-Cn0A158l.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 3085,
+     "end": 3085
+    },
+    {
+     "name": "/assets/BookmarkButton-WTtEo_N8.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 3092,
+     "end": 3092
+    },
+    {
+     "name": "/assets/analytics-collections-QRCEow7O.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 3127,
+     "end": 3126
+    },
+    {
+     "name": "/assets/returnUrl-CMCUNaFI.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 3150,
+     "end": 3149
+    },
+    {
+     "name": "/assets/textarea-CdocUgrw.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 3163,
+     "end": 3162
+    },
+    {
+     "name": "/assets/checkbox-DPPTBlNo.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 3191,
+     "end": 3191
+    },
+    {
+     "name": "/assets/folder-BvoKs_Im.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 3265,
+     "end": 3264
+    },
+    {
+     "name": "/assets/heart-D-mfRPZY.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 3271,
+     "end": 3270
+    },
+    {
+     "name": "/assets/vendor-blurhash-C5fTp4Q_.js",
+     "status": 200,
+     "start": 2218,
+     "firstByte": 3298,
+     "end": 3298
+    },
+    {
+     "name": "/assets/external-link-Ywu0RzFk.js",
+     "status": 200,
+     "start": 2219,
+     "firstByte": 3314,
+     "end": 3314
+    },
+    {
+     "name": "/assets/square-pen-CRd3FqPc.js",
+     "status": 200,
+     "start": 2219,
+     "firstByte": 3331,
+     "end": 3331
+    },
+    {
+     "name": "/assets/not-found-DWA4nFni.js",
+     "status": 200,
+     "start": 2219,
+     "firstByte": 3363,
+     "end": 3363
+    },
+    {
+     "name": "/assets/analytics-discovery-hly67o6K.js",
+     "status": 200,
+     "start": 2219,
+     "firstByte": 3448,
+     "end": 3448
+    },
+    {
+     "name": "/assets/arrow-right-CQ2SdQy3.js",
+     "status": 200,
+     "start": 2220,
+     "firstByte": 3448,
+     "end": 3448
+    },
+    {
+     "name": "/assets/skeletons-EDzRNMjX.js",
+     "status": 200,
+     "start": 2220,
+     "firstByte": 3462,
+     "end": 3462
+    },
+    {
+     "name": "/assets/OfflinePageState-CWni3q6C.js",
+     "status": 200,
+     "start": 2220,
+     "firstByte": 3481,
+     "end": 3481
+    },
+    {
+     "name": "/assets/useDebounce-COVvrRCZ.js",
+     "status": 200,
+     "start": 2220,
+     "firstByte": 3493,
+     "end": 3493
+    },
+    {
+     "name": "/assets/resourceKinds-CKJsTxxf.js",
+     "status": 200,
+     "start": 2220,
+     "firstByte": 3539,
+     "end": 3539
+    },
+    {
+     "name": "/assets/resourceKinds-core-Dz8cDD7Y.js",
+     "status": 200,
+     "start": 2220,
+     "firstByte": 3631,
+     "end": 3630
+    },
+    {
+     "name": "/assets/schemas-DRquIvQw.js",
+     "status": 200,
+     "start": 2220,
+     "firstByte": 3993,
+     "end": 3992
+    },
+    {
+     "name": "/assets/arrow-left-BNl2I2IO.js",
+     "status": 200,
+     "start": 2220,
+     "firstByte": 3659,
+     "end": 3659
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2285,
+     "firstByte": 3678,
+     "end": 3678
+    },
+    {
+     "name": "/assets/contact-dialog-0jzsuXWt.js",
+     "status": 200,
+     "start": 2311,
+     "firstByte": 3740,
+     "end": 3714
+    },
+    {
+     "name": "/assets/form-CyvUMMeH.js",
+     "status": 200,
+     "start": 2312,
+     "firstByte": 3971,
+     "end": 3970
+    },
+    {
+     "name": "/assets/loader-circle-BLC352px.js",
+     "status": 200,
+     "start": 2312,
+     "firstByte": 3823,
+     "end": 3822
+    },
+    {
+     "name": "/assets/search-dialog-DtuWchqH.js",
+     "status": 200,
+     "start": 2326,
+     "firstByte": 4131,
+     "end": 4028
+    },
+    {
+     "name": "/assets/wifi-off-CwPKg32h.js",
+     "status": 200,
+     "start": 2326,
+     "firstByte": 3886,
+     "end": 3885
+    },
+    {
+     "name": "/assets/clock-pWwbXR8r.js",
+     "status": 200,
+     "start": 2326,
+     "firstByte": 4133,
+     "end": 4072
+    },
+    {
+     "name": "/assets/ResourceDetail-BomCqAeD.js",
+     "status": 200,
+     "start": 2327,
+     "firstByte": 4301,
+     "end": 4301
+    },
+    {
+     "name": "/assets/route-id-DZEqA2vP.js",
+     "status": 200,
+     "start": 2327,
+     "firstByte": 4188,
+     "end": 4187
+    },
+    {
+     "name": "/assets/link-2-Bs_cw5qi.js",
+     "status": 200,
+     "start": 2327,
+     "firstByte": 4239,
+     "end": 4238
+    },
+    {
+     "name": "/assets/SearchEntryButton-B3TRaBSw.js",
+     "status": 200,
+     "start": 2327,
+     "firstByte": 4249,
+     "end": 4249
+    },
+    {
+     "name": "/assets/seo-content-templates-B0ttECUZ.js",
+     "status": 200,
+     "start": 2327,
+     "firstByte": 4279,
+     "end": 4278
+    },
+    {
+     "name": "/assets/resourceFacets-Dre2v4hL.js",
+     "status": 200,
+     "start": 2327,
+     "firstByte": 4407,
+     "end": 4407
+    },
+    {
+     "name": "/assets/folder-tree-xHaVral6.js",
+     "status": 200,
+     "start": 2328,
+     "firstByte": 4423,
+     "end": 4423
+    },
+    {
+     "name": "/assets/trending-up-GVN7_225.js",
+     "status": 200,
+     "start": 2328,
+     "firstByte": 4444,
+     "end": 4443
+    },
+    {
+     "name": "/assets/tag-Ci19ElfM.js",
+     "status": 200,
+     "start": 2328,
+     "firstByte": 4467,
+     "end": 4466
+    },
+    {
+     "name": "/assets/calendar-DxVj4pyt.js",
+     "status": 200,
+     "start": 2328,
+     "firstByte": 4491,
+     "end": 4490
+    },
+    {
+     "name": "/assets/contact-footer-CDzwWkgf.js",
+     "status": 200,
+     "start": 3685,
+     "firstByte": 4598,
+     "end": 4597
+    },
+    {
+     "name": "/assets/mail-yDkVTGcZ.js",
+     "status": 200,
+     "start": 3685,
+     "firstByte": 4610,
+     "end": 4609
+    }
+   ]
+  },
+  {
+   "run": 2,
+   "lcpMs": 1244,
+   "lcpElement": {
+    "startTime": 1244,
+    "size": 54756,
+    "url": "",
+    "tag": "p",
+    "cls": "",
+    "text": "Players & Clients brings together 446 curated resources from"
+   },
+   "page": {
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "h1": "Players & Clients",
+    "cards": 48,
+    "innerWidth": 390,
+    "visibility": "visible"
+   },
+   "timeline": [
+    {
+     "name": "document",
+     "status": 200,
+     "start": 0,
+     "firstByte": 167,
+     "end": 439
+    },
+    {
+     "name": "/api/awesome-list/nav",
+     "status": 200,
+     "start": 288,
+     "firstByte": 459,
+     "end": 566
+    },
+    {
+     "name": "/api/awesome-list/listing?level=category&slug=players-clients&page=1",
+     "status": 200,
+     "start": 288,
+     "firstByte": 465,
+     "end": 594
+    },
+    {
+     "name": "/assets/index-sHxNOwll.js",
+     "status": 200,
+     "start": 338,
+     "firstByte": 2192,
+     "end": 2190
+    },
+    {
+     "name": "/assets/index-CMCJ-qQ8.js",
+     "status": 200,
+     "start": 338,
+     "firstByte": 909,
+     "end": 908
+    },
+    {
+     "name": "/assets/jsx-runtime-D7j2mC9N.js",
+     "status": 200,
+     "start": 338,
+     "firstByte": 1039,
+     "end": 1038
+    },
+    {
+     "name": "/assets/index-C7-6WTLg.js",
+     "status": 200,
+     "start": 338,
+     "firstByte": 1144,
+     "end": 1123
+    },
+    {
+     "name": "/assets/Category-ToZyOqKU.js",
+     "status": 200,
+     "start": 2225,
+     "firstByte": 2441,
+     "end": 2440
+    },
+    {
+     "name": "/assets/TaxonomyListing-CJ1UOxAd.js",
+     "status": 200,
+     "start": 2225,
+     "firstByte": 2578,
+     "end": 2577
+    },
+    {
+     "name": "/assets/paginator-B5-p_csS.js",
+     "status": 200,
+     "start": 2225,
+     "firstByte": 2476,
+     "end": 2475
+    },
+    {
+     "name": "/assets/advanced-filter-l-AyqQW4.js",
+     "status": 200,
+     "start": 2225,
+     "firstByte": 2511,
+     "end": 2511
+    },
+    {
+     "name": "/assets/badge-wBAPF_Qo.js",
+     "status": 200,
+     "start": 2225,
+     "firstByte": 2441,
+     "end": 2440
+    },
+    {
+     "name": "/assets/select-wfspLkp4.js",
+     "status": 200,
+     "start": 2225,
+     "firstByte": 2561,
+     "end": 2560
+    },
+    {
+     "name": "/assets/chevron-down-DlBoF4ZH.js",
+     "status": 200,
+     "start": 2225,
+     "firstByte": 2813,
+     "end": 2813
+    },
+    {
+     "name": "/assets/collapsible-D-03MGQW.js",
+     "status": 200,
+     "start": 2225,
+     "firstByte": 2841,
+     "end": 2840
+    },
+    {
+     "name": "/assets/tags-VC_lUfyu.js",
+     "status": 200,
+     "start": 2225,
+     "firstByte": 2906,
+     "end": 2905
+    },
+    {
+     "name": "/assets/sliders-horizontal-w6PwxMCU.js",
+     "status": 200,
+     "start": 2226,
+     "firstByte": 2934,
+     "end": 2934
+    },
+    {
+     "name": "/assets/SearchFilters-g0iuLsQq.js",
+     "status": 200,
+     "start": 2226,
+     "firstByte": 3020,
+     "end": 3020
+    },
+    {
+     "name": "/assets/resourceFacets-core-DMw7vNpP.js",
+     "status": 200,
+     "start": 2226,
+     "firstByte": 3007,
+     "end": 3006
+    },
+    {
+     "name": "/assets/ResourceCard-Bgq-ZNs9.js",
+     "status": 200,
+     "start": 2227,
+     "firstByte": 3041,
+     "end": 3040
+    },
+    {
+     "name": "/assets/card-Cn0A158l.js",
+     "status": 200,
+     "start": 2227,
+     "firstByte": 3072,
+     "end": 3071
+    },
+    {
+     "name": "/assets/BookmarkButton-WTtEo_N8.js",
+     "status": 200,
+     "start": 2227,
+     "firstByte": 3091,
+     "end": 3091
+    },
+    {
+     "name": "/assets/analytics-collections-QRCEow7O.js",
+     "status": 200,
+     "start": 2227,
+     "firstByte": 3127,
+     "end": 3126
+    },
+    {
+     "name": "/assets/returnUrl-CMCUNaFI.js",
+     "status": 200,
+     "start": 2227,
+     "firstByte": 3178,
+     "end": 3177
+    },
+    {
+     "name": "/assets/textarea-CdocUgrw.js",
+     "status": 200,
+     "start": 2227,
+     "firstByte": 3194,
+     "end": 3194
+    },
+    {
+     "name": "/assets/checkbox-DPPTBlNo.js",
+     "status": 200,
+     "start": 2228,
+     "firstByte": 3214,
+     "end": 3213
+    },
+    {
+     "name": "/assets/folder-BvoKs_Im.js",
+     "status": 200,
+     "start": 2228,
+     "firstByte": 3236,
+     "end": 3235
+    },
+    {
+     "name": "/assets/heart-D-mfRPZY.js",
+     "status": 200,
+     "start": 2228,
+     "firstByte": 3258,
+     "end": 3257
+    },
+    {
+     "name": "/assets/vendor-blurhash-C5fTp4Q_.js",
+     "status": 200,
+     "start": 2228,
+     "firstByte": 3305,
+     "end": 3305
+    },
+    {
+     "name": "/assets/external-link-Ywu0RzFk.js",
+     "status": 200,
+     "start": 2228,
+     "firstByte": 3342,
+     "end": 3341
+    },
+    {
+     "name": "/assets/square-pen-CRd3FqPc.js",
+     "status": 200,
+     "start": 2228,
+     "firstByte": 3358,
+     "end": 3358
+    },
+    {
+     "name": "/assets/not-found-DWA4nFni.js",
+     "status": 200,
+     "start": 2228,
+     "firstByte": 3386,
+     "end": 3386
+    },
+    {
+     "name": "/assets/analytics-discovery-hly67o6K.js",
+     "status": 200,
+     "start": 2228,
+     "firstByte": 3403,
+     "end": 3402
+    },
+    {
+     "name": "/assets/arrow-right-CQ2SdQy3.js",
+     "status": 200,
+     "start": 2228,
+     "firstByte": 3422,
+     "end": 3422
+    },
+    {
+     "name": "/assets/skeletons-EDzRNMjX.js",
+     "status": 200,
+     "start": 2228,
+     "firstByte": 3480,
+     "end": 3480
+    },
+    {
+     "name": "/assets/OfflinePageState-CWni3q6C.js",
+     "status": 200,
+     "start": 2229,
+     "firstByte": 3508,
+     "end": 3506
+    },
+    {
+     "name": "/assets/useDebounce-COVvrRCZ.js",
+     "status": 200,
+     "start": 2229,
+     "firstByte": 3524,
+     "end": 3523
+    },
+    {
+     "name": "/assets/resourceKinds-CKJsTxxf.js",
+     "status": 200,
+     "start": 2229,
+     "firstByte": 3558,
+     "end": 3558
+    },
+    {
+     "name": "/assets/resourceKinds-core-Dz8cDD7Y.js",
+     "status": 200,
+     "start": 2229,
+     "firstByte": 3574,
+     "end": 3573
+    },
+    {
+     "name": "/assets/schemas-DRquIvQw.js",
+     "status": 200,
+     "start": 2229,
+     "firstByte": 3794,
+     "end": 3793
+    },
+    {
+     "name": "/assets/arrow-left-BNl2I2IO.js",
+     "status": 200,
+     "start": 2229,
+     "firstByte": 3657,
+     "end": 3656
+    },
+    {
+     "name": "/api/config",
+     "status": 200,
+     "start": 2296,
+     "firstByte": 3684,
+     "end": 3684
+    },
+    {
+     "name": "/assets/contact-dialog-0jzsuXWt.js",
+     "status": 200,
+     "start": 2324,
+     "firstByte": 3742,
+     "end": 3719
+    },
+    {
+     "name": "/assets/form-CyvUMMeH.js",
+     "status": 200,
+     "start": 2324,
+     "firstByte": 3935,
+     "end": 3927
+    },
+    {
+     "name": "/assets/loader-circle-BLC352px.js",
+     "status": 200,
+     "start": 2324,
+     "firstByte": 3765,
+     "end": 3765
+    },
+    {
+     "name": "/assets/search-dialog-DtuWchqH.js",
+     "status": 200,
+     "start": 2342,
+     "firstByte": 3982,
+     "end": 3981
+    },
+    {
+     "name": "/assets/wifi-off-CwPKg32h.js",
+     "status": 200,
+     "start": 2342,
+     "firstByte": 3935,
+     "end": 3871
+    },
+    {
+     "name": "/assets/clock-pWwbXR8r.js",
+     "status": 200,
+     "start": 2342,
+     "firstByte": 3999,
+     "end": 3998
+    },
+    {
+     "name": "/assets/ResourceDetail-BomCqAeD.js",
+     "status": 200,
+     "start": 2343,
+     "firstByte": 4180,
+     "end": 4179
+    },
+    {
+     "name": "/assets/route-id-DZEqA2vP.js",
+     "status": 200,
+     "start": 2343,
+     "firstByte": 4195,
+     "end": 4195
+    },
+    {
+     "name": "/assets/link-2-Bs_cw5qi.js",
+     "status": 200,
+     "start": 2343,
+     "firstByte": 4209,
+     "end": 4208
+    },
+    {
+     "name": "/assets/SearchEntryButton-B3TRaBSw.js",
+     "status": 200,
+     "start": 2343,
+     "firstByte": 4213,
+     "end": 4213
+    },
+    {
+     "name": "/assets/seo-content-templates-B0ttECUZ.js",
+     "status": 200,
+     "start": 2343,
+     "firstByte": 4299,
+     "end": 4299
+    },
+    {
+     "name": "/assets/resourceFacets-Dre2v4hL.js",
+     "status": 200,
+     "start": 2343,
+     "firstByte": 4349,
+     "end": 4348
+    },
+    {
+     "name": "/assets/folder-tree-xHaVral6.js",
+     "status": 200,
+     "start": 2343,
+     "firstByte": 4363,
+     "end": 4363
+    },
+    {
+     "name": "/assets/trending-up-GVN7_225.js",
+     "status": 200,
+     "start": 2343,
+     "firstByte": 4394,
+     "end": 4394
+    },
+    {
+     "name": "/assets/tag-Ci19ElfM.js",
+     "status": 200,
+     "start": 2343,
+     "firstByte": 4395,
+     "end": 4394
+    },
+    {
+     "name": "/assets/calendar-DxVj4pyt.js",
+     "status": 200,
+     "start": 2343,
+     "firstByte": 4455,
+     "end": 4454
+    },
+    {
+     "name": "/assets/contact-footer-CDzwWkgf.js",
+     "status": 200,
+     "start": 3690,
+     "firstByte": 4536,
+     "end": 4535
+    },
+    {
+     "name": "/assets/mail-yDkVTGcZ.js",
+     "status": 200,
+     "start": 3690,
+     "firstByte": 4570,
+     "end": 4569
+    }
+   ]
+  }
+ ],
+ "lcpMsRuns": [
+  1252,
+  1244
+ ],
+ "lcpMsMedian": 1252
+}

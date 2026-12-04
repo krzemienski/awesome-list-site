@@ -1,0 +1,207 @@
+[
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": ""
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "ttfb",
+     "value": 99,
+     "page_type": "category"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "fcp",
+     "value": 440,
+     "page_type": "category"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": "",
+    "name": "category_viewed",
+    "data": {
+     "category": "Players & Clients"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/category/players-clients",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/category/players-clients",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "lcp",
+     "value": 440,
+     "page_type": "category"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/search?q=ffmpeg",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Search: ffmpeg — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/search?q=ffmpeg",
+    "referrer": ""
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/search?q=ffmpeg",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Search: ffmpeg — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/search?q=ffmpeg",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "fcp",
+     "value": 404,
+     "page_type": "search"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/search?q=ffmpeg",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Search: ffmpeg — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/search?q=ffmpeg",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "ttfb",
+     "value": 178,
+     "page_type": "search"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/search?q=ffmpeg",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Search: ffmpeg — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/search?q=ffmpeg",
+    "referrer": "",
+    "name": "search_performed",
+    "data": {
+     "result_count": 451,
+     "surface": "search_page"
+    }
+   }
+  }
+ },
+ {
+  "url": "https://i.replit.com/api/send",
+  "doc": "https://awesome.video/search?q=ffmpeg",
+  "body": {
+   "type": "event",
+   "payload": {
+    "website": "71ccccc7-37f7-4f07-a880-5973ae4aa911",
+    "screen": "390x844",
+    "language": "en-US",
+    "title": "Search: ffmpeg — Awesome Video",
+    "hostname": "awesome.video",
+    "url": "https://awesome.video/search?q=ffmpeg",
+    "referrer": "",
+    "name": "performance",
+    "data": {
+     "metric_name": "lcp",
+     "value": 404,
+     "page_type": "search"
+    }
+   }
+  }
+ }
+]
