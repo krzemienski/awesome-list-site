@@ -1,7 +1,7 @@
 import {
   RESOURCE_FORMAT_LABELS,
   type ResourceFormat,
-} from "./resourceFacets";
+} from "./resourceFacets-core";
 
 export type TaxonomyLevel = "category" | "subcategory" | "sub-subcategory";
 
