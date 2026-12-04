@@ -607,8 +607,12 @@ export default function ResourceDetail() {
   // middle-click/cmd-click also work. The click handler records the visit
   // and fires the toast.
   const handleVisitResource = (placement: ResourceLinkPlacement) => {
-    if (resource) {
-      runAfterPaint(() => {
+    // The toast renders the Toaster, and React flushes a discrete click's
+    // updates synchronously, so it waits for runAfterPaint with the analytics
+    // work. When the new tab hides this one, the toast mounts as the page
+    // hides and is still on screen when the visitor switches back.
+    runAfterPaint(() => {
+      if (resource) {
         trackResourceClick(
           resource.title,
           resource.url,
@@ -626,11 +630,11 @@ export default function ResourceDetail() {
             keepalive: true,
           });
         }
+      }
+      toast({
+        title: "Opening resource",
+        description: "Opening in a new tab"
       });
-    }
-    toast({
-      title: "Opening resource",
-      description: "Opening in a new tab"
     });
   };
 
