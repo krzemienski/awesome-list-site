@@ -1,5 +1,7 @@
 # Analytics improvements, December 2026
 
+**Update, 2026-12-04 17:50 UTC.** Production serves `dd773ed6`, which contains workstreams 0, 2, 3 and 5 and two more fixes from the run described in "Run 3" at the end of this report: #525 (the initial JS was over budget) and #526 (unknown tags suggest the closest real tag). The paragraph below is the earlier status, kept as written.
+
 **Status as of 2026-12-04.** Workstream 0 (#504, `1d41b4a2`) is live: production serves `0d922208`, which contains it. Workstream 3 merged as #520 (`f1848db5`), workstream 5 as #522 (`0093039a`) and workstream 2 as #521 (`20e0b467`); none of the three is deployed yet, and all three reach production together in the next deploy, which replaces steps 2 to 4 of the deployment order below. Their field windows start from that deploy; the WS0-dependent queries (workstreams 0, 1 and 4) can start from the deploy that put `0d922208` live. The evidence lives on branch `archive/analytics-report-2026-12` at `2eb178d2`, not on `main`; the evidence links below point at that commit.
 
 **Ship:** workstream 0 (already on `main` as #504, not yet live), then 3 (home category links), 2 (related ranking) and 5 (search ranking and category links). **Hold:** workstream 1 (no change needed; the 5.3 s category number is a mislabeled measurement that 0 corrects) and workstream 4 (the recovery the brief asks for already exists and works; nothing else reproduced). No production outcome is claimed: every result below is local, and each workstream ends with the query that will measure it after deploy.
@@ -212,3 +214,116 @@ Workstreams 2, 3 and 5 each branch from `1d41b4a2`, touch disjoint files, and me
 Not recommended for shipment: nothing on a branch. Workstreams 1 and 4 have no commit.
 
 Local servers and data used: production builds on ports 5023 (base `1d41b4a2`), 5024 (`d0ba4b71`), 5025 (`772f235e`, rebuilt with `PUBLIC_SITE_URL=http://localhost:5025` for call capture), 5027 (stale-tab swaps) and 5028 (`254a106e`), all on the local clone `awesome_analytics_ws`. No production write, deploy or analytics delivery was made.
+
+## Run 3 (2026-12-04): re-check on production, two fixes shipped
+
+The brief was re-issued with all eight phases. Each phase was checked against `origin/main` and production first (rule 14). Phases already shipped were verified live, not rebuilt. Evidence is on branch `archive/analytics-report-run3` at `2490b2f3`, not on `main`. Production probes used system Chrome 158 over CDP at 390x844 @2x and 1440x900. Analytics payloads were captured with `navigator.webdriver` overridden.
+
+| Phase | Outcome | PR / merge | Reviewer verdict |
+|---|---|---|---|
+| 0 Baseline | Publish pipeline fine; **initial JS over budget on main**, fixed | #525 → `c5d46b26` | `VERDICT: APPROVE 356e3cb7` |
+| 1 Telemetry | Already shipped (#504); verified live | none | n/a |
+| 2 Category LCP | No change needed; verified live | none | n/a |
+| 3 Resource next steps | Already shipped (#521, plus #496 placement); verified live | none | n/a |
+| 4 Home discovery | Already shipped (#520); verified live | none | n/a |
+| 5 Errors and missing pages | Unknown tag now suggests the closest tag | #526 → `dd773ed6` | `REQUEST_CHANGES 4c017396`, fixed, then `APPROVE a16ebe1e` |
+| 6 Search ranking | Already shipped (#522); verified live | none | n/a |
+| 7 Deploy | `2b544a28` → `c5d46b26` → `dd773ed6`, each verified | n/a | n/a |
+
+### Phase 0: pipeline and baseline
+
+- `package-lock.json` on main resolves vite **7.3.8** (7.3.7 is gone, #506). `npm ci` and `bash scripts/publish-build.sh` exit 0. This host has no Node 20, so the build ran on Node 22.23.5; the Replit workspace builds the same script, and it exited 0 there too.
+- At the start, production `/api/version` was `2b544a28` = `origin/main`, and ready returned 200.
+- **Initial JS was over every ceiling:** 671,227 B raw / 215,710 gzip / 181,937 brotli, measured from `.vite/manifest.json`, entry plus static imports. The cause: `shared/consent-telemetry.ts` built a zod schema, and `client/src/components/ui/consent-banner.tsx:27` (in the shell) imports `viewportClass` from that module, so #497 put all of zod (236 KB rendered) into the entry chunk.
+- **Fix (#525):** the schema moved to its only consumer, `server/routes/domains/consent-telemetry.ts`. Initial JS is now **584,453 / 190,592 / 160,697** locally and 593,930 / 194,098 / 163,606 as served by production (`dd773ed6`, with production's public config baked in), all within budget. The endpoint behaves as before: a valid body gets 204; an extra key, bad outcome or bad template gets 400. On production, a real click on Decline sent both `shown` and `declined` beacons with no page errors.
+- Production mobile baseline, throttled profile from `docs/performance-budgets.md`, 3 runs each ([files](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase0)):
+
+| Route | LCP runs (ms) | Median |
+|---|---|---|
+| `/` | 2012, 1608, 1464 | 1608 |
+| `/category/players-clients` | 1352, 2080, 1332 | 1352 |
+| `/subcategory/color-grading-correction-tools` | 1268, 1416, 1820 | 1416 |
+| `/tag/streaming` | 1276, 1280, 1332 | 1280 |
+| `/resource/190152` | 1344, 1196, 1212 | 1212 |
+
+### Phase 1: telemetry (credited to #504)
+
+Captured on production as requests to `i.replit.com/api/send`, i.e. collector requests, not ingestion ([files](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase1)):
+- `performance` carries `metric_name`, `value` and `page_type`, for LCP, FCP and TTFB on every page, and INP and CLS when the page is hidden: `{"metric_name":"inp","value":16,"page_type":"category"}`, `{"metric_name":"cls","value":0,"page_type":"category"}`.
+- `page_not_found`: `/resource/190633` → `resource_removed`, `/resource/191325` → `resource_missing`, `/tag/deployment` → `tag_unknown`.
+- Not exercised live: `site_error.detail`, because no error was triggered on production. It was exercised locally in the earlier run (workstream 0 above).
+
+### Phase 2: category LCP (no change)
+
+- Production `/category/media-tools` (752 resources): 1300 ms median, against the subcategory baseline of 1416 ms. Players & Clients: 1352 ms. Both are under 2.5 s and faster than the subcategory.
+- The listing and nav requests start at about 280 ms, before the entry script, so the listing does not wait on nav ([waterfall](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase2/prod-lcp-media-tools.json)).
+- Parity: the crawler (Googlebot) HTML and the hydrated page match on title, description, canonical and all 24 resource IDs, in order. `?page=1` answers 301 to the bare URL.
+- No category server rendering was added, so the `UNCACHED_RESOLVE_MAX_WAITERS` budget is unchanged.
+
+### Phase 3: resource next steps (credited)
+
+- `/resource/190152`: at 1440 wide the "More like this" rail is on screen at y=523 to 619 under the Visit button. At 390 it sits after the description (y=1440), as #496 decided.
+- The rail (189036, 190766, 190745) and the lower Related card (190743, 190670) share no item.
+- The DOM holds two copies of the rail, one per breakpoint, and only one is visible at a time.
+- The phone first-screen placement stays on hold, as in workstream 2.
+
+### Phase 4: home discovery (credited)
+
+Production `/` at 390 and 1440 wide: a GET form posting to `/search` with input `q` (bottom 394 px and 270 px respectively), and the four largest categories as links on the first screen: media-tools, encoding-codecs, general-tools, protocols-transport ([screens](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase4)).
+
+### Phase 5: errors and missing pages
+
+- **Shipped (#526):** `/tag/<unknown>` offers "Did you mean …?" for the closest real tag. The slug goes through `normalizeTagFilter`, then edit distance against each whole tag and each hyphen word, stricter for short slugs (`client/src/lib/not-found-suggestion.ts`, `findTagSuggestion`).
+  - `TagLanding.tsx` fetches `/api/tags` only after the page resolves to not-found and the slug is at most `TAG_MAX_LENGTH + 2` characters. That guard came from the review: an 8,000-character slug had taken 828 ms per render.
+  - Live: at 390, `/tag/deployment` shows "Did you mean Cloud Deployment?", and a real click lands on `/tag/cloud-deployment`. At 1440, `/tag/stremaing` → `/tag/streaming` (48 resources). No page errors ([files](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase7)).
+  - Crawler responses are unchanged, and `page_not_found` still reports `tag_unknown` on the wire.
+- Removed and missing pages (crawler, now): `/resource/190633` and `/resource/190676` return 410, `/resource/191325` and `/tag/deployment` return 404, all four with `noindex, nofollow`.
+- Not re-done in this run: the five `site_error` classes and the stale-chunk reload. The earlier run (workstream 4) found the recovery already in `client/src/App.tsx` and exercised it locally; four of the error classes still have no attributed cause. Their `detail` values from #504 are the way to attribute them, once a week of production data exists.
+
+### Phase 6: search (credited to #522)
+
+- Production `/api/search?q=…&limit=10`: video (1,733 results), streaming (1,005), player (381), ffmpeg (451) and encoding (533) each have **10 of 10** title matches in the top 10 ([list](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase6/search-top10-live.txt)).
+- `/search?q=streaming` at 390 shows four subcategory links above the results; the first result is at y=776.
+- `?page=42`, the last page, renders 42 resource links.
+- `zzqqxxvv` keeps the "No resources match" state with six category links.
+
+### Phase 7: deploys and live re-measure
+
+- Two publishes through `.claude/skills/replit-deploy`. Each moved the workspace off an empty "Published your App" commit with `git reset --keep` after checking it changed no files. Each workspace build stamped the target, the tree matched, and job probes read 0 for all five.
+- No schema or package changes, so neither `npm install` nor `db:push` ran. Evidence is in `e2e-evidence/replit-deploy/20261204T172035Z/`, which is untracked.
+- Live result: `/api/version` = `dd773ed6c549ee91a9e33a2dd4d06d137df2322d` = `origin/main`, ready 200, and `www` 301s to the apex.
+
+Same five routes, same profile, on `dd773ed6`:
+
+| Route | Before (median) | After runs | After (median) |
+|---|---|---|---|
+| `/` | 1608 | 1492, 1688, 1508 | 1508 |
+| `/category/players-clients` | 1352 | 1336, 1236, 1360 | 1336 |
+| `/category/media-tools` | 1300 | 1464, 1264, 1312 | 1312 |
+| `/subcategory/color-grading-correction-tools` | 1416 | 1284, 1272, 1524 | 1284 |
+| `/tag/streaming` | 1280 | 1464, 1268, 1264 | 1268 |
+| `/resource/190152` | 1212 | 1500, 1328, 1344 (5 more: 1492, 1348, 1492, 1460, 1396) | 1344 / 1460 |
+
+**Resource LCP rose on production, and the cause is not this run's code.** Neither #525 nor #526 touches the resource page.
+
+A local A/B on the same database with production's public config, base `2b544a28` against head `dd773ed6`, 12 interleaved runs each ([files](https://github.com/krzemienski/awesome-list-site/blob/2490b2f3/docs/history/reports/analytics-improvements-2026-12/evidence-run3/phase7/ab)):
+- Both builds fall into the same two clusters, 820 to 880 ms and 1,184 to 1,224 ms: base landed slow 5 times out of 12, head 6.
+- Within each cluster the two builds agree within about 20 ms.
+- On the category page, head was the same or faster: median 1,262 against base 1,358 ms.
+
+So the production median depends on which cluster each run lands in. What causes the slow cluster was not found, and it applies to the old build too.
+
+### Field queries for 7 days after `dd773ed6`
+
+Replit Analytics / Umami, every query filtered by `NOT (screen = '1280x1200' AND country IN ('SG','CN'))`:
+- Phase 2: p75 `value` of `performance` where `metric_name='lcp'` and `page_type='category'`; target ≤ 2,500 ms.
+- Phase 3: sessions with `resource_viewed` that later have `resource_next_step_clicked` or `related_resource_opened`; target ≥ 12% (baseline at most 66/900).
+- Phase 4: sessions whose first pageview is `/` and that have no second pageview; target ≤ 60% (baseline 136/179).
+- Phase 5: distinct sessions with `site_error`, as a share of all sessions; target < 0.5%. Break down by `error_type` and `detail`. Also count `not_found_suggestion_clicked` where the href starts with `/tag/`.
+
+### Not done or not verified
+
+- `site_error.detail` on production, and the four unattributed error classes: they need field data.
+- Node 20 parity: the local build ran on Node 22; the Replit workspace build is the production toolchain.
+- The slow LCP cluster above: its cause is not established.
+- `/submit`: out of scope.
