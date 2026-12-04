@@ -71,7 +71,7 @@ import {
   type ResourceFormat,
   type ResourceProvider,
   type ResourceSkillLevel,
-} from "@shared/resourceFacets";
+} from "@shared/resourceFacets-core";
 import { tagLandingPath } from "@shared/tagNormalize";
 import type { ResourceKind } from "@shared/resourceKinds";
 import { findCachedResource } from "@/lib/cached-resource";
