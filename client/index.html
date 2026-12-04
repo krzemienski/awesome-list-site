@@ -395,8 +395,9 @@
          and IBM Plex Sans), so pixel parity with the design source holds.
          Fonts download only when used. Inter is the default body face of
          both kept design systems, so it is the body font preloaded. The
-         Fraunces italic latin file is preloaded on every route, unlike the
-         other fonts: the accent word of the page titles on Home, About, Submit
+         Fraunces italic latin file is preloaded on every route except
+         /resource/:id (server/og-middleware.ts drops both preloads there,
+         they delayed its first paint), unlike the other fonts: the accent word of the page titles on Home, About, Submit
          and the taxonomy listings is `.serif-italic` (design-system.css:68,
          HomePresentation.tsx, About.tsx, SubmitResource.tsx,
          TaxonomyListing.tsx), set in Fraunces italic under the editorial

@@ -2848,6 +2848,14 @@ export function ogInjectionMiddleware() {
           if (bodyHtml && html.includes("<!--app-html-->")) {
             html = html.replace("<!--app-html-->", () => bodyHtml! + consentBannerHtml);
           }
+          // A resource page paints its held server markup in a metric-matched
+          // fallback face, so the font preloads only compete with the
+          // render-blocking stylesheets for the first paint (measured: first
+          // paint 300 ms later on a throttled phone). The faces still load
+          // when the text uses them.
+          if (bodyHtml && /^\/resource\/\d+$/.test(urlPath)) {
+            html = html.replace(/<link rel="preload" href="\/fonts\/[^>]*>\s*/g, "");
+          }
           const hints = headPreload
             .filter(({ href }) => !html.includes(`href="${href}"`))
             .map(({ tag }) => tag)
