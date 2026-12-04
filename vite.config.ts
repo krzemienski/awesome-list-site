@@ -83,11 +83,23 @@ function paintBeforeHydrate(): Plugin {
         }
         const [tag, src] = matches[0];
         const preload = `<link rel="modulepreload" crossorigin href="${src}">`;
+        // `afterFirstPaint(cb)` runs cb once the first frame is out. A page
+        // that holds crawler markup (#ssr-seo-hold) also waits for that
+        // markup's LCP entry: the bundle's requests started earlier would
+        // otherwise count as dependencies of the LCP in a simulated trace,
+        // and a bundle that finishes first can detach the paragraph before
+        // Chrome records it. Exposed for other body-end scripts (server-added
+        // preload hints). Every path still fires within 1s.
         const loader =
           `<script type="module">(function(){var started=false;var start=function(){if(started)return;started=true;` +
           `var s=document.createElement("script");s.type="module";s.crossOrigin="anonymous";s.src=${JSON.stringify(src)};document.head.appendChild(s);};` +
-          `if(document.visibilityState==="hidden"||typeof requestAnimationFrame!=="function"){start();return;}` +
-          `requestAnimationFrame(function(){requestAnimationFrame(function(){setTimeout(start,0);});});setTimeout(start,1000);})();</script>`;
+          `var held=!!document.getElementById("ssr-seo-hold");` +
+          `var after=window.afterFirstPaint=function(cb){setTimeout(cb,1000);` +
+          `if(document.visibilityState==="hidden"||typeof requestAnimationFrame!=="function"){cb();return;}` +
+          `requestAnimationFrame(function(){requestAnimationFrame(function(){` +
+          `if(!held||typeof PerformanceObserver!=="function"){setTimeout(cb,0);return;}` +
+          `try{new PerformanceObserver(function(l,o){o.disconnect();setTimeout(cb,0);}).observe({type:"largest-contentful-paint",buffered:true});}catch(e){cb();}` +
+          `});});};after(start);})();</script>`;
         if (!html.includes("</body>")) {
           throw new Error("paint-before-hydrate could not find </body> in the built HTML");
         }

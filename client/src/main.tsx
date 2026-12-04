@@ -248,8 +248,38 @@ if (!homeSsr) seedResourceBoot(queryClient);
         queryClient.getQueryState(["awesome-list-nav"])?.status === "error"
       );
     };
+    // Chrome drops a text paint whose node is detached before the frame is
+    // presented. A fast bundle settles the page within a frame or two of the
+    // first paint, so removing the overlay then left the hold's lead
+    // paragraph unrecorded and React's later, smaller paragraph became the
+    // route's LCP. Keep the overlay until it has been reported (or a short
+    // cap), so the LCP is the first paint of the server markup.
+    const PAINT_REPORT_CAP_MS = 500;
+    let removing = false;
+    const removeOncePainted = () => {
+      if (removing) return;
+      removing = true;
+      let done = false;
+      let observer: PerformanceObserver | undefined;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        observer?.disconnect();
+        window.clearTimeout(cap);
+        remove();
+      };
+      const cap = window.setTimeout(finish, PAINT_REPORT_CAP_MS);
+      try {
+        observer = new PerformanceObserver((list) => {
+          if (list.getEntries().some((entry) => overlay.contains((entry as PerformanceEntry & { element?: Node | null }).element ?? null))) finish();
+        });
+        observer.observe({ type: "largest-contentful-paint", buffered: true });
+      } catch {
+        finish();
+      }
+    };
     const handoff = () => {
-      if (isSettled()) requestAnimationFrame(remove);
+      if (isSettled()) requestAnimationFrame(removeOncePainted);
     };
     const unsubscribe = queryClient.getQueryCache().subscribe(handoff);
     // Safety net for a page that never settles.  Never uncover an empty root
