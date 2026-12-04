@@ -72,10 +72,12 @@ const MAX_TERM_REASONS = 3;
 /** Score of a same-category filler: below every ranked match (which all score at least 0.15 + a signal). */
 const CATEGORY_FILL_SCORE = 0.1;
 
-const tagSet = (r: RelatedCandidate): Set<string> =>
-  new Set(((r.metadata as { tags?: unknown } | null)?.tags as unknown[] | undefined ?? [])
-    .filter((tag): tag is string => typeof tag === "string")
-    .map((tag) => tag.toLowerCase()));
+const tagSet = (r: RelatedCandidate): Set<string> => {
+  const tags = (r.metadata as { tags?: unknown } | null)?.tags;
+  return new Set(Array.isArray(tags)
+    ? tags.filter((tag): tag is string => typeof tag === "string").map((tag) => tag.toLowerCase())
+    : []);
+};
 
 const stem = (w: string): string => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 
