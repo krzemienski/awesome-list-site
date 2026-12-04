@@ -1,6 +1,6 @@
 # Analytics improvements, December 2026
 
-**Update, 2026-12-04 17:50 UTC.** Production serves `dd773ed6`, which contains workstreams 0, 2, 3 and 5 and two more fixes from the run described in "Run 3" at the end of this report: #525 (the initial JS was over budget) and #526 (unknown tags suggest the closest real tag). The paragraph below is the earlier status, kept as written.
+**Update, 2026-12-04 17:50 UTC.** Production serves `dd773ed6`, which contains workstreams 0, 2, 3 and 5 and two more fixes from the run described in "Run 3" at the end of this report: #525 (the initial JS was over budget) and #526 (unknown tags suggest the closest real tag). The two paragraphs below (Status and Ship) are the earlier status, kept as written; their "not deployed" and "no production outcome is claimed" no longer hold.
 
 **Status as of 2026-12-04.** Workstream 0 (#504, `1d41b4a2`) is live: production serves `0d922208`, which contains it. Workstream 3 merged as #520 (`f1848db5`), workstream 5 as #522 (`0093039a`) and workstream 2 as #521 (`20e0b467`); none of the three is deployed yet, and all three reach production together in the next deploy, which replaces steps 2 to 4 of the deployment order below. Their field windows start from that deploy; the WS0-dependent queries (workstreams 0, 1 and 4) can start from the deploy that put `0d922208` live. The evidence lives on branch `archive/analytics-report-2026-12` at `2eb178d2`, not on `main`; the evidence links below point at that commit.
 
@@ -319,7 +319,8 @@ Replit Analytics / Umami, every query filtered by `NOT (screen = '1280x1200' AND
 - Phase 2: p75 `value` of `performance` where `metric_name='lcp'` and `page_type='category'`; target ≤ 2,500 ms.
 - Phase 3: sessions with `resource_viewed` that later have `resource_next_step_clicked` or `related_resource_opened`; target ≥ 12% (baseline at most 66/900).
 - Phase 4: sessions whose first pageview is `/` and that have no second pageview; target ≤ 60% (baseline 136/179).
-- Phase 5: distinct sessions with `site_error`, as a share of all sessions; target < 0.5%. Break down by `error_type` and `detail`. Also count `not_found_suggestion_clicked` where the href starts with `/tag/`.
+- Phase 5: distinct sessions with `site_error`, as a share of all sessions; target < 0.5%. Break down by `error_type` and `detail`.
+- Tag suggestion (#526): `not_found_suggestion_clicked` does not reach Replit Analytics (`journeyOutcomeVendors` sets `replit: false`, `client/src/lib/analytics.ts:839`). Count it in Amplitude or PostHog, which receive it only after consent, filtered on `suggestion_path` starting with `/tag/` (`client/src/lib/analytics-discovery.ts:32`). Compare that with Umami `page_not_found` where `reason = 'tag_unknown'`, which is sent before consent too, so this ratio is a lower bound.
 
 ### Not done or not verified
 
