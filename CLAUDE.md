@@ -76,6 +76,8 @@ Each rule names what enforces it. When a correction repeats a rule whose enforce
 - While agents run, the lead stays: check in about every 10 minutes, correct drift with `SendMessage`, restart stalled agents. A check-in loop is fine; background watchers, automatic repair loops and CI monitors are not.
 - Never call work done with a NOT-RUN, partial or unverified row open: run it. A call the owner delegated ("you choose") is decided and recorded, not asked again.
 - A `SendMessage` report is at most 5 lines: verdict, SHA, PASS/FAIL/NEEDS_YOU counts, evidence path. Full detail goes in the result JSON on disk.
+- Before launching an audit, lane, validator or local server, check for another live agent on the same site, account, port or run dir: `agent-browser session list` (foreign session prefixes), `tmux list-panes -a` (omp or claude panes), and recent mtimes in the run dir. If one owns it, ask before touching it.
+- An agent that starts a local server uses its own ports (for example 5031/5032 for one, 5041/5042 for the next), records the PID, and stops only that PID. Never `pkill` or `killall`: every worktree's server matches the same command line.
 
 ## Production QA conventions
 
