@@ -1,4 +1,4 @@
-import type { ResourceKind } from "@shared/resourceKinds";
+import type { ResourceKind } from "@shared/resourceKinds-core";
 
 export interface Resource {
   id: string;

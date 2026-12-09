@@ -10,7 +10,7 @@ import { ResourceCardSkeleton } from "@/components/ui/skeletons";
 import { Button } from "@/components/ui/button";
 import { queryClient, isGoneError } from "@/lib/queryClient";
 import type { Resource } from "@shared/schema";
-import type { ResourceKind } from "@shared/resourceKinds";
+import type { ResourceKind } from "@shared/resourceKinds-core";
 import {
   GUEST_BOOKMARK_CAP,
   isGuestStorePersistent,

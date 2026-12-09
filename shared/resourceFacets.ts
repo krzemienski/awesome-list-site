@@ -6,11 +6,11 @@ import {
 } from "./resourceFacets-core";
 
 /**
- * Keep validation-library schemas behind this server/request-validation
- * boundary. Browser surfaces that only render facet values and labels should
- * import `resourceFacets-core` instead.
+ * Zod schemas only, for server request validation. Values, labels and types
+ * live in `resourceFacets-core` and are deliberately not re-exported here, so
+ * browser code that imports them from this module fails to compile instead of
+ * shipping zod (#525, #528).
  */
-export * from "./resourceFacets-core";
 
 export const resourceFormatSchema = z.enum(RESOURCE_FORMAT_VALUES);
 export const resourceProviderSchema = z.enum(RESOURCE_PROVIDER_VALUES);

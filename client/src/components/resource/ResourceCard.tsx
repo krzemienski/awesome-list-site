@@ -9,7 +9,7 @@ import BookmarkButton from "./BookmarkButton";
 import { cn } from "@/lib/utils";
 import { Blurhash } from "react-blurhash";
 import type { Resource } from "@shared/schema";
-import type { ResourceKind } from "@shared/resourceKinds";
+import type { ResourceKind } from "@shared/resourceKinds-core";
 import { tagLandingPath } from "@shared/tagNormalize";
 import { trackResourceCardOpened, trackResourceClick, trackTagInteraction } from "@/lib/analytics";
 import "@/styles/components/resource-card.css";

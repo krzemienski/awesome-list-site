@@ -62,7 +62,7 @@ import {
   RESOURCE_FORMAT_LABELS,
   RESOURCE_PROVIDER_LABELS,
   RESOURCE_SKILL_LEVEL_LABELS,
-} from "@shared/resourceFacets";
+} from "@shared/resourceFacets-core";
 import { tagScopeIntro, taxonomyScopeIntro } from "@shared/seo-content-templates";
 import {
   normalizeTagFilter,

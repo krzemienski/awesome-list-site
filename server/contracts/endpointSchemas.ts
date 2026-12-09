@@ -23,9 +23,9 @@
  * ----------------------------------------------------------------------------
  */
 import { z } from "zod";
-import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds";
+import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds-core";
 import { AUTH_METHODS } from "@shared/schema";
-import { RESOURCE_FORMAT_VALUES, RESOURCE_PROVIDER_VALUES, RESOURCE_SKILL_LEVEL_VALUES, RESOURCE_SEARCH_SORT_VALUES } from "@shared/resourceFacets";
+import { RESOURCE_FORMAT_VALUES, RESOURCE_PROVIDER_VALUES, RESOURCE_SKILL_LEVEL_VALUES, RESOURCE_SEARCH_SORT_VALUES } from "@shared/resourceFacets-core";
 import { RECOMMENDATION_FEEDBACK_VALUES, RECOMMENDATION_SIGNAL_CODES } from "@shared/recommendations";
 import { setRouteQuerySchema, setRouteResponseSchema } from "./install";
 import { genericQuerySchema, MAX_PARAM_LENGTH } from "./inference";

@@ -41,8 +41,8 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useContactConfig } from "@/lib/contact";
 import { normalizeSearchQuery } from "@shared/searchNormalize";
 import { fetchAwesomeListNav, fetchListingPage, type AwesomeListNav, type ListingLevel } from "@/lib/static-data";
-import type { ResourceSearchFacets } from "@shared/resourceFacets";
-import { RESOURCE_KIND_VALUES, type ResourceKind } from "@shared/resourceKinds";
+import type { ResourceSearchFacets } from "@shared/resourceFacets-core";
+import { RESOURCE_KIND_VALUES, type ResourceKind } from "@shared/resourceKinds-core";
 import { trackCategoryView, trackFilterUsage, trackSearch, trackSortChange, trackTagInteraction } from "@/lib/analytics";
 
 const PAGE_SIZE = 24;

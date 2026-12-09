@@ -57,8 +57,8 @@ import {
   AuditRepository,
 } from "../../repositories";
 import { insertResourceSchema, EDITABLE_RESOURCE_FIELDS } from "@shared/schema";
+import { TAG_MAX_LENGTH } from "@shared/validation-core";
 import {
-  TAG_MAX_LENGTH,
   NO_HTML_RE,
   stripInvisible,
   SINGLE_LINE_CONTROL_RE,
@@ -71,18 +71,17 @@ import {
   RESERVED_TEST_HOST_MESSAGE,
 } from "@shared/validation";
 import { isSearchableQuery, normalizeSearchQuery } from "@shared/searchNormalize";
+import { resourceFormatSchema, resourceProviderSchema, resourceSkillLevelSchema } from "@shared/resourceFacets";
 import {
   RESOURCE_FORMAT_VALUES,
   RESOURCE_PROVIDER_VALUES,
   RESOURCE_SEARCH_SORT_VALUES,
   RESOURCE_SKILL_LEVEL_VALUES,
-  resourceFormatSchema,
-  resourceProviderSchema,
-  resourceSkillLevelSchema,
-} from "@shared/resourceFacets";
+} from "@shared/resourceFacets-core";
 import { parseTagFilterValues } from "@shared/tagNormalize";
-import { RESOURCE_KIND_VALUES, resourceKindSchema } from "@shared/resourceKinds";
-import { RESOURCE_FACET_KINDS } from "@shared/resourceFacets";
+import { resourceKindSchema } from "@shared/resourceKinds";
+import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds-core";
+import { RESOURCE_FACET_KINDS } from "@shared/resourceFacets-core";
 import { parseBoundedInt, PG_INT_MAX } from "../../validation/inputs";
 import { trackServerEvent } from "../../lib/mixpanelServer";
 import { CATALOG_CACHE_CONTROL, SESSION_CACHE_CONTROL, UNCACHED_CATALOG_CACHE_CONTROL } from "../../http-cache-policy";
