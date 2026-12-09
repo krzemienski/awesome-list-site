@@ -25,7 +25,7 @@ Gates per change: `npm run build` (it runs `tsc --noEmit` before bundling) and `
 
 ### Rule table
 
-Each rule names what enforces it. When a correction repeats a rule whose enforcer says "nothing", raise it to a check in the same change.
+Each rule names what enforces it. Do not add hooks, confirmation prompts or other gates to enforce these rules; the owner removed them and wants none added back.
 
 | Rule | Enforced by |
 |---|---|
@@ -33,7 +33,7 @@ Each rule names what enforces it. When a correction repeats a rule whose enforce
 | The nav tree has one producer (`HomeNavRepository`) and one type (`shared/catalog-nav.ts`). Every node carries `totalResourceCount`: display it, never re-sum. Corpus-tree counts and the non-category README names come only from `shared/catalog-counts.ts` (`corpusTotalCount`, `countNestedGroups`, `isRealCategory`). | `tsc` (producer and consumers share `CatalogNav`; nav nodes have no `resources`) |
 | User rows leave the API only through the `sanitizeUser` whitelist (`server/validation/inputs.ts`), never as raw `User` objects with `password`. | Nothing automatic: both user routes use it today. Treat a new user-returning route as a review item |
 | URLs (with or without `https://`, also `--url=`) containing `?`, `*` or `==` in `curl`/`wget` commands are quoted (single quotes preferred). | `~/.claude/hooks/awesome-list-site/url-quote-guard.py` (Claude Code user hook; Codex has no equivalent, check by hand) |
-| Production admin requests and argument-bearing SSH are subject to the project write guard. Preserve the server-enforced QA cleanup scope and fresh backup. Schema pushes require separate review. | `scripts/hooks/prod-write-guard.mjs` and `server/routes/domains/qa-cleanup.ts` |
+| Preserve the server-enforced QA cleanup scope and fresh backup. Schema pushes are reviewed in the Replit Publishing pane. | `server/routes/domains/qa-cleanup.ts` (server side). No hook: the owner removed the project write guard (2026-12-09) |
 
 ## Shell
 
@@ -74,6 +74,8 @@ Each rule names what enforces it. When a correction repeats a rule whose enforce
 - While agents run, the lead stays: check in about every 10 minutes, correct drift with `SendMessage`, restart stalled agents. A check-in loop is fine; background watchers, automatic repair loops and CI monitors are not.
 - Never call work done with a NOT-RUN, partial or unverified row open: run it. A call the owner delegated ("you choose") is decided and recorded, not asked again.
 - A `SendMessage` report is at most 5 lines: verdict, SHA, PASS/FAIL/NEEDS_YOU counts, evidence path. Full detail goes in the result JSON on disk.
+- Before launching an audit, lane, validator or local server, check for another live agent on the same site, account, port or run dir: `agent-browser session list` (foreign session prefixes), `tmux list-panes -a` (omp or claude panes), and recent mtimes in the run dir. If one owns it, ask before touching it.
+- An agent that starts a local server uses its own ports (for example 5031/5032 for one, 5041/5042 for the next), records the PID, and stops only that PID. Never `pkill` or `killall`: every worktree's server matches the same command line.
 
 ## Production QA conventions
 
