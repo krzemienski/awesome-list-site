@@ -37,7 +37,7 @@ If audit lanes or an observation window are running on BEFORE, tell them the rev
 
 ## 2. Sync the workspace
 
-Publish snapshots the **workspace files**, git-ignored ones included, not GitHub. SSH lands in the container; the repo root holds `.replit` (normally `~/workspace`). The project hook `scripts/hooks/prod-write-guard.mjs` asks a person before any argument-bearing `ssh awesome-replit` command; with nobody at the prompt that is a block, so report it.
+Publish snapshots the **workspace files**, git-ignored ones included, not GitHub. SSH lands in the container; the repo root holds `.replit` (normally `~/workspace`).
 
 ```bash
 ssh awesome-replit 'set -e; cd ~/workspace; git status --porcelain; git rev-parse --abbrev-ref HEAD; git fetch origin main; git log --oneline origin/main..HEAD'
