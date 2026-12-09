@@ -1,6 +1,7 @@
 import { sql } from "drizzle-orm";
 import { db } from "../db";
 import { createLogger } from "../lib/logger";
+import { restoreConsentDeltas, takeConsentDeltas } from "./consentTelemetry";
 import { restoreDocDeltas, takeDocDeltas } from "./operationalTelemetry";
 import { isServingTraffic, lastServedAt } from "./serviceActivity";
 
@@ -14,6 +15,28 @@ let timer: NodeJS.Timeout | undefined;
 let flushing: Promise<void> | undefined;
 let lastPruneAt = 0;
 let lastTickAt = 0;
+
+async function writeConsentDeltas(): Promise<void> {
+  const deltas = takeConsentDeltas();
+  if (deltas.length === 0) return;
+  try {
+    const values = deltas.map(
+      (d) => sql`(${d.hour.toISOString()}::timestamptz, ${d.template}, ${d.outcome}, ${d.viewportClass}, ${d.count})`,
+    );
+    await db.execute(sql`
+      INSERT INTO consent_hourly (hour, template, outcome, viewport_class, count)
+      VALUES ${sql.join(values, sql`, `)}
+      ON CONFLICT (hour, template, outcome, viewport_class)
+      DO UPDATE SET count = consent_hourly.count + EXCLUDED.count`);
+  } catch (error) {
+    restoreConsentDeltas(deltas);
+    logger.warn("Consent flush failed; keeping counts for the next attempt", {
+      rows: deltas.length,
+      errorClass: error instanceof Error ? error.name : "unknown",
+      code: (error as { code?: unknown } | null)?.code ?? undefined,
+    });
+  }
+}
 
 async function writeDeltas(): Promise<void> {
   const deltas = takeDocDeltas();
@@ -37,10 +60,13 @@ async function writeDeltas(): Promise<void> {
       return;
     }
   }
+  await writeConsentDeltas();
   if (Date.now() - lastPruneAt >= PRUNE_EVERY_MS) {
     try {
       await db.execute(sql`
         DELETE FROM traffic_hourly WHERE hour < now() - ${`${TRAFFIC_RETENTION_DAYS} days`}::interval`);
+      await db.execute(sql`
+        DELETE FROM consent_hourly WHERE hour < now() - ${`${TRAFFIC_RETENTION_DAYS} days`}::interval`);
       lastPruneAt = Date.now();
     } catch (error) {
       logger.warn("Traffic retention prune failed; retrying next flush", {
@@ -74,7 +100,7 @@ function flushTick(): void {
 }
 
 export function initializeTrafficFlush(): void {
-  if (process.env.NODE_ENV === "test" || process.env.VITEST || timer) return;
+  if (process.env.NODE_ENV === "test" || timer) return;
   lastTickAt = Date.now();
   timer = setInterval(flushTick, FLUSH_EVERY_MS);
   timer.unref();

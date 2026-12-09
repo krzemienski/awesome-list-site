@@ -22,6 +22,7 @@ import { pendingRouteTitle } from "./lib/pending-route-title";
 import { useAnalytics } from "./hooks/use-analytics";
 import { trackSiteError } from "./lib/analytics";
 import { useCrossTabSync } from "./lib/crossTabSync";
+import { canUseSiteStorage } from "./lib/safeStorage";
 import { hasClerkSessionHint, requestClerk, routeNeedsClerk, useClerkBridge } from "./lib/clerk-bridge";
 import {
   applyProductProfile,
@@ -373,7 +374,8 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
 
   componentDidCatch(error: Error) {
     if (navigator.onLine !== false) {
-      trackSiteError(isChunkLoadError(error) ? "chunk_load_failed" : "route_crash");
+      if (isChunkLoadError(error)) trackSiteError("chunk_load_failed", { kind: "chunk", error });
+      else trackSiteError("route_crash", { kind: "error", error });
     }
     if (isChunkLoadError(error)) {
       if (navigator.onLine === false) this.setState({ failedOffline: true });
@@ -711,7 +713,9 @@ function ClerkHost() {
   useEffect(() => {
     if (routeNeedsClerk(location) || hasClerkSessionHint()) requestClerk();
   }, [location]);
-  if (!requested) return null;
+  // clerk-js cannot start without site storage and would only log an error;
+  // the auth surfaces show their storage-blocked state instead.
+  if (!requested || !canUseSiteStorage()) return null;
   return (
     <ClerkRuntimeBoundary>
       <Suspense fallback={null}>
@@ -779,7 +783,7 @@ function Router({
   // BUG-013 (run14): count wouter navigations so back buttons can tell a
   // deep-linked first page (no in-app history) from real in-app browsing.
   useEffect(() => {
-    noteLocationChange();
+    noteLocationChange(location);
   }, [location]);
 
   // MainLayout hands the capture off when it mounts. App mounting is the

@@ -1,6 +1,6 @@
 import type { AwesomeListNav, AwesomeListNavNode, ListingLevel } from "@/lib/static-data";
 import { discoveryRedirect, searchPageQuery } from "@shared/discovery-params";
-
+import { normalizeTagFilter, tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 const MAX_DISTANCE = 2;
 
 // Public pages a visitor might mistype. Auth-gated and admin pages are left
@@ -66,6 +66,37 @@ export function findTaxonomySuggestion(
   }
   return best
     ? { label: `Did you mean ${best.node.name}?`, href: discoveryRedirect(`/${level}/${best.node.slug}`, search) }
+    : undefined;
+}
+
+/**
+ * "Did you mean …?" for an unknown tag: the closest real tag, compared on the
+ * whole tag and on each hyphen word, so /tag/deployment finds cloud-deployment.
+ * The slug goes through the shared plural folding first. Short slugs need a
+ * closer match, so a two-letter slug never lands on an unrelated two-letter
+ * word. At equal distance a whole-tag match beats a one-word match
+ * ("stremaing" is streaming, not video-streaming), then more resources win.
+ */
+export function findTagSuggestion(
+  tags: { tag: string; count: number }[] | undefined,
+  slug: string,
+): { label: string; href: string } | undefined {
+  if (!tags || !slug) return undefined;
+  const needle = normalizeTagFilter(slug);
+  const maxDistance = needle.length >= 8 ? MAX_DISTANCE : needle.length >= 4 ? 1 : 0;
+  // Rank by distance, then whole-tag over one-word match, then resource count.
+  let best: { tag: string; count: number; rank: number } | undefined;
+  for (const { tag, count } of tags) {
+    if (count < 1 || tag === needle) continue;
+    const whole = levenshtein(needle, tag);
+    const word = Math.min(...tag.split("-").map((c) => levenshtein(needle, c)));
+    const dist = Math.min(whole, word);
+    if (dist > maxDistance) continue;
+    const rank = dist * 2 + (whole === dist ? 0 : 1);
+    if (!best || rank < best.rank || (rank === best.rank && count > best.count)) best = { tag, count, rank };
+  }
+  return best
+    ? { label: `Did you mean ${tagDisplayName(best.tag)}?`, href: tagLandingPath(best.tag) }
     : undefined;
 }
 

@@ -18,9 +18,12 @@
 //    share) are ADDED with dedicated recommended parameters.
 //  - No PII is ever sent (no email/password/token/raw copied text).
 
+import { safeSessionGetItem, safeSessionSetItem } from '@/lib/safeStorage';
 import { captureAcquisition, getAcquisition } from './acquisition';
 import type { AnalyticsDispatchRequest, SubmitAnalyticsFlow } from './analytics-dispatch';
 import { isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
+import type { PerformancePageType } from '@shared/doc-template';
+import type { SiteErrorSource } from './site-error-detail';
 
 // Define the gtag function globally
 declare global {
@@ -64,6 +67,19 @@ export const getAnalyticsConsent = (): AnalyticsConsent => {
     return null;
   }
 };
+
+/**
+ * An Escape dismissal of the consent banner lasts for the browser session (tab)
+ * and records no consent choice. client/index.html reads this same key before
+ * first paint.
+ */
+const CONSENT_DISMISSED_KEY = 'analytics-consent-dismissed';
+export const isConsentDismissedForSession = (): boolean =>
+  safeSessionGetItem(CONSENT_DISMISSED_KEY) === '1';
+export const dismissConsentForSession = (): void => safeSessionSetItem(CONSENT_DISMISSED_KEY, '1');
+/** True when the banner must stay hidden: a saved choice or a session dismissal. */
+export const isConsentDecidedOrDismissed = (): boolean =>
+  getAnalyticsConsent() !== null || isConsentDismissedForSession();
 
 /**
  * Gate for starting a vendor SDK (GA4, Mixpanel, PostHog, Amplitude): a
@@ -343,13 +359,14 @@ export const trackGenerateLead = (params: Record<string, unknown> = {}) => {
 // A visitor landed on a "page not found" surface. Every tool gets the path
 // only (a query string can carry typed search text or tokens), capped in
 // length; GA4 keeps its legacy UA-style param names.
-export const trackPageNotFound = (pathname: string) => {
+export type NotFoundReason = 'resource_removed' | 'resource_missing' | 'route_unknown' | 'tag_unknown';
+export const trackPageNotFound = (pathname: string, reason: NotFoundReason) => {
   const path = pathname.split(/[?#]/, 1)[0].slice(0, 200) || '/';
   track(
     'page_not_found',
-    { page_path: path },
+    { page_path: path, reason },
     {
-      ga: { name: 'page_not_found', params: { event_category: 'navigation', event_label: path } },
+      ga: { name: 'page_not_found', params: { event_category: 'navigation', event_label: path, reason } },
       product: false,
       replit: true,
     },
@@ -535,6 +552,11 @@ export const trackCategoryView = (categoryName: string) => {
   );
 };
 
+// A visitor opened one of the largest categories listed under the home search field.
+export const trackHomeCategoryLinkClicked = (categorySlug: string, position: number) => {
+  track('home_category_link_clicked', { category_slug: categorySlug, position });
+};
+
 // Track theme / appearance changes (themeType e.g. "color" | "font" | "system").
 export const trackThemeChange = (themeName: string, themeType = 'color') => {
   track('theme_change', { theme_name: themeName, theme_type: themeType }, { product: false });
@@ -575,22 +597,24 @@ export const trackApiPerformance = (
 // Track Core Web Vitals (LCP, INP, CLS) and the loading diagnostics FCP and
 // TTFB, all from web-vitals. Times are milliseconds; CLS is a unitless score,
 // so retain enough precision for the score to remain useful in GA4.
-export const trackPerformance = (metric: string, value: number) => {
+// `pageType` is the template of the document the metric measures (the landing
+// page of this page load), not the SPA route on screen when it is reported.
+export const trackPerformance = (metric: string, value: number, pageType: PerformancePageType) => {
   if (!Number.isFinite(value)) return;
   const normalizedMetric = metric.toLowerCase();
   const reportedValue =
     normalizedMetric === 'cls' ? Number(value.toFixed(4)) : Math.round(value);
   track(
     'performance',
-    { metric_name: normalizedMetric, value: reportedValue },
+    { metric_name: normalizedMetric, value: reportedValue, page_type: pageType },
     { product: false, replit: true },
   );
 };
 
 // Track error events.
-export const trackError = (errorType: SiteErrorType, errorMessage: string) => {
+export const trackError = (errorType: SiteErrorType, errorMessage: string, source?: SiteErrorSource) => {
   track('error', { error_type: errorType, error_message: errorMessage }, { product: false });
-  trackSiteError(errorType);
+  trackSiteError(errorType, source);
 };
 
 export type SiteErrorType =
@@ -602,10 +626,16 @@ export type SiteErrorType =
   | 'chunk_load_failed'
   | 'page_load_failed';
 
-// Replit and consented Amplitude receive the error TYPE only — never the
-// message, which can carry URLs, copied text or query values.
-export const trackSiteError = (errorType: SiteErrorType) => {
-  track('site_error', { error_type: errorType }, { ga: false, product: false, amplitude: true, replit: true });
+// Replit and consented Amplitude receive the error TYPE and an allowlisted
+// `detail`, which analytics-dispatch.ts builds from `source` with
+// lib/site-error-detail.ts — never the raw message, which can carry URLs,
+// copied text or query values.
+export const trackSiteError = (errorType: SiteErrorType, source?: SiteErrorSource) => {
+  track(
+    'site_error',
+    { error_type: errorType },
+    { ga: false, product: false, amplitude: true, replit: true, siteErrorSource: source },
+  );
 };
 
 export const trackFilterUsage = (
@@ -728,9 +758,14 @@ export const track = (name: string, props: EventProps = {}, options: TrackOption
     amplitudeSubmitFlow: consent === 'granted' ? options.amplitudeSubmitFlow : undefined,
     replit,
     pageUrl: location.href,
+    siteErrorSource: options.siteErrorSource,
   };
   if (dispatch) {
-    dispatch(request);
+    try {
+      dispatch(request);
+    } catch {
+      // Analytics must never throw into the caller (often a crash handler).
+    }
     return;
   }
   queuedDispatches.push(request);
@@ -739,7 +774,13 @@ export const track = (name: string, props: EventProps = {}, options: TrackOption
     .then(({ dispatchAnalyticsEvent }) => {
       dispatch = dispatchAnalyticsEvent;
       // FIFO flush keeps the order the helpers were called in.
-      for (const queued of queuedDispatches.splice(0)) dispatchAnalyticsEvent(queued);
+      for (const queued of queuedDispatches.splice(0)) {
+        try {
+          dispatchAnalyticsEvent(queued);
+        } catch {
+          // One bad event must not drop the rest of the queue.
+        }
+      }
     })
     .catch(() => {
       // Transient chunk failure: drop what was queued and allow a retry.
@@ -791,6 +832,8 @@ interface TrackOptions {
    * site_error, sign_up_completed, resource_submitted).
    */
   replit?: boolean;
+  /** site_error only: raw context the dispatch chunk turns into `detail`. */
+  siteErrorSource?: SiteErrorSource;
 }
 
 export const journeyOutcomeVendors: TrackOptions = { amplitude: true, posthog: true, product: false, ga: false, replit: false };
@@ -877,14 +920,19 @@ export type ResourceNextStep =
   | { kind: 'category'; categorySlug: string }
   | { kind: 'related'; targetId: string | number; position: number };
 
-/** A visitor followed a next-step link near the top of a resource page. */
+/** Where on the page the next-step link sat: under the title, or (phones) after the description. */
+export type NextStepPlacement = 'top' | 'after_description';
+
+/** A visitor followed a next-step link on a resource page. */
 export const trackResourceNextStepClicked = (
   surface: 'resource_top',
   fromResourceId: string | number,
   step: ResourceNextStep,
+  placement: NextStepPlacement,
 ) => {
   track('resource_next_step_clicked', {
     surface,
+    placement,
     kind: step.kind,
     from_resource_id: String(fromResourceId),
     ...(step.kind === 'category'

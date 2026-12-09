@@ -9,9 +9,31 @@ import { focusElement } from "@/hooks/focus-handoff";
 // in-app navigation has happened is history.back() guaranteed to land on an
 // in-app page.
 let locationChanges = 0;
+// The same observer records the in-app path the visitor came from, so
+// telemetry can name the page whose link led somewhere (document.referrer
+// only describes how the first document was loaded).
+let currentPath: string | null = null;
+let previousPath: string | null = null;
 
-export function noteLocationChange(): void {
+export function noteLocationChange(path: string): void {
   locationChanges += 1;
+  if (path !== currentPath) {
+    previousPath = currentPath;
+    currentPath = path;
+  }
+}
+
+/**
+ * The in-app page that was showing before `path`, or null when `path` is the
+ * first route of this document or was reached by Back/Forward. Child effects
+ * run before the router's, so the recorded current path may not be `path` yet.
+ */
+export function previousInAppPath(path: string): string | null {
+  // A Back/Forward lands on a page the previous one did not link to. The pop
+  // flag stays set until the next pushState, so it is still true when a 404
+  // that renders after data loads reads it.
+  if (navigationIsPop) return null;
+  return currentPath === path ? previousPath : currentPath;
 }
 
 export function hasInAppHistory(): boolean {

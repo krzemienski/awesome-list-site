@@ -52,7 +52,7 @@
   --shell-footer-measure:   var(--content-max);
 }
 
-/* Per system/accent accessible ink (verified by app-accent-contrast.mjs). */
+/* Per system/accent accessible ink. */
 :root[data-system="editorial"][data-accent="crimson"] { --accent-ink: color-mix(in srgb, var(--accent) 92%, #ffffff); } /* DS-OK: accessible ink token */
 :root[data-system="geist"][data-accent="crimson"] { --accent-ink: color-mix(in srgb, var(--accent) 83%, #ffffff); } /* DS-OK: accessible ink token */
 :root[data-system="editorial"][data-accent="magenta"] { --accent-ink: color-mix(in srgb, var(--accent) 92%, #ffffff); } /* DS-OK: accessible ink token */

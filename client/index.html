@@ -219,7 +219,10 @@
           var hasConsentCookie = /(?:^|;\s*)analytics-consent=(?:granted|denied)(?:;|$)/.test(document.cookie);
           var legacyConsent = null;
           try { legacyConsent = localStorage.getItem('analytics-consent'); } catch (_) {}
-          if (!hasConsentCookie && (legacyConsent === 'granted' || legacyConsent === 'denied')) {
+          // An Escape dismissal (consent-banner.tsx) lives in sessionStorage for this tab.
+          var dismissedForSession = false;
+          try { dismissedForSession = sessionStorage.getItem('analytics-consent-dismissed') === '1'; } catch (_) {}
+          if (!hasConsentCookie && (legacyConsent === 'granted' || legacyConsent === 'denied' || dismissedForSession)) {
             root.setAttribute('data-consent-known', 'true');
           }
           // Declined (localStorage, else the mirror cookie), a host other than the
@@ -392,8 +395,9 @@
          and IBM Plex Sans), so pixel parity with the design source holds.
          Fonts download only when used. Inter is the default body face of
          both kept design systems, so it is the body font preloaded. The
-         Fraunces italic latin file is preloaded on every route, unlike the
-         other fonts: the accent word of the page titles on Home, About, Submit
+         Fraunces italic latin file is preloaded on every route except
+         /resource/:id (server/og-middleware.ts drops both preloads there,
+         they delayed its first paint), unlike the other fonts: the accent word of the page titles on Home, About, Submit
          and the taxonomy listings is `.serif-italic` (design-system.css:68,
          HomePresentation.tsx, About.tsx, SubmitResource.tsx,
          TaxonomyListing.tsx), set in Fraunces italic under the editorial

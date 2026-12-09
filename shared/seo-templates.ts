@@ -5,6 +5,13 @@ export const missingPageSeo = {
   heading: "Page Not Found",
   lead: "We couldn't find the page you're looking for. The page may have been moved or doesn't exist.",
 };
+/** The 410 page for an archived resource: head, h1, lead and kicker for both render passes. */
+export const removedResourceSeo = (title: string) => ({
+  title: `No longer listed: ${title}`,
+  heading: `No longer listed: ${title}`,
+  lead: "This resource was removed from the catalog. These pages are still here.",
+  kicker: "~/awesome.video/410 → removed",
+});
 /**
  * The h1 and lead line each page hydrates to for a signed-out visitor with no
  * device saves, which is what a crawler is. The server prerender and the page
@@ -29,7 +36,7 @@ export const staticPageHeads = {
   },
   "/settings/theme": {
     heading: "Theme Settings",
-    lead: "Pick a design system, accent, and (optionally) override the font. Changes apply instantly and persist across reloads.",
+    lead: "Pick a design system, accent, and (optionally) override the font. Changes apply immediately.",
   },
   "/design-system": {
     heading: "Design System",

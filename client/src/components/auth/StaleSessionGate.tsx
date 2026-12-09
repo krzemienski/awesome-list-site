@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { useAuth as useClerkAuth } from "@clerk/react";
 import { useQueryClient } from "@tanstack/react-query";
-import { AuthUnavailableCard } from "./AuthUnavailable";
+import { AuthUnavailableCard, StorageBlockedCard } from "./AuthUnavailable";
 import { apiFetch } from "@/lib/api-fetch";
+import { canUseSiteStorage } from "@/lib/safeStorage";
 
 const SESSION_CHECK_TIMEOUT_MS = 5_000;
 // How long to wait for the Clerk runtime itself before offering Retry.
@@ -53,12 +54,20 @@ async function serverSeesSession(): Promise<boolean | null> {
  * offline (header flipped to Visitor) — instead, hold the page on an offline
  * card and re-run the check on Retry or when the connection returns.
  */
-export default function StaleSessionGate({ children }: { children: ReactNode }) {
+export default function StaleSessionGate({
+  flow,
+  children,
+}: {
+  flow: "sign-in" | "sign-up";
+  children: ReactNode;
+}) {
   const { isLoaded, isSignedIn, getToken, signOut } = useClerkAuth();
   const queryClient = useQueryClient();
   const [ready, setReady] = useState(false);
   const [unreachable, setUnreachable] = useState(false);
   const [attempt, setAttempt] = useState(0);
+  const [probeFailed] = useState(() => !canUseSiteStorage());
+  const storageBlocked = probeFailed && !isLoaded;
   const checkedRef = useRef(false);
 
   const retryCheck = useCallback(() => {
@@ -79,10 +88,10 @@ export default function StaleSessionGate({ children }: { children: ReactNode }) 
   // stays false and the check below never runs; surface Retry instead of an
   // endless "Checking…" status.
   useEffect(() => {
-    if (isLoaded || ready || unreachable) return;
+    if (storageBlocked || isLoaded || ready || unreachable) return;
     const timer = window.setTimeout(() => setUnreachable(true), CLERK_LOAD_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
-  }, [isLoaded, ready, unreachable, attempt]);
+  }, [storageBlocked, isLoaded, ready, unreachable, attempt]);
 
   useEffect(() => {
     if (!isLoaded || checkedRef.current) return;
@@ -123,6 +132,7 @@ export default function StaleSessionGate({ children }: { children: ReactNode }) 
     })();
   }, [isLoaded, isSignedIn, getToken, signOut, queryClient, attempt]);
 
+  if (storageBlocked) return <StorageBlockedCard flow={flow} />;
   if (unreachable) {
     return navigator.onLine === false ? (
       <AuthUnavailableCard

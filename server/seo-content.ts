@@ -460,8 +460,16 @@ export function renderSearchContent(opts: {
   total?: number;
   page?: number;
   totalPages?: number;
+  /** Taxonomy links for the query (shared/search-category-matches.ts), shown above the results like the hydrated page. */
+  categoryMatches?: { name: string; href: string; count: number }[];
 }): string {
   const q = String(opts.query ?? "").trim();
+  const categoryLinks: LinkItem[] = (opts.categoryMatches ?? []).map((c) => ({
+    href: internalHref(c.href),
+    label: c.name,
+    meta: `${count(c.count)} resources`,
+  }));
+  const categoryBlock = categoryLinks.length ? `<h2>Matching categories</h2>${linkList(categoryLinks)}` : "";
   const links: LinkItem[] = opts.results.map((r) => ({
     href: internalHref(`/resource/${r.id}`),
     label: r.title,
@@ -484,7 +492,7 @@ export function renderSearchContent(opts: {
     : !q && !opts.browse
     ? `<p class="ssr-lead">Enter a search term to find curated video development resources.</p>`
     : links.length
-      ? `<p class="ssr-lead">${count(total)} result${
+      ? `${categoryBlock}<p class="ssr-lead">${count(total)} result${
           total === 1 ? "" : "s"
         }${q ? ` for “${escapeHtml(q)}”` : ""}.</p><h2>Results</h2>${linkList(links)}${pager}`
       : `<p class="ssr-lead">No results found for “${escapeHtml(

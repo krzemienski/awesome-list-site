@@ -27,7 +27,7 @@ export default class ErrorBoundary extends Component<ErrorBoundaryProps, ErrorBo
 
   componentDidCatch(error: Error, info: ErrorInfo) {
     if (isChunkLoadError(error)) return;
-    trackSiteError("component_crash");
+    trackSiteError("component_crash", { kind: "error", error });
     console.error(`[ErrorBoundary${this.props.label ? `:${this.props.label}` : ""}]`, error, info.componentStack);
   }
 

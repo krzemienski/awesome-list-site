@@ -168,6 +168,15 @@ function literalWordPattern(token: string): string {
   return `(^|${edge})${escaped}${end}`;
 }
 
+// A query word as a whole word of a title, plural "s"/"es" allowed. The
+// full-text prefix query stems "streaming" to stream:*, which also matches
+// "streamlit" in a description; this is what tells the two apart.
+function titleWordPattern(token: string): string {
+  const escaped = token.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  const edge = "[^[:alnum:]_]";
+  return `(^|${edge})${escaped}(e?s)?(${edge}|$)`;
+}
+
 function compactSearchText(value: string): string {
   return value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 }
@@ -620,8 +629,15 @@ export class ResourceRepository {
           // "ffmpeg-wasm") from outranking a direct "FFmpeg" lookup.
           if (textSearchCondition) {
             const q = normalizedSearch.toLowerCase();
+            // Every query word in the title ranks above a match found only in
+            // the description or URL. A tag tier was measured and left out: the
+            // canonical tag comparison added ~13 ms to every search.
+            const titleHasEveryWord = and(
+              ...searchTokens.map((token) => sql`coalesce(${resources.title}, '') ~* ${titleWordPattern(token)}`),
+            );
             return [
               asc(sql`CASE WHEN lower(${resources.title}) = ${q} THEN 0 ELSE 1 END`),
+              asc(sql`CASE WHEN ${titleHasEveryWord} THEN 0 ELSE 1 END`),
               ...(literalTokens.length > 0
                 ? [desc(sql`${and(...literalTokens.map((token) => sql`coalesce(${resources.title}, '') ~* ${literalWordPattern(token)}`))}`)]
                 : []),

@@ -8,8 +8,9 @@
  *     /search clamp out-of-range instead of 404ing — it's noindex);
  *   • strictUrlPage — STRICT canonical-decimal rule for the indexable
  *     listings (/category, /subcategory, /sub-subcategory, /tag): the
- *     crawler pass 404s "1e3"/"007"/"abc"/"0", so the client renders the
- *     same not-found page, never a listing the crawler pass denies.
+ *     crawler pass serves page 1 for "1e3"/"007"/"abc"/"0" (or the last
+ *     page when past the end), and the client shows the same page with a
+ *     notice.
  */
 
 import { parsePageNumber, parseUrlPageStrict } from "@shared/page-param";
@@ -47,8 +48,8 @@ export function parsePageFromSearch(search: string): ParsedPageParam {
 
 /**
  * STRICT ?page= for the indexable listings: the page to fetch (1 when the
- * param is absent), or null when og-middleware 404s the spelling. The caller
- * still 404s a page past the end once it knows the last page.
+ * param is absent), or null when og-middleware replaces the spelling with
+ * page 1. The caller clamps a page past the end once it knows the last page.
  */
 export function strictUrlPage(raw: string | null): number | null {
   const verdict = parseUrlPageStrict(raw);
@@ -78,4 +79,21 @@ export function pageNoticeFor(parsed: ParsedPageParam): string | null {
     return `Page ${parsed.raw} doesn't exist, so page 1 is shown.`;
   }
   return null;
+}
+
+// Same bound the command palette uses for echoed text (search-dialog ECHO_QUERY_MAX).
+const ECHO_PAGE_TEXT_MAX = 80;
+
+/**
+ * Notice copy for a page request that was replaced. Typed or URL text is
+ * echoed bounded and only when there is something to echo, so a blank box
+ * never reads "Page  is not available" and a pasted paragraph cannot flood
+ * the notice. The wording for text matches the direct ?page=abc notice.
+ */
+export function pageAdjustedMessage(requested: number | string, adjusted: number): string {
+  if (typeof requested === "number") return `Page ${requested} is not available; showing page ${adjusted} instead.`;
+  const text = requested.trim();
+  if (!text) return `No page number was entered, so page ${adjusted} is shown.`;
+  const echo = text.length > ECHO_PAGE_TEXT_MAX ? `${text.slice(0, ECHO_PAGE_TEXT_MAX).trimEnd()}…` : text;
+  return `Page “${echo}” doesn't exist, so page ${adjusted} is shown.`;
 }

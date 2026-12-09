@@ -3,10 +3,12 @@ import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import type { Resource } from "@/types/awesome-list";
 import type { ResourceKind } from "@shared/resourceKinds";
-import { STRIP_KINDS, type ResourceKindCounts } from "@/lib/static-data";
+import { KIND_LABELS, kindStatusText } from "@/components/home/home-kind-status";
+import { STRIP_KINDS,type ResourceKindCounts } from "@/lib/static-data";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryGlyph } from "@/components/layout/new/category-glyphs";
 import { ChipButton } from "@/components/ui/chip-button";
+import HomeTopCategories from "@/components/home/HomeTopCategories";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { tagLandingPath } from "@shared/tagNormalize";
@@ -52,7 +54,6 @@ export interface HomePresentationProps {
   featured: Resource[];
   stats: HomeStats;
   kindCounts?: ResourceKindCounts;
-  kindCountsLoading?: boolean;
   kindCountsError?: boolean;
   selectedKind?: ResourceKind | null;
   onKindChange?: (kind: ResourceKind | null) => void;
@@ -62,14 +63,6 @@ export interface HomePresentationProps {
   emptyTagParamNotice?: ReactNode;
   accountFeatures?: ReactNode;
 }
-
-const KIND_LABELS: Record<string, string> = {
-  tools: "Tools & SDKs",
-  libraries: "Libraries",
-  standards: "Standards",
-  events: "Events",
-  protocols: "Protocols",
-};
 
 /* The index lists a category's first six subcategories, then links to the rest. */
 const INDEX_SUBCATEGORY_LIMIT = 6;
@@ -193,17 +186,18 @@ function StatStrip({ stats, layout }: { stats: HomeStats; layout: "index" | "cur
 
 function KindStrip({
   counts,
-  isLoading,
   isError,
   selectedKind,
   onKindChange,
 }: {
   counts?: ResourceKindCounts;
-  isLoading?: boolean;
   isError?: boolean;
   selectedKind?: ResourceKind | null;
   onKindChange?: (kind: ResourceKind | null) => void;
 }) {
+  // One state drives both the visible count and the accessible name, so they
+  // cannot disagree: real counts win over any stale loading/error flag.
+  const pendingState = isError ? "unavailable" : "loading";
   return (
     <div
       className="home-kind-strip"
@@ -216,7 +210,11 @@ function KindStrip({
           type="button"
           className="home-kind-chip"
           data-testid={`home-kind-chip-${kind}`}
-          aria-label={counts ? countedName(KIND_LABELS[kind], counts[kind]) : `${KIND_LABELS[kind]} loading`}
+          aria-label={
+            counts
+              ? countedName(KIND_LABELS[kind], counts[kind])
+              : `${KIND_LABELS[kind]} count ${pendingState}`
+          }
           title={`Browse ${KIND_LABELS[kind]}`}
           aria-pressed={selectedKind === kind}
           onClick={(event) => {
@@ -224,13 +222,15 @@ function KindStrip({
             // which unmounts this chip; return focus to its remounted twin.
             handoffFocusOnUnmount(event.currentTarget, () =>
               document.querySelector<HTMLElement>(`[data-testid="home-kind-chip-${kind}"]`),
+              // The page scrolls to the results itself; refocusing must not undo that.
+              { preventScroll: true },
             );
             onKindChange?.(selectedKind === kind ? null : kind);
           }}
         >
           <span>{KIND_LABELS[kind]}</span>{" "}
           <span className="home-kind-count mono">
-            {isLoading ? "…" : isError ? "—" : formatCount(counts?.[kind] ?? 0)}
+            {counts ? formatCount(counts[kind]) : isError ? "—" : "…"}
           </span>
         </ChipButton>
       ))}
@@ -239,7 +239,7 @@ function KindStrip({
           assistive technology and QA so the visible counts can be reconciled
           with the endpoint total. */}
       <span className="sr-only" data-testid="home-kind-count-other">
-        other — {isLoading ? "loading" : isError ? "unavailable" : formatCount(counts?.other ?? 0)} resources
+        other — {counts ? `${formatCount(counts.other)} resources` : `count ${pendingState}`}
       </span>
     </div>
   );
@@ -249,7 +249,6 @@ function PageMeta({
   layout,
   stats,
   kindCounts,
-  kindCountsLoading,
   kindCountsError,
   selectedKind,
   onKindChange,
@@ -280,6 +279,7 @@ function PageMeta({
           ? `INDEX · ${formatCount(stats.matching)} ENTRIES`
           : `INDEX · ${formatCount(stats.matching)} OF ${formatCount(stats.scopeTotal ?? stats.total)} ENTRIES`
       : `CURATED · WEEK ${isoWeekNumber(new Date())} · ${formatCount(stats.total)} INDEXED`;
+  const kindStatus = kindStatusText(stats, selectedKind);
   return (
     <div className="home-meta-row">
       <div className="home-eyebrow eyebrow">
@@ -299,11 +299,16 @@ function PageMeta({
       </div>
       <KindStrip
         counts={kindCounts}
-        isLoading={kindCountsLoading}
         isError={kindCountsError}
         selectedKind={selectedKind}
         onKindChange={onKindChange}
       />
+      {/* Visible twin of the live region Home keeps mounted; role-less so it is announced once. */}
+      {kindStatus ? (
+        <p className="home-kind-status" aria-hidden="true" data-testid="home-kind-status">
+          {kindStatus}
+        </p>
+      ) : null}
     </div>
   );
 }
@@ -461,7 +466,7 @@ function NoFilterMatches({ onClearFilters, headingSelector }: {
   headingSelector: string;
 }) {
   return (
-    <div className="home-empty-categories" data-testid="empty-categories">
+    <div className="home-empty-categories" data-testid="empty-categories" data-kind-scroll-target>
       <p>No categories match the selected filters.</p>
       <Button variant="outline" size="sm" onClick={(e) => { /* C6-SWEEP-02: the card unmounts once categories return; focus the page heading */ handoffFocusOnUnmount(e.currentTarget, () => document.querySelector<HTMLElement>(headingSelector)); onClearFilters(); }} data-testid="button-clear-filters">
         Clear filters
@@ -488,7 +493,7 @@ function CategoryIndex({ categories, selectedTags, selectedKind, onClearFilters 
   })();
 
   return (
-    <div className="home-category-grid" data-testid="list-categories">
+    <div className="home-category-grid" data-testid="list-categories" data-kind-scroll-target>
       {/* Outline level for the per-category h3s (h1 → h2 → h3); the frozen
           index paints no visible section title here. */}
       <h2 className="sr-only">Categories</h2>
@@ -665,6 +670,7 @@ function IndexLayout({
         <span className="sr-only">{homeHeading}</span>
       </h1>
       <HomeSearch />
+      {selectedTags.length === 0 && !selectedKind ? <HomeTopCategories categories={categories} /> : null}
       <StatStrip stats={stats} layout="index" />
       {shownFeatured.length > 0 ? (
         <section className="home-index-featured" aria-labelledby="home-index-featured-title" data-testid="home-featured-index">
@@ -783,7 +789,7 @@ function CuratedLayout({
         {categories.length === 0 ? (
           <NoFilterMatches onClearFilters={onClearFilters} headingSelector=".home-hero-title" />
         ) : (
-          <div className="home-curated-category-grid" data-testid="list-categories">
+          <div className="home-curated-category-grid" data-testid="list-categories" data-kind-scroll-target>
             {categories.map((category) => (
               <Link
                 key={category.slug}
@@ -855,7 +861,6 @@ export default function HomePresentation({
   featured,
   stats,
   kindCounts,
-  kindCountsLoading,
   kindCountsError,
   selectedKind,
   onKindChange,
@@ -871,7 +876,6 @@ export default function HomePresentation({
         layout={layout}
         stats={stats}
         kindCounts={kindCounts}
-        kindCountsLoading={kindCountsLoading}
         kindCountsError={kindCountsError}
         selectedKind={selectedKind}
         onKindChange={onKindChange}

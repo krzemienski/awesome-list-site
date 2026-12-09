@@ -10,6 +10,9 @@ import { useAppBottomInset } from "@/hooks/use-app-bottom-inset";
 import {
   ANALYTICS_VENDORS,
   getAnalyticsConsent,
+  isConsentDecidedOrDismissed,
+  isConsentDismissedForSession,
+  dismissConsentForSession,
   setAnalyticsConsent,
   initGA,
   optOutGA,
@@ -19,6 +22,9 @@ import { initMixpanel, optOutMixpanel } from "@/lib/mixpanel";
 import { initPosthog, optOutPosthog } from "@/lib/posthog";
 import { initAmplitude, optOutAmplitude } from "@/lib/amplitude";
 import { clearAcquisition } from "@/lib/acquisition";
+import { isAnalyticsSuppressed } from "@/lib/analytics-suppression";
+import { documentTemplate } from "@shared/doc-template";
+import { viewportClass, type ConsentOutcome } from "@shared/consent-telemetry";
 import "@/styles/pages/system-overlays.css";
 import { useHomeBoot } from "@/lib/home-boot";
 
@@ -29,6 +35,42 @@ const OPEN_COOKIE_SETTINGS_EVENT = "open-cookie-settings";
 export function openCookieSettings() {
   window.dispatchEvent(new CustomEvent(OPEN_COOKIE_SETTINGS_EVENT));
 }
+
+/**
+ * Anonymous outcome counter (`POST /api/telemetry/consent`): three enum values,
+ * no cookie, no id. It runs whatever the visitor chose, because the point is to
+ * measure how many visitors the consent-gated analytics tools never see.
+ */
+function sendConsentOutcome(outcome: ConsentOutcome) {
+  // Automated, QA and admin sessions stay out of the counts, as in every other analytics path.
+  if (isAnalyticsSuppressed()) return;
+  // The page type and screen class are fixed when `shown` is sent, so the
+  // visitor's answer is counted against the page that showed the banner.
+  if (outcome === "shown" || !shownContext) {
+    shownContext = {
+      template: documentTemplate(window.location.pathname),
+      viewport_class: viewportClass(window.innerWidth),
+    };
+  }
+  const body = JSON.stringify({ outcome, ...shownContext });
+  const url = "/api/telemetry/consent";
+  try {
+    if (navigator.sendBeacon?.(url, new Blob([body], { type: "application/json" }))) return;
+    void fetch(url, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body,
+      keepalive: true,
+    }).catch(() => undefined);
+  } catch {
+    // Telemetry never gets in the way of the consent choice.
+  }
+}
+
+let shownContext: { template: ReturnType<typeof documentTemplate>; viewport_class: ReturnType<typeof viewportClass> } | null = null;
+
+/** One `shown` per page load: SPA navigation and re-renders keep this module alive. */
+let shownReported = false;
 
 /** False when this build has no analytics vendor keys, so there is nothing to consent to. */
 export const hasAnalyticsVendors = ANALYTICS_VENDORS.length > 0;
@@ -48,13 +90,16 @@ export default function ConsentBanner() {
   const [choiceMade, setChoiceMade] = useState(
     () => isInitialHomeHydration
       ? homeBoot?.consent !== null
-      : getAnalyticsConsent() !== null,
+      : isConsentDecidedOrDismissed(),
   );
   // Cookie settings is a modal dialog, separate from the first-visit banner:
   // it shows the saved choice, lets the visitor change it, and Cancel/Escape
   // leave that choice exactly as it was.
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draft, setDraft] = useState<"granted" | "denied" | "">("");
+  // True once the visitor picked a radio in the open dialog; a deliberate,
+  // unsaved pick must survive a decision made in another tab.
+  const draftEditedRef = useRef(false);
   const [legacyConsentReconciled, setLegacyConsentReconciled] = useState(
     () => !isInitialHomeHydration,
   );
@@ -79,7 +124,9 @@ export default function ConsentBanner() {
   const restoreFocusRef = useRef(false);
   const closeBanner = useCallback(() => {
     const banner = bannerRef.current;
-    restoreFocusRef.current = !!banner && banner.contains(document.activeElement);
+    // A duplicate close after the banner node detached must not clear a
+    // handoff the first close already queued for the focus effect.
+    if (banner) restoreFocusRef.current = banner.contains(document.activeElement);
     setChoiceMade(true);
   }, []);
 
@@ -115,6 +162,10 @@ export default function ConsentBanner() {
       // its analytics semantics. This is intentionally post-hydration.
       setAnalyticsConsent(legacyConsent);
       setChoiceMade(true);
+    } else if (homeBoot?.consent === null && isConsentDismissedForSession()) {
+      // SSR always renders the banner; the prepaint marker already hides it
+      // for a session dismissal, and this commits that state before any `shown`.
+      setChoiceMade(true);
     }
     setLegacyConsentReconciled(true);
   }, [homeBoot, isInitialHomeHydration, legacyConsentReconciled]);
@@ -135,8 +186,9 @@ export default function ConsentBanner() {
   // "Cookie settings" re-open below, because that's a user-initiated action.
   // R5-025 (run24): Escape is dismiss-ONLY — it hides the banner for this
   // session without persisting any choice (the old behavior silently wrote a
-  // permanent "denied" the user never knowingly made). The banner returns on
-  // the next visit because localStorage stays null.
+  // permanent "denied" the user never knowingly made). The dismissal is kept
+  // in sessionStorage, so reloads and navigation in this tab keep it hidden;
+  // a new session shows the banner again because localStorage stays null.
   useEffect(() => {
     if (choiceMade) return;
     const onKeyDown = (e: KeyboardEvent) => {
@@ -144,25 +196,60 @@ export default function ConsentBanner() {
       // search palette preventDefault when they close) owns it; the banner
       // only dismisses on an Escape nothing else claimed.
       if (e.key !== "Escape" || e.defaultPrevented) return;
+      sendConsentOutcome("dismissed");
+      dismissConsentForSession();
       closeBanner();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [choiceMade, closeBanner]);
 
+  const bannerVisible = hasAnalyticsVendors && !choiceMade && legacyConsentReconciled;
+  useEffect(() => {
+    if (!bannerVisible || shownReported) return;
+    shownReported = true;
+    sendConsentOutcome("shown");
+  }, [bannerVisible]);
+
+  const openSettings = useCallback(() => {
+    // The dialog preselects the saved choice; with none saved (the banner
+    // was dismissed with Escape) nothing is preselected and Save waits.
+    draftEditedRef.current = false;
+    setDraft(getAnalyticsConsent() ?? "");
+    setSettingsOpen(true);
+  }, []);
+
   // R5-025 (run24): consent-reset path. "Cookie settings" links (Footer,
   // /privacy) dispatch this event to re-open the banner so a persisted choice
   // (or an Escape dismissal) can always be revisited in-product.
   useEffect(() => {
-    const onOpen = () => {
-      // The dialog preselects the saved choice; with none saved (the banner
-      // was dismissed with Escape) nothing is preselected and Save waits.
-      setDraft(getAnalyticsConsent() ?? "");
-      setSettingsOpen(true);
+    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
+    return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
+  }, [openSettings]);
+
+  // Cross-tab reconciliation (UI only): another tab saved a decision to the
+  // canonical localStorage key. Re-read it, never write or start/stop vendors.
+  // A visible first-visit banner is dismissed through closeBanner (which keeps
+  // focus handling); an open, untouched settings draft follows the stored
+  // choice, while a draft the visitor edited is left for them to Save/Cancel.
+  useEffect(() => {
+    const apply = () => {
+      const stored = getAnalyticsConsent();
+      if (stored === null) return;
+      if (!choiceMade) closeBanner();
+      if (settingsOpen && !draftEditedRef.current) setDraft(stored);
     };
-    window.addEventListener(OPEN_COOKIE_SETTINGS_EVENT, onOpen);
-    return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, onOpen);
-  }, []);
+    const onStorage = (e: StorageEvent) => {
+      if (e.key !== "analytics-consent" || e.storageArea !== window.localStorage) return;
+      apply();
+    };
+    window.addEventListener("storage", onStorage);
+    // Render/open read the preference before this listener existed; re-read
+    // once now that it is registered so a save in that gap is not lost. Wait
+    // for the one-time legacy reconciliation so it keeps owning that path.
+    if (legacyConsentReconciled) apply();
+    return () => window.removeEventListener("storage", onStorage);
+  }, [choiceMade, settingsOpen, legacyConsentReconciled, closeBanner]);
 
   if (!hasAnalyticsVendors) return null;
 
@@ -170,6 +257,8 @@ export default function ConsentBanner() {
   // these controls: the Decline/Save click would otherwise be queued while
   // consent is still on and sent after the visitor said no.
   const decide = (value: "granted" | "denied") => {
+    // Count only answers to the banner itself, not later changes in Cookie settings.
+    if (!choiceMade) sendConsentOutcome(value === "granted" ? "granted" : "declined");
     setAnalyticsConsent(value);
     closeBanner();
     if (value === "granted") {
@@ -198,9 +287,13 @@ export default function ConsentBanner() {
         <DialogHeader>
           <DialogTitle>Cookie settings</DialogTitle>
           <DialogDescription>
-            Analytics ({vendorList}) load only if you allow them. Unless you decline, our host Replit
-            counts page views without cookies; Decline stops that on this browser. Your current choice
-            is selected; Cancel keeps it unchanged.{" "}
+            We use analytics ({vendorList}) to understand how the site is used — only if you allow
+            it. Decline and none of them load. Unless you decline, our host Replit counts page views
+            without cookies; Decline stops that on this browser.
+            {ANALYTICS_VENDORS.includes("Mixpanel")
+              ? " Allow and, if you are signed in, your name and email are attached to your analytics profile."
+              : ""}{" "}
+            Your current choice is selected; Cancel keeps it unchanged. See our{" "}
             <Link href="/privacy" onClick={() => setSettingsOpen(false)} className="system-consent-banner__privacy-link" data-testid="cookie-settings-privacy-link">
               Privacy Policy
             </Link>
@@ -208,7 +301,10 @@ export default function ConsentBanner() {
         </DialogHeader>
         <RadioGroup
           value={draft}
-          onValueChange={(v) => setDraft(v as "granted" | "denied")}
+          onValueChange={(v) => {
+            draftEditedRef.current = true;
+            setDraft(v as "granted" | "denied");
+          }}
           aria-label="Analytics cookies"
           data-testid="cookie-settings-choice"
         >
@@ -253,6 +349,20 @@ export default function ConsentBanner() {
     >
       <div className="system-consent-banner__inner mx-auto w-full flex flex-col items-start gap-2 px-4 py-2 sm:flex-row sm:items-center sm:gap-3 sm:px-6 sm:py-3 md:px-12">
         <p className="system-consent-banner__copy flex-1 text-xs sm:text-sm">
+          {/* Phones get one sentence; Details opens the settings dialog, which keeps
+              the full vendor and Replit disclosure and the Privacy Policy link. */}
+          <span className="system-consent-banner__short">
+            We use analytics only if you allow it.{" "}
+            <button
+              type="button"
+              className="system-consent-banner__details"
+              onClick={openSettings}
+              data-testid="consent-details"
+            >
+              Details
+            </button>
+          </span>
+          <span className="system-consent-banner__full">
           We use analytics ({vendorList}) to understand how the site is used — only if you allow
           it.{" "}
           <span>
@@ -273,12 +383,13 @@ export default function ConsentBanner() {
             Privacy Policy
           </Link>
           .
+          </span>
         </p>
-        <div className="system-consent-banner__actions flex shrink-0 items-center gap-2">
+        <div className="system-consent-banner__actions flex shrink-0 items-center gap-2 max-sm:w-full">
           <Button
             variant="ghost"
             size="sm"
-            className="system-consent-banner__action min-h-[44px]"
+            className="system-consent-banner__action min-h-[44px] max-sm:flex-1"
             disabled={!interactive}
             onClick={() => decide("denied")}
             data-testid="consent-decline"
@@ -289,7 +400,7 @@ export default function ConsentBanner() {
           <Button
             variant="outline"
             size="sm"
-            className="system-consent-banner__action min-h-[44px]"
+            className="system-consent-banner__action min-h-[44px] max-sm:flex-1"
             disabled={!interactive}
             onClick={() => decide("granted")}
             data-testid="consent-accept"

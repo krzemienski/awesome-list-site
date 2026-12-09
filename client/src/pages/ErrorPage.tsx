@@ -101,7 +101,13 @@ export default function ErrorPage({ error, onRetry, retrying }: ErrorPageProps) 
     console.error("[ErrorPage]", error);
     if (reportedRef.current || navigator.onLine === false) return;
     reportedRef.current = true;
-    trackSiteError("page_load_failed");
+    // An API failure has no request URL here, so its detail is the status only.
+    trackSiteError("page_load_failed", {
+      kind: "page",
+      error,
+      status: error instanceof ApiError ? error.status : undefined,
+      network: isNetworkFailure(error),
+    });
   }, [error]);
 
   // The offline copy promises a page "will load on its own when you

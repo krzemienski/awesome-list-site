@@ -12,7 +12,7 @@ import { Separator } from "@/components/ui/separator";
 import SEOHead from "@/components/layout/SEOHead";
 import { resourceSeoDescription } from "@shared/seo-templates";
 import { parseRouteId } from "@shared/route-id";
-import NotFound from "@/pages/not-found";
+import NotFound, { type RemovedResource } from "@/pages/not-found";
 import { categoryGlyph } from "@/lib/category-glyph";
 import {
   ArrowLeft,
@@ -48,6 +48,7 @@ import {
   type ResourceLinkPlacement,
   trackRelatedResourceOpened,
   trackResourceNextStepClicked,
+  type NextStepPlacement,
 } from "@/lib/analytics";
 import { flushAmplitude } from "@/lib/amplitude";
 import { trackCollectionMembershipResults } from "@/lib/analytics-collections";
@@ -70,7 +71,7 @@ import {
   type ResourceFormat,
   type ResourceProvider,
   type ResourceSkillLevel,
-} from "@shared/resourceFacets";
+} from "@shared/resourceFacets-core";
 import { tagLandingPath } from "@shared/tagNormalize";
 import type { ResourceKind } from "@shared/resourceKinds";
 import { findCachedResource } from "@/lib/cached-resource";
@@ -165,6 +166,24 @@ function visitLabel(url: string): string {
   return `Open on ${host}`;
 }
 
+// The 410 body of an archived resource; anything else is a plain missing page.
+function parseRemovedResource(body: string): RemovedResource | undefined {
+  try {
+    const data: unknown = JSON.parse(body);
+    if (!data || typeof data !== "object") return undefined;
+    const { status, title, category, subcategory, related } = data as Record<string, unknown>;
+    if (status !== "archived" || typeof title !== "string") return undefined;
+    return {
+      title,
+      category: (category ?? null) as RemovedResource["category"],
+      subcategory: (subcategory ?? null) as RemovedResource["subcategory"],
+      related: Array.isArray(related) ? (related as RemovedResource["related"]) : [],
+    };
+  } catch {
+    return undefined;
+  }
+}
+
 export default function ResourceDetail() {
   const { id } = useParams<{ id: string }>();
   const { user, isAuthenticated, isAuthPending } = useAuth();
@@ -193,7 +212,8 @@ export default function ResourceDetail() {
         : undefined,
   });
   const { data: resource, isLoading, error } = resourceQuery;
-  const resourceMissing = !validId || (error instanceof ApiError && error.status === 404);
+  const resourceGone = error instanceof ApiError && error.status === 410;
+  const resourceMissing = !validId || (error instanceof ApiError && error.status === 404) || resourceGone;
 
   const { data: favorites } = useQuery<Resource[]>({
     queryKey: ['/api/favorites'],
@@ -587,8 +607,12 @@ export default function ResourceDetail() {
   // middle-click/cmd-click also work. The click handler records the visit
   // and fires the toast.
   const handleVisitResource = (placement: ResourceLinkPlacement) => {
-    if (resource) {
-      runAfterPaint(() => {
+    // The toast renders the Toaster, and React flushes a discrete click's
+    // updates synchronously, so it waits for runAfterPaint with the analytics
+    // work. When the new tab hides this one, the toast mounts as the page
+    // hides and is still on screen when the visitor switches back.
+    runAfterPaint(() => {
+      if (resource) {
         trackResourceClick(
           resource.title,
           resource.url,
@@ -606,11 +630,11 @@ export default function ResourceDetail() {
             keepalive: true,
           });
         }
+      }
+      toast({
+        title: "Opening resource",
+        description: "Opening in a new tab"
       });
-    }
-    toast({
-      title: "Opening resource",
-      description: "Opening in a new tab"
     });
   };
 
@@ -645,8 +669,9 @@ export default function ResourceDetail() {
     e: React.MouseEvent<HTMLAnchorElement>,
     relatedResource: { id: number },
     position: number,
+    placement: NextStepPlacement,
   ) => {
-    trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "related", targetId: relatedResource.id, position });
+    trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "related", targetId: relatedResource.id, position }, placement);
     followRelatedLink(e, relatedResource.id);
   };
 
@@ -690,13 +715,9 @@ export default function ResourceDetail() {
     .slice(0, 6)
     .map((item) => ({ ...item.resource, score: item.score, reasons: item.reasons }));
 
-  // Shared tags first, then the server's score (same category / keywords).
-  const ownTags = new Set((tags ?? []).map((tag) => tag.toLowerCase()));
-  const sharedTagCount = (candidate: Resource) =>
-    ((candidate.metadata as { tags?: string[] } | null)?.tags ?? []).filter((tag) => ownTags.has(tag.toLowerCase())).length;
-  const topRelated = [...filteredRelatedResources].sort(
-    (a, b) => sharedTagCount(b) - sharedTagCount(a) || (b.score ?? 0) - (a.score ?? 0),
-  );
+  // Already in final order (shared tags, then score): the server ranks once,
+  // so this page and its crawler HTML list the same resources in the same order.
+  const topRelated = filteredRelatedResources;
 
   // The top "More like this" rail already shows the first few; the Related
   // Resources card lists only the rest so the two never repeat each other.
@@ -704,7 +725,13 @@ export default function ResourceDetail() {
 
   // The shared not-found page owns the 404 head, h1 and dead-link telemetry.
   if (resourceMissing) {
-    return <NotFound suggestion={{ label: "Search resources", href: "/search" }} />;
+    return (
+      <NotFound
+        suggestion={{ label: "Search resources", href: "/search" }}
+        reason={resourceGone ? "resource_removed" : "resource_missing"}
+        removedResource={error instanceof ApiError && resourceGone ? parseRemovedResource(error.body) : undefined}
+      />
+    );
   }
 
   if (isLoading) {
@@ -790,7 +817,7 @@ export default function ResourceDetail() {
                     href={`/category/${taxonomySlugs.category}`}
                     className="resource-detail-chip-link"
                     data-testid="badge-category"
-                    onClick={() => trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "category", categorySlug: taxonomySlugs.category! })}
+                    onClick={() => trackResourceNextStepClicked(TOP_SURFACE, id, { kind: "category", categorySlug: taxonomySlugs.category! }, "top")}
                   >
                     <span className="chip">
                       <span aria-hidden="true">{categoryGlyph(taxonomySlugs.category || resource.category)}</span>
@@ -972,6 +999,7 @@ export default function ResourceDetail() {
       )}
 
       <ResourceTopNextSteps
+        placement="top"
         related={topRelated}
         loading={relatedQuery.isLoading}
         failed={relatedQuery.isError}
@@ -996,6 +1024,14 @@ export default function ResourceDetail() {
           </a>
         )}
       </section>
+
+      <ResourceTopNextSteps
+        placement="after_description"
+        related={topRelated}
+        loading={relatedQuery.isLoading}
+        failed={relatedQuery.isError}
+        onRelatedClick={handleTopRelatedClick}
+      />
 
       <BookmarkNotesDialog
         open={notesDialogOpen}

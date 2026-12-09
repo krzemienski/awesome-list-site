@@ -7,11 +7,14 @@ The current initial-JavaScript limits and latest checked-in measurement are:
 | Initial JavaScript | Raw | Gzip | Brotli |
 | --- | ---: | ---: | ---: |
 | Earlier baseline | 930,462 B | 275,991 B | 228,296 B |
-| Latest measured result | 600,641 B | 184,665 B | 155,687 B |
+| Latest measured result (2026-12-04) | 584,453 B | 190,592 B | 160,697 B |
 | Budget ceiling | 650,000 B | 200,000 B | 168,000 B |
 
 Keep admin, AI recommendation, PDF/export, html2canvas, and chart modules out of
-the static initial closure. No bundle-budget script or pre-publish gate exists
+the static initial closure, and keep `zod` out too: a shared module that the
+shell imports (for example `shared/consent-telemetry.ts`, imported by the
+consent banner) must not import it, or the whole library lands in the entry
+chunk. No bundle-budget script or pre-publish gate exists
 in the repository; check these limits by hand against the production build
 output when a change touches the initial bundle.
 

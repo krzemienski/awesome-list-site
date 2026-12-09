@@ -42,6 +42,7 @@ import HomePresentation, {
   type HomeCategoryView,
   type HomeStats,
 } from "@/components/home/HomePresentation";
+import { kindStatusText } from "@/components/home/home-kind-status";
 import "@/styles/pages/home.css";
 
 // Account-only home features remain available in an explicit account context
@@ -520,8 +521,12 @@ export default function Home({ nav, navLoading }: HomeProps) {
     writeFilterParams({ sort: safeNext === "default" ? null : safeNext });
   };
 
+  // Set by a chip tap that selects a kind; consumed once the filtered groups
+  // are on screen (below). Clearing the chip moves no results, so it never sets it.
+  const scrollToResultsRef = useRef(false);
   const handleKindChange = (next: ResourceKind | null) => {
     if (next !== selectedKind) queueAnalytics({ kind: "filter", type: "kind", value: next ?? "all" });
+    scrollToResultsRef.current = next !== null && next !== selectedKind;
     writeFilterParams({ kind: next });
   };
 
@@ -560,7 +565,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
     queryFn: () => fetchKindCounts(),
     staleTime: 1000 * 60,
   });
-  const { data: kindCounts, isLoading: kindCountsLoading } = kindCountsQuery;
+  const { data: kindCounts } = kindCountsQuery;
 
   // C4-V1-03: a fetch started offline is paused, not failed (no loading, no
   // error, no data), so Home rendered zero kind counts, an empty Recently
@@ -794,9 +799,36 @@ export default function Home({ nav, navLoading }: HomeProps) {
     homeLoading ||
     (corpusFilterActive && !awesomeList && corpusLoading);
 
+  // On phones the filtered groups sit far below the chip strip, so a chip tap
+  // looked like it did nothing. Bring the first group into view once the
+  // filtered corpus has rendered; focus stays on the chip (nothing is focused here).
+  useEffect(() => {
+    if (!scrollToResultsRef.current) return;
+    if (!selectedKind) {
+      scrollToResultsRef.current = false;
+      return;
+    }
+    if (isLoading || !corpusFilterActive || !rawCorpus) return;
+    scrollToResultsRef.current = false;
+    if (!window.matchMedia("(max-width: 767px)").matches) return;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document
+      .querySelector("[data-kind-scroll-target]")
+      ?.scrollIntoView({ behavior: reduceMotion ? "instant" : "smooth", block: "start" });
+  }, [isLoading, corpusFilterActive, rawCorpus, selectedKind]);
+
+  // One live region for the filtered count, first in every branch below so it
+  // stays mounted across the skeleton swap and exists before the first tap.
+  const kindStatusLive = (
+    <p className="sr-only" role="status" data-testid="home-kind-status-live">
+      {isLoading || !nav ? "" : kindStatusText(stats, selectedKind)}
+    </p>
+  );
+
   if (isLoading) {
     return (
       <>
+        {kindStatusLive}
         <SEOHead />
         <HomeSkeleton layout={layout === "curated" ? "curated" : "index"} nav={nav} />
       </>
@@ -813,6 +845,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
         : "We couldn't load the catalog. Please try again.";
     return (
       <>
+        {kindStatusLive}
         <SEOHead />
         <CatalogError
           onRetry={() => {
@@ -831,6 +864,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
 
   return (
     <>
+      {kindStatusLive}
       <SEOHead
         title={homeSeoTitle(nav.totalResources, selectedTags)}
         description={homeSeoDescription(nav.totalResources, nav.categories.length)}
@@ -842,7 +876,6 @@ export default function Home({ nav, navLoading }: HomeProps) {
         featured={filteredFeatured}
         stats={stats}
         kindCounts={tagScopedKindCounts ?? kindCounts}
-        kindCountsLoading={tagScopedKindCounts ? false : kindCountsLoading}
         kindCountsError={tagScopedKindCounts ? false : kindCountsUnavailable}
         selectedKind={selectedKind}
         onKindChange={handleKindChange}

@@ -2145,3 +2145,18 @@ export const trafficHourly = pgTable(
     primaryKey({ columns: [table.hour, table.template, table.clientClass, table.statusClass] }),
   ],
 );
+
+/** Consent-banner outcomes per hour. Counts only: no IP, path, user agent, cookie or id. */
+export const consentHourly = pgTable(
+  "consent_hourly",
+  {
+    hour: timestamp("hour", { withTimezone: true }).notNull(),
+    template: text("template").notNull(),
+    outcome: text("outcome").notNull(),
+    viewportClass: text("viewport_class").notNull(),
+    count: integer("count").notNull().default(0),
+  },
+  (table) => [
+    primaryKey({ columns: [table.hour, table.template, table.outcome, table.viewportClass] }),
+  ],
+);

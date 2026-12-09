@@ -1,3 +1,4 @@
+import "./lib/translator-dom-guard";
 import "./lib/zod-jitless";
 import type { ComponentType } from "react";
 import { hydrateRoot, createRoot } from "react-dom/client";
@@ -5,11 +6,11 @@ import App from "./App";
 import "./index.css";
 import { queryClient } from "./lib/queryClient";
 import { AppProviders } from "./app-providers";
-import { getAnalyticsConsent, initGA } from "./lib/analytics";
+import { initGA, isConsentDecidedOrDismissed } from "./lib/analytics";
 import { initMixpanel } from "./lib/mixpanel";
 import { initPosthog } from "./lib/posthog";
 import { initAmplitude } from "./lib/amplitude";
-import { syncReplitPageviewOptOut } from "./lib/analytics-suppression";
+import { syncInternalTrafficFlag, syncReplitPageviewOptOut } from "./lib/analytics-suppression";
 import { seedResourceBoot } from "./lib/resource-boot";
 
 function afterFirstPaint(callback: () => void): void {
@@ -60,6 +61,7 @@ function afterFirstPaint(callback: () => void): void {
 // Admin sessions and QA paths: quiet Replit's injected page-view tracker
 // before it records this document's first page view (it sends at load).
 syncReplitPageviewOptOut();
+syncInternalTrafficFlag();
 
 // Analytics SDKs are all consent-gated and deferred until the first painted
 // frame. The consent banner invokes these immediately after an explicit grant.
@@ -169,7 +171,7 @@ if (!homeSsr) seedResourceBoot(queryClient);
     // localStorage alone (or was made in another tab) got the static banner
     // in the HTML; ConsentBanner drops the prepaint marker that hides it on
     // mount, which is before this overlay leaves. Remove it here instead.
-    if (getAnalyticsConsent() !== null) overlay.querySelector(".system-consent-banner")?.remove();
+    if (isConsentDecidedOrDismissed()) overlay.querySelector(".system-consent-banner")?.remove();
     // JavaScript clients only see this visual hold; crawlers retain the raw
     // semantic h1. Demote before React mounts so the live DOM never has two h1s.
     const ssrH1 = overlay.querySelector("h1");
@@ -246,8 +248,43 @@ if (!homeSsr) seedResourceBoot(queryClient);
         queryClient.getQueryState(["awesome-list-nav"])?.status === "error"
       );
     };
+    // Chrome drops a text paint whose node is detached before the frame is
+    // presented. A fast bundle settles the page within a frame or two of the
+    // first paint, so removing the overlay then left the hold's lead
+    // paragraph unrecorded and React's later, smaller paragraph became the
+    // route's LCP. Keep the overlay until it has been reported (or a short
+    // cap), so the LCP is the first paint of the server markup.
+    const PAINT_REPORT_CAP_MS = 500;
+    let removing = false;
+    const removeOncePainted = () => {
+      if (removing) return;
+      removing = true;
+      // Browsers that never report LCP gain nothing from waiting.
+      if (!PerformanceObserver?.supportedEntryTypes?.includes("largest-contentful-paint")) {
+        remove();
+        return;
+      }
+      let done = false;
+      let observer: PerformanceObserver | undefined;
+      const finish = () => {
+        if (done) return;
+        done = true;
+        observer?.disconnect();
+        window.clearTimeout(cap);
+        remove();
+      };
+      const cap = window.setTimeout(finish, PAINT_REPORT_CAP_MS);
+      try {
+        observer = new PerformanceObserver((list) => {
+          if (list.getEntries().some((entry) => overlay.contains((entry as PerformanceEntry & { element?: Node | null }).element ?? null))) finish();
+        });
+        observer.observe({ type: "largest-contentful-paint", buffered: true });
+      } catch {
+        finish();
+      }
+    };
     const handoff = () => {
-      if (isSettled()) requestAnimationFrame(remove);
+      if (isSettled()) requestAnimationFrame(removeOncePainted);
     };
     const unsubscribe = queryClient.getQueryCache().subscribe(handoff);
     // Safety net for a page that never settles.  Never uncover an empty root

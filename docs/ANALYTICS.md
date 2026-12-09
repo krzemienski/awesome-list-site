@@ -223,7 +223,7 @@ adds the script, a website id or an env var for it, and `script-src` /
   same catalog name, with the same cleaned properties minus free-form visitor
   text (`search_term`). GA4-only legacy events (`{ product: false }`) are not
   sent, except the ones marked `{ replit: true }`: `performance` (web vitals),
-  `page_not_found` (path only), `site_error` (error type only) and the client
+  `page_not_found` (path and reason), `site_error` (error type and allowlisted detail) and the client
   halves of the two server-side conversions, `sign_up_completed` and
   `resource_submitted`. Mixpanel still gets those two conversions from the
   server only (`product: false` on the client keeps them from double-counting
@@ -279,6 +279,17 @@ exactly as before. The rules live in
   gate on it through `vendorSdksAllowed()`, and the dispatcher in
   `client/src/lib/analytics-dispatch.ts` re-checks the admin marker. A run that
   needs events on the wire must use a browser that does not set the flag.
+- **Internal traffic is tagged, not dropped.** A browser is internal when its
+  user agent contains `HeadlessChrome`, or when it loaded any page with
+  `?analytics_internal=1` (stored as `localStorage['analytics-internal']='1'`;
+  `?analytics_internal=0` clears it). `isInternalTraffic()` in
+  `client/src/lib/analytics-suppression.ts` decides, and the Amplitude
+  enrichment plugin (`amplitudeUrlScrubPlugin`) adds the event property
+  `internal_traffic: true` to every event the SDK sends, so QA runs that
+  override `navigator.webdriver` can still see their events arrive. Other
+  browsers send no such property. Filter it in Amplitude with
+  `internal_traffic` is not `true` (exclude), or `= true` to inspect QA
+  traffic. Mixpanel, PostHog and GA do not carry the marker.
 - **Not site errors.** `site_error` / `error` skip window errors from another
   origin (extensions, translate tools, third-party tags, "Script error."),
   ResizeObserver notices, `AbortError` rejections and cancelled API requests,
@@ -368,7 +379,7 @@ taxonomy further down and are not repeated here.
 | `search_performed` | `search` | all four | `search_term`, `result_count`, `surface` | `trackSearch` |
 | `search_page_requested` | — | PostHog, Amplitude | A search-page pagination control or online Retry starts a transition. `attempt_id` is unique to that action, with `requested_page` and `trigger`. | `startSearchPageAttempt` |
 | `search_page_rendered` | — | PostHog, Amplitude | The committed search results and API response are available. `rendered_page` comes from response metadata. Join on `attempt_id` and compare pages. | `trackSearchPageRendered` |
-| `navigation_not_found` | — | PostHog, Amplitude | The client renders its missing-route view. Initial document loads and internal navigations can both emit this event. | `trackMissingRoute` |
+| `navigation_not_found` | — | PostHog, Amplitude | The client renders its missing-route view. Initial document loads and internal navigations can both emit this event. `reason` (closed union: `resource_removed`) is set only when an archived resource's "No longer listed" page renders; every other missing route sends no `reason`. | `trackMissingRoute` |
 | `not_found_suggestion_clicked` | — | PostHog, Amplitude | A visitor activates a missing-route suggestion. `suggestion_path` contains the destination path without query parameters. Use a subsequent destination view to establish recovery. | `trackMissingRoute` |
 | `category_viewed` | `category_view` | all four | `category` (GA4: `content_category`) | `trackCategoryView` |
 | `filter_applied` | `filter_applied` | all four | `filter_type`, `filter_value`, `result_count`, `zero_results`, `surface` (`search_page` \| `taxonomy_*` \| `home` (kind filter / clear all) \| `journeys_page` (category)) | `trackFilterUsage` |
@@ -401,8 +412,9 @@ taxonomy further down and are not repeated here.
 | `public_collection_recovery_clicked` | same | all four | `collection_share_id` (only when well-formed), `recovery_action: "retry_error" \| "retry_offline" \| "explore_journeys" \| "home" \| "categories"`, `page_state: "not_found" \| "error" \| "offline"` | `trackPublicCollectionRecoveryClicked` ← `PublicCollection` |
 | `resource_card_opened` | same | all four | `resource_id`, `surface`, `card_control` (`title`, `view_details`, `card`, `palette_result`, or `palette_featured`). Ranked search-page and palette results include 1-based `result_rank`. On the search page this spans pages. Featured palette jumps omit rank. | `trackResourceCardOpened` ← detail links in cards and the search palette. `resource_viewed` records arrival. Older `resource_link_opened` events from `search_palette` recorded internal navigation. |
 | `related_resource_opened` | same | all four | `resource_id` (opened), `from_resource_id`, `position` (1-based), `match_score`, `surface` (`related_list` — Related Resources card; `resource_onward` — Keep exploring "More like this", retired: that list moved to the top block and now emits `resource_next_step_clicked`) | `trackRelatedResourceOpened` ← `ResourceDetail` Related Resources list |
+| `home_category_link_clicked` | Home Index layout: a visitor opened one of the four largest categories listed under the search field | all four | `category_slug`, `position` (1-based, largest first) | `trackHomeCategoryLinkClicked` ← `HomeTopCategories` |
 | `related_category_opened` | same | all four | `from_resource_id`, `category` (the collection's name), `surface` (`resource_onward`; `related_list` is the default for any other caller) | `trackRelatedCategoryOpened` ← `ResourceOnwardPaths` "More in …" / "View all in …" |
-| `resource_next_step_clicked` | same | all four | `surface` (`resource_top`), `kind` (`category` \| `related`), `from_resource_id`; `category` adds `target_slug`; `related` adds `target_id`, `position` (1-based, shared tags first) | `trackResourceNextStepClicked` ← `ResourceDetail` category chip and `ResourceTopNextSteps` "More like this" (above the description; the lower Related Resources card keeps `related_resource_opened`, Keep exploring keeps `related_category_opened`) |
+| `resource_next_step_clicked` | same | all four | `surface` (`resource_top`), `placement` (`top` \| `after_description`; below 640 px the "More like this" strip follows the description, `top` otherwise and for the category chip), `kind` (`category` \| `related`), `from_resource_id`; `category` adds `target_slug`; `related` adds `target_id`, `position` (1-based, shared tags first) | `trackResourceNextStepClicked` ← `ResourceDetail` category chip and `ResourceTopNextSteps` "More like this" (under the title from 640 px, after the description below 640 px; the lower Related Resources card keeps `related_resource_opened`, Keep exploring keeps `related_category_opened`) |
 | `submit_form_started` | same | all four | `signed_in`; Amplitude only: optional `submission_flow_id` | First focus/change inside the form. Other vendors keep once-per-visit field-interaction semantics. Amplitude also starts on a submit attempt (including an invalid restored draft with no field interaction), after an accepted reset, or on the next interaction after consent is granted. Later field focus preserves the existing flow and does not duplicate its Amplitude start. Signed-out fields are disabled. |
 | `submit_step_completed` | same | all four | `step` (`sign_in_required` \| `details` \| `category` \| `review`) | `trackSubmitStepCompleted` ← `SubmitResource`: `sign_in_required` when the login wall renders for a signed-out visitor; `details` when title, URL and description pass validation; `category` when one is chosen; `review` when the submit click passes client validation (each once per visit) |
 | `submit_validation_failed` | same | all four | `field` (form field NAME: `title`, `url`, `description`, `category`, `subcategory`, `subSubcategory`, `tags`), `source` (`client` \| `server`) — never the value or message | `trackSubmitValidationFailed` ← `SubmitResource` invalid submit (one per failing field) and server field errors |
@@ -440,8 +452,8 @@ taxonomy further down and are not repeated here.
 | `learning_preferences_saved` / `learning_preferences_reset` | same | all four | `surface: 'settings'`; saved adds `first_save` — preference values are never sent | `trackLearningPreferencesSaved` / `Reset` ← `Settings` (after the server confirms) |
 | `sign_up_completed` | `sign_up` | GA4 + Replit (client); Mixpanel (**server**) | client: `signup_method` + acquisition (GA4: `method` + acquisition); server: see `MIXPANEL.md` | `trackSignUp` ← `AuthConversionTracker`; server — Clerk JIT provisioning |
 | `resource_submitted` | `generate_lead` | GA4 + Replit (client); Mixpanel (**server**) | client: `content_type: "resource_submission"`, `category` (taxonomy name) + acquisition — never title, URL or description; server: see `MIXPANEL.md` | `trackGenerateLead` ← `SubmitResource` (server-confirmed); server — resource-submit handler |
-| `page_not_found` | same (legacy `event_category: "navigation"`, `event_label`: path only, no query, ≤200 chars) | GA4 + Replit | Replit: `page_path` (path only, no query, ≤200 chars) | `trackPageNotFound` ← `NotFound` (every 404 surface) |
-| `site_error` | — (GA4 keeps its legacy `error` event) | Replit, Amplitude | `error_type` only (`javascript_error` \| `unhandled_promise_rejection` \| `api_error` \| `component_crash` \| `route_crash` \| `chunk_load_failed` \| `page_load_failed`) — never the message | `trackSiteError` ← `trackError`, `ErrorBoundary`, `RouteErrorBoundary`, `ErrorPage` |
+| `page_not_found` | same (legacy `event_category: "navigation"`, `event_label`: path only, no query, ≤200 chars, plus `reason`) | GA4 + Replit | `page_path` (path only, no query, ≤200 chars); `reason`: `resource_removed` (a settled 410 for an archived resource), `resource_missing` (a settled 404 or an invalid resource id), `tag_unknown` (`/tag/:slug` with no tag or no resources), `route_unknown` (every other missing path, taxonomy slug, journey or collection). Sent once per missing path (a second missing page reached by in-app navigation reports too); `NotFound` renders only after the request has settled, so a resource still loading never reports. | `trackPageNotFound` ← `NotFound` (every 404 surface; callers pass `reason`) |
+| `site_error` | — (GA4 keeps its legacy `error` event) | Replit, Amplitude | `error_type` (`javascript_error` \| `unhandled_promise_rejection` \| `api_error` \| `component_crash` \| `route_crash` \| `chunk_load_failed` \| `page_load_failed`) and `detail` (≤200 chars), built only from allowlisted parts in `lib/site-error-detail.ts`: a known error name plus the file and line of the first frame in this site's own hashed bundle (`TypeError at index-AbCd1234.js:3`); a failed chunk's hashed file name (`chunk Category-AbCd1234.js`); an API route template and status (`/api/resources/:id/related 503`, `network` when no response arrived); for `page_load_failed`, `api <status>` or `network`. Origins, queries, fragments, ids and slugs never appear; anything else becomes `unrecognized`. Never the message. | `trackSiteError` ← `trackError`, `ErrorBoundary`, `RouteErrorBoundary`, `ErrorPage` |
 | `contact_message_sent` | same | all four | none — never the name, address, subject or message (the reply address is required, so no reply flag is sent) | `trackContactMessageSent` ← contact dialog (server-confirmed) |
 | `tool_tab_opened` | same | all four | `page: "advanced"`, `tab` (`explorer` \| `metrics` \| `export` \| `recommendations`) | `trackToolTabOpened` ← `Advanced` |
 
@@ -563,9 +575,9 @@ Funnel: journeys list view (`page_view`) → `journey_start` → `journey_step_c
 | `category_view` | Category / Subcategory / Sub-subcategory pages — `TaxonomyListing.tsx`, once per resolved node (filtering, sorting and paging within the node do not re-fire it) | `content_category` |
 | `theme_change` | Theme settings pickers — `ThemeSettings.tsx` | `theme_name`, `theme_type: "color" \| "font" \| "system"` |
 | `resource_favorite` | Favorite toggle — `ResourceDetail.tsx` | `action: "add" \| "remove"`, `content_name`, `content_category` |
-| `performance` | Web vitals from `web-vitals` unless analytics was declined (GA4 after consent; Replit Analytics before a choice too) — `use-analytics.tsx` | `metric_name: "lcp" \| "inp" \| "cls" \| "fcp" \| "ttfb"`, `value` (milliseconds for LCP/INP/FCP/TTFB, unitless score for CLS). `fid` stopped in October 2026. |
+| `performance` | Web vitals from `web-vitals` unless analytics was declined (GA4 after consent; Replit Analytics before a choice too) — `use-analytics.tsx` | `metric_name: "lcp" \| "inp" \| "cls" \| "fcp" \| "ttfb"`, `value` (milliseconds for LCP/INP/FCP/TTFB, unitless score for CLS, 4 decimals), `page_type` (`home` \| `category` \| `subcategory` \| `sub_subcategory` \| `tag` \| `resource` \| `search` \| `other`, from `performancePageType` in `shared/doc-template.ts`, the same path classifier as the server traffic counters). `page_type` is the template of the document the metric measured, from the metric's own `navigationURL` (falling back to the landing path), never the route on screen when it is reported: `web-vitals` (6.2, soft-navigation reporting off) measures the hard page load, and reports CLS and INP only when the page is hidden, by which time the visitor may be on another route. A metric the browser does not support (per the web-vitals README: CLS is Chromium-only; LCP, INP, FCP and TTFB are reported by Chromium, Firefox and Safari) or that never occurred (no interaction means no INP) is not sent; there are no zero placeholders. `fid` stopped in October 2026. |
 | `api_performance` | Every API request — `queryClient.ts` | `endpoint`, `status`, `value` (ms) |
-| `error` | Failed API request or global JavaScript error — `queryClient.ts` / `use-analytics.tsx` (the browser listeners run unless analytics was declined; GA4 still only after a grant). Each also sends `site_error` (type only) to Replit Analytics | `error_type`, `error_message` (browser errors use a non-content shape such as `short-text`) |
+| `error` | Failed API request or global JavaScript error — `queryClient.ts` / `use-analytics.tsx` (the browser listeners run unless analytics was declined; GA4 still only after a grant). Each also sends `site_error` (type and allowlisted `detail`, see its row) to Replit Analytics | `error_type`, `error_message` (browser errors use a non-content shape such as `short-text`) |
 | `guest_bookmark_added` / `guest_bookmark_removed` | Signed-out save toggle (on-device store, Task #329) — `useResourceToggle` guest branch | `resource_id`, `guest_saved_count` |
 | `auth_prompt_shown` | Save-intent sign-in prompt shown to a guest — toggle hook / `GuestBookmarks.tsx` | `prompt_context: "guest_save_toast" \| "guest_save_cap" \| "bookmarks_page"`, `guest_saved_count` |
 | `bookmarks_merged` | Guest saves merged into the account after sign-in — `GuestBookmarkMerge.tsx` | `merged_count`, `duplicate_count`, `failed_count` |
@@ -625,6 +637,31 @@ the counts for the next one. Rows older than 400 days are pruned once a day.
 `GET /api/admin/traffic?days=28|90` (admin; any 1 to 400) returns totals per
 template × class × status and a per-day series. The since-boot counters on
 `/api/admin/operations/health` are unchanged.
+
+## Consent-outcome counter
+
+Amplitude, GA4, Mixpanel and PostHog only see visitors who click "Allow
+analytics", so none of them can say what share that is. A first-party counter
+does, and it is **not Amplitude** (or any consent-gated tool): `consent_hourly`
+holds `hour × template × outcome × viewport_class → count`, the same
+counts-only shape as `traffic_hourly`. No IP, path, user agent, cookie or id is
+stored, and the endpoint sets no cookie.
+
+- **Client:** `consent-banner.tsx` sends `shown` once per page load in which
+  the banner renders, then `granted`, `declined` or `dismissed` (Escape) when
+  the visitor answers the banner. Changes made later through Cookie settings
+  are not counted. It uses `navigator.sendBeacon` with a JSON blob and falls back
+  to `fetch(..., { keepalive: true })`. `template` comes from
+  `documentTemplate()` in `shared/doc-template.ts`, the same classifier the
+  server uses for `traffic_hourly`; `viewport_class` is `phone` (< 640 px),
+  `tablet` (< 1024 px) or `desktop` by `window.innerWidth` at send time.
+- **Server:** `POST /api/telemetry/consent` (public, rate limited, 204) accepts
+  exactly `{ outcome, template, viewport_class }`; anything else is a 400.
+  Deltas accumulate in `server/ops/consentTelemetry.ts` and are flushed with the
+  traffic deltas (`trafficFlush.ts`, every 5 minutes, same 400-day retention).
+- **Readback:** `GET /api/admin/consent?days=28` (admin; 1 to 400) returns daily
+  rows by outcome × viewport class × template. Allow rate = `granted / shown`
+  for the same days and viewport class.
 
 ## Interaction helpers
 

@@ -3,15 +3,23 @@ import { Button } from "@/components/ui/button";
 import { Home, List, ArrowRight } from "lucide-react";
 import { Link, useLocation } from "wouter";
 import SEOHead from "@/components/layout/SEOHead";
-import { trackPageNotFound } from "@/lib/analytics";
+import { trackPageNotFound, type NotFoundReason } from "@/lib/analytics";
 import { trackMissingRoute } from "@/lib/analytics-discovery";
 import { useMissingRouteTelemetry } from "@/lib/route-monitor";
-import { missingPageSeo } from "@shared/seo-templates";
+import { missingPageSeo, removedResourceSeo } from "@shared/seo-templates";
 import "@/styles/pages/system.css";
 
 // Must equal the server's SITE_URL so the 404 og:url/og:image match the
 // crawl-pass head byte-for-byte (same env-override rule as SEOHead's base).
 const SITE_BASE = (import.meta.env.VITE_SITE_URL || "https://awesome.video").replace(/\/+$/, "");
+
+/** The 410 payload for an archived resource: enough to point the visitor back into the catalog. */
+export interface RemovedResource {
+  title: string;
+  category: { name: string; slug: string } | null;
+  subcategory: { name: string; slug: string } | null;
+  related: { id: number; title: string }[];
+}
 
 interface NotFoundProps {
   /**
@@ -23,20 +31,33 @@ interface NotFoundProps {
   heading?: string;
   /** Optional "Did you mean …?" suggestion link. */
   suggestion?: { label: string; href: string };
+  /** An archived resource: the page names it and links its former place in the catalog. */
+  removedResource?: RemovedResource;
+  /**
+   * Why nothing was found, as resolved by the caller (a settled 404/410 or an
+   * unknown tag). Unknown paths and taxonomy slugs default to route_unknown.
+   */
+  reason?: NotFoundReason;
 }
 
-export default function NotFound({ suggestion }: NotFoundProps) {
+export default function NotFound({ suggestion, removedResource, reason }: NotFoundProps) {
   useMissingRouteTelemetry(true);
   const [pathname] = useLocation();
+  const seo = removedResource ? removedResourceSeo(removedResource.title) : null;
+  const notFoundReason: NotFoundReason = reason ?? (removedResource ? "resource_removed" : "route_unknown");
   const lastMissingPath = useRef<string | null>(null);
+  // One report per missing path, including a second missing page reached by
+  // in-app navigation while this component stays mounted.
   useEffect(() => {
     if (lastMissingPath.current === pathname) return;
     lastMissingPath.current = pathname;
-    trackMissingRoute("navigation_not_found");
-  }, [pathname]);
-  useEffect(() => {
-    trackPageNotFound(window.location.pathname);
-  }, []);
+    trackMissingRoute(
+      "navigation_not_found",
+      undefined,
+      notFoundReason === "resource_removed" ? "resource_removed" : undefined,
+    );
+    trackPageNotFound(pathname, notFoundReason);
+  }, [pathname]); // eslint-disable-line react-hooks/exhaustive-deps -- the reason describes the same visit
 
   // min-h-full, not a 100vh calc: <main> already fills whatever the app shell
   // leaves (see index.css), so filling main centers the panel without claiming
@@ -46,10 +67,12 @@ export default function NotFound({ suggestion }: NotFoundProps) {
       {/* R5-050: ONE 404 head shared by every not-found surface (unknown path,
           unknown taxonomy slug, unknown resource) — mirrors the server's
           notFoundMeta: same title/description/noindex, og tags kept, og:url
-          pointing at the site card (never the dead URL). */}
+          pointing at the site card (never the dead URL). The one exception is
+          a removed (410) resource: it takes removedResourceSeo's title and
+          lead (used as the description), as the server does, with the same noindex and og tags. */}
       <SEOHead
-        title={missingPageSeo.title}
-        description={missingPageSeo.description}
+        title={seo?.title ?? missingPageSeo.title}
+        description={seo?.lead ?? missingPageSeo.description}
         noindex
         ogUrl={`${SITE_BASE}/`}
         image={`${SITE_BASE}/og-image.png?path=%2F`}
@@ -59,10 +82,26 @@ export default function NotFound({ suggestion }: NotFoundProps) {
           typewriter beat. One primary action: back home. */}
       <div className="system-state-panel">
         <p className="system-state-kicker caret" aria-hidden="true">
-          ~/awesome.video/404 → not_found
+          {seo?.kicker ?? "~/awesome.video/404 → not_found"}
         </p>
-        <h1 className="display-h system-state-title">{missingPageSeo.heading}</h1>
-        <p className="system-state-copy">{missingPageSeo.lead}</p>
+        <h1 className="display-h system-state-title">
+          {seo?.heading ?? missingPageSeo.heading}
+        </h1>
+        <p className="system-state-copy">
+          {seo?.lead ?? missingPageSeo.lead}
+        </p>
+        {removedResource && (
+          <ul className="system-state-copy" data-testid="removed-resource-links">
+            {[removedResource.category && { href: `/category/${removedResource.category.slug}`, label: removedResource.category.name },
+              removedResource.subcategory && { href: `/subcategory/${removedResource.subcategory.slug}`, label: removedResource.subcategory.name },
+              ...removedResource.related.map((item) => ({ href: `/resource/${item.id}`, label: item.title })),
+            ].filter((link): link is { href: string; label: string } => Boolean(link)).map((link) => (
+              <li key={link.href}>
+                <Link href={link.href} className="system-state-suggestion min-h-[44px] inline-flex items-center">{link.label}</Link>
+              </li>
+            ))}
+          </ul>
+        )}
         {suggestion && (
           <p className="system-state-copy">
             <Link

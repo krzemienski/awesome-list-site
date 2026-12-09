@@ -12,8 +12,12 @@
   display: flex;
   flex: 0 0 var(--shell-sidebar-w, 280px);
   height: calc(100vh - var(--header-height, 60px));
-  /* Consent is an in-flow shell row: reserve it only while present. */
-  max-height: calc(100vh - var(--header-height, 60px) - var(--app-bottom-inset, 0px));
+  /* The in-flow consent bar is the row after .app-shell-row, so at the page
+     end the row's bottom edge is the bar's top and sticky would slide the
+     full-height sidebar up by the bar's height. Sticky is bounded by the margin
+     box: shrink it by the bar's height (0 when absent) and the sidebar stays
+     at the header at every scroll position; the bar sits beside it. */
+  margin-bottom: calc(-1 * var(--app-bottom-inset, 0px));
   min-height: 0;
   position: sticky;
   top: var(--header-height, 60px);

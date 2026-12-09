@@ -1,5 +1,5 @@
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
-import { Fragment, useEffect, useRef } from "react";
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import "@/styles/pages/taxonomy.css";
 import { ArrowLeft } from "lucide-react";
@@ -12,9 +12,10 @@ import { Paginator } from "@/components/ui/paginator";
 import { PageHeaderSkeleton, ResourceCardSkeleton } from "@/components/ui/skeletons";
 import { apiRequest, throwIfResNotOk } from "@/lib/queryClient";
 import { trackTagInteraction } from "@/lib/analytics";
-import { strictUrlPage } from "@/lib/page-param";
+import { pageAdjustedMessage, strictUrlPage } from "@/lib/page-param";
 import { slugify } from "@/lib/utils";
 import NotFound from "@/pages/not-found";
+import { findTagSuggestion } from "@/lib/not-found-suggestion";
 import type { Resource } from "@shared/schema";
 import { tagScopeIntro } from "@shared/seo-content-templates";
 import { MAX_PAGE } from "@shared/page-param";
@@ -57,15 +58,18 @@ export default function TagLanding() {
   const [, navigate] = useLocation();
   const { slug: rawSlug = "" } = useParams<{ slug: string }>();
   const slug = normalizeTagPathSegment(rawSlug);
-  // A ?page= the server 404s (malformed, below 1, or past the end) renders
-  // the same not-found page here.
+  // A ?page= the server cannot honour (malformed, below 1, or past the end)
+  // shows page 1 or the last page with a notice, like the taxonomy listings.
   const search = useSearch();
-  const urlPage = strictUrlPage(new URLSearchParams(search).get("page"));
+  const rawPage = new URLSearchParams(search).get("page");
+  const urlPage = strictUrlPage(rawPage);
   const page = urlPage ?? 1;
-  const offset = (page - 1) * PAGE_SIZE;
-  // The API 400s an offset past int4; no tag has that many pages, so such a
-  // page is past the end like any other and 404s on both passes.
-  const pageReachable = urlPage !== null && offset <= MAX_PAGE;
+  // The API 400s an offset past int4; such a page is past the end like any
+  // other, so fetch page 1 to learn the total and clamp from there.
+  const offset = (page - 1) * PAGE_SIZE <= MAX_PAGE ? (page - 1) * PAGE_SIZE : 0;
+  // Bound to the tag and page it describes, so a pager click or another tag drops it.
+  const [pageNotice, setPageNotice] = useState<{ message: string; resultSet: string } | null>(null);
+  const currentResultSet = `${slug}|${page}`;
   // The API rejects over-length tags with a 400 that no retry can fix; the
   // server already answers such URLs 404, so the page must agree.
   const tagIsQueryable = Boolean(slug) && slug.length <= TAG_MAX_LENGTH;
@@ -82,7 +86,7 @@ export default function TagLanding() {
       }
       return apiRequest(url, { method: "GET" });
     },
-    enabled: tagIsQueryable && pageReachable,
+    enabled: tagIsQueryable,
     staleTime: 60_000,
     // No placeholderData: a page not yet cached is pending (skeleton, or the
     // offline panel while paused), so the previous page's cards never sit
@@ -91,11 +95,41 @@ export default function TagLanding() {
   });
 
   const listedTotal = listing.data?.total;
-  const pastLastPage = listedTotal !== undefined
+  const pastLastPage = listedTotal !== undefined && listedTotal > 0
     && page > Math.max(1, Math.ceil(listedTotal / PAGE_SIZE));
-  // A rejected ?page= disables the query but still reads page 1 from the
-  // cache, so the listing data alone can't tell a 404 from a real view.
-  const notFound = !tagIsQueryable || !pageReachable || pastLastPage;
+  const notFound = !tagIsQueryable || listedTotal === 0;
+  // The tag vocabulary is fetched only for an unknown tag, to offer the closest
+  // real one. No real tag exceeds TAG_MAX_LENGTH, so a much longer slug cannot
+  // be within edit distance of one: skip the fetch and the scan.
+  const canSuggest = notFound && slug.length <= TAG_MAX_LENGTH + 2;
+  const vocabulary = useQuery<{ tags: { tag: string; count: number }[] }>({
+    queryKey: ["/api/tags"],
+    staleTime: 1000 * 60 * 5,
+    enabled: canSuggest,
+  });
+  const vocabularyTags = vocabulary.data?.tags;
+  const tagSuggestion = useMemo(
+    () => (canSuggest ? findTagSuggestion(vocabularyTags, slug) : undefined),
+    [canSuggest, vocabularyTags, slug],
+  );
+
+  const notice = pageNotice?.resultSet === currentResultSet ? pageNotice.message : null;
+  useEffect(() => {
+    if (pageNotice && pageNotice.resultSet !== currentResultSet) setPageNotice(null);
+  }, [pageNotice, currentResultSet]);
+
+  // Replace a page the server also corrects, so Back never returns to it.
+  useEffect(() => {
+    if (!slug) return;
+    const lastPage = listedTotal === undefined ? null : Math.max(1, Math.ceil(listedTotal / PAGE_SIZE));
+    const target = rawPage !== null && urlPage === null ? 1 : pastLastPage ? lastPage : null;
+    if (target === null) return;
+    setPageNotice({ message: pageAdjustedMessage(urlPage === null ? rawPage ?? "" : page, target), resultSet: `${slug}|${target}` });
+    const params = new URLSearchParams(search);
+    if (target > 1) params.set("page", String(target)); else params.delete("page");
+    const rest = params.toString();
+    navigate(`${tagLandingPath(slug)}${rest ? `?${rest}` : ""}`, { replace: true });
+  }, [slug, rawPage, urlPage, page, pastLastPage, listedTotal, search, navigate]);
 
   // One view event per tag visit, once the real (non-placeholder) total is in,
   // matching category_viewed on the taxonomy pages.
@@ -148,13 +182,13 @@ export default function TagLanding() {
     return <Redirect to={`${canonicalPath}${search ? `?${search}` : ""}`} replace />;
   }
 
-  if (notFound) return <NotFound />;
+  if (notFound) return <NotFound reason="tag_unknown" suggestion={tagSuggestion} />;
   if (showingOffline) {
     return <OfflinePageState onRetry={() => void listing.refetch()} testId="tag-offline" panelRef={offlinePanelRef} />;
   }
   // isPending, not isLoading: offline the fetch is paused (isLoading false),
   // which fell through to the no-data 404 below.
-  if (listing.isPending) {
+  if (listing.isPending || pastLastPage) {
     return (
       <div className="taxonomy-page taxonomy-page--tag" aria-busy="true">
         <div className="taxonomy-loading-header"><PageHeaderSkeleton /></div>
@@ -180,7 +214,7 @@ export default function TagLanding() {
   }
 
   const data = listing.data;
-  if (!data || data.total === 0) return <NotFound />;
+  if (!data || data.total === 0) return <NotFound reason="tag_unknown" />;
   const totalPages = Math.max(1, Math.ceil(data.total / PAGE_SIZE));
 
   const name = tagDisplayNameBranded(slug);
@@ -264,6 +298,12 @@ export default function TagLanding() {
             Resources ({data.total})
           </h2>
         </div>
+        {notice && (
+          <div role="status" data-testid="notice-page-adjusted" className="rounded border p-3 text-sm">
+            {notice}
+            <button type="button" className="btn ghost ml-2 min-h-8 max-lg:min-h-11" onClick={() => { setPageNotice(null); resultsCountRef.current?.focus({ preventScroll: true }); }}>Dismiss</button>
+          </div>
+        )}
         <div className="taxonomy-grid">
           {data.resources.map((resource, index) => (
             <ResourceCard
