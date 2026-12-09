@@ -33,6 +33,7 @@ Each rule names what enforces it. Do not add hooks, confirmation prompts or othe
 | The nav tree has one producer (`HomeNavRepository`) and one type (`shared/catalog-nav.ts`). Every node carries `totalResourceCount`: display it, never re-sum. Corpus-tree counts and the non-category README names come only from `shared/catalog-counts.ts` (`corpusTotalCount`, `countNestedGroups`, `isRealCategory`). | `tsc` (producer and consumers share `CatalogNav`; nav nodes have no `resources`) |
 | User rows leave the API only through the `sanitizeUser` whitelist (`server/validation/inputs.ts`), never as raw `User` objects with `password`. | Nothing automatic: both user routes use it today. Treat a new user-returning route as a review item |
 | URLs (with or without `https://`, also `--url=`) containing `?`, `*` or `==` in `curl`/`wget` commands are quoted (single quotes preferred). | `~/.claude/hooks/awesome-list-site/url-quote-guard.py` (Claude Code user hook; Codex has no equivalent, check by hand) |
+| Browser code never loads `zod`. Facet and kind values, labels and types come from `shared/resourceFacets-core` and `shared/resourceKinds-core`; `shared/resourceFacets` and `shared/resourceKinds` export only the zod schemas (#525 and #528 each shipped zod to the resource page through a re-export). | `tsc`: the schema modules no longer re-export the core, so importing a label or value from them fails with TS2305 |
 | Preserve the server-enforced QA cleanup scope and fresh backup. Schema pushes are reviewed in the Replit Publishing pane. | `server/routes/domains/qa-cleanup.ts` (server side). No hook: the owner removed the project write guard (2026-12-09) |
 
 ## Shell
@@ -71,10 +72,10 @@ Each rule names what enforces it. Do not add hooks, confirmation prompts or othe
 ## Agent runs
 
 - The lead plans, briefs, merges, deploys and verifies; workers do the hands-on work. In a `defect-loop` run, at most 2 working agents at once. Merging and releasing take no agent count of their own. Pass `model` on every spawn: workers `sonnet`; planners, verifiers and judges `opus`; never Fable.
-- While agents run, the lead stays: check in about every 10 minutes, correct drift with `SendMessage`, restart stalled agents. A check-in loop is fine; background watchers, automatic repair loops and CI monitors are not.
+- While agents run, the lead checks in when each agent reports back: agents run in the background and their completion notice wakes the lead. No check-in cron, no `/loop`, no sleep or polling loops (owner, 2026-12-09). On each report: read the result and evidence, correct drift with `SendMessage`, restart a failed agent once with a changed brief, and start the next unit of work.
 - Never call work done with a NOT-RUN, partial or unverified row open: run it. A call the owner delegated ("you choose") is decided and recorded, not asked again.
 - A `SendMessage` report is at most 5 lines: verdict, SHA, PASS/FAIL/NEEDS_YOU counts, evidence path. Full detail goes in the result JSON on disk.
-- Before launching an audit, lane, validator or local server, check for another live agent on the same site, account, port or run dir: `agent-browser session list` (foreign session prefixes), `tmux list-panes -a` (omp or claude panes), and recent mtimes in the run dir. If one owns it, ask before touching it.
+- Before launching an audit, lane, validator or local server, check for another live agent on the same site, account, port or run dir: `agent-browser session list` (foreign session prefixes), `tmux list-panes -a` (omp or claude panes), and recent mtimes in the run dir. If one owns it and it produced output in the last 20 minutes, leave it alone and work elsewhere; if it has been silent longer, it is abandoned: take it over and continue from its recorded next step. Never stop to hand the owner a menu of options.
 - An agent that starts a local server uses its own ports (for example 5031/5032 for one, 5041/5042 for the next), records the PID, and stops only that PID. Never `pkill` or `killall`: every worktree's server matches the same command line.
 
 ## Production QA conventions
