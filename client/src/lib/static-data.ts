@@ -5,7 +5,7 @@
  * Static JSON files have been deprecated in favor of database-driven content
  */
 
-import type { ResourceKind } from "@shared/resourceKinds";
+import type { ResourceKind } from "@shared/resourceKinds-core";
 import { isRealCategory } from "@shared/catalog-counts";
 import type { CatalogNav, CatalogNavCategory, CatalogNavNode } from "@shared/catalog-nav";
 import { ApiError, apiRequest, catalogRequestCache, isRetryableTransient, responseError, throwIfResNotOk } from "@/lib/queryClient";

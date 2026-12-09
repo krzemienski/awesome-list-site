@@ -73,7 +73,7 @@ import {
   type ResourceSkillLevel,
 } from "@shared/resourceFacets-core";
 import { tagLandingPath } from "@shared/tagNormalize";
-import type { ResourceKind } from "@shared/resourceKinds";
+import type { ResourceKind } from "@shared/resourceKinds-core";
 import { findCachedResource } from "@/lib/cached-resource";
 import "@/styles/pages/resource.css";
 

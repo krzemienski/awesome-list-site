@@ -17,7 +17,7 @@ import { queryUnavailableReason } from "@/lib/query-availability";
 import SEOHead from "@/components/layout/SEOHead";
 import ResourceCard from "@/components/resource/ResourceCard";
 import type { Resource as DbResource } from "@shared/schema";
-import type { ResourceSearchFacets } from "@shared/resourceFacets";
+import type { ResourceSearchFacets } from "@shared/resourceFacets-core";
 import { Paginator } from "@/components/ui/paginator";
 import SearchFilters, { ActiveFilters, sortLabels } from "@/components/search/SearchFilters";
 import { offeredFacets, orList } from "@/components/search/facet-options";

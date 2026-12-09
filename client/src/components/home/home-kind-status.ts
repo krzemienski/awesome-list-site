@@ -1,4 +1,4 @@
-import type { ResourceKind } from "@shared/resourceKinds";
+import type { ResourceKind } from "@shared/resourceKinds-core";
 import type { HomeStats } from "@/components/home/HomePresentation";
 
 export const KIND_LABELS: Record<string, string> = {

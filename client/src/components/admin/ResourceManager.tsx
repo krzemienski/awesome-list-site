@@ -53,12 +53,12 @@ import {
   type ResourceFormat,
   type ResourceProvider,
   type ResourceSkillLevel,
-} from "@shared/resourceFacets";
+} from "@shared/resourceFacets-core";
+import { resourceKindSchema } from "@shared/resourceKinds";
 import {
   RESOURCE_KIND_VALUES,
-  resourceKindSchema,
   type ResourceKind,
-} from "@shared/resourceKinds";
+} from "@shared/resourceKinds-core";
 import { classifyResourceKind } from "@shared/resourceKindClassifier";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { queryUnavailableReason } from "@/lib/query-availability";

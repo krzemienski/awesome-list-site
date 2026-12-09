@@ -64,11 +64,11 @@ import crypto from "crypto";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import type { Resource } from "@shared/schema";
+import { resourceKindSchema } from "@shared/resourceKinds";
 import {
   RESOURCE_KIND_VALUES,
-  resourceKindSchema,
   type ResourceKind,
-} from "@shared/resourceKinds";
+} from "@shared/resourceKinds-core";
 import { taxonomyScopeIntro, type TaxonomyIntroInput } from "@shared/seo-content-templates";
 import { normalizeGithubRepoInput } from "@shared/validation";
 import { RESEED_CONFIRMATION } from "@shared/reseed-confirmation";

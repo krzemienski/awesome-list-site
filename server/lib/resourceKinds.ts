@@ -23,11 +23,11 @@ import {
   type ResolvedResourceKind,
   type ResourceKind,
   type ResourceKindMappings,
-} from "@shared/resourceKinds";
+} from "@shared/resourceKinds-core";
 import { classifyResourceKind } from "@shared/resourceKindClassifier";
 import { config } from "../config";
 
-export type { ResourceKind } from "@shared/resourceKinds";
+export type { ResourceKind } from "@shared/resourceKinds-core";
 
 /** The subset of a resource row the resolver reads (everything optional). */
 export interface ResourceKindInput {

@@ -30,7 +30,7 @@ import OfflinePageState from "@/components/layout/OfflinePageState";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { scrollBehavior } from "@/lib/scroll-behavior";
 import { formatTileCount, tileLabel } from "@/lib/a11y-labels";
-import { TAG_MAX_LENGTH } from "@shared/validation";
+import { TAG_MAX_LENGTH } from "@shared/validation-core";
 import {
   normalizeTagFilter,
   normalizeTagPathSegment,

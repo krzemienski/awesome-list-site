@@ -44,18 +44,16 @@ import { invalidatePublicCache } from "../cache/publicCache";
 import { transitionResourceInTransaction, withResourcePublication } from "./resourcePublication";
 import { LearningJourneyRepository } from "./LearningJourneyRepository";
 import { ConflictError } from "../middleware/errors";
+import { resourceFormatSchema, resourceProviderSchema, resourceSkillLevelSchema } from "@shared/resourceFacets";
 import {
-  resourceFormatSchema,
-  resourceProviderSchema,
-  resourceSkillLevelSchema,
   type ResourceFacetKind,
   type ResourceFormat,
   type ResourceProvider,
   type ResourceSearchFacets,
   type ResourceSkillLevel,
-} from "@shared/resourceFacets";
+} from "@shared/resourceFacets-core";
 import { normalizeTagFilter, TAG_PLURAL_KEEP } from "@shared/tagNormalize";
-import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds";
+import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds-core";
 import {
   classifyKindForStorage,
   emptyResourceKindCounts,

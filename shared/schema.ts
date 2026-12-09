@@ -15,17 +15,16 @@ const tsvector = customType<{ data: string }>({
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
 import { taxonomyNameSchema, slugSchema, journeyTitleSchema, journeyDescriptionSchema } from "./validation";
+import { resourceFormatSchema, resourceProviderSchema, resourceSkillLevelSchema } from "./resourceFacets";
 import {
-  resourceFormatSchema,
-  resourceProviderSchema,
-  resourceSkillLevelSchema,
   type ResourceFormat,
   type ResourceProvider,
   type ResourceSkillLevel,
-} from "./resourceFacets";
+} from "./resourceFacets-core";
 import type { BookmarkQueueStatus } from "./bookmarkCollections";
 import type { CostBasis, ResolvedResearchConfig } from "./researcherContract";
-import { resourceKindSchema, type ResourceKind } from "./resourceKinds";
+import { resourceKindSchema } from "./resourceKinds";
+import { type ResourceKind } from "./resourceKinds-core";
 import type {
   DigestAttemptOutcome,
   DigestCadence,

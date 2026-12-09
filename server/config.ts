@@ -2,7 +2,7 @@ import { createHmac } from 'crypto';
 import fs from 'fs';
 import path from 'path';
 import { load as loadYaml } from 'js-yaml';
-import type { ResourceKindTagMappings } from '@shared/resourceKinds';
+import type { ResourceKindTagMappings } from '@shared/resourceKinds-core';
 import { createLogger } from "./lib/logger";
 
 const logger = createLogger("config");

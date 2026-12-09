@@ -1,6 +1,6 @@
 import type { Resource } from "@shared/schema";
 import type { BookmarkQueueStatus } from "@shared/bookmarkCollections";
-import type { ResourceKind } from "@shared/resourceKinds";
+import type { ResourceKind } from "@shared/resourceKinds-core";
 
 export interface BookmarkedResource extends Resource {
   resourceId: number;

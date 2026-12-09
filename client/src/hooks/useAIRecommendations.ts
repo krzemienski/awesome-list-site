@@ -6,7 +6,7 @@ import type {
   RecommendationExplanation,
   RecommendationFeedbackValue,
 } from "@shared/recommendations";
-import type { ResourceKind } from "@shared/resourceKinds";
+import type { ResourceKind } from "@shared/resourceKinds-core";
 
 export interface UserProfile {
   userId: string;

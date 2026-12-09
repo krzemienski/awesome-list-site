@@ -20,6 +20,7 @@
  * titles); storage stripping removes Cf/Cs but PRESERVES U+200D (ZWJ) so
  * emoji sequences like 👨‍👩‍👧 survive intact.
  */
+import { TAG_MAX_LENGTH } from "./validation-core";
 import { z } from "zod";
 
 // ---------------------------------------------------------------------------
@@ -347,7 +348,6 @@ export const webUrlSchema = urlCoreChecks(z.string())
 const RESOURCE_TITLE_MAX = 200;
 const DESCRIPTION_MIN = 10;
 const DESCRIPTION_MAX = 1000;
-export const TAG_MAX_LENGTH = 50;
 
 /** Title: trimmed on write, must contain visible characters, ≤200, no markup, single-line. */
 export const resourceTitleSchema = z
