@@ -1,0 +1,1 @@
+- [Quiet-hours latency alerts](quiet-hours-latency.md) — night p95 alerts are cold-DB cache rebuilds; public cache serves stale-while-revalidate to keep them off requests

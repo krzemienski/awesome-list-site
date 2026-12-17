@@ -5,20 +5,24 @@
  * Policy:
  * - schema version is embedded in every key
  * - values expire after their caller-supplied TTL (normally 60 seconds)
+ * - an expired entry of the current generation is served for up to
+ *   STALE_WHILE_REVALIDATE_MS more while one background load replaces it, so a
+ *   quiet-hours request never waits on a database that has gone idle
  * - identical misses coalesce into one loader
  * - invalidation increments a generation and clears all public entries
  * - a write made by another instance clears this process's entries too: a cache
  *   read starts a background catalog-stamp check when the last one is over 30 s
  *   old (no timer, so an idle instance never queries)
  * - an in-flight loader from an older generation is discarded and retried
- * - loader failures are never replaced with invented/stale success data
+ * - loader failures are never replaced with invented success data; a failed
+ *   background refresh keeps the real previous value only inside that window
  * - committed entries, approximate bytes, and concurrent rebuilds are bounded
  */
 import { ServiceUnavailableError } from "../middleware/errors";
 import { afterCommit } from "../db";
 import { isDatabaseUnavailableError } from "../db/errors";
 import { createLogger } from "../lib/logger";
-import { markRequestDatabaseUnavailable } from "../ops/requestContext";
+import { markRequestDatabaseUnavailable, runWithJobContext } from "../ops/requestContext";
 import { refreshCatalogStampIfDue } from "./catalogStamp";
 
 const logger = createLogger("public-cache");
@@ -50,6 +54,7 @@ type CacheEntry<T> = {
 
 type CacheMetrics = {
   hits: number;
+  staleHits: number;
   misses: number;
   coalesced: number;
   rebuilds: number;
@@ -77,6 +82,12 @@ const MAX_IN_FLIGHT = 64;
 // bounded, so memory and DB work stay bounded.
 const MAX_SLOT_WAITERS = 512;
 const SLOT_WAIT_MS = 5000;
+// Low traffic spaces requests further apart than the 60 s TTL, and the database
+// drops idle connections within about 90 s, so without this window every quiet
+// homepage request rebuilt nav, feed and counts on a cold connection (2-10 s,
+// capped by the 3.5 s homepage deadline). Mutations and the cross-instance
+// catalog stamp still clear entries at once; this only stretches the TTL backstop.
+const STALE_WHILE_REVALIDATE_MS = 10 * 60_000;
 
 const entries = new Map<string, CacheEntry<unknown>>();
 const inFlight = new Map<string, Promise<unknown>>();
@@ -99,6 +110,7 @@ let evictedExpired = 0;
 function namespaceMetrics(namespace: PublicCacheNamespace): CacheMetrics {
   const current = metrics.get(namespace) ?? {
     hits: 0,
+    staleHits: 0,
     misses: 0,
     coalesced: 0,
     rebuilds: 0,
@@ -131,8 +143,8 @@ function removeEntry(key: string): void {
 }
 
 /**
- * Entries past their TTL are dead weight: drop them all before any live entry
- * is considered for eviction, and count the two kinds apart so the snapshot
+ * Entries past their TTL are only a stale-while-revalidate fallback: drop them
+ * all before any live entry is considered for eviction, and count the two kinds apart so the snapshot
  * shows whether live data is really being thrown away.
  */
 function sweepExpired(now: number): void {
@@ -210,6 +222,73 @@ function isUncacheable(namespace: PublicCacheNamespace, value: unknown): boolean
   return route.found === false || route.degraded === true;
 }
 
+function storeEntry<T>(
+  namespace: PublicCacheNamespace,
+  key: string,
+  value: T,
+  ttlMs: number,
+  entryGeneration: number,
+): void {
+  if (isUncacheable(namespace, value)) return;
+  const entry: CacheEntry<T> = {
+    value,
+    expiresAt: Date.now() + ttlMs,
+    bytes: estimateBytes(value),
+    generation: entryGeneration,
+  };
+  removeEntry(key);
+  entries.set(key, entry);
+  bytes += entry.bytes;
+  evictToBounds();
+}
+
+function releaseFlight(flightKey: string, loader: Promise<unknown>): void {
+  if (inFlight.get(flightKey) !== loader) return;
+  inFlight.delete(flightKey);
+  // Wake every waiter, not one: a woken waiter may hit the cache or join
+  // an existing flight and take no slot, and a new arrival may take the
+  // freed one. Losers wait again under their original deadline.
+  for (const wake of slotWaiters.splice(0)) wake();
+}
+
+/**
+ * Replaces a stale entry without holding up the request that found it. The load
+ * runs in its own job context so its queries are not charged to that request,
+ * and a full in-flight table skips the refresh (the next stale read retries).
+ */
+function refreshInBackground<T>(
+  options: { namespace: PublicCacheNamespace; ttlMs: number; load: () => Promise<T> },
+  key: string,
+  flightKey: string,
+  refreshGeneration: number,
+  stats: CacheMetrics,
+): void {
+  if (inFlight.has(flightKey) || inFlight.size >= MAX_IN_FLIGHT) return;
+  stats.rebuilds++;
+  const loader = runWithJobContext("public-cache-refresh", options.namespace, () =>
+    Promise.resolve().then(options.load),
+  );
+  inFlight.set(flightKey, loader);
+  loader
+    .then(
+      (value) => {
+        if (generation !== refreshGeneration) {
+          stats.discardedRebuilds++;
+          return;
+        }
+        storeEntry(options.namespace, key, value, options.ttlMs, refreshGeneration);
+      },
+      (error: unknown) => {
+        stats.rebuildFailures++;
+        logger.warn("Public cache background refresh failed; serving the previous value", {
+          namespace: options.namespace,
+          error: error instanceof Error ? error.message : String(error),
+        });
+      },
+    )
+    .finally(() => releaseFlight(flightKey, loader));
+}
+
 export async function getPublicCacheValue<T>(options: {
   namespace: PublicCacheNamespace;
   key: string;
@@ -240,6 +319,16 @@ export async function getPublicCacheValue<T>(options: {
       // Refresh insertion order for simple LRU eviction.
       entries.delete(key);
       entries.set(key, cached);
+      return cached.value;
+    }
+    if (
+      cached?.generation === requestGeneration &&
+      now - cached.expiresAt < STALE_WHILE_REVALIDATE_MS
+    ) {
+      stats.staleHits++;
+      entries.delete(key);
+      entries.set(key, cached);
+      refreshInBackground(options, key, `${requestGeneration}:${key}`, requestGeneration, stats);
       return cached.value;
     }
     if (cached) removeEntry(key);
@@ -274,31 +363,14 @@ export async function getPublicCacheValue<T>(options: {
         continue;
       }
 
-      if (isUncacheable(options.namespace, value)) return value;
-
-      const entry: CacheEntry<T> = {
-        value,
-        expiresAt: Date.now() + options.ttlMs,
-        bytes: estimateBytes(value),
-        generation: requestGeneration,
-      };
-      removeEntry(key);
-      entries.set(key, entry);
-      bytes += entry.bytes;
-      evictToBounds();
+      storeEntry(options.namespace, key, value, options.ttlMs, requestGeneration);
       return value;
     } catch (error) {
       stats.rebuildFailures++;
       if (!(error instanceof ServiceUnavailableError) && isDatabaseUnavailableError(error)) markRequestDatabaseUnavailable();
       throw error;
     } finally {
-      if (inFlight.get(flightKey) === loader) {
-        inFlight.delete(flightKey);
-        // Wake every waiter, not one: a woken waiter may hit the cache or join
-        // an existing flight and take no slot, and a new arrival may take the
-        // freed one. Losers wait again under their original deadline.
-        for (const wake of slotWaiters.splice(0)) wake();
-      }
+      releaseFlight(flightKey, loader);
     }
   }
 }
@@ -324,7 +396,7 @@ export function getPublicCacheSnapshot() {
       maxEntries: MAX_ENTRIES,
       maxBytes: MAX_BYTES,
       maxInFlight: MAX_IN_FLIGHT,
-      staleOnError: false,
+      staleWhileRevalidateMs: STALE_WHILE_REVALIDATE_MS,
       processLocal: true,
     },
     generation,
