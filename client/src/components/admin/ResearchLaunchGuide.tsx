@@ -445,7 +445,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
             <div>
               <Label htmlFor="research-scout-model">Scout model</Label>
               <Input id="research-scout-model" value={scoutModel} onChange={(e) => setScoutModel(e.target.value)}
-                placeholder="Blank = haiku tier" className="mt-1 min-h-11 font-mono text-xs" data-testid="input-research-scout-model" />
+                placeholder={config?.scout.model ?? "Use configured scout"} className="mt-1 min-h-11 font-mono text-xs" data-testid="input-research-scout-model" />
             </div>
             <div>
               <Label htmlFor="research-baseurl">Base URL</Label>

@@ -34,11 +34,47 @@ interface ScrapedContent {
   statusCode: number;
 }
 
-interface WebSearchResult {
+export interface WebSearchResult {
   url: string;
   title: string;
   snippet: string;
   source: string;
+  archived: boolean;
+  fork: boolean;
+  pushedAt: string | null;
+  readme?: string;
+}
+
+/** Only the fixed GitHub API origin, never a URL from repository content. */
+async function readmeExcerpt(repo: string): Promise<string | undefined> {
+  if (!/^[\w-]+\/[\w.-]+$/.test(repo) || /\/\.{1,2}$/.test(repo)) return;
+  try {
+    const response = await fetch(`https://api.github.com/repos/${repo}/readme`, {
+      headers: { Accept: 'application/vnd.github.raw+json', 'User-Agent': 'AwesomeListBot/1.0' },
+      redirect: 'error',
+      signal: AbortSignal.timeout(5000),
+    });
+    if (!response.ok || !response.body) {
+      await response.body?.cancel();
+      return;
+    }
+    const reader = response.body.getReader();
+    const decoder = new TextDecoder();
+    let text = '';
+    try {
+      while (text.length < 2400) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        text += decoder.decode(value, { stream: true });
+      }
+    } finally {
+      await reader.cancel();
+    }
+    return text.slice(0, 2400).trim() || undefined;
+  } catch {
+    // Missing or rate-limited README: only the API description is evidence.
+    return;
+  }
 }
 
 interface SourceCredibility {
@@ -121,7 +157,7 @@ export class WebResearchService {
     if (!response.ok) throw new Error(`search provider returned HTTP ${response.status}`);
     const payload: unknown = await response.json();
     if (typeof payload !== 'object' || payload === null) throw new Error('search provider returned a non-object response');
-    const items = 'items' in payload && Array.isArray(payload.items) ? payload.items : [];
+    const items: unknown[] = 'items' in payload && Array.isArray(payload.items) ? payload.items : [];
     const results: WebSearchResult[] = [];
     for (const item of items) {
       if (results.length >= take) break;
@@ -130,19 +166,27 @@ export class WebResearchService {
       if (!link) continue;
       try {
         const parsed = new URL(link);
-        if (parsed.protocol !== 'https:' || parsed.hostname !== 'github.com') continue;
-        const fullName = 'full_name' in item && typeof item.full_name === 'string' ? item.full_name : parsed.toString();
+        const fullName = 'full_name' in item ? item.full_name : null;
+        if (typeof fullName !== 'string' || parsed.href !== `https://github.com/${fullName}`) continue;
+        if (!('archived' in item) || item.archived !== false || !('fork' in item) || item.fork !== false || ('disabled' in item && item.disabled)) continue;
         const description = 'description' in item && typeof item.description === 'string' ? item.description : '';
         results.push({
           url: parsed.toString(),
           title: fullName,
           snippet: description,
           source: 'github-api',
+          archived: Boolean(item.archived),
+          fork: Boolean(item.fork),
+          pushedAt: 'pushed_at' in item && typeof item.pushed_at === 'string' ? item.pushed_at : null,
         });
       } catch {
         // Ignore malformed result links rather than failing the whole search.
       }
     }
+    // Bound extra requests and context per search, even on broad queries.
+    await Promise.all(results.slice(0, 2).map(async result => {
+      result.readme = await readmeExcerpt(result.title);
+    }));
     return results;
   }
 

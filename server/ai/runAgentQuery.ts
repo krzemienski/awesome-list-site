@@ -106,6 +106,7 @@ const MCP_IDENTICAL_ERROR_STRIKES = 10;
 const MCP_STALL_TIMER_MS = 30_000;
 
 export interface AgentDefinitionInput {
+  effort?: "medium";
   description: string;
   prompt: string;
   tools?: string[];
@@ -404,6 +405,10 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
     options: {
       model,
       systemPrompt,
+      ...(params.jobType === "research" ? { tools: ["Agent", "Task", "ToolSearch"] } : {}),
+      ...(params.jobType === "research" && /^(?:cc\/)?claude-(opus|sonnet)-5-5$/.test(model)
+        ? { effort: "medium" as const, thinking: { type: "adaptive" as const } }
+        : {}),
       // Unlimited (null) => omit the cap so the SDK enforces nothing.
       ...(maxTurns != null ? { maxTurns } : {}),
       ...(maxBudgetUsd != null ? { maxBudgetUsd } : {}),

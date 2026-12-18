@@ -115,6 +115,18 @@ interface ResearcherTabProps {
   initialTab?: ResearcherInitialTab;
 }
 
+function DiscoveryEvidence({ reasoning }: { reasoning?: string | null }) {
+  if (!reasoning) return null;
+  return (
+    <details className="mt-1 text-xs">
+      <summary className="cursor-pointer text-primary min-h-11 py-3 hover:underline">
+        Review rationale and sources
+      </summary>
+      <p className="whitespace-pre-wrap break-words text-muted-foreground">{sanitizeDisplay(reasoning)}</p>
+    </details>
+  );
+}
+
 export default function ResearcherTab({ initialTab = "review" }: ResearcherTabProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -647,7 +659,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                                 <span className="truncate">{sanitizeDisplay(d.url)}</span><ExternalLink className="h-3 w-3 shrink-0" />
                               </a>
                               {d.description && <p className="mt-1 line-clamp-2 text-xs text-muted-foreground" title={sanitizeDisplay(d.description)}>{sanitizeDisplay(d.description)}</p>}
-                              {d.reasoning && <p className="mt-1 line-clamp-1 text-xs italic text-muted-foreground" title={sanitizeDisplay(d.reasoning)}>"{sanitizeDisplay(d.reasoning)}"</p>}
+                              <DiscoveryEvidence reasoning={d.reasoning} />
                             </div>
                           </TableCell>
                           <TableCell>{getDiscoveryStatusBadge(d.status)}</TableCell>
@@ -1089,6 +1101,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                             className="flex min-h-6 max-lg:min-h-11 items-center text-xs text-primary hover:underline">
                             <span className="min-w-0 truncate">{sanitizeDisplay(d.url)}</span>
                           </a>
+                          <DiscoveryEvidence reasoning={d.reasoning} />
                         </div>
                         {d.status === 'pending_review' && (
                           <div className="flex gap-1 ml-2">

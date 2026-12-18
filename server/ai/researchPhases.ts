@@ -104,12 +104,3 @@ export class ResearchPhaseTracker {
     });
   }
 }
-
-const URL_RE = /https?:\/\/[^\s<>()[\]{}"'`|\\^]+/gi;
-
-/** URLs mentioned in a scout report, trailing punctuation trimmed. */
-export function extractUrls(text: string): string[] {
-  const out = new Set<string>();
-  for (const m of text.match(URL_RE) ?? []) out.add(m.replace(/[.,;:!?*_]+$/, ""));
-  return [...out];
-}

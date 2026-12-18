@@ -1,0 +1,16 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "nAFZOgYTYAQ2nPB1S-ZmC"
+uri = "file://.local/exports/anthropic-agent-sdk-2026-12-18.zip"
+type = "unspecified"
+title = "Anthropic Agent SDK documentation"
+description = "All 32 Markdown pages listed in Anthropic’s Agent SDK index, retrieved December 18, 2026."
+logical_id = "1c96b3d3-b256-4449-97d1-281a9e991efe"
+content_hash = "sha256:d2b54cdef57d14c2d38eecbe85887e54e64ac5f25ac4119f3dd838b825a3bbcc"
+size = 370427
+mtime_ms = 1797627947758
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/1c96b3d3-b256-4449-97d1-281a9e991efe/877735bb-2a03-4d53-86d2-435b6d9aedeb"
+storage_version_token = "1797628037144127"
+content_type = "application/octet-stream"

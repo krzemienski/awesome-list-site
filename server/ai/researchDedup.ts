@@ -166,21 +166,3 @@ export async function knownInDb(url: string): Promise<boolean> {
   ]);
   return [...res, ...disc].some((r) => normalizeUrl(r.url) === normalized);
 }
-
-const GITHUB_REPO_ROOT_RE = /^github\.com\/[^/?]+\/[^/?]+$/;
-
-/**
- * Whether a normalized URL appeared in a scout report. Only an exact match
- * counts, plus one trim: the root of a GitHub repo (github.com/<owner>/<repo>)
- * when a scout reported a deeper link or a query view of that repo. Anything
- * looser (a bare domain, another page of a reported site) would let the
- * orchestrator save URLs no search ever returned.
- */
-export function surfacedByScout(surfaced: Set<string>, normalized: string): boolean {
-  if (surfaced.has(normalized)) return true;
-  if (!GITHUB_REPO_ROOT_RE.test(normalized)) return false;
-  for (const s of surfaced) {
-    if (s.startsWith(`${normalized}/`) || s.startsWith(`${normalized}?`)) return true;
-  }
-  return false;
-}

@@ -48,8 +48,8 @@ export const MODEL_TIERS = Object.keys(TIER_ENV) as ModelTier[];
 // First-party ids used only when no ANTHROPIC_DEFAULT_<TIER>_MODEL override exists.
 const FIRST_PARTY_TIER_MODELS: Record<ModelTier, string> = {
   haiku: "claude-haiku-4-5",
-  sonnet: "claude-sonnet-4-5",
-  opus: "claude-opus-4-1",
+  sonnet: "claude-sonnet-5-5",
+  opus: "claude-opus-5-5",
   fable: "claude-sonnet-4-5",
 };
 
@@ -66,9 +66,9 @@ export const FLOW_TIERS = {
   /** Batch enrichment agent (many cheap tool-calling turns). */
   enrichment: "haiku",
   /** Researcher scout subagent (a few web searches + a candidate list). */
-  researchScout: "haiku",
+  researchScout: "sonnet",
   /** Researcher orchestrator — see resolvePrimaryModel (ANTHROPIC_MODEL wins). */
-  researchOrchestrator: "sonnet",
+  researchOrchestrator: "opus",
 } as const satisfies Record<string, ModelTier>;
 
 export type FlowName = keyof typeof FLOW_TIERS;
@@ -100,9 +100,9 @@ export function resolveFlowModel(flow: FlowName, env: Env = process.env): string
   return resolveTierModel(FLOW_TIERS[flow], env);
 }
 
-/** ANTHROPIC_MODEL when set, else the sonnet tier. */
+/** ANTHROPIC_MODEL when set, else the configured orchestrator tier. */
 export function resolvePrimaryModel(env: Env = process.env): string {
-  return clean(env.ANTHROPIC_MODEL) ?? resolveTierModel("sonnet", env);
+  return clean(env.ANTHROPIC_MODEL) ?? resolveTierModel(FLOW_TIERS.researchOrchestrator, env);
 }
 
 export type CredentialKind = "router" | "managed" | "direct" | "none";

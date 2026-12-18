@@ -43,8 +43,8 @@ Model tiers map through env: `ANTHROPIC_DEFAULT_HAIKU_MODEL`,
 `ANTHROPIC_DEFAULT_FABLE_MODEL` (router ids look like `cc/claude-opus-5`);
 unset tiers fall back to first-party ids. `ANTHROPIC_MODEL` is the primary
 model and drives the Researcher orchestrator. Which tier each flow uses lives
-in `FLOW_TIERS` (URL analysis / tagging / recommendations / enrichment /
-scout = haiku, journey seeding = sonnet, orchestrator = `ANTHROPIC_MODEL`).
+in `FLOW_TIERS` (URL analysis / tagging / recommendations / enrichment
+= haiku, scout and journey seeding = sonnet, orchestrator = `ANTHROPIC_MODEL`).
 
 Agent SDK runs get a purpose-built subprocess env (`buildAgentEnv`): every
 credential key is stripped, then only the resolved router URL + bearer are
@@ -54,8 +54,8 @@ host), and a token-only override always targets `ANTHROPIC_BASE_URL`, even
 when the server has no credential of its own; with `ANTHROPIC_BASE_URL` unset
 a token-only override is refused (400 at launch, and the env builder throws)
 rather than sent to api.anthropic.com.
-Subagents (scout) are given the tier **alias** (`haiku`), which the CLI maps
-through `ANTHROPIC_DEFAULT_HAIKU_MODEL`; a literal custom id would be
+Subagents (scout) are given the tier **alias** (`sonnet`), which the CLI maps
+through `ANTHROPIC_DEFAULT_SONNET_MODEL`; a literal custom id would be
 rejected by the CLI's per-agent allowlist. Structured JSON responses use
 `createStructuredMessage`: `zodOutputFormat(schema).schema` as the input
 schema of one `strict: true` tool, forced with `tool_choice` +
@@ -151,10 +151,10 @@ fallbacks. When AI is unavailable the engine falls back to rule-based scoring.
 ## Research agent
 
 `server/ai/researchService.ts` (singleton `researchService`) runs an AI agent
-(via `runAgentQuery.ts` → Claude Agent SDK) that searches the web for new
+(via `runAgentQuery.ts` → Claude Agent SDK) that searches GitHub for new
 candidate resources and records them as **discoveries** for admin review.
 One orchestrator (`ANTHROPIC_MODEL`) delegates web searches to up to two
-parallel **scout** subagents (scout tier, WebSearch only) and owns four
+parallel **scout** subagents (Sonnet 5.5, search_primary_sources only) and owns four
 in-process tools: `get_coverage_gaps`, `get_existing_resources`,
 `check_duplicate`, `save_discovery`.
 
@@ -178,7 +178,7 @@ With the launch form's advanced fields empty, a run uses exactly:
 | Endpoint | `ANTHROPIC_BASE_URL` | launch refused (`missing_env`) |
 | Credential | `ANTHROPIC_AUTH_TOKEN` (bearer) | launch refused; `ANTHROPIC_API_KEY` is not used for research |
 | Orchestrator model | `ANTHROPIC_MODEL` | launch refused |
-| Scout model | `haiku` alias → `ANTHROPIC_DEFAULT_HAIKU_MODEL` | launch refused (the CLI would otherwise silently pick its own model) |
+| Scout model | `sonnet` alias → `ANTHROPIC_DEFAULT_SONNET_MODEL` | launch refused (the CLI would otherwise silently pick its own model) |
 
 Per-run overrides go through the same rules:
 
@@ -207,7 +207,7 @@ The run row stores the resolution as `research_jobs.resolved_config`
 (migration 0058), and the first agent-log line states it, for example:
 
 ```
-Research started. Endpoint router.hack.ski (router via ANTHROPIC_BASE_URL) · Orchestrator cc/claude-opus-5 (ANTHROPIC_MODEL) · Scout cc/claude-haiku-4-5-20251001 (haiku via ANTHROPIC_DEFAULT_HAIKU_MODEL). Budget: $1.5, …
+Research started. Endpoint router.hack.ski (router via ANTHROPIC_BASE_URL) · Orchestrator cc/claude-opus-5-5 (ANTHROPIC_MODEL) · Scout cc/claude-sonnet-5-5 (sonnet via ANTHROPIC_DEFAULT_SONNET_MODEL). Budget: $1.5, …
 ```
 
 ### Accounting
@@ -256,8 +256,8 @@ preview overrides: `model`, `scoutModel`, `baseUrl` (validated like start),
     "version": 1,
     "endpoint": { "host": "router.hack.ski", "baseUrl": "https://router.hack.ski", "scheme": "https", "source": "env" },
     "credential": { "source": "env", "label": "router via ANTHROPIC_BASE_URL", "tokenLast4": null },
-    "orchestrator": { "model": "cc/claude-sonnet-5", "source": "ANTHROPIC_MODEL" },
-    "scout": { "value": "haiku", "model": "cc/claude-haiku-4-5-20251001", "source": "ANTHROPIC_DEFAULT_HAIKU_MODEL" },
+    "orchestrator": { "model": "cc/claude-opus-5-5", "source": "ANTHROPIC_MODEL" },
+    "scout": { "value": "sonnet", "model": "cc/claude-sonnet-5-5", "source": "ANTHROPIC_DEFAULT_SONNET_MODEL" },
     "overrides": { "baseUrl": false, "authToken": false, "model": false, "scoutModel": false, "insecureHttp": false },
     "preflight": { "ok": true, "issues": [] }
   }
@@ -313,10 +313,9 @@ Adopted:
   (`maxConcurrentDelegations`), and each delegation must target a different
   gap so scouts do not repeat searches (Anthropic's vague-brief finding).
 - **Structured scout reports.** Scouts end with a JSON candidate list
-  (`url, title, description, fits_gap, source_type, maintained`), following
-  the typed outputs every surveyed project uses. `save_discovery` only accepts
-  URLs that appeared in a scout report this run, so the "never fabricate"
-  rule is enforced server-side, not only prompted.
+  (url, title, description, fits_gap, evidence, caveat). Only completed reports
+  with an exact URL and matching quote from this run's GitHub results grant
+  save eligibility. See researchEvidence.ts. This checks provenance, not truth.
 - **Stronger dedup.** `check_duplicate` refreshes known URLs from rows added
   after the run started (another run's saves, new submissions) and reports
   `sameProjectAs` when the catalog or queue already has the same GitHub/GitLab
@@ -432,19 +431,9 @@ real run data, gives the scout the `as-tool` verdict:
   stream). The orchestrator reads about 117k–137k per run, most of it the
   cached system prompt.
 
-So the scouts stay. Two gaps against the kit's `as-tool` guidance
-(`skill/steps/04-as-tool.md`) are open, and neither is done yet:
-
-- The scout result is not validated against a schema at the tool boundary.
-  The kit wants every field checked, an empty reply treated as an error, and
-  caveats carried to the main agent. Today the server only enforces that a
-  saved URL appeared in a scout report.
-- Cost is dominated by the orchestrator's long prompt. Moving the brief and
-  rubric into skills or tool output loaded on demand is the larger lever.
-
-Both changes need an eval to measure before and after (the kit starts with
-about 10 golden tasks, 2–3 reps each). The project currently has no eval
-tooling by owner decision.
+The scouts stay. The server now validates individual report rows and keeps
+caveats in the review reasoning. The cost impact of the revised prompts has
+not been measured. Earlier job prices above are historical, not forecasts.
 
 ## HTTP API surface
 
@@ -498,3 +487,51 @@ All routes are admin-only (`isAuthenticated` + `isAdmin`) unless noted.
 - [Admin Guide](./ADMIN-GUIDE.md) — Enrichment, Researcher, and Journeys tabs.
 - [Architecture](./ARCHITECTURE.md) — where AI sits in the overall stack.
 - [Environment](./ENVIRONMENT.md) — full env-var reference.
+
+
+## Agent SDK reference and Researcher operating notes (2026-12-18)
+
+[Model IDs](https://platform.claude.com/docs/en/about-claude/models/overview) · [Anthropic's research system](https://www.anthropic.com/engineering/multi-agent-research-system) · [SDK index](https://code.claude.com/docs/llms.txt)
+
+- Opus 5.5 plans, compares evidence to catalog gaps and decides what to save. Sonnet 5.5 scouts use separate contexts. Both use medium effort; the lead requests adaptive thinking on recognized 5.5 IDs. Custom models retain SDK defaults. A custom lead without a scout override still means inherit.
+- Delegate one narrow topic or two independent gaps. Each scout is instructed to run at most four GitHub searches, narrowing from an initial concept. This is guidance, not a billing cap. The SDK turn and USD settings and the server concurrency and discovery controls remain distinct.
+- Search skips archived, disabled and forked repositories. For the first two eligible results per search, the server requests up to 2,400 characters of README context from GitHub with a five-second timeout. Missing excerpts leave only the description. Third-party text is untrusted. There is no general web browser or paper retrieval.
+- A report has at most 12 entries. Empty, malformed or unmatched entries add no eligible URLs. A quote must be at least 16 characters and match the returned description or README after whitespace normalization. The exact repository URL, quote, last push and scout caveat accompany the reasoning. These are claims for human review, not proof of maintenance or a successful install.
+- To verify access, inspect the admin launch preview, then with cost approval run a one-discovery target and check the job's actual model usage, scout events, source quote and pending status. Preview checks configuration, not provider availability. Do not approve a resource solely on the model score.
+
+### Official SDK pages
+
+All 32 Agent SDK pages from the index at retrieval time. Links point to the current upstream Markdown rather than a vendored copy; installed TypeScript declarations determine which options this build supports.
+
+- [Agent SDK overview](https://code.claude.com/docs/en/agent-sdk/overview.md)
+- [Quickstart](https://code.claude.com/docs/en/agent-sdk/quickstart.md)
+- [Migrate to Claude Agent SDK](https://code.claude.com/docs/en/agent-sdk/migration-guide.md)
+- [Troubleshoot the Agent SDK](https://code.claude.com/docs/en/agent-sdk/troubleshooting.md)
+- [Configure your agent](https://code.claude.com/docs/en/agent-sdk/configuration.md)
+- [Examples](https://code.claude.com/docs/en/agent-sdk/examples.md)
+- [How the agent loop works](https://code.claude.com/docs/en/agent-sdk/agent-loop.md)
+- [Use Claude Code features in the SDK](https://code.claude.com/docs/en/agent-sdk/claude-code-features.md)
+- [Work with sessions](https://code.claude.com/docs/en/agent-sdk/sessions.md)
+- [Persist sessions to external storage](https://code.claude.com/docs/en/agent-sdk/session-storage.md)
+- [Send messages to a running agent](https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md)
+- [Handle approvals and user input](https://code.claude.com/docs/en/agent-sdk/user-input.md)
+- [Stream responses in real-time](https://code.claude.com/docs/en/agent-sdk/streaming-output.md)
+- [Get structured output from agents](https://code.claude.com/docs/en/agent-sdk/structured-outputs.md)
+- [Give Claude custom tools](https://code.claude.com/docs/en/agent-sdk/custom-tools.md)
+- [Connect to external tools with MCP](https://code.claude.com/docs/en/agent-sdk/mcp.md)
+- [Scale to many tools with tool search](https://code.claude.com/docs/en/agent-sdk/tool-search.md)
+- [Subagents in the SDK](https://code.claude.com/docs/en/agent-sdk/subagents.md)
+- [Modifying system prompts](https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts.md)
+- [Extend agents with skills](https://code.claude.com/docs/en/agent-sdk/skills.md)
+- [Plugins in the SDK](https://code.claude.com/docs/en/agent-sdk/plugins.md)
+- [Configure permissions](https://code.claude.com/docs/en/agent-sdk/permissions.md)
+- [Intercept and control agent behavior with hooks](https://code.claude.com/docs/en/agent-sdk/hooks.md)
+- [Rewind file changes with checkpointing](https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md)
+- [Track cost and usage](https://code.claude.com/docs/en/agent-sdk/cost-tracking.md)
+- [Observability with OpenTelemetry](https://code.claude.com/docs/en/agent-sdk/observability.md)
+- [Track todos](https://code.claude.com/docs/en/agent-sdk/todo-tracking.md)
+- [Hosting the Agent SDK](https://code.claude.com/docs/en/agent-sdk/hosting.md)
+- [Securely deploying AI agents](https://code.claude.com/docs/en/agent-sdk/secure-deployment.md)
+- [Agent SDK reference - TypeScript](https://code.claude.com/docs/en/agent-sdk/typescript.md)
+- [TypeScript SDK V2 session API (removed)](https://code.claude.com/docs/en/agent-sdk/typescript-v2-preview.md)
+- [Agent SDK reference - Python](https://code.claude.com/docs/en/agent-sdk/python.md)
