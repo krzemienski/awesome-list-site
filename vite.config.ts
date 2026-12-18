@@ -2,6 +2,7 @@
 import "dotenv/config";
 import { defineConfig, type Plugin } from "vite";
 import react from "@vitejs/plugin-react";
+import { readFileSync } from "node:fs";
 import path from "path";
 import { PRODUCT_PROFILE_BOOT_DATA, THEME_BOOT_DATA } from "./client/src/lib/design-system";
 import { FONT_BOOT_DATA, FONT_OPTIONS, FONT_SYSTEM_STACKS } from "./client/src/lib/font-options";
@@ -99,15 +100,22 @@ function paintBeforeHydrate(): Plugin {
 
 function themeBootRegistry(): Plugin {
   const marker = "__AWESOME_VIDEO_THEME_BOOT__";
+  const scriptMarker = "__AWESOME_VIDEO_DESIGN_SYSTEM_JS__";
+  const registry = readFileSync(
+    path.join(workspaceRoot, "client/public/ds/design-system.js"),
+    "utf8",
+  ).replace(/<\/script/gi, "<\\/script");
   const bootData = JSON.stringify(THEME_BOOT_DATA);
 
   return {
     name: "theme-boot-registry",
     transformIndexHtml(html) {
-      if (!html.includes(marker)) {
-        throw new Error(`theme-boot-registry marker ${marker} is missing from client/index.html`);
+      for (const token of [marker, scriptMarker]) {
+        if (!html.includes(token)) {
+          throw new Error(`theme-boot-registry marker ${token} is missing from client/index.html`);
+        }
       }
-      return html.replaceAll(marker, bootData);
+      return html.replaceAll(marker, bootData).replace(scriptMarker, () => registry);
     },
   };
 }

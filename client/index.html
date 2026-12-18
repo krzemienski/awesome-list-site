@@ -411,10 +411,8 @@
     <link rel="stylesheet" href="/ds/design-system.css" />
     <style id="font-system-defaults">__AWESOME_VIDEO_FONT_SYSTEM_CSS__</style>
     <script>window.FONT_SYSTEM_STACKS = __AWESOME_VIDEO_FONT_SYSTEM_STACKS__;</script>
-    <!-- Classic, parser-blocking script on purpose: it defines
-         window.DESIGN_SYSTEMS / ACCENTS / SYSTEM_DEFAULT_ACCENT /
-         applyDesignSystem before the boot below runs. -->
-    <script src="/ds/design-system.js"></script>
+    <!-- Vite inlines the registry after font stacks and before pre-paint boot. -->
+    <script>__AWESOME_VIDEO_DESIGN_SYSTEM_JS__</script>
     <script>
       // Synchronous boot (HANDOFF §5 Phase 3): write the ~36 inline tokens and
       // data-system / data-accent before first paint. Runs every route.
