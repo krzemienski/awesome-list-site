@@ -56,8 +56,11 @@ export async function resolveTaxonomyPage(match: TaxonomyMatch, level: ListingLe
   const params = new URLSearchParams(search);
   const parsedKind = resourceKindSchema.safeParse(params.get("kind"));
   const kind = parsedKind.success ? parsedKind.data : undefined;
-  const allResources = flattenListingResources(match.node, level)
-    .filter(item => !kind || resolveResourceKind(item).kind === kind);
+  const unfiltered = flattenListingResources(match.node, level);
+  const totalAll = unfiltered.length;
+  const allResources = kind
+    ? unfiltered.filter(item => resolveResourceKind(item).kind === kind)
+    : unfiltered;
   const general = params.get("filter") === "general" || params.get("view") === "general" || params.get("subcategory") === "__general__";
   const selection = params.get("subcategory") ?? "all";
   const [subcategory, subSubcategory] = selection.split(" › ");
@@ -77,7 +80,7 @@ export async function resolveTaxonomyPage(match: TaxonomyMatch, level: ListingLe
     const total = scope.resources.length;
     const totalPages = Math.max(1, Math.ceil(total / 24));
     const page = Math.min(requestedPage, totalPages);
-    return { allResources, resources: scope.resources.slice((page - 1) * 24, page * 24), total, totalPages, page, filtered };
+    return { totalAll, allResources, resources: scope.resources.slice((page - 1) * 24, page * 24), total, totalPages, page, filtered };
   }
   const api = new URLSearchParams(search);
   api.delete("kind");
@@ -109,5 +112,5 @@ export async function resolveTaxonomyPage(match: TaxonomyMatch, level: ListingLe
   const totalPages = Math.max(1, Math.ceil(result.total / 24));
   const page = Math.min(requestedPage, totalPages);
   if (page !== requestedPage) result = await listDiscoveryResources(api.toString(), page);
-  return { allResources, resources: result.resources, total: result.total, totalPages, page, filtered };
+  return { totalAll, allResources, resources: result.resources, total: result.total, totalPages, page, filtered };
 }

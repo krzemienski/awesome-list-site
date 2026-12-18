@@ -150,7 +150,7 @@ ${date ? `    <lastmod>${date}</lastmod>\n` : ""}    <changefreq>${changefreq}</
     };
 
     // Static, always-public routes. These are emitted unconditionally so the
-    // sitemap stays valid even when the database is empty or unreachable.
+    // sitemap stays valid when queries succeed with no public records.
     addUrl('/', 'daily', '1.0');
     addUrl('/categories', 'weekly', '0.7');
     addUrl('/journeys', 'weekly', '0.7');
@@ -354,6 +354,7 @@ ${date ? `    <lastmod>${date}</lastmod>\n` : ""}    <changefreq>${changefreq}</
       }
     } catch (error) {
       logger.error('Error adding category/resource URLs to sitemap:', error);
+      return sendOperationalFailure(res, error, 'Error generating sitemap');
     }
 
     // Published learning journeys.
@@ -364,6 +365,7 @@ ${date ? `    <lastmod>${date}</lastmod>\n` : ""}    <changefreq>${changefreq}</
       });
     } catch (error) {
       logger.error('Error adding journey URLs to sitemap:', error);
+      return sendOperationalFailure(res, error, 'Error generating sitemap');
     }
 
     const sitemap = `<?xml version="1.0" encoding="UTF-8"?>

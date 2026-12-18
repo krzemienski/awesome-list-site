@@ -1396,7 +1396,7 @@ function homeShellChrome(): string {
         const listing = await resolveTaxonomyPage(found, "category", url.split("?")[1] || "", parsePage(url));
         const flat = listing.allResources;
         const { totalPages, page, total } = listing;
-        markEmptyTaxonomyNoindex(m, flat.length);
+        markEmptyTaxonomyNoindex(m, listing.totalAll);
         m.title = `${pagedSeoTitleCore(titleCore, page)} — ${SITE_NAME}`;
         m.description = pagedSeoDescription(
           categorySeoDescription(found.name, slug, total),
@@ -1430,7 +1430,7 @@ function homeShellChrome(): string {
           intro: taxonomyScopeIntro({
             name: found.name,
             level: "category",
-            totalResources: flat.length,
+            totalResources: listing.totalAll,
             childNames: (found.node?.subcategories ?? [])
               .filter((child: CorpusNode) => corpusTotalCount(child) > 0)
               .map((child: CorpusNode) => child.name),
@@ -1614,7 +1614,7 @@ function homeShellChrome(): string {
         const listing = await resolveTaxonomyPage(found, "subcategory", url.split("?")[1] || "", parsePage(url));
         const flat = listing.allResources;
         const { totalPages, page, total } = listing;
-        markEmptyTaxonomyNoindex(m, flat.length);
+        markEmptyTaxonomyNoindex(m, listing.totalAll);
         m.title = `${pagedSeoTitleCore(titleCore, page)} — ${SITE_NAME}`;
         m.description = pagedSeoDescription(
           subcategorySeoDescription(found.name, categoryName, total),
@@ -1646,7 +1646,7 @@ function homeShellChrome(): string {
           intro: taxonomyScopeIntro({
             name: found.name,
             level: "subcategory",
-            totalResources: flat.length,
+            totalResources: listing.totalAll,
             parentNames: found.crumbs.slice(1, -1).map((crumb) => crumb.name),
             childNames: (found.node?.subSubcategories ?? [])
               .filter((child: CorpusNode) => corpusTotalCount(child) > 0)
@@ -1705,7 +1705,7 @@ function homeShellChrome(): string {
         const listing = await resolveTaxonomyPage(found, "sub-subcategory", url.split("?")[1] || "", parsePage(url));
         const flat = listing.allResources;
         const { totalPages, page, total } = listing;
-        markEmptyTaxonomyNoindex(m, flat.length);
+        markEmptyTaxonomyNoindex(m, listing.totalAll);
         m.title = `${pagedSeoTitleCore(titleCore, page)} — ${SITE_NAME}`;
         m.description = pagedSeoDescription(
           subSubcategorySeoDescription(
@@ -1741,7 +1741,7 @@ function homeShellChrome(): string {
           intro: taxonomyScopeIntro({
             name: found.name,
             level: "sub-subcategory",
-            totalResources: flat.length,
+            totalResources: listing.totalAll,
             parentNames: found.crumbs.slice(1, -1).map((crumb) => crumb.name),
             formats: flat.map((resource: any) => resource.resourceFormat),
             tagFiltered: activeTagFilters(url).length > 0,
@@ -2353,6 +2353,20 @@ export function ogInjectionMiddleware() {
       return next();
     }
 
+    const originalUrl = req.originalUrl || req.url;
+    const rawQuery = originalUrl.slice(urlPath.length + 1);
+    const withQuery = (target: string, query = rawQuery) => target + (query ? `?${query}` : "");
+    // Fold page-one cleanup into listing redirects, preserving other filters.
+    const listingParams = new URLSearchParams(rawQuery);
+    const firstPage = listingParams.get("page") === "1";
+    if (firstPage) listingParams.delete("page");
+    const listingQuery = firstPage ? listingParams.toString() : rawQuery;
+    const trimmedPath = urlPath.replace(/\/+$/, "");
+    const pluralResource = /^\/resources\/(\d+)$/i.exec(trimmedPath);
+    if (pluralResource) {
+      return res.redirect(301, withQuery(`/resource/${parseInt(pluralResource[1], 10)}`));
+    }
+
     // R4-009 + R4-062: canonicalize URL-shape variants that render the same
     // page — trailing slashes ("/about/") and letter-case drift ("/About",
     // "/Category/Encoding-Codecs") 301 to the canonical lowercase, no-slash
@@ -2360,14 +2374,14 @@ export function ogInjectionMiddleware() {
     // resolves, so genuinely unknown mixed-case URLs still soft-404.
     // Resolve decoded taxonomy identity BEFORE generic case handling. Escape
     // bytes are not slug letters; %2D and %2d both redirect to the tree path.
-    const taxonomyVariant = urlPath.replace(/\/+$/, "").match(/^\/(category|subcategory|sub-subcategory)\/([^/]+)$/i);
+    const taxonomyVariant = trimmedPath.match(/^\/(categories|category|subcategory|sub-subcategory)\/([^/]+)$/i);
     if (taxonomyVariant) {
       try {
         const tree = await getTreeCached();
         const level = taxonomyVariant[1].toLowerCase();
         const identity = safeDecode(taxonomyVariant[2]).toLowerCase();
         const findAtLevel = (slug: string) =>
-          level === "category" ? findCategory(tree, slug)
+          level === "category" || level === "categories" ? findCategory(tree, slug)
           : level === "subcategory" ? findSubcategory(tree, slug)
           : findSubSubcategory(tree, slug);
         const match = findBySlugOrTidied(
@@ -2377,16 +2391,25 @@ export function ogInjectionMiddleware() {
             ?? findSubcategory(tree, slug) ?? findSubSubcategory(tree, slug),
         );
         if (match && urlPath !== match.path) {
-          const query = (req.originalUrl || req.url).split("?")[1];
-          return res.redirect(301, match.path + (query ? `?${query}` : ""));
+          return res.redirect(301, withQuery(match.path, listingQuery));
         }
       } catch {
         // Preserve dependency fail-open behavior; never guess a canonical.
       }
+      if (taxonomyVariant[1].toLowerCase() === "categories") {
+        return res.redirect(301, withQuery(`/category/${encodeURIComponent(safeDecode(taxonomyVariant[2]))}`, listingQuery));
+      }
+    }
+    // Normalize both tag spellings before a trailing-slash redirect can fire.
+    const tagVariant = /^\/(tags?)\/([^/]+)$/i.exec(trimmedPath);
+    if (tagVariant) {
+      const canonical = normalizeTagPathSegment(tagVariant[2]);
+      const target = canonical ? tagLandingPath(canonical) : `/tag/${encodeURIComponent(safeDecode(tagVariant[2]))}`;
+      if (target !== urlPath && (canonical || tagVariant[1].toLowerCase() === "tags")) {
+        return res.redirect(301, withQuery(target, listingQuery));
+      }
     }
     {
-      const search = (req.originalUrl || req.url).split("?")[1];
-      const suffix = search ? `?${search}` : "";
       const trimmed =
         urlPath.length > 1 ? urlPath.replace(/\/+$/, "") || "/" : urlPath;
       let redirectTo: string | null = trimmed !== urlPath ? trimmed : null;
@@ -2404,44 +2427,12 @@ export function ogInjectionMiddleware() {
         // external host. Collapse any leading slash/backslash run to a single
         // "/" so the Location header can only ever be same-origin.
         redirectTo = redirectTo.replace(/^[\/\\]+/, "/");
-        return res.redirect(301, redirectTo + suffix);
-      }
-    }
-
-    // Singular/plural and separator aliases resolve to one canonical tag URL.
-    const tagAliasMatch = urlPath.match(/^\/tag\/([^\/]+)$/);
-    if (tagAliasMatch) {
-      const canonicalTag = normalizeTagPathSegment(tagAliasMatch[1]);
-      const canonicalPath = canonicalTag ? tagLandingPath(canonicalTag) : "";
-      if (canonicalPath && canonicalPath !== urlPath) {
-        const search = (req.originalUrl || req.url).split("?")[1];
-        return res.redirect(301, canonicalPath + (search ? `?${search}` : ""));
+        return res.redirect(301, withQuery(redirectTo));
       }
     }
 
     // Tolerant redirects for URL shapes that circulate but were never routes.
-    const aliasTarget = (path: string) => discoveryRedirect(path, (req.originalUrl || req.url).split("?")[1] || "");
-    // Plural / nested spellings of real routes. Each Location is a fixed
-    // same-origin prefix plus an encoded segment, so it always starts with a
-    // single "/". Deeper shapes (/tags/a/b) are not matched and 404.
-    const rawQuery = (req.originalUrl || req.url).split("?")[1] || "";
-    const withQuery = (target: string) => target + (rawQuery ? `?${rawQuery}` : "");
-    const pluralTagTarget = (seg: string) => {
-      const canonical = normalizeTagPathSegment(seg);
-      return canonical ? tagLandingPath(canonical) : `/tag/${encodeURIComponent(seg)}`;
-    };
-    const pluralTag = /^\/tags\/([^/]+)$/.exec(urlPath);
-    if (pluralTag) {
-      return res.redirect(301, withQuery(pluralTagTarget(safeDecode(pluralTag[1]))));
-    }
-    const pluralResource = /^\/resources\/(\d+)$/.exec(urlPath);
-    if (pluralResource) {
-      return res.redirect(301, withQuery(`/resource/${pluralResource[1]}`));
-    }
-    const pluralCategory = /^\/categories\/([^/]+)$/.exec(urlPath);
-    if (pluralCategory) {
-      return res.redirect(301, withQuery(`/category/${encodeURIComponent(safeDecode(pluralCategory[1]))}`));
-    }
+    const aliasTarget = (path: string) => discoveryRedirect(path, path === "/search" ? rawQuery : listingQuery);
     const searchPath = /^\/search\/([^/]+)$/.exec(urlPath);
     if (searchPath) {
       const searchParams = new URLSearchParams(rawQuery);
@@ -2694,15 +2685,10 @@ export function ogInjectionMiddleware() {
     // parsePageNumber on both passes), and every other route ignores ?page.
     let pageParamStripped: string | null = null;
     if (/^\/(?:category|subcategory|sub-subcategory|tag)\/[^\/]+$/.test(urlPath)) {
-      const qs = (req.originalUrl || req.url).split("?")[1] || "";
-      const params = new URLSearchParams(qs);
+      if (firstPage) return res.redirect(301, withQuery(urlPath, listingQuery));
+      const params = listingParams;
       const rawPage = params.get("page");
       if (rawPage !== null) {
-        if (rawPage === "1") {
-          params.delete("page");
-          const rest = params.toString();
-          return res.redirect(301, `${urlPath}${rest ? `?${rest}` : ""}`);
-        }
         if (parseUrlPageStrict(rawPage).kind !== "page") {
           // Not a canonical page spelling, so serve page 1 (canonical
           // carries no ?page) like the client, which shows a page-adjusted
