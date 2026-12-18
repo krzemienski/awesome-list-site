@@ -6,7 +6,7 @@ import SEOHead from "@/components/layout/SEOHead";
 import { advancedSeoTitle, advancedSeoDescription } from "@shared/seo-templates";
 import { advancedHeading } from "@shared/page-headings";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import CategoryExplorer from "@/components/ui/category-explorer";
 import CommunityMetrics from "@/components/ui/community-metrics";
 import ExportTools, { type ExportFormat } from "@/components/ui/export-tools";
@@ -220,10 +220,10 @@ export default function Advanced() {
         <TabsContent value="explorer" className="discovery-tools-tab-panel">
           <Card className="discovery-tools-panel">
             <CardHeader className="discovery-tools-panel-header">
-              <CardTitle className="discovery-tools-panel-title">
-                <Compass className="h-5 w-5" />
+              <h2 className="text-2xl font-semibold leading-none tracking-tight discovery-tools-panel-title">
+                <Compass className="h-5 w-5" aria-hidden="true" />
                 Interactive Category Explorer
-              </CardTitle>
+              </h2>
               <CardDescription className="discovery-tools-panel-description">
                 Advanced search and filtering capabilities with real-time category statistics and interactive exploration
               </CardDescription>
@@ -286,10 +286,10 @@ export default function Advanced() {
         <TabsContent value="export" className="discovery-tools-tab-panel">
           <Card className="discovery-tools-panel">
             <CardHeader className="discovery-tools-panel-header">
-              <CardTitle className="discovery-tools-panel-title">
-                <Download className="h-5 w-5" />
+              <h2 className="text-2xl font-semibold leading-none tracking-tight discovery-tools-panel-title">
+                <Download className="h-5 w-5" aria-hidden="true" />
                 Multi-Format Export System
-              </CardTitle>
+              </h2>
               <CardDescription className="discovery-tools-panel-description">
                 Export your curated lists in multiple formats including Markdown, JSON, CSV, YAML, HTML, and PDF with advanced filtering options
               </CardDescription>

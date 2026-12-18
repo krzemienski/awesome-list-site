@@ -562,10 +562,10 @@ function RecentRail({ recent, featured }: { recent: Resource[]; featured: Resour
     return () => observer.disconnect();
   }, []);
   return (
-    <aside ref={railRef} className="home-index-rail">
+    <aside ref={railRef} className="home-index-rail" aria-label="Highlights and activity">
       {featured.length > 0 ? (
         <div data-testid="home-featured-rail">
-          <div className="eyebrow home-rail-eyebrow">── FEATURED</div>
+          <h2 className="eyebrow home-rail-eyebrow"><span aria-hidden="true">── </span>FEATURED</h2>
           <div className="home-recent-list">
             {featured.map((resource) => (
               <ResourceLink
@@ -587,7 +587,7 @@ function RecentRail({ recent, featured }: { recent: Resource[]; featured: Resour
       ) : null}
       {recent.length > 0 ? (
       <div>
-        <div className="eyebrow home-rail-eyebrow">── RECENTLY INDEXED</div>
+        <h2 className="eyebrow home-rail-eyebrow"><span aria-hidden="true">── </span>RECENTLY INDEXED</h2>
         <div className="home-recent-list">
           {recent.slice(0, 5).map((resource, index) => (
             <ResourceLink
@@ -611,7 +611,7 @@ function RecentRail({ recent, featured }: { recent: Resource[]; featured: Resour
       </div>
       ) : null}
       <div className="home-contribute-card card">
-        <div className="eyebrow home-rail-eyebrow">── CONTRIBUTE</div>
+        <h2 className="eyebrow home-rail-eyebrow"><span aria-hidden="true">── </span>CONTRIBUTE</h2>
         <p>Know a tool, spec, or event that belongs here? Submissions are reviewed weekly.</p>
         <Button asChild className="w-full">
           <Link href="/submit" data-testid="link-submit-resource">

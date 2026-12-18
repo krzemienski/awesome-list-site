@@ -4,7 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { ChipButton } from "@/components/ui/chip-button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "@/components/ui/collapsible";
@@ -223,10 +223,10 @@ export default function CategoryExplorer({ categories, resources, className }: C
       {/* Search and Filter Controls */}
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Folder className="h-5 w-5" />
+          <h2 className="text-2xl font-semibold leading-none tracking-tight flex items-center gap-2">
+            <Folder className="h-5 w-5" aria-hidden="true" />
             Category Explorer
-          </CardTitle>
+          </h2>
           <CardDescription>
             Discover and explore {categories.length} categories with {resources.length.toLocaleString()} total resources
           </CardDescription>
@@ -374,7 +374,7 @@ export default function CategoryExplorer({ categories, resources, className }: C
                       768px the unwrappable stat row overflowed the card edge
                       and bled into the neighbor ("202"+"371" → "20371"). */}
                   <div className="flex-1 min-w-0">
-                    <CardTitle className="text-lg flex items-center gap-2 min-w-0">
+                    <h3 className="text-lg font-semibold leading-none tracking-tight flex items-center gap-2 min-w-0">
                       {/* BUG-015 (run14): whitespace-normal + min-w-0 — the
                           Button primitive defaults to nowrap, so long category
                           names pushed the trailing icon past the card edge at
@@ -390,7 +390,7 @@ export default function CategoryExplorer({ categories, resources, className }: C
                             min-width:auto; the span lets unbroken names wrap. */}
                         <span className="min-w-0 [overflow-wrap:anywhere]">{category.name}</span>
                       </Link>
-                    </CardTitle>
+                    </h3>
                     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 mt-2">
                       <span className="text-sm text-muted-foreground whitespace-nowrap">
                         {stats.totalResources.toLocaleString()} {stats.totalResources === 1 ? "resource" : "resources"}

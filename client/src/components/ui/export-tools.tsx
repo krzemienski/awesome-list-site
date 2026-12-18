@@ -1,7 +1,7 @@
-import { useState, useEffect, useMemo, useRef } from "react";
+import { useState, useEffect, useId, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Badge } from "@/components/ui/badge";
@@ -788,13 +788,16 @@ export default function ExportTools({
 
   const resourceCount = getFilteredResources().length;
 
+  const contentLabelId = useId();
+  const categoryLabelId = useId();
+
   return (
     <Card className={className}>
       <CardHeader>
-        <CardTitle className="flex items-center gap-2">
-          <Download className="h-5 w-5" />
+        <h2 className="text-2xl font-semibold leading-none tracking-tight flex items-center gap-2">
+          <Download className="h-5 w-5" aria-hidden="true" />
           Export Tools
-        </CardTitle>
+        </h2>
         <CardDescription>
           Export your awesome list data in various formats for sharing and analysis
         </CardDescription>
@@ -828,8 +831,8 @@ export default function ExportTools({
         </div>
 
         {/* Content Options */}
-        <div className="space-y-3">
-          <label className="text-sm font-medium">Content Options</label>
+        <div className="space-y-3" role="group" aria-labelledby={contentLabelId}>
+          <span id={contentLabelId} className="text-sm font-medium">Content Options</span>
           <div className="space-y-2 max-lg:space-y-0">
             {([
               ["descriptions", "includeDescriptions", "Include descriptions"],
@@ -850,12 +853,12 @@ export default function ExportTools({
         </div>
 
         {/* Category Filter */}
-        <div className="space-y-3">
+        <div className="space-y-3" role="group" aria-labelledby={categoryLabelId}>
           <div className="flex items-center justify-between">
-            <label className="text-sm font-medium flex items-center gap-2">
-              <Filter className="h-4 w-4" />
+            <span id={categoryLabelId} className="text-sm font-medium flex items-center gap-2">
+              <Filter className="h-4 w-4" aria-hidden="true" />
               Category Filter
-            </label>
+            </span>
             <div className="flex gap-2">
               <Button variant="outline" size="sm" onClick={selectAllCategories}>
                 Select All

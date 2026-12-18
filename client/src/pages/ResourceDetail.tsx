@@ -5,7 +5,7 @@ import { signInHrefForCurrentLocation } from "@/lib/returnUrl";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useState, useEffect, useMemo, useRef, Fragment, type CSSProperties, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Separator } from "@/components/ui/separator";
@@ -1371,10 +1371,10 @@ export default function ResourceDetail() {
         {scrapedTitle && (
           <Card className="bg-[var(--surface-2)]">
             <CardHeader>
-              <CardTitle className="text-sm flex items-center gap-2 text-muted-foreground">
-                <ImageIcon className="h-4 w-4" />
+              <h2 className="text-sm font-semibold leading-none tracking-tight flex items-center gap-2 text-muted-foreground">
+                <ImageIcon className="h-4 w-4" aria-hidden="true" />
                 Page Metadata
-              </CardTitle>
+              </h2>
             </CardHeader>
             <CardContent className="space-y-2 text-sm">
               {scrapedTitle && scrapedTitle !== resource.title && (

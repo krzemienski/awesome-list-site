@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Users, TrendingUp, GitBranch, FolderTree } from "lucide-react";
@@ -94,10 +94,10 @@ export default function CommunityMetrics({ resources, categories, className, sub
     <div className={className}>
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Users className="h-5 w-5" />
+          <h2 className="text-2xl font-semibold leading-none tracking-tight flex items-center gap-2">
+            <Users className="h-5 w-5" aria-hidden="true" />
             Community Metrics
-          </CardTitle>
+          </h2>
           <CardDescription>
             Catalog size, weekly growth, and each category's share of the catalog
           </CardDescription>
@@ -204,7 +204,7 @@ export default function CommunityMetrics({ resources, categories, className, sub
                             <span className="text-muted-foreground">Growth Rate</span>
                             <span className="text-[var(--status-ok)]">+{category.growthRate}%</span>{/* DS-OK: status ok */}
                           </div>
-                          <Progress value={category.growthRate} className="h-2" />
+                          <Progress aria-hidden="true" value={category.growthRate} className="h-2" />
                           {/* NB-047: say where the number comes from instead of
                               presenting an unsourced percentage. */}
                           <p className="text-[10px] text-muted-foreground mt-0.5">
