@@ -3,7 +3,7 @@ import { useState } from "react";
 import { Link } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import SEOHead from "@/components/layout/SEOHead";
-import { advancedSeoTitle, advancedSeoDescription } from "@shared/seo-templates";
+import { advancedSeoTitle, advancedSeoDescription, advancedTools } from "@shared/seo-templates";
 import { advancedHeading } from "@shared/page-headings";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
@@ -33,7 +33,7 @@ import { trackToolTabOpened } from "@/lib/analytics";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import "@/styles/pages/discovery-tools.css";
 
-const VALID_ADVANCED_TABS = ["explorer", "metrics", "export", "recommendations"];
+const VALID_ADVANCED_TABS = advancedTools.map(tool => tool.tab);
 // audit2 BUG-036: inner sub-tabs of the Metrics panel, deep-linkable via
 // ?sub= (only meaningful alongside tab=metrics).
 const VALID_METRICS_SUBTABS = ["overview", "categories"];
@@ -107,6 +107,7 @@ export default function Advanced() {
   const statValue = (pending: boolean, value: number | undefined) =>
     pending ? <Skeleton className="inline-block h-[1em] w-[2.5ch] align-middle" /> : value?.toLocaleString() ?? "—";
 
+  const summary = advancedTools.find(tool => tool.tab === tab)?.summary;
   if (isLoading && tab !== "recommendations") {
     return (
       <div className="discovery-tools-page discovery-tools-page--advanced">
@@ -116,7 +117,7 @@ export default function Advanced() {
             <h1 className="page-title discovery-tools-page-title">{advancedHeading}</h1>
           </div>
           <p className="discovery-tools-page-lede">
-            Discover powerful tools for exploring, analyzing, and sharing awesome list data
+            {summary}
           </p>
         </div>
         <div className="discovery-tools-loading-grid" aria-busy="true">
@@ -170,7 +171,7 @@ export default function Advanced() {
           <h1 className="page-title discovery-tools-page-title">{advancedHeading}</h1>
         </div>
         <p className="discovery-tools-page-lede">
-          Discover powerful tools for exploring, analyzing, and sharing awesome list data
+          {summary}
         </p>
       </div>
 
@@ -291,7 +292,7 @@ export default function Advanced() {
                 Multi-Format Export System
               </h2>
               <CardDescription className="discovery-tools-panel-description">
-                Export your curated lists in multiple formats including Markdown, JSON, CSV, YAML, HTML, and PDF with advanced filtering options
+                Choose a format below, then adjust your export filters.
               </CardDescription>
             </CardHeader>
             <CardContent className="discovery-tools-panel-content">

@@ -418,9 +418,16 @@ export function pagedSeoDescription(
 // Static utility pages ---------------------------------------------------
 // Shared verbatim between server/og-middleware.ts (crawl-time HTML) and the
 // client pages' SEOHead usage (post-hydration DOM) so both passes agree.
-export const advancedSeoTitle = `Advanced — ${SITE_NAME}`;
+export const advancedSeoTitle = `Video Resource Explorer and Export — ${SITE_NAME}`;
 export const advancedSeoDescription =
-  `Power-user tools for ${SITE_NAME}: category explorer, analytics dashboard, link health, and bulk export.`;
+  "Filter video resources by keyword and tag, compare category counts, get recommendations, and export as Markdown, JSON, CSV, YAML, HTML, or PDF.";
+
+export const advancedTools = [
+  { tab: "explorer", label: "Explorer", summary: "Search categories and resources by keyword, then filter the results by tag." },
+  { tab: "metrics", label: "Metrics", summary: "See catalog totals and compare the number of resources in each category." },
+  { tab: "export", label: "Export", summary: "Download a filtered resource list as Markdown, JSON, CSV, YAML, HTML, or PDF." },
+  { tab: "recommendations", label: "AI Recommendations", summary: "Find resources that match your skill level, interests, and learning goals." },
+];
 
 // Default description for pages that supply none. Count-free on purpose: the
 // live total belongs to the pages that render it (homeSeoDescription), and a

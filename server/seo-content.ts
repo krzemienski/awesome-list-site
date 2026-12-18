@@ -653,9 +653,30 @@ export function renderJourneysContent(opts: {
   );
 }
 
+export function renderCollectionContent(opts: {
+  heading: string;
+  description: string;
+  resources: { id: number; title: string; description?: string | null }[];
+}): string {
+  const links = opts.resources.map(resource => ({
+    href: internalHref(`/resource/${resource.id}`),
+    label: resource.title,
+    desc: snippet(resource.description),
+  }));
+  return shell(
+    `<h1>${escapeHtml(opts.heading)}</h1>` +
+    `<p class="ssr-lead">${escapeHtml(opts.description)}</p>` +
+    (links.length ? `<h2>Resources</h2>${linkList(links)}` :
+      `<h2>No public resources yet</h2><p>The owner may still be organizing this collection. Only approved, active resources appear here.</p>`),
+  );
+}
+
 export function renderJourneyContent(opts: {
   heading: string;
   description: string;
+  difficulty?: string | null;
+  estimatedDuration?: string | null;
+  category?: string | null;
   crumbs: Crumb[];
   steps?: {
     stepNumber: number;
@@ -666,6 +687,14 @@ export function renderJourneyContent(opts: {
     resources: { id: number; title: string; description?: string | null }[];
   }[];
 }): string {
+  const count = opts.steps?.length ?? 0;
+  const facts = [
+    ["Difficulty", opts.difficulty],
+    ["Estimated duration", opts.estimatedDuration],
+    ["Category", opts.category],
+    ["Length", `${count} ${count === 1 ? "step" : "steps"}`],
+  ].map(([label, value]) => value && value !== "unknown"
+    ? `<dt>${label}</dt><dd>${escapeHtml(value)}</dd>` : "").join("");
   const syllabus = (opts.steps ?? []).map((step) => {
     const resources = step.resources.map((resource) => ({
       href: internalHref(`/resource/${resource.id}`),
@@ -684,6 +713,7 @@ export function renderJourneyContent(opts: {
     crumbsHtml(opts.crumbs) +
       `<h1>${escapeHtml(opts.heading)}</h1>` +
       `<p class="ssr-lead">${escapeHtml(opts.description)}</p>` +
+      `<dl>${facts}</dl>` +
       (syllabus ? `<div data-seo-section="journey-syllabus"><h2>Learning Path</h2>${syllabus}</div>` : "") +
       `<h2>More</h2>${linkList([{ href: internalHref("/journeys"), label: "All learning journeys" }])}`,
   );
@@ -731,6 +761,7 @@ export function renderStaticPageContent(opts: {
   categories?: { name: string; slug: string; count: number }[];
   faqs?: { question: string; answer: string }[];
   about?: { catalogSummary: string };
+  advancedTools?: { tab: string; label: string; summary: string }[];
   policy?: { path: LegalPolicyPath; contactDestination: PreferredContactDestination | null };
   form?: {
     action: string;
@@ -840,6 +871,10 @@ export function renderStaticPageContent(opts: {
           `</article>`
         : "") +
       paras +
+      (opts.advancedTools ?? []).map(tool =>
+        `<section><h2><a href="${internalHref(`/advanced?tab=${tool.tab}`)}">${escapeHtml(tool.label)}</a></h2>` +
+        `<p>${escapeHtml(tool.summary)}</p></section>`,
+      ).join("") +
       (opts.about ? renderAboutContent(opts.about.catalogSummary) : "") +
       formHtml +
       faqHtml +

@@ -17,6 +17,7 @@ import {
 } from "@shared/site-identity";
 import { config } from "./config";
 import { homeHeading, advancedHeading, aboutHeading, submitHeading } from "@shared/page-headings";
+import { isPlausiblePublicUrl, isReservedTestHost } from "@shared/validation";
 import { legalPolicies, type LegalPolicyPath } from "@shared/legal-policy-content";
 import { preferredContactDestination } from "@shared/contact-destination";
 import { configuredContactDestinations, configuredSourceRepository } from "./public-contact";
@@ -26,6 +27,7 @@ import {
   categorySeoTitleCore,
   categorySeoDescription,
   advancedSeoTitle,
+  advancedTools,
   advancedSeoDescription,
   submitSeoTitle,
   submitSeoDescription,
@@ -80,6 +82,7 @@ import {
   renderResourceBoot,
   renderJourneysContent,
   renderJourneyContent,
+  renderCollectionContent,
   renderStaticPageContent,
   renderSearchContent,
   renderCategoriesContent,
@@ -343,6 +346,24 @@ function abs(path: string) {
 // ogImagePath() builder keeps this byte-identical with the client SEOHead URL.
 function ogImage(path: string) {
   return `${SITE_URL}${ogImagePath(path)}`;
+}
+
+// Use only the source's preview, never the directory's generated social card.
+function resourcePreviewImage(value: unknown, resourceUrl: string): string | undefined {
+  if (typeof value !== "string" || !/^https?:\/\//i.test(value) ||
+      !isPlausiblePublicUrl(value) || isReservedTestHost(value)) return;
+  const url = new URL(value);
+  if (url.username || url.password || /\.(local|internal|lan|home|localdomain)$/i.test(url.hostname)) return;
+  if (url.href === resourceUrl || url.pathname === "/og-image.png" && url.origin === SITE_URL) return;
+  if (/\/(?:favicon|placeholder|spacer|pixel|default-avatar)(?:[.-]|$)/i.test(url.pathname)) return;
+  return url.href;
+}
+
+// Ranges and free-form estimates belong in the visible summary only.
+function courseDuration(estimate?: string | null): string | undefined {
+  const match = estimate?.trim().match(/^(?:(\d+)\s*(?:hours?|hrs?|h)\s*)?(?:(\d+)\s*(?:minutes?|mins?|m))?$/i);
+  if (!match || (!match[1] && !match[2])) return;
+  return `PT${match[1] ? `${match[1]}H` : ""}${match[2] ? `${match[2]}M` : ""}`;
 }
 
 function defaultMeta(url: string): RouteMeta {
@@ -800,9 +821,10 @@ function homeShellChrome(): string {
     m.follow = true;
     m.ogUrl = abs(path);
     m.image = ogImage(path);
-    const bodyHtml = renderStaticPageContent({
+    const bodyHtml = renderCollectionContent({
       heading: collection.name,
       description: m.description,
+      resources: collection.resources,
     });
     return { meta: m, found: true, bodyHtml };
   }
@@ -1116,6 +1138,7 @@ function homeShellChrome(): string {
             ? submitHeading
             : path === "/advanced" ? advancedHeading : m.title.split(" — ")[0],
         description: m.description,
+        advancedTools: path === "/advanced" ? advancedTools : undefined,
         ...(path === "/submit"
           ? {
               paragraphs: [
@@ -1791,7 +1814,7 @@ function homeShellChrome(): string {
           const m = defaultMeta(path);
           m.title = `${resource.title} — ${SITE_NAME}`;
           m.description = resourceSeoDescription(resource.title, resource.description);
-          m.image = (resource as any).imageUrl || ogImage(path);
+          m.image = ogImage(path);
           m.type = "website"; // R5-052: listing/detail pages are not articles
           const crumbs: Crumb[] = [{ name: "Home", path: "/" }];
           // R4-027: the JSON-LD BreadcrumbList must mirror the FULL visible
@@ -1845,7 +1868,8 @@ function homeShellChrome(): string {
           const tags = [...tagMap.values()];
           const format = (resource as any).resourceFormat ?? "unknown";
           const entityTypeByFormat: Record<string, string> = {
-            video: "VideoObject",
+            // Directory entries link out to videos rather than hosting playback.
+            video: "CreativeWork",
             course: "Course",
             article: "TechArticle",
             book: "Book",
@@ -1860,6 +1884,7 @@ function homeShellChrome(): string {
           const taxonomyCrumbs = crumbs.slice(1, -1);
           const deepestTaxonomy = taxonomyCrumbs.at(-1);
           const provider = (resource as any).provider;
+          const image = resourcePreviewImage(resource.metadata?.ogImage, resource.url);
           const resourceEntity: Record<string, unknown> = {
             "@type": entityTypeByFormat[format] ?? "CreativeWork",
             name: resource.title,
@@ -1900,7 +1925,7 @@ function homeShellChrome(): string {
             ...(entityTypeByFormat[format] === "SoftwareApplication"
               ? { applicationCategory: "MultimediaApplication" }
               : {}),
-            ...((resource as any).imageUrl ? { image: (resource as any).imageUrl } : {}),
+            ...(image ? { image } : {}),
           };
           m.structuredData = [
             webPageSchema({
@@ -2035,7 +2060,7 @@ function homeShellChrome(): string {
             else if (step.resourceId != null) group.hasUnavailableResources = true;
           }
           const logicalSteps = [...logicalStepMap.values()];
-          const duration = String((journey as any).estimatedDuration ?? "").match(/^(\d+)\s*hours?$/i);
+          const duration = courseDuration(journey.estimatedDuration);
           m.structuredData = [
             webPageSchema({
               name: journey.title,
@@ -2055,7 +2080,7 @@ function homeShellChrome(): string {
                   ? { about: { "@type": "Thing", name: journey.category } }
                   : {}),
                 isAccessibleForFree: true,
-                ...(duration ? { timeRequired: `PT${duration[1]}H` } : {}),
+                ...(duration ? { timeRequired: duration } : {}),
                 ...(logicalSteps.length
                   ? {
                       syllabusSections: logicalSteps.map((step: any) => ({
@@ -2076,6 +2101,9 @@ function homeShellChrome(): string {
           const bodyHtml = renderJourneyContent({
             heading: journey.title,
             description: journey.description || m.description,
+            difficulty: journey.difficulty,
+            estimatedDuration: journey.estimatedDuration,
+            category: journey.category,
             crumbs: [
               { name: "Home", path: "/" },
               { name: "Learning Journeys", path: "/journeys" },
