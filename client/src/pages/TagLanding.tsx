@@ -1,5 +1,5 @@
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
-import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import "@/styles/pages/taxonomy.css";
 import { ArrowLeft } from "lucide-react";
@@ -11,7 +11,8 @@ import { SearchEntryButton } from "@/components/search/SearchEntryButton";
 import { Paginator } from "@/components/ui/paginator";
 import { PageHeaderSkeleton, ResourceCardSkeleton } from "@/components/ui/skeletons";
 import { apiRequest, throwIfResNotOk } from "@/lib/queryClient";
-import { trackTagInteraction } from "@/lib/analytics";
+import { trackRelatedResourceOpened, trackTagInteraction } from "@/lib/analytics";
+import { resourceAlternatives, type RelatedResponse } from "@/lib/resource-alternatives";
 import { pageAdjustedMessage, strictUrlPage } from "@/lib/page-param";
 import { slugify } from "@/lib/utils";
 import NotFound from "@/pages/not-found";
@@ -52,6 +53,34 @@ interface TagListingResponse {
 function resourceTags(resource: any): string[] {
   const tags = resource?.tags ?? resource?.metadata?.tags;
   return Array.isArray(tags) ? tags.filter((tag): tag is string => typeof tag === "string") : [];
+}
+
+function TagAlternatives({ match }: { match: Resource }) {
+  const id = String(match.id);
+  const { data, isLoading } = useQuery<RelatedResponse>({
+    queryKey: ["/api/resources", id, "related"],
+    queryFn: () => apiRequest(`/api/resources/${id}/related`) as Promise<RelatedResponse>,
+    retry: false,
+  });
+  const { top } = resourceAlternatives(match, data);
+  if (!isLoading && !top.length) return null;
+  return (
+    <section className="taxonomy-children" aria-labelledby="broader-resources" aria-busy={isLoading}>
+      <h2 id="broader-resources">Beyond this tag</h2>
+      {isLoading ? <p role="status">Looking for alternatives…</p> : (
+        <div className="taxonomy-child-grid">
+          {top.map((item, index) => (
+            <Link key={item.id} href={`/resource/${item.id}`} className="taxonomy-child card hoverable"
+              onClick={() => trackRelatedResourceOpened(item.id, id, index + 1, item.score, "tag_single_result")}>
+              <span>{item.title}
+                <span className="mt-1 block text-xs font-normal text-muted-foreground">{item.explanation}</span>
+              </span>
+            </Link>
+          ))}
+        </div>
+      )}
+    </section>
+  );
 }
 
 export default function TagLanding() {
@@ -274,17 +303,17 @@ export default function TagLanding() {
           <p className="taxonomy-description">{intro}</p>
           {/* The full related-topics section sits under the list; nearly every
               tag lander left before reaching it, so name the closest few here. */}
-          {(categories.length > 0 || relatedTags.length > 0) && (
+          {data.total !== 1 && (categories.length > 0 || relatedTags.length > 0) && (
             <p className="mt-2 max-w-prose text-sm leading-7 text-muted-foreground" data-testid="tag-related-shortcut">
               Related:{" "}
               {[
                 ...relatedTags.slice(0, 3).map(([related]) => ({ href: tagLandingPath(related), label: `#${tagDisplayName(related)}` })),
                 ...categories.slice(0, 1).map((category) => ({ href: `/category/${slugify(category.value)}`, label: category.value })),
               ].map((item, index) => (
-                <Fragment key={item.href}>
+                <span key={item.href}>
                   {index > 0 && ", "}
                   <Link href={item.href} className="py-1 text-foreground underline underline-offset-4 hover:opacity-80">{item.label}</Link>
-                </Fragment>
+                </span>
               ))}
               {" · "}
               <a href="#related-topics-heading" className="py-1 text-foreground underline underline-offset-4 hover:opacity-80">All related topics</a>
@@ -335,6 +364,10 @@ export default function TagLanding() {
           </div>
         )}
       </div>
+      {data.total === 1 && data.resources[0] && <TagAlternatives match={data.resources[0]} />}
+      {data.total === 1 && !categories.length && !relatedTags.length && (
+        <Button asChild variant="outline"><Link href="/categories">Browse other categories</Link></Button>
+      )}
       {/* Task #379 (uxv2-13): this chip wall used to sit between the intro and
           the results, so on a 375px viewport the first screen was topics rather
           than resources. Related topics are a "where next" affordance, so they

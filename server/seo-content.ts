@@ -4,6 +4,7 @@ import { LegalPolicyContent, legalPolicies, type LegalPolicyPath } from "@shared
 import type { PreferredContactDestination } from "@shared/contact-destination";
 // Server-side prerendered content for indexable public routes (Task #80).
 import { resourceFactsSummary } from "@shared/seo-content-templates";
+import { resourceDecision } from "@shared/resourceDecision";
 import { searchPageSeo } from "@shared/seo-templates";
 import { tagLandingPath } from "@shared/tagNormalize";
 import { corpusTotalCount } from "@shared/catalog-counts";
@@ -543,8 +544,13 @@ export function renderResourceContent(opts: {
   related?: { id: number; title: string; description?: string }[];
 }): string {
   const ext = externalHref(opts.url);
+  const decision = resourceDecision({
+    url: opts.url ?? "", title: opts.heading, description: opts.description, format: opts.format, level: opts.skillLevel,
+    topic: opts.crumbs.length > 3 ? opts.crumbs.at(-2)?.name : undefined,
+  });
   const outbound = ext
-    ? `<h2>URL</h2>${linkList([{ href: ext, label: "Visit resource" }], true)}`
+    ? `<p><a href="${ext}" target="_blank" rel="nofollow noopener noreferrer">${escapeHtml(decision.label)}</a></p>` +
+      (decision.purpose ? `<p><strong>Best for:</strong> ${escapeHtml(decision.purpose)}</p>` : "")
     : "";
   const taxonomy = opts.crumbs.slice(1, -1).map((crumb) =>
     crumb.path
@@ -609,9 +615,9 @@ export function renderResourceContent(opts: {
   return shell(
     crumbsHtml(opts.crumbs) +
       `<h1>${escapeHtml(opts.heading)}</h1>` +
+      outbound +
       `<h2>Description</h2><p class="ssr-lead">${escapeHtml(opts.description)}</p>` +
       `<section data-seo-section="resource-details"><h2>Resource details</h2><dl>${facts}</dl><p>${escapeHtml(factsSummary)}</p></section>` +
-      outbound +
       tags +
       related,
   );

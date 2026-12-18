@@ -35,7 +35,8 @@ import BookmarkNotesDialog from "@/components/resource/BookmarkNotesDialog";
 import { labeledToggleName } from "@/lib/a11y-labels";
 import ReportLinkAction from "@/components/resource/ReportLinkAction";
 import ResourceOnwardPaths from "@/components/resource/ResourceOnwardPaths";
-import ResourceTopNextSteps, { TOP_RELATED_LIMIT, TOP_SURFACE } from "@/components/resource/ResourceTopNextSteps";
+import ResourceTopNextSteps, { TOP_SURFACE } from "@/components/resource/ResourceTopNextSteps";
+import { resourceAlternatives, LOWER_RELATED_LIMIT, type RelatedResponse } from "@/lib/resource-alternatives";
 import { useAuth } from "@/hooks/useAuth";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
@@ -64,6 +65,7 @@ import type { BookmarkCollection } from "@/types/bookmarks";
 import { useGuestBookmarkIds } from "@/lib/guestBookmarks";
 import type { RemovedBookmark } from "@/lib/bookmarkRestore";
 import { resourceFactsSummary } from "@shared/seo-content-templates";
+import { resourceDecision } from "@shared/resourceDecision";
 import {
   RESOURCE_FORMAT_LABELS,
   RESOURCE_PROVIDER_LABELS,
@@ -76,16 +78,6 @@ import { tagLandingPath } from "@shared/tagNormalize";
 import type { ResourceKind } from "@shared/resourceKinds-core";
 import { findCachedResource } from "@/lib/cached-resource";
 import "@/styles/pages/resource.css";
-
-// A "Same category: …" row only pads the list; its score is not a match.
-const isCategoryFiller = (reasons?: string[]) =>
-  !!reasons?.length && reasons.every((reason) => reason.startsWith("Same category"));
-
-// GET /api/resources/:id/related returns five matches unless asked for more.
-// The top "More like this" rail shows the first TOP_RELATED_LIMIT of them, so
-// the Related Resources card lists at most the rest: reserve exactly that many.
-const RELATED_RESPONSE_SIZE = 5;
-const RELATED_PLACEHOLDER_ROWS = RELATED_RESPONSE_SIZE - TOP_RELATED_LIMIT;
 
 // Match resource cards: fetch the editor and form dependencies only on demand.
 const SuggestEditDialog = lazy(() =>
@@ -146,24 +138,6 @@ function runAfterPaint(task: () => void) {
   const expiry = setTimeout(stopWatching, LEAVE_WATCH_MS);
   requestAnimationFrame(() => setTimeout(run, 0));
   setTimeout(run, 250);
-}
-
-// Name where the button goes ("View on GitHub", "Open on dashif.org") so a
-// visitor knows what they get before leaving the site.
-function visitHost(url: string): string | null {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "") || null;
-  } catch {
-    return null;
-  }
-}
-
-function visitLabel(url: string): string {
-  const host = visitHost(url);
-  if (!host) return "Open resource";
-  if (host === "github.com") return "View on GitHub";
-  if (host === "gitlab.com") return "View on GitLab";
-  return `Open on ${host}`;
 }
 
 // The 410 body of an archived resource; anything else is a plain missing page.
@@ -273,7 +247,7 @@ export default function ResourceDetail() {
     return out;
   }, [awesomeListTree, resource]);
 
-  const relatedQuery = useQuery<{ similar: { resource: Resource; score: number; reasons: string[] }[] }>({
+  const relatedQuery = useQuery<RelatedResponse>({
     queryKey: ['/api/resources', id, 'related'],
     queryFn: () => apiRequest(`/api/resources/${id}/related`, { method: "GET" }),
     // Fetched alongside the resource, not after it: a missing or hidden id
@@ -711,17 +685,7 @@ export default function ResourceDetail() {
       ? { name: resource.subcategory, href: `/subcategory/${taxonomySlugs.subcategory}` }
       : null;
 
-  const filteredRelatedResources = (relatedResources?.similar ?? [])
-    .slice(0, 6)
-    .map((item) => ({ ...item.resource, score: item.score, reasons: item.reasons }));
-
-  // Already in final order (shared tags, then score): the server ranks once,
-  // so this page and its crawler HTML list the same resources in the same order.
-  const topRelated = filteredRelatedResources;
-
-  // The top "More like this" rail already shows the first few; the Related
-  // Resources card lists only the rest so the two never repeat each other.
-  const lowerRelated = topRelated.slice(TOP_RELATED_LIMIT);
+  const { top: topRelated, lower: lowerRelated } = resourceAlternatives(resource, relatedResources);
 
   // The shared not-found page owns the 404 head, h1 and dead-link telemetry.
   if (resourceMissing) {
@@ -771,6 +735,12 @@ export default function ResourceDetail() {
     );
   }
 
+  const decision = resourceDecision({
+    title: resource.title, description: resource.description, url: resource.url,
+    topic: resource.subSubcategory ?? resource.subcategory,
+    format: classificationRows.find(row => row.label === "Format")?.value,
+    level: classificationRows.find(row => row.label === "Skill level")?.value,
+  });
   return (
     <div className="resource-detail">
       <SEOHead 
@@ -808,6 +778,18 @@ export default function ResourceDetail() {
         <div className="eyebrow">RESOURCE · DETAIL</div>
         <h1 className="page-title" data-testid="text-resource-title">{resource.title}</h1>
         <div className="shimmer-line resource-detail-rule" aria-hidden="true" />
+        <div className="resource-detail-actions resource-decision">
+          <Button asChild className="max-w-full h-auto whitespace-normal [overflow-wrap:anywhere]">
+            <a href={resource.url} target="_blank" rel="noopener noreferrer"
+              onClick={() => handleVisitResource("header")} data-testid="button-visit">
+              {decision.label} <ExternalLink size={14} aria-hidden="true" />
+            </a>
+          </Button>
+          <div className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground [overflow-wrap:anywhere]">
+            {decision.purpose && <p><strong className="text-foreground">Best for:</strong> {decision.purpose}</p>}
+            {!decision.label.toLowerCase().includes(decision.host) && <span>{decision.host}</span>}
+          </div>
+        </div>
         <div className="resource-detail-chips">
           {resource.category && (
             <span className="resource-detail-chip-wrap">
@@ -889,16 +871,7 @@ export default function ResourceDetail() {
         </div>
       </div>
 
-      {/* Primary actions sit right after the heading so the Visit button is in
-          the first viewport, above the consent banner, before the related
-          strip and the description. */}
       <div className="resource-detail-actions" data-testid="resource-actions">
-          <Button asChild>
-            <a href={resource.url} target="_blank" rel="noopener noreferrer"
-              onClick={() => handleVisitResource("header")} data-testid="button-visit">
-              {visitLabel(resource.url)} <ExternalLink size={14} aria-hidden="true" />
-            </a>
-          </Button>
           {/* R2-L09: favorite/bookmark shown to anonymous users too — clicks
               prompt sign-in instead of hiding the affordance. */}
           {/* Pressed state is painted by the aria-pressed rule in resource.css
@@ -1011,7 +984,7 @@ export default function ResourceDetail() {
         <p data-testid="text-description">
           {resource.description || 'No description available for this resource.'}
         </p>
-        {visitHost(resource.url) && (
+        {decision.host && (
           <a
             href={resource.url}
             target="_blank"
@@ -1020,7 +993,7 @@ export default function ResourceDetail() {
             className="resource-detail-description-visit"
             data-testid="link-visit-after-description"
           >
-            Visit {visitHost(resource.url)} <span aria-hidden="true">↗</span>
+            {decision.label} <span aria-hidden="true">↗</span>
           </a>
         )}
       </section>
@@ -1087,7 +1060,7 @@ export default function ResourceDetail() {
           </CardHeader>
           <CardContent
             className="resource-detail-related-body space-y-2"
-            style={{ "--related-rows": RELATED_PLACEHOLDER_ROWS } as CSSProperties}
+            style={{ "--related-rows": LOWER_RELATED_LIMIT } as CSSProperties}
           >
             {relatedQuery.isLoading && (
               <>
@@ -1096,7 +1069,7 @@ export default function ResourceDetail() {
                     badge, description, reasons) so the card is already at its
                     loaded height and nothing below it moves when the list lands.
                     */}
-                {Array.from({ length: RELATED_PLACEHOLDER_ROWS }, (_, index) => (
+                {Array.from({ length: LOWER_RELATED_LIMIT }, (_, index) => (
                   <div
                     key={index}
                     aria-hidden="true"
@@ -1129,12 +1102,12 @@ export default function ResourceDetail() {
                 <Button variant="outline" onClick={() => void relatedQuery.refetch()}>Retry related resources</Button>
               </div>
             )}
-            {!relatedQuery.isLoading && !relatedQuery.isError && filteredRelatedResources.length > 0 && lowerRelated.length === 0 && (
+            {!relatedQuery.isLoading && !relatedQuery.isError && topRelated.length > 0 && lowerRelated.length === 0 && (
               <p className="text-sm text-muted-foreground" data-testid="related-all-above">
-                The closest matches are listed under More like this, above.
+                All available alternatives are listed above.
               </p>
             )}
-            {!relatedQuery.isLoading && !relatedQuery.isError && filteredRelatedResources.length === 0 && (
+            {!relatedQuery.isLoading && !relatedQuery.isError && topRelated.length === 0 && lowerRelated.length === 0 && (
               <p
                 className="text-sm text-muted-foreground"
                 data-testid="related-empty-state"
@@ -1154,7 +1127,7 @@ export default function ResourceDetail() {
                   <span className="font-medium text-sm line-clamp-2 sm:line-clamp-1 flex-1 min-w-0">
                     {related.title}
                   </span>
-                  {related.score !== undefined && !isCategoryFiller(related.reasons) && (
+                  {related.score !== undefined && !related.categoryOnly && (
                     <Badge variant="secondary" className="text-xs flex-shrink-0 hidden sm:inline-flex">
                       <TrendingUp className="h-3 w-3 mr-1" aria-hidden="true" />
                       {related.score}% match
@@ -1321,7 +1294,7 @@ export default function ResourceDetail() {
                   className="text-foreground underline underline-offset-4 hover:opacity-80 break-all flex items-center gap-2 text-sm md:text-base min-h-[32px]"
                   data-testid="link-url"
                 >
-                  {resource.url} ↗
+                  {decision.label} · {resource.url} ↗
                 </a>
               </div>
 

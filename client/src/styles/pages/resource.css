@@ -61,6 +61,12 @@
 
 /* The chip keeps its drawn size; the link around it is the 44px target. */
 .resource-detail-chips { row-gap: 0; }
+.resource-detail-actions.resource-decision { column-gap: 16px; margin-bottom: 12px; }
+@media (max-width: 639px) {
+  .resource-detail-navigation { margin-bottom: 4px; }
+  .resource-detail-heading h1 { margin-block: 8px; line-height: 1.12; }
+  .resource-detail-rule { margin-bottom: 12px; }
+}
 
 .resource-detail-chip-link {
   display: inline-flex;

@@ -2,14 +2,16 @@ import type { MouseEvent } from "react";
 import { ChevronRight } from "lucide-react";
 import { Skeleton } from "@/components/ui/skeleton";
 import type { NextStepPlacement } from "@/lib/analytics";
+import { TOP_RELATED_LIMIT } from "@/lib/resource-alternatives";
 
 /** Analytics `surface` of the links in this block. */
 export const TOP_SURFACE = "resource_top";
-export const TOP_RELATED_LIMIT = 3;
 
 export interface TopRelated {
   id: number;
   title: string;
+  explanation: string;
+  categoryOnly: boolean;
 }
 
 interface ResourceTopNextStepsProps {
@@ -44,7 +46,7 @@ export default function ResourceTopNextSteps({ related, loading, failed, placeme
       aria-labelledby={headingId}
       data-testid={`resource-top-next${suffix}`}
     >
-      <h2 id={headingId} className="eyebrow">More like this</h2>
+      <h2 id={headingId} className="eyebrow">{items[0]?.categoryOnly ? "In the same category" : "More like this"}</h2>
       <ul>
         {loading &&
           Array.from({ length: TOP_RELATED_LIMIT }, (_, index) => (
@@ -68,13 +70,14 @@ export default function ResourceTopNextSteps({ related, loading, failed, placeme
               <a
                 href={`/resource/${item.id}`}
                 className="resource-detail-top-next-item"
-                // One line keeps the block's reserved height; the full name
-                // stays available where a long title is cut short.
-                title={item.title}
+                title={`${item.title} — ${item.explanation}`}
                 onClick={(event) => onRelatedClick(event, item, index + 1, placement)}
                 data-testid={`top-next-related-${item.id}${suffix}`}
               >
-                <span className="truncate">{item.title}</span>
+                <span className="grid leading-5">
+                  <span className="truncate font-medium">{item.title}</span>
+                  <span className="truncate text-xs text-muted-foreground">{item.explanation}</span>
+                </span>
                 <ChevronRight aria-hidden="true" />
               </a>
             </li>
