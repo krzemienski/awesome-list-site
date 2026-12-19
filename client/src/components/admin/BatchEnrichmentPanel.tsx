@@ -68,6 +68,11 @@ interface JobsResponse {
 interface JobStatusResponse {
   success: boolean;
   job: EnrichmentJob;
+  recovery?: { eligible: number; excluded: number; review: number; model: string; fingerprint: string } | null;
+}
+
+function usage(job: EnrichmentJob) {
+  return job.metadata?.agent as { model?: string; costBasis?: string; estimatedCostUsd?: string } | undefined;
 }
 
 /**
@@ -155,6 +160,7 @@ export default function BatchEnrichmentPanel() {
   const [jobToCancel, setJobToCancel] = useState<number | null>(null);
   // Run23 NB-040: explicit confirmation before starting a paid enrichment job.
   const [confirmStart, setConfirmStart] = useState(false);
+  const [resumePreview, setResumePreview] = useState<JobStatusResponse | null>(null);
   const [showAllJobs, setShowAllJobs] = useState(false);
 
   const [isPolling, setIsPolling] = useState(false);
@@ -255,6 +261,21 @@ export default function BatchEnrichmentPanel() {
     // visible and the operator can retry without reopening/remounting it.
   });
 
+  const resumeMutation = useMutation({
+    mutationFn: (preview: JobStatusResponse) => apiRequest(`/api/enrichment/jobs/${preview.job.id}/resume`, {
+      method: 'POST',
+      body: JSON.stringify({ fingerprint: preview.recovery?.fingerprint, allowInsecureHttp: !!plainHttpHost(preview.job.baseUrl ?? '') }),
+    }),
+    onSuccess: () => {
+      setResumePreview(null);
+      setIsDetailsModalOpen(false);
+      setIsPolling(true);
+      void queryClient.invalidateQueries({ queryKey: ['/api/enrichment/jobs'] });
+      toast({ title: 'Recovery queued as a new job' });
+    },
+    onError: () => { void queryClient.invalidateQueries({ queryKey: ['/api/enrichment/jobs'] }); },
+  });
+
   const cancelMutation = useMutation({
     mutationFn: async (jobId: number) => {
       return await apiRequest(`/api/enrichment/jobs/${jobId}`, {
@@ -323,7 +344,7 @@ export default function BatchEnrichmentPanel() {
     startMutation.mutate({
       filter,
       batchSize,
-      model: model.trim() || undefined,
+      model: model.trim() || defaultEnrichmentModel,
       baseUrl: baseUrl.trim() || undefined,
       authToken: authToken.trim() || undefined,
       allowInsecureHttp: insecureHost && confirmInsecureHttp ? true : undefined,
@@ -385,7 +406,7 @@ export default function BatchEnrichmentPanel() {
 
   const calculateProgress = (job: EnrichmentJob) => {
     if (!job.totalResources || job.totalResources === 0) return 0;
-    return Math.round(((job.processedResources || 0) / job.totalResources) * 100);
+    return Math.min(100, Math.round(((job.processedResources || 0) / job.totalResources) * 100));
   };
 
   // R2-M04: some legacy jobs recorded processed > total (retries were counted
@@ -1123,7 +1144,7 @@ export default function BatchEnrichmentPanel() {
                     </div>
                     <div>
                       <div className="text-muted-foreground">Model</div>
-                      <div className="font-mono break-words">{selectedJobData.job.model || (defaultEnrichmentModel ? `${defaultEnrichmentModel} (default)` : 'default')}</div>
+                      <div className="font-mono break-words">{usage(selectedJobData.job)?.model ?? selectedJobData.job.model ?? 'Not recorded'}</div>
                     </div>
                     <div>
                       <div className="text-muted-foreground">Base URL</div>
@@ -1175,6 +1196,23 @@ export default function BatchEnrichmentPanel() {
                       <div className="text-xs text-muted-foreground">Skipped</div>
                     </div>
                   </div>
+                </div>
+
+                <div className="space-y-2 text-sm">
+                  <p>Not processed: {Math.max(0, (selectedJobData.job.totalResources ?? 0) - displayProcessed(selectedJobData.job))}</p>
+                  <p>Recorded cost: {usage(selectedJobData.job)?.estimatedCostUsd ? `$${usage(selectedJobData.job)?.estimatedCostUsd}` : 'Not recorded'}
+                    {selectedJobData.job.metadata?.inFlight === true || usage(selectedJobData.job)?.costBasis === 'unknown'
+                      ? ' · Incomplete usage; check provider charges' : usage(selectedJobData.job)?.costBasis === 'lower_bound' ? ' · Lower bound' : ''}
+                  </p>
+                  {selectedJobData.recovery && <>
+                    <p>{selectedJobData.recovery.eligible} eligible for recovery · {selectedJobData.recovery.excluded} excluded</p>
+                    {selectedJobData.recovery.review > 0 && <p>{selectedJobData.recovery.review} excluded because AI usage may have occurred. Review the event log before any new run.</p>}
+                    {selectedJobData.recovery.eligible > 0 && <Button
+                      disabled={!activeJobStateKnown || hasActiveJob || selectedJobIsError || resumeMutation.isPending}
+                      onClick={() => { resumeMutation.reset(); setResumePreview(selectedJobData); }}>
+                      Resume unfinished items
+                    </Button>}
+                  </>}
                 </div>
 
                 {selectedJobData.job.processedResourceIds && selectedJobData.job.processedResourceIds.length > 0 && (
@@ -1298,6 +1336,24 @@ export default function BatchEnrichmentPanel() {
       </AlertDialog>
 
       {/* Run23 NB-040: explicit confirmation before starting a paid enrichment job. */}
+      <AlertDialog open={!!resumePreview} onOpenChange={open => { if (!open && !resumeMutation.isPending) setResumePreview(null); }}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Resume job #{resumePreview?.job.id}?</AlertDialogTitle>
+            <AlertDialogDescription className="break-words">
+              Start a new paid job for {resumePreview?.recovery?.eligible} eligible resources using {resumePreview?.recovery?.model} on {resumePreview?.job.baseUrl ?? defaultBaseUrl ?? 'the configured endpoint'}.
+              Saved, skipped and potentially charged items will not run again.
+              {plainHttpHost(resumePreview?.job.baseUrl ?? '') && ' The saved token will be sent over unencrypted HTTP.'}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          {resumeMutation.isError && <p role="alert">Recovery not confirmed. Close this dialog and refresh job history before retrying.</p>}
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={resumeMutation.isPending}>Cancel</AlertDialogCancel>
+            <Button disabled={!resumePreview || resumeMutation.isPending || resumeMutation.isError || !activeJobStateKnown || hasActiveJob}
+              onClick={() => resumePreview && resumeMutation.mutate(resumePreview)}>Confirm paid recovery</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <AlertDialog open={confirmStart} onOpenChange={(open) => { if (!open && !startMutation.isPending) setConfirmStart(false); }}>
         <AlertDialogContent data-testid="dialog-confirm-enrichment">
           <AlertDialogHeader>
@@ -1305,7 +1361,7 @@ export default function BatchEnrichmentPanel() {
             <AlertDialogDescription>
               This starts a Claude AI enrichment run over {filter === 'unenriched' ? 'unenriched' : 'all'} resources
               in batches of {batchSize} on {startHost ?? "the server's configured endpoint"}{customHost ? " (custom endpoint)" : ""}.
-              The job runs in the background and incurs real API cost.
+              {' '}Model: {model.trim() || defaultEnrichmentModel || 'Waiting for model configuration'}. The job runs in the background and incurs real API cost.
               {insecureHost && ` The auth token goes to ${insecureHost} over plain http, unencrypted.`}
             </AlertDialogDescription>
           </AlertDialogHeader>
@@ -1345,7 +1401,7 @@ export default function BatchEnrichmentPanel() {
                 event.preventDefault();
                 launchEnrichment();
               }}
-              disabled={startMutation.isPending || !activeJobStateKnown || hasActiveJob || startScopeCount === 0}
+              disabled={startMutation.isPending || !activeJobStateKnown || hasActiveJob || startScopeCount === 0 || !(model.trim() || defaultEnrichmentModel)}
               data-testid="button-confirm-enrichment-start"
             >
               {startMutation.isPending ? "Starting…" : "Start enrichment"}

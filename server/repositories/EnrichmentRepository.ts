@@ -31,6 +31,7 @@ import { db } from "../db";
 import { eq, and, desc, asc, inArray, sql } from "drizzle-orm";
 import { isJobOrphaned, livenessUnchangedSince, ORPHANED_BY_RESTART_MESSAGE, WORKER_ID } from "../ai/jobLiveness";
 import { createLogger } from "../lib/logger";
+import { recoveryConflict, recoveryPlan } from "../ai/enrichmentRecovery";
 
 const logger = createLogger("enrichment");
 
@@ -102,6 +103,7 @@ export class EnrichmentRepository {
   async createEnrichmentJobExclusive(
     data: InsertEnrichmentJob,
     isLocallyOwned: (jobId: number) => boolean = () => false,
+    resume?: { id: number; fingerprint: string },
   ): Promise<EnrichmentJob> {
     return await db.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('enrichment_job_admission'))`);
@@ -151,10 +153,25 @@ export class EnrichmentRepository {
           throw enrichmentJobActiveError(orphan.id, still.status);
         }
       }
+      let source: EnrichmentJob | undefined;
+      let resourceIds: number[] = [];
+      if (resume) {
+        [source] = await tx.select().from(enrichmentJobs).where(eq(enrichmentJobs.id, resume.id)).for('update');
+        const plan = source && await recoveryPlan(source, tx);
+        if (!plan?.resourceIds.length || plan.preview.fingerprint !== resume.fingerprint) throw recoveryConflict();
+        resourceIds = plan.resourceIds;
+        data = { ...data, filter: source.filter, batchSize: source.batchSize, model: plan.preview.model, baseUrl: source.baseUrl };
+      }
       const [job] = await tx
         .insert(enrichmentJobs)
-        .values({ ...data, workerId: WORKER_ID, heartbeatAt: new Date() })
+        .values({ ...data, workerId: WORKER_ID, heartbeatAt: new Date(),
+          metadata: { dispatchTracking: true, continuedFrom: source?.id },
+          totalResources: resourceIds.length,
+          authTokenEncrypted: source?.authTokenEncrypted, authTokenLast4: source?.authTokenLast4 })
         .returning();
+      for (let i = 0; i < resourceIds.length; i += 500) {
+        await tx.insert(enrichmentQueue).values(resourceIds.slice(i, i + 500).map(resourceId => ({ jobId: job.id, resourceId })));
+      }
       return job;
     });
   }
@@ -167,12 +184,11 @@ export class EnrichmentRepository {
   async heartbeatEnrichmentJob(id: number): Promise<string | null> {
     const [beat] = await db
       .update(enrichmentJobs)
-      .set({ heartbeatAt: new Date(), workerId: WORKER_ID })
-      .where(and(eq(enrichmentJobs.id, id), inArray(enrichmentJobs.status, ['pending', 'processing'])))
+      .set({ heartbeatAt: new Date() })
+      .where(and(eq(enrichmentJobs.id, id), eq(enrichmentJobs.workerId, WORKER_ID), inArray(enrichmentJobs.status, ['pending', 'processing'])))
       .returning({ status: enrichmentJobs.status });
     if (beat) return beat.status;
-    const [row] = await db.select({ status: enrichmentJobs.status }).from(enrichmentJobs).where(eq(enrichmentJobs.id, id));
-    return row?.status ?? null;
+    return null;
   }
 
   /** Mark a terminal job's remaining (never-processed) queue items cancelled. */
@@ -238,7 +254,7 @@ export class EnrichmentRepository {
     const [job] = await db
       .update(enrichmentJobs)
       .set({ ...data, updatedAt: new Date() })
-      .where(and(eq(enrichmentJobs.id, id), inArray(enrichmentJobs.status, ['pending', 'processing'])))
+      .where(and(eq(enrichmentJobs.id, id), eq(enrichmentJobs.workerId, WORKER_ID), inArray(enrichmentJobs.status, ['pending', 'processing'])))
       .returning();
     return job;
   }
@@ -342,6 +358,22 @@ export class EnrichmentRepository {
     return items;
   }
 
+  /** Fence against cancellation/reclaim before the first potentially billable operation. */
+  async claimBatch(jobId: number, ids: number[]) {
+    await db.transaction(async tx => {
+      await lockOwnedJob(tx, jobId);
+      const claimed = await tx.update(enrichmentQueue)
+        .set({ status: 'processing', retryCount: 1, updatedAt: new Date() })
+        .where(and(eq(enrichmentQueue.jobId, jobId), inArray(enrichmentQueue.id, ids),
+          eq(enrichmentQueue.status, 'pending'), eq(enrichmentQueue.retryCount, 0)))
+        .returning({ id: enrichmentQueue.id });
+      if (claimed.length !== ids.length) throw recoveryConflict();
+      await tx.update(enrichmentJobs).set({
+        metadata: sql`coalesce(${enrichmentJobs.metadata}, '{}'::jsonb) || '{"inFlight":true}'::jsonb`,
+      }).where(eq(enrichmentJobs.id, jobId));
+    });
+  }
+
   /**
    * Update an enrichment queue item
    * @param id - Queue item ID
@@ -356,4 +388,11 @@ export class EnrichmentRepository {
       .returning();
     return item;
   }
+}
+
+export async function lockOwnedJob(tx: DbOrTx, jobId: number) {
+  const [owned] = await tx.select({ id: enrichmentJobs.id }).from(enrichmentJobs)
+    .where(and(eq(enrichmentJobs.id, jobId), eq(enrichmentJobs.status, 'processing'),
+      eq(enrichmentJobs.workerId, WORKER_ID))).for('update');
+  if (!owned) throw recoveryConflict();
 }

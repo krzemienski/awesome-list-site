@@ -22,6 +22,8 @@ import type { Express, RequestHandler } from "express";
 import { sql } from "drizzle-orm";
 import { db } from "../../db";
 import { enrichmentService } from "../../ai/enrichmentService";
+import { reconcileCounts, recoveryPlan, safeReason } from "../../ai/enrichmentRecovery";
+import type { EnrichmentJob } from "@shared/schema";
 import {
   parseAgentConfigFromRequest,
   stripJobAuthSecret,
@@ -45,6 +47,12 @@ import { createLogger } from "../../lib/logger";
 import { resourceAuditLog } from "@shared/schema";
 
 const logger = createLogger("ai-jobs");
+
+function enrichmentView(job: EnrichmentJob) {
+  const metadata = { ...job.metadata };
+  delete metadata.agentLog;
+  return { ...stripJobAuthSecret(job), metadata, errorMessage: safeReason(job.errorMessage) };
+}
 
 /**
  * Dependencies the AI job handlers need from the composing module. These mirror
@@ -77,6 +85,9 @@ export function registerAiJobsRoutes(
     try {
       const { filter = 'unenriched', batchSize = 10, allowInsecureHttp } = req.body;
       const userId = req.dbUser?.id;
+      if (filter !== 'all' && filter !== 'unenriched') {
+        return res.status(400).json({ success: false, message: 'Invalid enrichment filter' });
+      }
 
       // Run15 BUG-019 companion: the client guard alone is bypassable —
       // reject out-of-range batch sizes at the API too.
@@ -124,7 +135,6 @@ export function registerAiJobsRoutes(
       res.status(500).json({
         success: false,
         message: 'Failed to start enrichment job',
-        error: error.message
       });
     }
   }));
@@ -146,14 +156,13 @@ export function registerAiJobsRoutes(
       
       res.json({
         success: true,
-        jobs: jobs.map(stripJobAuthSecret)
+        jobs: (await reconcileCounts(jobs)).map(enrichmentView)
       });
     } catch (error: any) {
       logger.error('Error listing enrichment jobs:', error);
       res.status(500).json({
         success: false,
         message: 'Failed to list enrichment jobs',
-        error: error.message
       });
     }
   }));
@@ -181,15 +190,42 @@ export function registerAiJobsRoutes(
 
       res.json({
         success: true,
-        job: stripJobAuthSecret(job)
+        job: enrichmentView((await reconcileCounts([job]))[0]),
+        recovery: (await recoveryPlan(job))?.preview ?? null,
       });
     } catch (error: any) {
       logger.error('Error getting job status:', error);
       res.status(500).json({
         success: false,
         message: 'Failed to get job status',
-        error: error.message
       });
+    }
+  }));
+
+  app.post('/api/enrichment/jobs/:id/resume', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
+    const id = Number(req.params.id);
+    const body = req.body as { fingerprint?: unknown; allowInsecureHttp?: boolean } | undefined;
+    if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647 || typeof body?.fingerprint !== 'string') {
+      return res.status(400).json({ message: 'Preview recovery before resuming.' });
+    }
+    try {
+      const source = await enrichmentRepo.getEnrichmentJob(id);
+      if (!source) return res.status(404).json({ message: 'Job not found' });
+      if (source.baseUrl) {
+        if (!source.authTokenEncrypted || insecureHttpRefusal(source.baseUrl, body.allowInsecureHttp === true)) {
+          return res.status(400).json({ message: 'Confirm the saved endpoint and credentials first.' });
+        }
+        await validateBaseUrl(source.baseUrl);
+      }
+      const jobId = await enrichmentService.resume(id, body.fingerprint, req.dbUser?.id);
+      res.json({ success: true, jobId });
+    } catch (error) {
+      const code = (error as { code?: string }).code;
+      if (error instanceof Error && (code === 'RECOVERY_CONFLICT' || code === 'ENRICHMENT_JOB_ACTIVE')) {
+        return res.status(409).json({ message: error.message });
+      }
+      logger.error('Recovery admission failed', error);
+      res.status(500).json({ message: 'Could not confirm recovery. Refresh job history before retrying.' });
     }
   }));
 
@@ -203,9 +239,10 @@ export function registerAiJobsRoutes(
       const { getAgentEvents } = await import('../../ai/agentEvents');
       const afterSeq = req.query.afterSeq !== undefined ? parseInt(req.query.afterSeq as string) : undefined;
       const events = await getAgentEvents('enrichment', jobId, afterSeq);
-      res.json(events);
-    } catch (error: any) {
-      res.status(500).json({ message: 'Failed to get agent events', error: error.message });
+      res.json(events.map(event => /failed query:|params:|(?:select|insert into|update) ".*"/i.test(JSON.stringify(event))
+        ? { ...event, summary: 'Database operation failed. Review job progress.', detail: {} } : event));
+    } catch {
+      res.status(500).json({ message: 'Failed to get agent events' });
     }
   }));
   
@@ -237,7 +274,6 @@ export function registerAiJobsRoutes(
       res.status(500).json({
         success: false,
         message: 'Failed to cancel job',
-        error: error.message
       });
     }
   }));

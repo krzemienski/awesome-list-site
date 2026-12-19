@@ -2,6 +2,10 @@ import { createHash } from "node:crypto";
 import Anthropic from "@anthropic-ai/sdk";
 import { zodOutputFormat } from "@anthropic-ai/sdk/helpers/zod";
 import type { z } from "zod";
+import { messageCost } from "./usageCost";
+import { createLogger } from "../lib/logger";
+
+const usageLogger = createLogger("anthropic");
 
 /**
  * ============================================================================
@@ -47,7 +51,7 @@ export const MODEL_TIERS = Object.keys(TIER_ENV) as ModelTier[];
 
 // First-party ids used only when no ANTHROPIC_DEFAULT_<TIER>_MODEL override exists.
 const FIRST_PARTY_TIER_MODELS: Record<ModelTier, string> = {
-  haiku: "claude-haiku-4-5",
+  haiku: "claude-haiku-5-5",
   sonnet: "claude-sonnet-5-5",
   opus: "claude-opus-5-5",
   fable: "claude-sonnet-4-5",
@@ -333,6 +337,16 @@ export async function createStructuredMessage<T>(
     cacheReadInputTokens: response.usage?.cache_read_input_tokens ?? 0,
     cacheCreationInputTokens: response.usage?.cache_creation_input_tokens ?? 0,
   };
+  // Record even rejected or malformed responses. Tagging and recommendations
+  // do not pass through ClaudeService's per-tier counters.
+  usageLogger.info("Structured response usage", {
+    requestedModel: params.model, model: response.model, ...usage,
+    estimatedCostUsd: messageCost(response.model, usage.inputTokens, usage.outputTokens,
+      usage.cacheReadInputTokens, usage.cacheCreationInputTokens),
+  });
+  if (/haiku-5-5(?:-\d{8})?$/.test(params.model) && !/haiku-5-5(?:-\d{8})?$/.test(response.model)) {
+    throw new Error(`Requested ${params.model} but received a different model. Check endpoint availability.`);
+  }
 
   if (response.stop_reason === "max_tokens") {
     throw new StructuredOutputError(

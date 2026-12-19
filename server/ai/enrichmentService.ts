@@ -1,9 +1,10 @@
 import { db } from '../db';
-import { sql, eq } from 'drizzle-orm';
-import { enrichmentQueue, enrichmentJobs } from '@shared/schema';
-import { EnrichmentRepository } from '../repositories/EnrichmentRepository';
+import { sql, eq, and } from 'drizzle-orm';
+import { enrichmentQueue, enrichmentJobs, resources, resourceAuditLog } from '@shared/schema';
+import { EnrichmentRepository, lockOwnedJob } from '../repositories/EnrichmentRepository';
 import { ResourceRepository } from '../repositories/ResourceRepository';
-import { AuditRepository } from '../repositories/AuditRepository';
+import { transitionResourceInTransaction, withResourcePublication } from '../repositories/resourcePublication';
+import { READ_FAILURE, REVIEW, retryRead, safeReason } from './enrichmentRecovery';
 import { CategoryRepository } from '../repositories/CategoryRepository';
 import { fetchUrlMetadata, type UrlMetadata } from './urlScraper';
 import { checkSingleLink, type SingleLinkCheck } from '../services/linkRemediation';
@@ -16,7 +17,7 @@ import { AgentEventEmitter } from './agentEvents';
 import { runAgentQuery, agentUsageFromError, isBudgetCapStop, isTurnCapStop, BUDGET_STOPPED_STATUS, TURN_STOPPED_STATUS } from './runAgentQuery';
 import { startJobHeartbeat, WORKER_ID } from './jobLiveness';
 import { defaultEnrichmentModel, resolveModel, type AgentRunConfig } from './agentRuntime';
-import type { EnrichmentJob, EnrichmentQueueItem } from '@shared/schema';
+import type { EnrichmentJob, EnrichmentQueueItem, InsertResource } from '@shared/schema';
 import { createLogger } from "../lib/logger";
 
 const logger = createLogger("enrichment");
@@ -67,6 +68,8 @@ interface BatchItem {
   urlMetadata: UrlMetadata | null;
   linkCheck: SingleLinkCheck | null;
   submitted: boolean;
+  attempted?: boolean;
+  updatedAt: Date | null;
 }
 
 function preview(text: string, n = 500): string {
@@ -135,6 +138,9 @@ interface EnrichmentRunTotals {
   batches: number;
   /** A batch ended without an SDK result, so part of costUsd is estimated from streamed usage. */
   costEstimated?: boolean;
+  actualModel?: string;
+  unknownCost?: boolean;
+  incompleteSubmission?: boolean;
 }
 
 export class EnrichmentService {
@@ -143,13 +149,13 @@ export class EnrichmentService {
   private activeJobs: Map<number, ActiveJob> = new Map();
   private enrichmentRepo: EnrichmentRepository;
   private resourceRepo: ResourceRepository;
-  private auditRepo: AuditRepository;
+
   private categoryRepo: CategoryRepository;
 
   private constructor() {
     this.enrichmentRepo = new EnrichmentRepository();
     this.resourceRepo = new ResourceRepository();
-    this.auditRepo = new AuditRepository();
+
     this.categoryRepo = new CategoryRepository();
   }
 
@@ -204,7 +210,7 @@ export class EnrichmentService {
       filter,
       batchSize,
       startedBy: startedBy || undefined,
-      model: options.model || undefined,
+      model: options.model?.trim() || defaultEnrichmentModel(),
       baseUrl: options.baseUrl || undefined,
     }, (id) => this.processingJobs.has(id));
 
@@ -230,7 +236,7 @@ export class EnrichmentService {
       try {
         await this.enrichmentRepo.updateEnrichmentJob(job.id, {
           status: 'failed',
-          errorMessage: `Failed to initialize job: ${initError.message}`,
+          errorMessage: 'Failed to initialize job',
           completedAt: new Date(),
         });
       } catch (cleanupError) {
@@ -246,21 +252,31 @@ export class EnrichmentService {
       batchSize,
     });
 
-    this.startProcessing(job.id).catch(error => {
-      logger.error(`Error processing enrichment job ${job.id}:`, error);
-      this.enrichmentRepo.updateEnrichmentJobIfActive(job.id, {
+    this.launch(job.id);
+    return job.id;
+  }
+
+  async resume(id: number, fingerprint: string, startedBy?: string) {
+    const job = await this.enrichmentRepo.createEnrichmentJobExclusive({ startedBy },
+      jobId => this.processingJobs.has(jobId), { id, fingerprint });
+    this.launch(job.id);
+    return job.id;
+  }
+
+  private launch(jobId: number) {
+    this.startProcessing(jobId).catch(error => {
+      logger.error(`Error processing enrichment job ${jobId}:`, error);
+      this.enrichmentRepo.updateEnrichmentJobIfActive(jobId, {
         status: 'failed',
-        errorMessage: error.message,
+        errorMessage: safeReason(String(error)),
         completedAt: new Date()
       })
-        .then((landed) => landed ? this.enrichmentRepo.closeOutQueue(job.id, 'Not processed: the job failed') : undefined)
+        .then((landed) => landed ? this.enrichmentRepo.closeOutQueue(jobId, 'Not processed: the job failed') : undefined)
         .catch(updateError => {
           // Previously an unhandled rejection; the job row stays as it was.
-          logger.error(`Failed to mark enrichment job ${job.id} as failed:`, updateError);
+          logger.error(`Failed to mark enrichment job ${jobId} as failed:`, updateError);
         });
     });
-
-    return job.id;
   }
 
   private async startProcessing(jobId: number): Promise<void> {
@@ -273,9 +289,17 @@ export class EnrichmentService {
     const abortController = new AbortController();
     this.activeJobs.set(jobId, { jobId, abortController });
 
-    const emitter = new AgentEventEmitter('enrichment', jobId);
     const totals: EnrichmentRunTotals = { costUsd: 0, tokensIn: 0, tokensOut: 0, turns: 0, batches: 0 };
     const agentLog: Array<{ role: string; content: string; timestamp: string }> = [];
+
+    // Capture the provider echo before best-effort event persistence. A failed
+    // event insert must not hide a substituted model from the save guard.
+    const emitter = new class extends AgentEventEmitter {
+      override emit(event: Parameters<AgentEventEmitter['emit']>[0]) {
+        if (event.eventType === 'message' && event.model && event.model !== '<synthetic>') totals.actualModel = event.model;
+        return super.emit(event);
+      }
+    }('enrichment', jobId);
 
     // Liveness heartbeat: lets another instance (or this one after a restart)
     // tell a running job from an orphaned one. If the row leaves the active
@@ -291,7 +315,7 @@ export class EnrichmentService {
     });
 
     try {
-      const job = await this.enrichmentRepo.getEnrichmentJob(jobId);
+      const job = await retryRead(() => this.enrichmentRepo.getEnrichmentJob(jobId));
       if (!job) {
         throw new Error(`Job ${jobId} not found`);
       }
@@ -322,12 +346,17 @@ export class EnrichmentService {
 
       await this.processJobBatches(jobId, job.batchSize || 10, model, config, abortController, emitter, totals, agentLog);
 
-      const updatedJob = await this.enrichmentRepo.getEnrichmentJob(jobId);
+      const updatedJob = await retryRead(() => this.enrichmentRepo.getEnrichmentJob(jobId));
       const metadata = this.buildJobMetadata(updatedJob, model, totals, agentLog);
-      const cancelled = updatedJob?.status === 'cancelled' || abortController.signal.aborted;
-      const finalStatus = cancelled ? 'cancelled' : 'completed';
+      // SDK stall/circuit stops also abort the controller. Only the persisted
+      // cancellation verdict is a deliberate user cancel.
+      const cancelled = updatedJob?.status === 'cancelled';
+      if (abortController.signal.aborted && !cancelled) throw new Error('Agent interrupted');
+      const partial = (updatedJob?.failedResources ?? 0) > 0;
+      const finalStatus = cancelled ? 'cancelled' : partial ? 'failed' : 'completed';
       const finished = await this.enrichmentRepo.updateEnrichmentJobIfActive(jobId, {
         status: finalStatus,
+        errorMessage: partial ? (totals.incompleteSubmission ? REVIEW : READ_FAILURE) : null,
         completedAt: new Date(),
         metadata,
       });
@@ -356,10 +385,12 @@ export class EnrichmentService {
         totals.tokensIn += usage.tokensIn;
         totals.tokensOut += usage.tokensOut;
         totals.costUsd += usage.totalCostUsd;
+        if (usage.costBasis === 'unknown') totals.unknownCost = true;
         if (usage.costBasis !== 'reported') totals.costEstimated = true;
       }
-      const cur = await this.enrichmentRepo.getEnrichmentJob(jobId);
-      agentLog.push({ role: 'error', content: `Job failed: ${error.message}`, timestamp: new Date().toISOString() });
+      const cur = await retryRead(() => this.enrichmentRepo.getEnrichmentJob(jobId));
+      if (!usage && cur?.metadata?.inFlight === true) totals.unknownCost = true;
+      agentLog.push({ role: 'error', content: safeReason(String(error)) ?? "Job failed", timestamp: new Date().toISOString() });
       // BUG-013 (run25): status must reflect the work, not just the exception.
       // A run that already processed its whole target (all successes) and then
       // hit an error during wrap-up is 'completed' (errorMessage retained);
@@ -377,7 +408,7 @@ export class EnrichmentService {
       const errorMetadata = this.buildJobMetadata(cur, cur?.model || defaultEnrichmentModel(), totals, agentLog);
       const ended = await this.enrichmentRepo.updateEnrichmentJobIfActive(jobId, {
         status,
-        errorMessage: error.message,
+        errorMessage: budgetStop ? 'Batch budget reached' : turnStop ? 'Batch turn cap reached' : safeReason(String(error)),
         completedAt: new Date(),
         metadata: errorMetadata,
       });
@@ -416,14 +447,16 @@ export class EnrichmentService {
   ): Record<string, any> {
     return {
       ...(job?.metadata || {}),
+      inFlight: false,
       agent: {
-        model,
+        model: totals.actualModel ?? model,
+        requestedModel: model,
         batches: totals.batches,
         turns: totals.turns,
         totalInputTokens: totals.tokensIn,
         totalOutputTokens: totals.tokensOut,
         estimatedCostUsd: totals.costUsd.toFixed(4),
-        costBasis: totals.costEstimated ? 'lower_bound' : 'reported',
+        costBasis: totals.unknownCost ? 'unknown' : totals.costEstimated ? 'lower_bound' : 'reported',
       },
       // Keep only the most recent lines; agent_events holds the full structured trace.
       agentLog: agentLog.slice(-100),
@@ -443,53 +476,34 @@ export class EnrichmentService {
     while (true) {
       if (abortController.signal.aborted) break;
 
-      const job = await this.enrichmentRepo.getEnrichmentJob(jobId);
+      const job = await retryRead(() => this.enrichmentRepo.getEnrichmentJob(jobId));
       if (!job || (job.status !== 'pending' && job.status !== 'processing')) {
         logger.info("Enrichment job stopped between batches", { jobId, reason: "cancelled, reclaimed or not found" });
         break;
       }
 
-      const pendingItems = await this.enrichmentRepo.getPendingEnrichmentQueueItems(jobId, batchSize);
+      const pendingItems = await retryRead(() => this.enrichmentRepo.getPendingEnrichmentQueueItems(jobId, batchSize));
       if (pendingItems.length === 0) break;
 
       // Prepare the batch: load resources, apply skip rules, pre-scrape.
-      const batch = await this.prepareBatch(jobId, pendingItems);
+      const batch = await this.prepareBatch(jobId, pendingItems, job.filter, abortController.signal);
 
       if (batch.length === 0) {
         // Every pending item in this window was skipped/failed during prep.
         continue;
       }
 
+      if (abortController.signal.aborted) break;
+      await this.enrichmentRepo.claimBatch(jobId, batch.map(item => item.queueItemId));
+      if (abortController.signal.aborted) break;
       await this.runEnrichmentBatch(jobId, batch, model, config, abortController, emitter, totals, agentLog);
 
-      // A user cancel mid-run must not count as a retry (which could force-fail
-      // an item at maxRetries-1); stop — the cancel closes out unsubmitted items.
       if (abortController.signal.aborted) break;
-
-      // Anything still pending after the run didn't get submitted this pass →
-      // count a retry; fail items that have exhausted their retry budget so the
-      // job can terminate instead of looping on a stuck resource forever.
+      // No automatic replay after dispatch. A lost commit acknowledgement
+      // leaves a completed row; the conditional transition below then does nothing.
       for (const item of batch) {
-        if (item.submitted) continue;
-        const fresh = await db
-          .select()
-          .from(enrichmentQueue)
-          .where(eq(enrichmentQueue.id, item.queueItemId));
-        const current = fresh[0] as EnrichmentQueueItem | undefined;
-        if (!current || current.status !== 'pending') continue;
-        const retryCount = (current.retryCount || 0) + 1;
-        const maxRetries = current.maxRetries || 3;
-        if (retryCount >= maxRetries) {
-          await this.enrichmentRepo.updateEnrichmentQueueItem(item.queueItemId, {
-            status: 'failed',
-            retryCount,
-            errorMessage: 'Agent did not enrich this resource after maximum retries',
-            processedAt: new Date(),
-          });
-          await this.bumpJobCounters(jobId, 'failed', item.resourceId);
-        } else {
-          await this.enrichmentRepo.updateEnrichmentQueueItem(item.queueItemId, { retryCount });
-        }
+        if (!item.submitted) totals.incompleteSubmission = true;
+        if (!item.submitted) await this.settle(jobId, item.queueItemId, item.resourceId, 'failed', REVIEW, 'processing');
       }
 
       await this.delay(1500);
@@ -501,30 +515,22 @@ export class EnrichmentService {
    * manually curated / missing resource) directly, and pre-scrape the survivors
    * so the agent works from real page content.
    */
-  private async prepareBatch(jobId: number, pendingItems: EnrichmentQueueItem[]): Promise<BatchItem[]> {
+  private async prepareBatch(jobId: number, pendingItems: EnrichmentQueueItem[], filter: string | null, signal: AbortSignal): Promise<BatchItem[]> {
     const enrichable: BatchItem[] = [];
 
     for (const queueItem of pendingItems) {
-      const resource = await this.resourceRepo.getResource(queueItem.resourceId);
-      if (!resource) {
-        await this.enrichmentRepo.updateEnrichmentQueueItem(queueItem.id, {
-          status: 'failed',
-          errorMessage: `Resource ${queueItem.resourceId} not found`,
-          processedAt: new Date(),
-        });
-        await this.bumpJobCounters(jobId, 'failed', queueItem.resourceId);
+      if (signal.aborted) break;
+      let resource;
+      try {
+        resource = await retryRead(() => this.resourceRepo.getResource(queueItem.resourceId), queueItem.resourceId);
+      } catch {
+        await this.settle(jobId, queueItem.id, queueItem.resourceId, 'failed', READ_FAILURE);
         continue;
       }
-
-      const metadata = (resource.metadata || {}) as Record<string, any>;
-
-      if (!this.isValidUrl(resource.url) || metadata.manuallyEnriched) {
-        await this.enrichmentRepo.updateEnrichmentQueueItem(queueItem.id, {
-          status: 'skipped',
-          errorMessage: 'Invalid URL or manually curated',
-          processedAt: new Date(),
-        });
-        await this.bumpJobCounters(jobId, 'skipped', queueItem.resourceId);
+      const metadata = resource?.metadata ?? {};
+      if (resource?.status !== 'approved' || !this.isValidUrl(resource.url) || metadata.manuallyEnriched ||
+          (filter === 'unenriched' && Array.isArray(metadata.tags) && metadata.tags.length)) {
+        await this.settle(jobId, queueItem.id, queueItem.resourceId, 'skipped', 'No longer eligible');
         continue;
       }
 
@@ -553,6 +559,7 @@ export class EnrichmentService {
         urlMetadata,
         linkCheck,
         submitted: false,
+        updatedAt: resource.updatedAt,
       });
     }
 
@@ -619,7 +626,7 @@ export class EnrichmentService {
       'Persist your categorization for ONE resource from the batch. Call once per resource.',
       {
         resourceId: z.number().describe('The resourceId from get_pending_batch'),
-        tags: z.array(z.string()).describe('3-5 relevant tags (video technologies, codecs, streaming, processing features)'),
+        tags: z.array(z.string().trim().min(1)).min(1).describe('3-5 relevant tags (video technologies, codecs, streaming, processing features)'),
         category: z.string().describe('Primary category (e.g. Video Processing, Streaming, Codecs, Players, Editing). Prefer an existing category from the guidance list.'),
         subcategory: z.string().optional().describe('Subcategory if applicable'),
         subSubcategory: z.string().optional().describe('Sub-subcategory (more specific topic) if applicable'),
@@ -632,23 +639,28 @@ export class EnrichmentService {
         let text: string;
         if (!item) {
           text = JSON.stringify({ saved: false, reason: `resourceId ${input.resourceId} is not part of this batch` });
-        } else if (item.submitted) {
+        } else if (item.attempted || abortController.signal.aborted) {
           text = JSON.stringify({ saved: false, reason: 'already submitted' });
         } else {
+          item.attempted = true;
           try {
+            if (/haiku-5-5$/.test(model) && totals.actualModel && !/haiku-5-5(-\d{8})?$/.test(totals.actualModel)) {
+              throw new Error('Unexpected model');
+            }
             await this.applyEnrichment(jobId, item, {
               tags: input.tags || [],
               category: input.category,
               subcategory: input.subcategory,
               subSubcategory: input.subSubcategory,
               confidence: input.confidence,
-            }, model);
+            }, totals.actualModel ?? model);
             item.submitted = true;
             const remaining = batch.filter(b => !b.submitted).length;
             text = JSON.stringify({ saved: true, remaining });
             await addLog('enriched', `Resource ${item.resourceId} "${item.title}" → ${input.category}${input.subcategory ? ' › ' + input.subcategory : ''} (confidence ${input.confidence})`);
-          } catch (err: any) {
-            text = JSON.stringify({ saved: false, reason: err?.message || 'persist failed' });
+          } catch (error) {
+            logger.error('Enrichment save not confirmed', { jobId, resourceId: item.resourceId }, error);
+            text = JSON.stringify({ saved: false, reason: 'Save not confirmed. Do not retry.' });
           }
         }
         await emitResult('submit_enrichment', text, Date.now() - started);
@@ -715,17 +727,22 @@ ${taxonomyHint}`;
     totals.tokensIn += result.tokensIn;
     totals.tokensOut += result.tokensOut;
     totals.costUsd += result.totalCostUsd;
+    if (result.costBasis === 'unknown') totals.unknownCost = true;
     if (result.costBasis !== 'reported') totals.costEstimated = true;
 
     const submitted = batch.filter(b => b.submitted).length;
     await addLog('system', `Batch ${result.aborted ? 'cancelled' : (result.subtype || 'done')}: ${submitted}/${items} enriched, turns ${result.numTurns}, cost $${result.totalCostUsd.toFixed(4)}`);
 
     // Persist running aggregates so the admin UI reflects progress mid-job.
-    const cur = await this.enrichmentRepo.getEnrichmentJob(jobId);
+    const cur = await retryRead(() => this.enrichmentRepo.getEnrichmentJob(jobId));
     await this.enrichmentRepo.updateEnrichmentJob(jobId, {
       metadata: this.buildJobMetadata(cur, model, totals, agentLog),
     });
 
+    if (/haiku-5-5$/.test(model) && totals.actualModel && !/haiku-5-5(-\d{8})?$/.test(totals.actualModel)) {
+      throw new Error('Unexpected model');
+    }
+    if (result.aborted && !abortController.signal.aborted) throw new Error('Agent interrupted');
     // The SDK can also RETURN (not throw) a budget-cap result. With items of
     // this batch still unsubmitted, the next loop pass would re-run them and
     // pay again; stop the job here so processJob records budget_stopped.
@@ -746,6 +763,9 @@ ${taxonomyHint}`;
       ) as Error & { agentSubtype?: string };
       stop.agentSubtype = 'error_max_turns';
       throw stop;
+    }
+    if (!result.aborted && !submitted) {
+      throw new Error('Model produced no confirmed saves. Check the endpoint and tool support.');
     }
   }
 
@@ -809,7 +829,7 @@ ${taxonomyHint}`;
       if (promoted.length > 0) (enhancedMetadata as Record<string, unknown>).tags = promoted;
     }
 
-    const updates: any = { metadata: enhancedMetadata };
+    const updates: Partial<InsertResource> = { metadata: enhancedMetadata };
 
     const hierarchyUpdates = await promoteEnrichmentSuggestions(
       this.categoryRepo,
@@ -856,29 +876,41 @@ ${taxonomyHint}`;
       });
     }
 
-    await this.resourceRepo.updateResource(item.resourceId, updates, false);
-
-    await this.auditRepo.logResourceAudit(
-      item.resourceId,
-      'ai_enriched',
-      undefined,
-      { aiResult: { ...ai, confidence: confidence01 }, updates },
-      `AI enrichment completed with confidence ${confidence01}`
-    );
-
-    await this.enrichmentRepo.updateEnrichmentQueueItem(item.queueItemId, {
-      status: 'completed',
-      processedAt: new Date(),
-      aiMetadata: {
-        suggestedTags: ai.tags,
-        suggestedCategory: ai.category,
-        suggestedSubcategory: ai.subcategory,
-        suggestedSubSubcategory: ai.subSubcategory,
-        confidence: confidence01,
-      },
+    await withResourcePublication(async tx => {
+      await lockOwnedJob(tx, jobId);
+      const [claimed] = await tx.update(enrichmentQueue).set({
+        status: 'completed', processedAt: new Date(), updatedAt: new Date(),
+        aiMetadata: {
+          suggestedTags: ai.tags, suggestedCategory: ai.category,
+          suggestedSubcategory: ai.subcategory, suggestedSubSubcategory: ai.subSubcategory,
+          confidence: confidence01,
+        },
+      }).where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId),
+        eq(enrichmentQueue.resourceId, item.resourceId), eq(enrichmentQueue.status, 'processing')))
+        .returning({ id: enrichmentQueue.id });
+      if (!claimed) throw new Error('Submission no longer active');
+      // Reject stale scrape snapshots, including edits that did not touch updatedAt.
+      const [current] = await tx.select().from(resources).where(and(eq(resources.id, item.resourceId),
+        sql`coalesce(${resources.metadata}, '{}'::jsonb) = ${JSON.stringify(item.metadata)}::jsonb`)).for('update');
+      if (!current || current.updatedAt?.getTime() !== item.updatedAt?.getTime() || current.url !== item.url) {
+        throw new Error('Resource changed while enriching');
+      }
+      await transitionResourceInTransaction(tx, item.resourceId, updates, undefined, { audit: false, expectedStatus: 'approved' });
+      await tx.insert(resourceAuditLog).values({ resourceId: item.resourceId, originalResourceId: item.resourceId,
+        action: 'ai_enriched', changes: { jobId, queueItemId: item.queueItemId, aiResult: { ...ai, confidence: confidence01 }, updates },
+        notes: 'AI enrichment completed with confidence ' + confidence01 });
+      await this.bumpJobCounters(tx, jobId, 'success', item.resourceId);
     });
+  }
 
-    await this.bumpJobCounters(jobId, 'success', item.resourceId);
+  private async settle(jobId: number, queueId: number, resourceId: number, status: 'failed' | 'skipped', errorMessage: string, from = 'pending') {
+    await retryRead(() => db.transaction(async tx => {
+      await lockOwnedJob(tx, jobId);
+      const [changed] = await tx.update(enrichmentQueue).set({ status, errorMessage, processedAt: new Date(), updatedAt: new Date() })
+        .where(and(eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.id, queueId), eq(enrichmentQueue.status, from)))
+        .returning({ id: enrichmentQueue.id });
+      if (changed) await this.bumpJobCounters(tx, jobId, status, resourceId);
+    }), resourceId);
   }
 
   /**
@@ -887,20 +919,20 @@ ${taxonomyHint}`;
    * calls concurrently within one assistant turn, so a read-then-write here
    * would lose increments / drop ids; DB-side `+ 1` and jsonb `||` are race-safe.
    */
-  private async bumpJobCounters(jobId: number, outcome: EnrichmentOutcome, resourceId: number): Promise<void> {
+  private async bumpJobCounters(tx: Parameters<Parameters<typeof db.transaction>[0]>[0], jobId: number, outcome: EnrichmentOutcome, resourceId: number): Promise<void> {
     if (outcome === 'success') {
-      await db.update(enrichmentJobs).set({
+      await tx.update(enrichmentJobs).set({
         processedResources: sql`COALESCE(${enrichmentJobs.processedResources}, 0) + 1`,
         successfulResources: sql`COALESCE(${enrichmentJobs.successfulResources}, 0) + 1`,
         processedResourceIds: sql`COALESCE(${enrichmentJobs.processedResourceIds}, '[]'::jsonb) || ${JSON.stringify([resourceId])}::jsonb`,
       }).where(eq(enrichmentJobs.id, jobId));
     } else if (outcome === 'skipped') {
-      await db.update(enrichmentJobs).set({
+      await tx.update(enrichmentJobs).set({
         processedResources: sql`COALESCE(${enrichmentJobs.processedResources}, 0) + 1`,
         skippedResources: sql`COALESCE(${enrichmentJobs.skippedResources}, 0) + 1`,
       }).where(eq(enrichmentJobs.id, jobId));
     } else if (outcome === 'failed') {
-      await db.update(enrichmentJobs).set({
+      await tx.update(enrichmentJobs).set({
         processedResources: sql`COALESCE(${enrichmentJobs.processedResources}, 0) + 1`,
         failedResources: sql`COALESCE(${enrichmentJobs.failedResources}, 0) + 1`,
         failedResourceIds: sql`COALESCE(${enrichmentJobs.failedResourceIds}, '[]'::jsonb) || ${JSON.stringify([resourceId])}::jsonb`,
@@ -926,7 +958,7 @@ ${taxonomyHint}`;
   }
 
   async getJobStatus(jobId: number): Promise<JobStatus> {
-    const job = await this.enrichmentRepo.getEnrichmentJob(jobId);
+    const job = await retryRead(() => this.enrichmentRepo.getEnrichmentJob(jobId));
     if (!job) {
       throw new Error(`Job ${jobId} not found`);
     }
@@ -959,7 +991,7 @@ ${taxonomyHint}`;
       failedResources: job.failedResources || 0,
       skippedResources: job.skippedResources || 0,
       progress,
-      errorMessage: job.errorMessage || undefined,
+      errorMessage: safeReason(job.errorMessage) ?? undefined,
       startedAt: job.startedAt || undefined,
       completedAt: job.completedAt || undefined,
       estimatedTimeRemaining
@@ -974,8 +1006,7 @@ ${taxonomyHint}`;
 
   private isValidUrl(url: string): boolean {
     try {
-      new URL(url);
-      return true;
+      return ['http:', 'https:'].includes(new URL(url).protocol);
     } catch {
       return false;
     }

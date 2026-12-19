@@ -36,6 +36,8 @@ const PRICES: [RegExp, Rates][] = [
 ];
 
 export interface ModelUsageTotals {
+  /** Extra cost for individual Haiku 5.5 prompts over 100k, not the session sum. */
+  longContextPremium?: number;
   turns: number;
   inputTokens: number;
   outputTokens: number;
@@ -50,6 +52,13 @@ function ratesFor(model: string): Rates | null {
   return null;
 }
 
+export function messageCost(model: string, input: number, output: number, read = 0, write = 0): number | null {
+  const rates = ratesFor(model);
+  if (!rates) return null;
+  const multiplier = /haiku-5-5(-\d{8})?$/i.test(model) && input + read + write > 100_000 ? 5 : 1;
+  return multiplier * (input * rates.input + output * rates.output + read * rates.cacheRead + write * rates.cacheWrite) / 1_000_000;
+}
+
 export function estimateUsageCost(byModel: Map<string, ModelUsageTotals>): { usd: number; basis: CostBasis; unpricedModels: string[] } {
   let usd = 0;
   let priced = 0;
@@ -61,6 +70,7 @@ export function estimateUsageCost(byModel: Map<string, ModelUsageTotals>): { usd
       continue;
     }
     priced++;
+    usd += u.longContextPremium ?? 0;
     usd += (u.inputTokens * rates.input + u.cacheCreationTokens * rates.cacheWrite
       + u.cacheReadTokens * rates.cacheRead + u.outputTokens * rates.output) / 1_000_000;
   }
@@ -138,6 +148,10 @@ export class StreamedUsage {
       inputTokens += m.inputTokens;
       outputTokens += m.outputTokens;
       const t = byModel.get(m.model) ?? { turns: 0, inputTokens: 0, outputTokens: 0, cacheReadTokens: 0, cacheCreationTokens: 0 };
+      if (/haiku-5-5(-\d{8})?$/i.test(m.model) && m.inputTokens + m.cacheReadTokens + m.cacheCreationTokens > 100_000) {
+        const full = messageCost(m.model, m.inputTokens, m.outputTokens, m.cacheReadTokens, m.cacheCreationTokens);
+        t.longContextPremium = (t.longContextPremium ?? 0) + (full ?? 0) * 0.8;
+      }
       t.turns++;
       t.inputTokens += m.inputTokens;
       t.outputTokens += m.outputTokens;

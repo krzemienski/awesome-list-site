@@ -126,6 +126,46 @@ as background jobs backed by the `enrichment_jobs` / `enrichment_queue` tables.
   counts.
 - `cancelJob(jobId)` — stop a running job (partial progress is preserved).
 
+### Recovery and usage
+
+The Haiku tier defaults to `cc/claude-haiku-5-5` on this router and
+`claude-haiku-5-5` without an override. The [migration guide](https://platform.claude.com/docs/en/models/haiku-5-5/migration-guide)
+allows forced tools; the three structured consumers force a single strict
+response tool and validate the result. Do not send sampling parameters.
+[Pricing](https://platform.claude.com/docs/en/about-claude/pricing) changes
+above 100,000 input tokens **per request**, including cache hits and writes.
+Do not reprice historical 4.5 jobs or treat an SDK estimate as an invoice.
+
+Open a failed or capped job's logs for the recovery preview. The admin-only
+resume POST takes its `fingerprint` from the current GET detail response.
+Under the normal admission lock, the server rechecks the scope and creates
+one continuation with `metadata.continuedFrom`; repeat or stale confirmations
+conflict. Review the continuation if interrupted again. Never reopen a cancelled
+job. In-flight or possibly charged items require independent reconciliation;
+**Run job** starts a new selection, not a recovery. Each submission commits the
+resource, audit, counters and queue result together. Only transient reads
+and conditional, idempotent item checkpoints receive backoff, not AI calls.
+
+**Incident evidence (2026-12-18 UTC):** Job 38 ran 22:17:08–23:32:07.
+Queue IDs 20902–21121 had 220 matching resource timestamps and distinct audits.
+The 22nd SDK result arrived at 23:30:36; job estimate $1.1908 vs $1.1909
+summing individually rounded events. Resource 190715 was queue ID 21128,
+seventh in preparation for batch 23. No lifecycle event for that batch.
+Rows 21122–23905 had no matching saves, audits or retries. The resource SELECT
+escaped preparation and triggered job-wide closeout. The stored wrapper did
+not preserve the driver cause; deployment logs were unavailable. A timeout,
+disconnect or SQLSTATE cannot be inferred from the query text.
+
+**Shared runtime integration notes (Agent SDK 0.3.310):** Each batch uses a
+fresh `query`, not a transcript resume. Verify `Query.close()` in `finally`,
+disable session persistence for disposable runs, and expose `modelUsage` and
+terminal reasons to callers. Use the last cumulative `total_cost_usd` once
+per query, not the sum of intermediate results. Zeroed crash results need
+streamed usage reconciliation. Distinguish an internal stall abort from an
+admin cancellation and retain both returned and thrown budget/turn caps.
+The enrichment caps apply per query, not across a whole job. Tool completion
+is determined by committed queue transitions, not assistant prose.
+
 Enrichment fills in metadata (title/description cleanup, Open Graph / favicon
 data via `urlScraper.ts`, AI tags via `tagging.ts`, and taxonomy hints).
 Enrichment work can also run through the Claude Agent SDK
@@ -446,6 +486,7 @@ All routes are admin-only (`isAuthenticated` + `isAdmin`) unless noted.
 - `POST /api/enrichment/start`
 - `GET /api/enrichment/jobs`
 - `GET /api/enrichment/jobs/:id`
+- `POST /api/enrichment/jobs/:id/resume`
 - `GET /api/enrichment/jobs/:id/events`
 - `DELETE /api/enrichment/jobs/:id`
 - `GET /api/admin/enrichment/coverage`

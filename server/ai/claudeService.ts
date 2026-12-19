@@ -44,6 +44,7 @@ import {
   type ModelTier,
 } from './anthropicConfig';
 import { createLogger } from "../lib/logger";
+import { messageCost } from "./usageCost";
 
 const logger = createLogger("claude");
 
@@ -54,7 +55,7 @@ const logger = createLogger("claude");
  * first-party list prices per 1M tokens and only feed the admin cost readout.
  */
 export const CLAUDE_MODELS = {
-  haiku: { tier: 'haiku' as ModelTier, inputCost: 1.0, outputCost: 5.0, maxTokens: 8192 },
+  haiku: { tier: 'haiku' as ModelTier, inputCost: 0.1, outputCost: 0.5, maxTokens: 8192 },
   sonnet: { tier: 'sonnet' as ModelTier, inputCost: 3.0, outputCost: 15.0, maxTokens: 16384 },
   opus: { tier: 'opus' as ModelTier, inputCost: 15.0, outputCost: 75.0, maxTokens: 16384 },
 } as const;
@@ -314,12 +315,14 @@ export class ClaudeService {
    */
   public calculateCost(model: ClaudeModelKey, inputTokens: number, outputTokens: number): number {
     const pricing = CLAUDE_MODELS[model];
+    const actual = messageCost(resolveTierModel(pricing.tier), inputTokens, outputTokens);
+    if (actual !== null) return actual;
     return (inputTokens * pricing.inputCost / 1_000_000) + (outputTokens * pricing.outputCost / 1_000_000);
   }
 
   /** Accumulate per-tier usage; returns the estimated cost of this call. */
-  private recordUsage(model: ClaudeModelKey, inputTokens: number, outputTokens: number): number {
-    const costUsd = this.calculateCost(model, inputTokens, outputTokens);
+  private recordUsage(model: ClaudeModelKey, inputTokens: number, outputTokens: number, actualModel: string, read = 0, write = 0): number {
+    const costUsd = messageCost(actualModel, inputTokens, outputTokens, read, write) ?? this.calculateCost(model, inputTokens, outputTokens);
     this.totalCosts[model].calls++;
     this.totalCosts[model].inputTokens += inputTokens;
     this.totalCosts[model].outputTokens += outputTokens;
@@ -352,7 +355,7 @@ export class ClaudeService {
     }
 
     // Create cache key from prompt and model
-    const cacheKey = this.createCacheKey(prompt + (systemPrompt || '') + selectedModel);
+    const cacheKey = this.createCacheKey(prompt + (systemPrompt || '') + resolveTierModel(modelConfig.tier));
 
     // Check cache first
     const cached = this.getFromCache(cacheKey);
@@ -401,7 +404,7 @@ export class ClaudeService {
       // Extract usage information
       const inputTokens = response.usage.input_tokens || 0;
       const outputTokens = response.usage.output_tokens || 0;
-      const costUsd = this.recordUsage(selectedModel, inputTokens, outputTokens);
+      const costUsd = this.recordUsage(selectedModel, inputTokens, outputTokens, response.model, response.usage.cache_read_input_tokens ?? 0, response.usage.cache_creation_input_tokens ?? 0);
 
       // Cache the response
       this.addToCache(cacheKey, responseText);
@@ -567,7 +570,7 @@ export class ClaudeService {
         .map((block) => block.text)
         .join('')
         .trim();
-      this.recordUsage(DEFAULT_MODEL, response.usage.input_tokens || 0, response.usage.output_tokens || 0);
+      this.recordUsage(DEFAULT_MODEL, response.usage.input_tokens || 0, response.usage.output_tokens || 0, response.model, response.usage.cache_read_input_tokens ?? 0, response.usage.cache_creation_input_tokens ?? 0);
       return text.length > 0;
     } catch (error) {
       logger.error('Claude connection test failed:', error);
@@ -769,7 +772,7 @@ Guidance:
           maxTokens: 2000,
         });
         parsed = structured.data;
-        this.recordUsage('haiku', structured.usage.inputTokens, structured.usage.outputTokens);
+        this.recordUsage('haiku', structured.usage.inputTokens, structured.usage.outputTokens, structured.model, structured.usage.cacheReadInputTokens, structured.usage.cacheCreationInputTokens);
       } catch (error: any) {
         if (error instanceof StructuredOutputError) {
           logger.error(`URL analysis structured output failed (${error.reason}):`, error.message);
