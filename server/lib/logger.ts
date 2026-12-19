@@ -376,8 +376,8 @@ export function createLogger(area: string): Logger {
 
 /**
  * One line per finished request: method, scrubbed path, status and duration.
- * 5xx → ERROR, 4xx → WARN (401 stays INFO: anonymous session checks are
- * routine), everything else → INFO.
+ * 5xx → ERROR, 4xx → WARN except routine 401s and non-API page misses.
+ * Keep those on stdout: the host counts stderr warnings as server errors.
  */
 export function logHttpRequest(entry: {
   id?: string;
@@ -396,8 +396,11 @@ export function logHttpRequest(entry: {
   clientClass?: string;
   shedReason?: string;
 }): void {
+  const pageMiss = entry.status === 404 &&
+    (entry.method === "GET" || entry.method === "HEAD") &&
+    entry.path !== "/api" && !entry.path.startsWith("/api/");
   const level: LogLevel =
-    entry.shed ? "warn" : entry.databaseUnavailable ? databaseOutageLevel() : entry.status >= 500 ? "error" : entry.status >= 400 && entry.status !== 401 ? "warn" : "info";
+    entry.shed ? "warn" : entry.databaseUnavailable ? databaseOutageLevel() : entry.status >= 500 ? "error" : entry.status >= 400 && entry.status !== 401 && !pageMiss ? "warn" : "info";
   const details: Record<string, unknown> = { status: entry.status, ms: entry.durationMs };
   if (entry.group) details.group = entry.group;
   if (entry.userId !== undefined) details.user = entry.userId;
