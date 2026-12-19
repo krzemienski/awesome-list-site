@@ -28,3 +28,17 @@ mtime_ms = 1797671752730
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/8d6e4fb7-409e-4fd5-8b65-0a31e77decf0/74e89e23-ffd6-4a29-91a3-5dfe87196e5c"
 storage_version_token = "1797671758591218"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "S6BgXvdhRBho4ru64M-fC"
+uri = "file://reports/catalog-comparison-2026-12-19.zip"
+type = "unspecified"
+title = "Production catalog and README comparison"
+description = "Four CSVs with exact lines for 4,158 approved resources and 638 additional README entries. Literal comparisons only, not sync decisions."
+logical_id = "dd9a71b7-8060-495b-acc8-65214c8b64c9"
+content_hash = "sha256:6592e940c7308aab7799a7412ef753cea8143fc10c321c67680f8b1865a3a894"
+size = 457613
+mtime_ms = 1797671707711
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/dd9a71b7-8060-495b-acc8-65214c8b64c9/487a0104-e1b4-41a4-aa71-11fba64cdb90"
+storage_version_token = "1797671727292566"
+content_type = "application/octet-stream"

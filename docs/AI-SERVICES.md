@@ -156,15 +156,16 @@ escaped preparation and triggered job-wide closeout. The stored wrapper did
 not preserve the driver cause; deployment logs were unavailable. A timeout,
 disconnect or SQLSTATE cannot be inferred from the query text.
 
-**Shared runtime integration notes (Agent SDK 0.3.310):** Each batch uses a
-fresh `query`, not a transcript resume. Verify `Query.close()` in `finally`,
-disable session persistence for disposable runs, and expose `modelUsage` and
-terminal reasons to callers. Use the last cumulative `total_cost_usd` once
-per query, not the sum of intermediate results. Zeroed crash results need
-streamed usage reconciliation. Distinguish an internal stall abort from an
-admin cancellation and retain both returned and thrown budget/turn caps.
-The enrichment caps apply per query, not across a whole job. Tool completion
-is determined by committed queue transitions, not assistant prose.
+**Shared runtime (Agent SDK 0.3.310):** Each batch uses a fresh, disposable
+query and closes it on exit. Only the supplied MCP servers are available.
+The runner surfaces SDK retries and interrupts a query after five minutes
+without progress, independently of admin cancellation. It uses the latest
+cumulative cost and per-model token totals once per query. Missing or zero
+cost falls back to streamed estimates and cannot authorize another batch.
+Each batch gets at most the remaining job budget. The SDK checks estimated
+spend between calls, so allow headroom for an in-flight call; this is not a
+hard billing limit. Count only committed receipts matching the current
+resource and provider response, not assistant prose or existing tags.
 
 Enrichment fills in metadata (title/description cleanup, Open Graph / favicon
 data via `urlScraper.ts`, AI tags via `tagging.ts`, and taxonomy hints).

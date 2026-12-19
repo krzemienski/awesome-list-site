@@ -1,6 +1,7 @@
-import { query } from "@anthropic-ai/claude-agent-sdk";
+import { query, type ModelUsage, type SDKAPIRetryMessage, type SDKResultMessage } from "@anthropic-ai/claude-agent-sdk";
 import { buildAgentEnv, validateBaseUrl, type AgentRunConfig } from "./agentRuntime";
 import { AgentEventEmitter } from "./agentEvents";
+import { confirmProviderModel } from "./anthropicConfig";
 import { DelegationTracker, type DelegationEvent } from "./delegationTracker";
 import { StreamedUsage, estimateUsageCost } from "./usageCost";
 import type { CostBasis } from "@shared/researcherContract";
@@ -162,6 +163,7 @@ export interface RunAgentQueryResult {
   subtype?: string;
   /** SDK ≥0.3.220 fine-grained end reason (e.g. max_turns, budget_exhausted, model_error). Additive — absent on older payloads. */
   terminalReason?: string;
+  modelUsage?: Record<string, ModelUsage>;
   resultText: string;
   totalCostUsd: number;
   /** "reported" from the SDK result; estimated from streamed usage when no result arrived. */
@@ -224,8 +226,9 @@ export function isBudgetCapStop(source: unknown): boolean {
 /** Whether a run ended because it hit its configured turn cap (returned result or thrown SDK error). */
 export function isTurnCapStop(source: unknown): boolean {
   if (!source || typeof source !== "object") return false;
-  const s = source as { subtype?: string; agentSubtype?: string };
-  return s.subtype === "error_max_turns" || s.agentSubtype === "error_max_turns";
+  const s = source as { subtype?: string; agentSubtype?: string; terminalReason?: string; agentTerminalReason?: string };
+  return s.subtype === "error_max_turns" || s.agentSubtype === "error_max_turns" ||
+    s.terminalReason === "max_turns" || s.agentTerminalReason === "max_turns";
 }
 
 function actorFromMessage(msg: any): { actor: string; actorType: "orchestrator" | "subagent" } {
@@ -255,7 +258,7 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
     allowedTools,
     maxTurns,
     maxBudgetUsd,
-    abortController,
+    abortController: caller,
     extraDisallowedTools = [],
     log,
     onDelegation,
@@ -270,6 +273,16 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
     await validateBaseUrl(config.baseUrl);
   }
 
+  // A broken bridge or idle provider stops this query, not the caller's job
+  // controller. Only the caller can signal an administrative cancellation.
+  const abortController = new AbortController();
+  const cancel = () => abortController.abort();
+  let interruption: Error | undefined;
+  const interrupt = (reason: string) => {
+    if (abortController.signal.aborted) return;
+    interruption = new Error(reason);
+    abortController.abort(interruption);
+  };
   const disallowedTools = Array.from(
     new Set([...BASELINE_DISALLOWED_TOOLS, ...extraDisallowedTools]),
   );
@@ -350,7 +363,7 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
       },
     });
     await mirror("error", cbMsg);
-    abortController.abort();
+    interrupt(cbMsg);
   };
 
   // API message ids whose usage has already been attributed to an event —
@@ -400,12 +413,15 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
 
   const stderrLines: string[] = [];
   let terminalSdkError = false;
+  caller.signal.throwIfAborted();
   const q = query({
     prompt,
     options: {
       model,
       systemPrompt,
-      ...(params.jobType === "research" ? { tools: ["Agent", "Task", "ToolSearch"] } : {}),
+      tools: [...(agents ? ["Agent", "Task"] : []), ...(mcpServers ? ["ToolSearch"] : [])],
+      strictMcpConfig: true,
+      persistSession: false,
       ...(params.jobType === "research" && /^(?:cc\/)?claude-(opus|sonnet)-5-5$/.test(model)
         ? { effort: "medium" as const, thinking: { type: "adaptive" as const } }
         : {}),
@@ -504,14 +520,28 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
 
   // Started only once nothing before the try below can throw (env build, host
   // check, query()), so the finally that clears it always runs.
+  caller.signal.addEventListener("abort", cancel, { once: true });
+  let lastProgress = Date.now();
   const stallTimer = setInterval(() => {
     if (abortController.signal.aborted) return;
+    if (Date.now() - lastProgress >= 300_000) {
+      interrupt("Agent query made no progress for five minutes.");
+      return;
+    }
     const stall = mcpStallDetected();
     if (stall) void abortForStall(stall, "timer").catch(() => {});
   }, MCP_STALL_TIMER_MS);
 
   try {
     for await (const msg of q as any) {
+      if (interruption) throw interruption;
+      const envelope = msg as { type: string; subtype?: string; parent_tool_use_id?: string | null };
+      if (envelope.type === "system" && envelope.subtype === "api_retry") {
+        const retry = msg as SDKAPIRetryMessage;
+        await mirror("system", `Provider retry ${retry.attempt}/${retry.max_retries} in ${retry.retry_delay_ms}ms (${retry.error_status ?? "connection error"})`);
+        continue;
+      }
+      if (["assistant", "user", "stream_event", "result"].includes(envelope.type)) lastProgress = Date.now();
       switch (msg.type) {
         case "system": {
           if (msg.subtype === "init") {
@@ -619,6 +649,8 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
             const view = msg as { parent_tool_use_id?: string | null; message?: { model?: string; usage: Parameters<StreamedUsage["noteAssistant"]>[3] } };
             streamed.noteAssistant(view.parent_tool_use_id ?? null, apiMessageId, view.message?.model ?? model, view.message!.usage);
           }
+          const observed = (msg as { message?: { model?: string } }).message?.model;
+          if (!envelope.parent_tool_use_id && observed !== "<synthetic>") confirmProviderModel(model, observed);
 
           await emitter.emit({
             actor,
@@ -744,7 +776,7 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
                   detail: { circuit_breaker: true, reason: "identical_errors", strikes: identicalMcpErrorStreak, tool: toolName },
                 });
                 await mirror("error", cbMsg);
-                abortController.abort();
+                interrupt(cbMsg);
               }
               if (BRIDGE_DEAD_RE.test(text)) {
                 // Genuine dead-bridge signature — a run of these in a row
@@ -764,7 +796,7 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
                     detail: { circuit_breaker: true, reason: "bridge_dead", strikes: bridgeDeadStrikes, tool: toolName },
                   });
                   await mirror("error", cbMsg);
-                  abortController.abort();
+                  interrupt(cbMsg);
                 }
               } else {
                 // SDK-level input rejection: the loop is alive (the model got
@@ -805,18 +837,24 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
           // SDK 0.3.220: results carry an optional fine-grained terminal_reason
           // alongside subtype. Map it additively (never used for ok/error
           // decisions — subtype + is_error stay authoritative).
-          if (typeof (msg as any).terminal_reason === "string") {
-            result.terminalReason = (msg as any).terminal_reason;
-          }
+          const terminal = msg as SDKResultMessage;
+          result.terminalReason = terminal.terminal_reason;
+          result.modelUsage = terminal.modelUsage;
+          result.errorMessage = undefined;
           // An error_max_turns result carries is_error true but is a normal turn-cap
           // stop: the SDK throws right after yielding it and the catch below
           // absorbs it. Budget caps keep the thrown, usage-tagged error path.
           terminalSdkError = msg.is_error === true && result.subtype !== "error_max_turns";
           sawResultMessage = true;
-          result.totalCostUsd = typeof msg.total_cost_usd === "number" ? msg.total_cost_usd : 0;
+          result.totalCostUsd = terminal.total_cost_usd;
           result.costBasis = "reported";
-          result.tokensIn = msg.usage?.input_tokens ?? 0;
-          result.tokensOut = msg.usage?.output_tokens ?? 0;
+          const models = Object.values(terminal.modelUsage ?? {});
+          result.tokensIn = models.reduce((sum, m) => sum + m.inputTokens, 0) || terminal.usage?.input_tokens || 0;
+          result.tokensOut = models.reduce((sum, m) => sum + m.outputTokens, 0) || terminal.usage?.output_tokens || 0;
+          if (!Number.isFinite(result.totalCostUsd) || result.totalCostUsd <= 0) {
+            const estimate = applyStreamedUsage();
+            if (!estimate.usd) result.costBasis = "unknown";
+          }
           // The SDK's num_turns also counts turns the orchestrator never ran
           // (the one it refused to start at a cap, and scout work), so it can
           // exceed maxTurns. The stream is the one source of orchestrator turns.
@@ -869,6 +907,9 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
             durationMs: result.durationMs,
             detail: {
               subtype: msg.subtype,
+              terminal_reason: result.terminalReason,
+              model_usage: result.modelUsage,
+              cost_basis: result.costBasis,
               num_turns: result.numTurns,
               sdk_num_turns: msg.num_turns,
               duration_api_ms: msg.duration_api_ms,
@@ -890,23 +931,30 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
       }
     }
 
+    if (interruption) throw interruption;
+    if (caller.signal.aborted) throw new Error("Cancelled");
+    if (result.ok && result.costBasis !== "reported") {
+      throw new Error("Provider spend unavailable; no further calls allowed.");
+    }
     if (
       terminalSdkError ||
       (!result.ok && !result.aborted && !isNativeCapSubtype(result.subtype))
     ) {
       throw new Error(result.errorMessage || `Agent run failed: ${result.subtype || "unknown"}`);
     }
-  } catch (err: any) {
+  } catch (caught) {
+    const err = interruption ?? (caught instanceof Error ? caught : new Error(String(caught)));
     const processDetail = stderrLines.length > 0
       ? `\nClaude process stderr:\n${stderrLines.join("\n")}`
       : "";
-    const emsg = `${err?.message || String(err)}${processDetail}`;
-    const isBudget = BUDGET_CAP_MESSAGE_RE.test(emsg);
-    const isTurns = /maximum (number of )?turns|max turns/i.test(emsg);
-    if (abortController.signal.aborted) {
+    const emsg = `${err.message || String(err)}${processDetail}`;
+    const isBudget = !sawResultMessage && BUDGET_CAP_MESSAGE_RE.test(err.message);
+    const isTurns = !sawResultMessage && /maximum (number of )?turns|max turns/i.test(err.message);
+    if (caller.signal.aborted && !interruption) {
       // Controlled user cancel: abort makes the generator throw a generic Error.
       // Persisted side-effects already survived; treat as a clean stop.
       result.aborted = true;
+      result.ok = false;
       result.subtype = result.subtype || "cancelled";
       // No result message after an abort: turns, tokens and cost come from the stream.
       const estimate = sawResultMessage ? null : applyStreamedUsage();
@@ -928,12 +976,13 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
         },
       });
       await mirror("system", `Run aborted (${usageNote})`);
-    } else if (!terminalSdkError && (isNativeCapSubtype(result.subtype) || isBudget || isTurns)) {
+    } else if (!interruption && !terminalSdkError && (isNativeCapSubtype(result.subtype) || isBudget || isTurns)) {
       // Native cap hit: the SDK emits a result message with an `error_max_*`
       // subtype AND THEN throws. Hitting a configured budget/turn cap is a
       // normal termination, not a failure — the result was already captured
       // and any persisted side-effects survived. Do not emit an error / rethrow.
-      if (!result.subtype) result.subtype = isTurns ? "error_max_turns" : "error_max_budget_usd";
+      if (!sawResultMessage) applyStreamedUsage();
+      result.subtype ??= isTurns ? "error_max_turns" : "error_max_budget_usd";
       result.ok = result.subtype === "success";
       await mirror("system", `Run stopped: ${result.subtype}`);
     } else {
@@ -943,30 +992,29 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
         actorType: "system",
         eventType: "error",
         summary: preview(emsg),
-        detail: { name: err?.name },
+        detail: { name: err.name },
       });
       await mirror("error", emsg);
       // An SDK error result (e.g. error_max_budget_usd with is_error) still
       // reports the spend; carry it on the error so callers persist real
       // usage instead of 0 turns / $0.00 next to a run that cost money.
-      if (err && typeof err === "object") {
-        // Carry the SDK's terminal classification so callers can tell a
-        // budget-cap stop (isBudgetCapStop) from a genuine failure.
-        if (result.subtype) (err as { agentSubtype?: string }).agentSubtype = result.subtype;
-        if (result.terminalReason) (err as { agentTerminalReason?: string }).agentTerminalReason = result.terminalReason;
-        if (!sawResultMessage) applyStreamedUsage();
-        (err as { agentUsage?: AgentRunUsage }).agentUsage = {
+      if (!sawResultMessage) applyStreamedUsage();
+      throw Object.assign(err, {
+        ...(result.subtype && { agentSubtype: result.subtype }),
+        ...(result.terminalReason && { agentTerminalReason: result.terminalReason }),
+        agentUsage: {
           numTurns: result.numTurns,
           tokensIn: result.tokensIn,
           tokensOut: result.tokensOut,
           totalCostUsd: result.totalCostUsd,
           costBasis: result.costBasis,
-        };
-      }
-      throw err;
+        } satisfies AgentRunUsage,
+      });
     }
   } finally {
     clearInterval(stallTimer);
+    caller.signal.removeEventListener("abort", cancel);
+    q.close();
   }
 
   return result;

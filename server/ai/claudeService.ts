@@ -42,6 +42,7 @@ import {
   resolveTierModel,
   StructuredOutputError,
   type ModelTier,
+  confirmProviderModel,
 } from './anthropicConfig';
 import { createLogger } from "../lib/logger";
 import { messageCost } from "./usageCost";
@@ -378,8 +379,9 @@ export class ClaudeService {
       // timeout (Promise.race left the HTTP call running in the background).
       const timeout = selectedModel === 'opus' ? 120_000 : 60_000;
 
+      const modelId = resolveTierModel(modelConfig.tier);
       const response = await this.anthropic!.messages.create({
-        model: resolveTierModel(modelConfig.tier),
+        model: modelId,
         system: [{
           type: 'text',
           text: systemPrompt || "You are a helpful AI assistant specializing in video development and streaming technologies.",
@@ -406,6 +408,7 @@ export class ClaudeService {
       const outputTokens = response.usage.output_tokens || 0;
       const costUsd = this.recordUsage(selectedModel, inputTokens, outputTokens, response.model, response.usage.cache_read_input_tokens ?? 0, response.usage.cache_creation_input_tokens ?? 0);
 
+      confirmProviderModel(modelId, response.model);
       // Cache the response
       this.addToCache(cacheKey, responseText);
 
@@ -559,8 +562,9 @@ export class ClaudeService {
     try {
       // Direct call (no response cache) so a deep health check always proves
       // the configured endpoint answers right now.
+      const modelId = resolveTierModel(CLAUDE_MODELS[DEFAULT_MODEL].tier);
       const response = await this.anthropic!.messages.create({
-        model: resolveTierModel(CLAUDE_MODELS[DEFAULT_MODEL].tier),
+        model: modelId,
         system: 'You are a test assistant. Respond with exactly one word.',
         messages: [{ role: 'user', content: 'Say "Hello" in one word' }],
         max_tokens: 64,
@@ -571,6 +575,7 @@ export class ClaudeService {
         .join('')
         .trim();
       this.recordUsage(DEFAULT_MODEL, response.usage.input_tokens || 0, response.usage.output_tokens || 0, response.model, response.usage.cache_read_input_tokens ?? 0, response.usage.cache_creation_input_tokens ?? 0);
+      confirmProviderModel(modelId, response.model);
       return text.length > 0;
     } catch (error) {
       logger.error('Claude connection test failed:', error);

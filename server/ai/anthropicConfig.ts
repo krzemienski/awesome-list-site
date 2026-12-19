@@ -95,7 +95,21 @@ export function tierEnvVar(tier: ModelTier): string {
 
 /** Resolve the model id for a tier (env override → first-party default). */
 export function resolveTierModel(tier: ModelTier, env: Env = process.env): string {
-  return clean(env[TIER_ENV[tier]]) ?? FIRST_PARTY_TIER_MODELS[tier];
+  const configured = clean(env[TIER_ENV[tier]]);
+  // Older deployments can retain the previous default after a config update.
+  // Keep its router namespace, but never use the retired default for new calls.
+  if (tier === "haiku" && configured && /^(?:cc\/)?claude-haiku-4-5(?:-\d{8})?$/.test(configured)) {
+    return configured.replace(/claude-haiku-4-5(?:-\d{8})?$/, FIRST_PARTY_TIER_MODELS.haiku);
+  }
+  return configured ?? FIRST_PARTY_TIER_MODELS[tier];
+}
+
+/** The gateway can strip its namespace and append a release date. */
+export function confirmProviderModel(requested: string, observed?: string): void {
+  const expected = /^(?:cc\/)?(claude-(?:haiku|sonnet|opus)-5-5)(?:-\d{8})?$/.exec(requested)?.[1];
+  if (expected && observed?.replace(/^cc\//, "").replace(/-\d{8}$/, "") !== expected) {
+    throw new Error(`Provider did not confirm ${expected}. Check model availability.`);
+  }
 }
 
 /** Resolve the model id for a named product flow. */
@@ -344,9 +358,7 @@ export async function createStructuredMessage<T>(
     estimatedCostUsd: messageCost(response.model, usage.inputTokens, usage.outputTokens,
       usage.cacheReadInputTokens, usage.cacheCreationInputTokens),
   });
-  if (/haiku-5-5(?:-\d{8})?$/.test(params.model) && !/haiku-5-5(?:-\d{8})?$/.test(response.model)) {
-    throw new Error(`Requested ${params.model} but received a different model. Check endpoint availability.`);
-  }
+  confirmProviderModel(params.model, response.model);
 
   if (response.stop_reason === "max_tokens") {
     throw new StructuredOutputError(

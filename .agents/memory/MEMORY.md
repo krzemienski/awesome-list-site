@@ -1,4 +1,4 @@
-- [Researcher reader scope](research-reader.md) — keep the Haiku 5.5 reader binding local to Researcher.
+- [AI routing policy](research-reader.md) — use owner-provided endpoints and models across every AI feature, including visitor suggestions.
 - [Production catalog counts](catalog-counts.md) — report resource and sitemap totals from production, not development.
 - [Quiet-hours latency alerts](quiet-hours-latency.md) — night p95 alerts are cold-DB cache rebuilds; public cache serves stale-while-revalidate to keep them off requests
 - [HTTP alert interpretation](http-alerts.md) — compare log errors with actual response codes before diagnosing an outage.

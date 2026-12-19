@@ -1,7 +1,7 @@
 ---
-name: Researcher reader scope
-description: Why Researcher binds its own Haiku version
+name: AI routing policy
+description: Owner-approved endpoints and models across all features
 ---
-Keep the reader version specific to Researcher.
-**Why:** The user chose a Researcher-only 5.5 binding rather than changing the older shared alias for every service.
-**How to apply:** Do not change other services' Haiku settings to configure this reader.
+“Anything to do with AI should always be run through those URLs that I've provided to you with those models.”
+**Why:** The owner explicitly extended routing expectations beyond Researcher to enrichment, category suggestions, visitor recommendations and agent work.
+**How to apply:** Check both SDKs, background jobs and optional AI paths. Verify actual model responses; flag unsupported capabilities rather than silently routing elsewhere. Keep role-specific model choices distinct.
