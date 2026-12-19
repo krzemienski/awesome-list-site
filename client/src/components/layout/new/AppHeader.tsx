@@ -59,6 +59,11 @@ export default function AppHeader({ onSearchOpen, user, onLogout, logoutError, c
     refetchInterval: 60_000,
   });
   const unreadCount = notificationState?.unreadCount ?? 0;
+  const review = useQuery<{ alert: string | null }>({
+    queryKey: ["/api/admin/contribution-review/alert"], enabled: user?.role === "admin",
+    refetchInterval: 60000, staleTime: 30000,
+  });
+  const reviewAlert = user?.role === "admin" && !review.isError && review.data?.alert;
   const count = categories
     .filter(c => isRealCategory(c.name))
     .reduce((sum, node) => sum + node.totalResourceCount, 0);
@@ -121,6 +126,7 @@ export default function AppHeader({ onSearchOpen, user, onLogout, logoutError, c
               {/* The header chip shows one letter, as in the reference design. */}
               <AvatarFallback>{Array.from(getInitials(user.name, user.email))[0]}</AvatarFallback>
             </Avatar> : <span className="header-avatar"><LogIn size={12} aria-hidden="true" /></span>}
+            {reviewAlert && <Bell size={15} aria-label={reviewAlert} />}
             <span className="header-account-name hide-mobile" aria-hidden="true">{user ? firstName : "Sign in"}</span>
             <span className="sr-only">{user ? firstName : "Sign in"}, account menu</span>
           </button>
@@ -138,6 +144,7 @@ export default function AppHeader({ onSearchOpen, user, onLogout, logoutError, c
           {user && <>
             <DropdownMenuItem onSelect={() => navigate("/profile")}><User className="mr-2 h-4 w-4" />Profile</DropdownMenuItem>
             <DropdownMenuItem onSelect={() => navigate("/bookmarks")}><Bookmark className="mr-2 h-4 w-4" />Bookmarks</DropdownMenuItem>
+            {reviewAlert && <DropdownMenuItem onSelect={() => navigate("/admin/approvals")}><Shield className="mr-2 h-4 w-4 shrink-0" />{reviewAlert}</DropdownMenuItem>}
             <DropdownMenuItem onSelect={() => navigate("/notifications")} data-testid="button-notifications" aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}>
               <Bell className="mr-2 h-4 w-4" />Notifications
               {unreadCount > 0 && <span className="ml-auto" data-testid="badge-notification-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}

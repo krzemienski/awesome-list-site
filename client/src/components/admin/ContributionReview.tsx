@@ -91,7 +91,8 @@ export default function ContributionReview() {
   const [review, setReview] = useState<Review>();
   const [choice, setChoice] = useState<Difference | 'verify'>();
   const [stage, setStage] = useState<Stage>();
-  const [filter, setFilter] = useState('Open PRs');
+  const proposal = new URLSearchParams(window.location.search).get('proposal');
+  const [filter, setFilter] = useState(proposal ? 'Approved item' : 'Open PRs');
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(0);
   const preview = useMutation<Review, Error>({
@@ -132,6 +133,7 @@ export default function ContributionReview() {
       ['Ready to verify', differences.filter((d) => d.verify)],
       ['Flagged synced but different', differences.filter((d) => d.flagged && d.kind !== 'Represented')],
     ]);
+    if (proposal) options.set('Approved item', differences.filter(d => d.id === Number(proposal)));
     for (const d of differences) {
       if (!options.has(d.kind)) options.set(d.kind, []);
       options.get(d.kind)!.push(d);
@@ -141,12 +143,13 @@ export default function ContributionReview() {
       (d) => !keyword || JSON.stringify(d).toLowerCase().includes(keyword),
     );
     return { options, items, verify: differences.filter((d) => d.verify).length };
-  }, [review, query, filter]);
+  }, [review, query, filter, proposal]);
   const repo = `https://github.com/${review?.repository}`;
   const error = preview.error ?? apply.error;
   return (
     <Card className="min-w-0">
       <CardHeader>
+        {proposal && <p>Preview contributions to check the approved item against the current README.</p>}
         <CardTitle>Contribution review</CardTitle>
       </CardHeader>
       <CardContent className="space-y-3 text-sm [overflow-wrap:anywhere]">

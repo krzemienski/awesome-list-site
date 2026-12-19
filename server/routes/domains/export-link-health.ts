@@ -1,3 +1,4 @@
+import { registerReviews } from "./reviews";
 import { repository, ReviewConflict } from "../../github/contributions";
 import { previewContributions, reconcile } from "../../github/reconcile";
 /**
@@ -184,6 +185,7 @@ export function registerExportLinkHealthRoutes(
   } = ctx;
 
   // --- GitHub Sync Routes ---
+  registerReviews(app, isAuthenticated, isAdmin);
   app.get('/api/github/contributions', isAuthenticated, isAdmin, asyncHandler(async (_req, res) => {
     res.set('Cache-Control', 'private, no-store');
     try {

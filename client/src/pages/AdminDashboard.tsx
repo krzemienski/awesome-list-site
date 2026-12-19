@@ -1,3 +1,4 @@
+import ReviewInbox from "@/components/admin/ReviewInbox";
 import { useState, useEffect } from "react";
 import { signInHrefForCurrentLocation } from "@/lib/returnUrl";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -540,6 +541,7 @@ export default function AdminDashboard() {
         </TabsContent>
 
         <TabsContent value="approvals" data-testid="content-approvals">
+          <ErrorBoundary label="Contribution reviews"><ReviewInbox /></ErrorBoundary>
           <ErrorBoundary label="Approvals tab"><PendingResources /></ErrorBoundary>
         </TabsContent>
 

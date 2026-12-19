@@ -112,7 +112,7 @@ export function catalogDiff(
   const titles = group([...entries, ...rows], (r) => normalizeTitleForDedup(r.title));
   const pending = group(edits, (e) => String(e.resourceId));
   const editUrls = group(
-    edits.filter((e) => e.proposedData.url),
+    edits.filter((e) => typeof e.proposedData?.url === "string"),
     (e) => key(e.proposedData.url!),
   );
   const changes = contributions.flatMap((p) => p.links.map((link) => ({ p, link })));
@@ -194,7 +194,7 @@ export function catalogDiff(
     const pendingChanges = new Set([...(pending.get(String(r.id)) ?? []), ...(editUrls.get(k) ?? [])]);
     for (const edit of Array.from(pendingChanges))
       notes.push(
-        `Pending edit #${edit.id} on #${edit.resourceId}: ${JSON.stringify(Object.fromEntries(fields.map((f) => [f, edit.proposedData[f]])))}`,
+        `Pending edit #${edit.id} on #${edit.resourceId}: ${JSON.stringify(Object.fromEntries(fields.map((f) => [f, edit.proposedData?.[f]])))}`,
       );
     if (r.status === 'pending') {
       d.kind = 'Pending submission';

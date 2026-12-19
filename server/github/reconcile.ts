@@ -26,7 +26,7 @@ const digest = (value: unknown) => createHash('sha256').update(JSON.stringify(va
 const stale = () =>
   new ReviewConflict('Catalog, proposals or upstream changed. Refresh the preview before continuing.');
 
-async function catalog() {
+export async function catalog() {
   const rows = await db
     .select({
       id: resources.id,
@@ -39,6 +39,8 @@ async function catalog() {
       status: resources.status,
       githubSynced: resources.githubSynced,
       updatedAt: resources.updatedAt,
+      metadata: sql`case when status = 'pending' then metadata end`,
+      resourceFormat: resources.resourceFormat, provider: resources.provider, skillLevel: resources.skillLevel,
     })
     .from(resources)
     .where(inArray(resources.status, ['approved', 'pending']))
@@ -48,6 +50,9 @@ async function catalog() {
       id: resourceEdits.id,
       resourceId: resourceEdits.resourceId,
       proposedData: resourceEdits.proposedData,
+      proposedChanges: resourceEdits.proposedChanges,
+      originalResourceUpdatedAt: resourceEdits.originalResourceUpdatedAt,
+      updatedAt: resourceEdits.updatedAt,
     })
     .from(resourceEdits)
     .where(eq(resourceEdits.status, 'pending'))
@@ -81,6 +86,10 @@ async function snapshot(api: Octokit) {
   }
   await recheck();
   return { review, markdown, recheck, data };
+}
+
+export async function reviewSnapshot() {
+  return snapshot(await getGitHubClient());
 }
 
 export async function previewContributions() {

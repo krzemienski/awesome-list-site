@@ -95,7 +95,8 @@ export async function apiRequest(
   // write, not just whichever manager happens to be mounted. Approving a
   // research discovery publishes a resource, so it is a catalog write too.
   if (options?.method && !['GET', 'HEAD'].includes(options.method.toUpperCase()) &&
-      (/^\/api\/admin\/(?:resources|resource-edits|categories|subcategories|sub-subcategories)(?:\/|$)/.test(url) ||
+      (url === "/api/admin/contribution-review" ||
+       /^\/api\/admin\/(?:resources|resource-edits|categories|subcategories|sub-subcategories)(?:\/|$)/.test(url) ||
         /^\/api\/researcher\/discoveries\/(?:\d+\/approve|approve-all)$/.test(url))) {
     void invalidateCatalogQueries();
   }

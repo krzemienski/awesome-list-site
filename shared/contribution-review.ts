@@ -42,3 +42,32 @@ export interface Review {
   differences: Difference[];
   warnings: string[];
 }
+
+export type Decision = 'approve' | 'reject' | 'defer';
+export interface QueueItem {
+  key: string;
+  title: string;
+  resourceId?: number;
+  details: string;
+  href: string;
+  recommendation: string;
+  evidence: string[];
+  blocked: boolean;
+  revision: string;
+  previous?: string;
+}
+export interface ReviewRun {
+  day: string;
+  manual?: boolean;
+  state: 'running' | 'failed' | 'complete';
+  at: string;
+  summary: string;
+  items?: Pick<QueueItem, 'key' | 'href' | 'recommendation' | 'evidence'>[];
+}
+export interface ReviewStatus {
+  configured: boolean;
+  next: string;
+  overdue: boolean;
+  runs: ReviewRun[];
+  decisions: {key: string; action: Decision; resourceId?: number; reason: string; actor: string; at: string}[];
+}
