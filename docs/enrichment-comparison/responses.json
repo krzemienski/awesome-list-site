@@ -1,0 +1,366 @@
+[
+  {
+    "model": "cx/gpt-6-luna",
+    "echo": "gpt-6-luna",
+    "ms": 18416,
+    "usage": {
+      "input_tokens": 641,
+      "output_tokens": 854,
+      "cache_read_input_tokens": 0,
+      "usage_evidence": {
+        "input": {
+          "source": "reported"
+        },
+        "output": {
+          "source": "reported"
+        },
+        "cacheRead": {
+          "source": "reported"
+        },
+        "cacheCreation": {
+          "source": "unknown"
+        }
+      }
+    },
+    "cost": null,
+    "stop": "end_turn",
+    "text": "1|E1|AV1, video encoder, C API|0.98|-|-|AV1 encoding|-\n2|S1|HTTP Live Streaming, HLS, version 7, multimedia transfer protocol|0.99|-|-|-|-\n3|M1|SRT subtitles, Python library, subtitle parsing, subtitle modification|0.99|-|-|-|-\n4|L1|FFmpeg, libav, C programming, command-line tutorial|0.99|BSD-3-Clause|-|-|-\n5|REVIEW|-|0.05|-|-|-|-\n6|E1|H.264, codec library, real-time encoding, WebRTC|0.99|BSD|Windows, Mac OS X, Linux, Android, iOS, Windows Phone|H.264 encoding and decoding|-\n7|P2|JavaScript library, adaptive media playback, DASH, HLS, browser playback|0.99|-|web browsers|-|v5.3.9 (2026-12-18)\n8|M2|video compositing, video capture, video encoding, video recording, video streaming|0.97|GNU GPL v2 or later|-|video encoding|-",
+    "alias": "A",
+    "limit": 1800,
+    "usageUsd": 0.0004911000000000001
+  },
+  {
+    "model": "cc/claude-haiku-5-5",
+    "echo": "claude-haiku-5-5",
+    "ms": 8635,
+    "usage": {
+      "input_tokens": 1353,
+      "output_tokens": 1800,
+      "output_tokens_details": {
+        "thinking_tokens": 1800
+      },
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "usage_evidence": {
+        "input": {
+          "source": "reported"
+        },
+        "output": {
+          "source": "reported"
+        },
+        "cacheRead": {
+          "source": "reported"
+        },
+        "cacheCreation": {
+          "source": "reported"
+        }
+      }
+    },
+    "cost": null,
+    "stop": "max_tokens",
+    "text": "",
+    "alias": "B",
+    "limit": 1800,
+    "usageUsd": 0.0010352999999999998
+  },
+  {
+    "model": "cc/claude-opus-5-5",
+    "echo": "claude-opus-5-5",
+    "ms": 12826,
+    "usage": {
+      "input_tokens": 1353,
+      "output_tokens": 1446,
+      "output_tokens_details": {
+        "thinking_tokens": 1079
+      },
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "usage_evidence": {
+        "input": {
+          "source": "reported"
+        },
+        "output": {
+          "source": "reported"
+        },
+        "cacheRead": {
+          "source": "reported"
+        },
+        "cacheCreation": {
+          "source": "reported"
+        }
+      }
+    },
+    "cost": null,
+    "stop": "end_turn",
+    "text": "1|E1|av1,video encoder,c-api|0.7|-|-|AV1 (encode)|-\n2|S1|rfc 8216,http live streaming,protocol version 7,informational rfc|0.85|-|-|-|-\n3|M1|srt subtitles,python library,subtitle parsing,subtitle composing|0.9|-|-|-|-\n4|L1|ffmpeg,libav,c programming,command line crash course|0.85|BSD-3-Clause|-|-|-\n5|REVIEW|-|0.2|-|-|-|-\n6|E1|h.264,codec library,real-time applications,webrtc|0.9|BSD|Windows,Mac OS X,Linux,Android,iOS,Windows Phone|H.264 (encode/decode)|-\n7|P2|javascript library,adaptive media playback,dash,hls,browser playback|0.9|-|browser|-|v5.3.9 (2026-12-18)\n8|E3|video capture,compositing,recording,live streaming,encoding|0.5|GPL-2.0-or-later|-|-|-",
+    "alias": "C",
+    "limit": 1800,
+    "usageUsd": 0.034332
+  },
+  {
+    "model": "cc/claude-sonnet-5-5",
+    "echo": "claude-sonnet-5-5",
+    "ms": 9561,
+    "usage": {
+      "input_tokens": 1353,
+      "output_tokens": 1443,
+      "output_tokens_details": {
+        "thinking_tokens": 1070
+      },
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "usage_evidence": {
+        "input": {
+          "source": "reported"
+        },
+        "output": {
+          "source": "reported"
+        },
+        "cacheRead": {
+          "source": "reported"
+        },
+        "cacheCreation": {
+          "source": "reported"
+        }
+      }
+    },
+    "cost": null,
+    "stop": "end_turn",
+    "text": "1|E|rav1e, AV1, video encoder, C-API|0.6|-|-|AV1 (encode)|-\n2|S1|RFC 8216, HTTP Live Streaming, HLS, multimedia streaming|0.8|-|-|-|-\n3|M1|srt, Python library, SRT files, subtitle parsing|0.9|-|-|-|-\n4|L1|FFmpeg, libav, C, command line|0.8|BSD-3-Clause|-|-|-\n5|REVIEW|-|0.05|-|-|-|-\n6|E1|OpenH264, H.264, codec library, WebRTC|0.9|BSD|Windows, Mac OS X, Linux, Android, iOS, Windows Phone|H.264 (encode, decode)|-\n7|P2|Shaka Player, JavaScript, DASH, HLS|0.9|open-source|browser|-|v5.3.9 2026-12-18T11:11:55Z\n8|M|OBS Studio, video capture, compositing, recording, streaming|0.5|GPL-2.0-or-later|-|-|-",
+    "alias": "D",
+    "limit": 1800,
+    "usageUsd": 0.017136
+  },
+  {
+    "model": "cc/claude-sonnet-5-5",
+    "echo": "claude-sonnet-5-5",
+    "ms": 11484,
+    "usage": {
+      "input_tokens": 1353,
+      "output_tokens": 1590,
+      "output_tokens_details": {
+        "thinking_tokens": 1217
+      },
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "usage_evidence": {
+        "input": {
+          "source": "reported"
+        },
+        "output": {
+          "source": "reported"
+        },
+        "cacheRead": {
+          "source": "reported"
+        },
+        "cacheCreation": {
+          "source": "reported"
+        }
+      }
+    },
+    "cost": null,
+    "stop": "end_turn",
+    "text": "1|E|av1, video-encoder, c-api|0.6|-|-|AV1 encode|-\n2|S2|rfc-8216, http-live-streaming, informational-rfc, protocol-version-7|0.7|-|-|-|-\n3|M1|python-library, srt, subtitle-parsing, subtitle-composing|0.9|-|-|-|-\n4|L1|ffmpeg, libav, c-code, command-line-crash-course|0.85|BSD-3-Clause|-|-|-\n5|REVIEW|-|0.1|-|-|-|-\n6|E1|openh264, h264, codec-library, real-time, webrtc|0.9|BSD|Windows, Mac OS X, Linux, Android, iOS, Windows Phone|H.264 encode, H.264 decode|-\n7|P2|shaka-player, javascript, adaptive-media, dash, hls|0.9|-|browser|-|v5.3.9 2026-12-18\n8|M2|obs-studio, capturing, compositing, recording, streaming|0.5|GPL-2.0-or-later|-|-|-",
+    "alias": "E",
+    "limit": 1800,
+    "usageUsd": 0.018606
+  },
+  {
+    "model": "cx/gpt-6-luna",
+    "echo": "gpt-6-luna",
+    "ms": 17160,
+    "usage": {
+      "input_tokens": 641,
+      "output_tokens": 766,
+      "cache_read_input_tokens": 0,
+      "usage_evidence": {
+        "input": {
+          "source": "reported"
+        },
+        "output": {
+          "source": "reported"
+        },
+        "cacheRead": {
+          "source": "reported"
+        },
+        "cacheCreation": {
+          "source": "unknown"
+        }
+      }
+    },
+    "cost": null,
+    "stop": "end_turn",
+    "text": "1|E2|AV1, encoder, C API, safe encoder|0.94|-|-|AV1 encoding|-\n2|S1|HTTP Live Streaming, RFC 8216, protocol version 7, multimedia streaming|0.99|-|-|-|-\n3|M1|SRT subtitles, Python library, parsing, subtitle objects|0.98|-|-|-|-\n4|L1|FFmpeg, libav, C programming, command line, tutorial|0.99|BSD-3-Clause|-|-|-\n5|REVIEW|-|0.10|-|-|-|-\n6|E1|H.264, codec library, real-time encoding, decoding|0.99|BSD|Windows, Mac OS X, Linux, Android, iOS, Windows Phone|H.264 encoding and decoding|-\n7|P2|JavaScript player, adaptive media, DASH, HLS, browser playback|0.99|-|browser|-|v5.3.9 (2026-12-18)\n8|E3|video capture, compositing, encoding, recording, streaming|0.91|GNU GPL v2 or later|-|-|-|",
+    "alias": "F",
+    "limit": 1800,
+    "usageUsd": 0.0004471
+  },
+  {
+    "model": "cc/claude-haiku-5-5",
+    "echo": "claude-haiku-5-5",
+    "ms": 8305,
+    "usage": {
+      "input_tokens": 1353,
+      "output_tokens": 1800,
+      "output_tokens_details": {
+        "thinking_tokens": 1800
+      },
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "usage_evidence": {
+        "input": {
+          "source": "reported"
+        },
+        "output": {
+          "source": "reported"
+        },
+        "cacheRead": {
+          "source": "reported"
+        },
+        "cacheCreation": {
+          "source": "reported"
+        }
+      }
+    },
+    "cost": null,
+    "stop": "max_tokens",
+    "text": "",
+    "alias": "G",
+    "limit": 1800,
+    "usageUsd": 0.0010352999999999998
+  },
+  {
+    "model": "cc/claude-opus-5-5",
+    "echo": "claude-opus-5-5",
+    "ms": 11597,
+    "usage": {
+      "input_tokens": 1353,
+      "output_tokens": 1382,
+      "output_tokens_details": {
+        "thinking_tokens": 992
+      },
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "usage_evidence": {
+        "input": {
+          "source": "reported"
+        },
+        "output": {
+          "source": "reported"
+        },
+        "cacheRead": {
+          "source": "reported"
+        },
+        "cacheCreation": {
+          "source": "reported"
+        }
+      }
+    },
+    "cost": null,
+    "stop": "end_turn",
+    "text": "1|E1|AV1,encoder,C-API|0.75|-|-|AV1 (encode)|-\n2|S1|HTTP Live Streaming,RFC 8216,protocol version 7,Informational RFC,unbounded multimedia streams|0.9|-|-|-|-\n3|M1|SRT subtitles,Python library,subtitle parsing,subtitle composing|0.9|-|-|-|-\n4|L1|FFmpeg,libav,C programming,command line,tutorial|0.9|BSD-3-Clause|-|-|-\n5|REVIEW|-|0.1|-|-|-|-\n6|E1|H.264,codec library,real-time applications,WebRTC|0.9|BSD|Windows,Mac OS X,Linux,Android,iOS,Windows Phone|H.264 (encode,decode)|-\n7|P2|JavaScript library,adaptive media,DASH,HLS,browser playback|0.9|-|browser|-|v5.3.9 (2026-12-18)\n8|E3|video capture,compositing,encoding,recording,streaming|0.6|GPL-2.0-or-later|-|-|-",
+    "alias": "H",
+    "limit": 1800,
+    "usageUsd": 0.033052
+  },
+  {
+    "model": "cc/claude-haiku-5-5",
+    "echo": "claude-haiku-5-5",
+    "ms": 13705,
+    "usage": {
+      "input_tokens": 1353,
+      "output_tokens": 3338,
+      "output_tokens_details": {
+        "thinking_tokens": 2905
+      },
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "usage_evidence": {
+        "input": {
+          "source": "reported"
+        },
+        "output": {
+          "source": "reported"
+        },
+        "cacheRead": {
+          "source": "reported"
+        },
+        "cacheCreation": {
+          "source": "reported"
+        }
+      }
+    },
+    "cost": null,
+    "stop": "end_turn",
+    "text": "1|E2|AV1,AV1 encoder,C-API,fastest encoder,safest encoder|0.85|-|-|AV1:encode|-\n2|S2|RFC 8216,HTTP Live Streaming,Informational RFC,protocol version 7,unbounded multimedia streams|0.9|-|-|-|-\n3|M1|srt,Python library,SRT parsing,Subtitle objects,SRT composing|0.9|-|-|-|-\n4|L1|FFmpeg,libav,C API,FFmpeg command line,tutorial|0.9|BSD-3-Clause|-|-|-\n5|REVIEW|-|0.2|-|-|-|-\n6|E1|H.264,OpenH264,WebRTC,real-time encoding,codec library|0.9|BSD|Windows,Mac OS X,Linux,Android,iOS,Windows Phone|H.264:encode,H.264:decode|-\n7|P2|Shaka Player,JavaScript,DASH,HLS,adaptive media|0.9|-|web browser|-|v5.3.9 2026-12-18T11:11:55Z\n8|M2|OBS Studio,capturing,compositing,recording,streaming|0.6|GNU GPL v2 or any later version|-|-|-",
+    "alias": "B",
+    "limit": 6000,
+    "usageUsd": 0.0018043000000000002
+  },
+  {
+    "model": "cc/claude-haiku-5-5",
+    "echo": "claude-haiku-5-5",
+    "ms": 14442,
+    "usage": {
+      "input_tokens": 1353,
+      "output_tokens": 3429,
+      "output_tokens_details": {
+        "thinking_tokens": 3043
+      },
+      "cache_read_input_tokens": 0,
+      "cache_creation_input_tokens": 0,
+      "cache_creation": {
+        "ephemeral_5m_input_tokens": 0,
+        "ephemeral_1h_input_tokens": 0
+      },
+      "usage_evidence": {
+        "input": {
+          "source": "reported"
+        },
+        "output": {
+          "source": "reported"
+        },
+        "cacheRead": {
+          "source": "reported"
+        },
+        "cacheCreation": {
+          "source": "reported"
+        }
+      }
+    },
+    "cost": null,
+    "stop": "end_turn",
+    "text": "1|E2|rav1e,AV1,AV1 encoder,C-API|0.85|-|-|AV1 encode|-\n2|S2|RFC 8216,HTTP Live Streaming,Informational RFC,streaming protocol specification|0.90|-|-|-|-\n3|M1|SRT,Python,subtitle parsing,Subtitle objects|0.90|-|-|-|-\n4|L1|FFmpeg,libav,command-line usage,tutorial|0.85|BSD-3-Clause|-|-|-\n5|REVIEW|-|0.10|-|-|-|-\n6|E2|OpenH264,H.264,WebRTC,real-time encoding|0.85|BSD|Windows,Mac OS X,Linux,Android,iOS,Windows Phone|H.264 encode,H.264 decode|-\n7|P2|Shaka Player,DASH,HLS,JavaScript|0.90|-|browser|-|v5.3.9 2026-12-18T11:11:55Z\n8|M2|OBS Studio,video capture,compositing,streaming|0.60|GPL v2 or later|-|-|-",
+    "alias": "G",
+    "limit": 6000,
+    "usageUsd": 0.0018498000000000002
+  }
+]
