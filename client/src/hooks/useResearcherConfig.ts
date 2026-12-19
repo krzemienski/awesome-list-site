@@ -3,6 +3,7 @@ import { apiRequest } from "@/lib/queryClient";
 import type { ResolvedResearchConfig } from "@shared/researcherContract";
 
 export interface ResearcherConfigOverrides {
+  categories?: string[];
   model?: string;
   scoutModel?: string;
   baseUrl?: string;
@@ -13,6 +14,7 @@ export interface ResearcherConfigOverrides {
 /** URL of GET /api/researcher/config for a set of launch-form overrides. */
 export function researcherConfigUrl(o: ResearcherConfigOverrides = {}): string {
   const p = new URLSearchParams();
+  if (o.categories?.length) p.set("categories", JSON.stringify(o.categories));
   if (o.model?.trim()) p.set("model", o.model.trim());
   if (o.scoutModel?.trim()) p.set("scoutModel", o.scoutModel.trim());
   if (o.baseUrl?.trim()) p.set("baseUrl", o.baseUrl.trim());

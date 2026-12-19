@@ -61,6 +61,8 @@ export function ResearchRunConfigSummary({ config, testId }: { config: ResolvedR
           source={config.orchestrator.source === "override" ? undefined : config.orchestrator.source}
           override={o.model}
         />
+        {config.categories && <Row label="Focus" value={config.categories.join(" + ") || "Automatic gap rotation"} />}
+        {config.reader && <Row label="First-pass reader" value={config.reader.model} source={config.reader.source} />}
         <Row label="Scout model" value={config.scout.model} source={scoutSource} override={o.scoutModel} />
       </dl>
       {!config.preflight.ok && (
@@ -76,5 +78,28 @@ export function ResearchRunConfigSummary({ config, testId }: { config: ResolvedR
         </Alert>
       )}
     </div>
+  );
+}
+
+export function ResearchCoverage({ config }: { config: ResolvedResearchConfig }) {
+  const progress = config.progress;
+  if (!progress) return null;
+  return (
+    <section aria-label="Research coverage" className="my-3 space-y-2 text-xs">
+      <p className="font-medium">Round {progress.round} · {progress.historyQueries} previous searches excluded
+        {config.minDurationMs ? ` · ${config.minDurationMs / 60000} min minimum` : ''}</p>
+      <div className="max-h-40 overflow-auto">
+        {progress.coverage.map(c => (
+          <p key={`${c.category}/${c.topic}`}>{c.category} › {c.topic} · {c.searches} searches · {c.saved} saved</p>
+        ))}
+      </div>
+      <h5 className="font-medium">Observed model usage</h5>
+      {progress.usage.length === 0 && <p>Waiting for the first stage to report usage.</p>}
+      {progress.usage.map(u => (
+        <p key={`${u.role}/${u.model}`} className="break-words text-muted-foreground">
+          {u.role} · {u.model} · {u.turns} turns · {u.basis === 'unknown' ? 'cost unknown' : `${u.basis === 'lower_bound' ? 'at least ' : ''}$${u.usd.toFixed(4)}`}
+        </p>
+      ))}
+    </section>
   );
 }

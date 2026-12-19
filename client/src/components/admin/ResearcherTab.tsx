@@ -17,7 +17,7 @@ import { StatusChip, TableScrollHint, TableShell } from "@/components/admin/Admi
 import { ResearchLaunchGuide, type ResearchLaunchGuideHandle } from "@/components/admin/ResearchLaunchGuide";
 import { ResearchRunView } from "@/components/admin/ResearchRunView";
 import { CancelResearchRunDialog } from "@/components/admin/CancelResearchRunDialog";
-import { ResearchRunConfigSummary } from "@/components/admin/ResearchRunConfigSummary";
+import { ResearchCoverage, ResearchRunConfigSummary } from "@/components/admin/ResearchRunConfigSummary";
 import {
   BAD_TEXT,
   COST_BASIS_NOTE,
@@ -483,9 +483,9 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
               <tbody>
                 {visibleJobs.map((job) => (
                   <tr key={job.id} aria-current={job.id === historyJobId ? "true" : undefined} className={job.id === historyJobId ? "bg-muted/50" : undefined}>
-                    <td><StatusChip status={job.status} /></td>
-                    <td className="prompt">{job.prompt || "Auto-generated research brief"}</td>
-                    <td className="mono queues-agent__cell-mono">{job.totalDiscoveries || 0}</td>
+                    <td><StatusChip status={job.status}>{job.status === 'usage_unavailable' ? 'usage unavailable' : job.status === 'completed' && job.targetDiscoveries && (job.totalDiscoveries ?? 0) < job.targetDiscoveries ? 'below target' : undefined}</StatusChip></td>
+                    <td className="prompt">{job.categoryFocus && <strong className="block">{job.categoryFocus}</strong>}{job.prompt || "Auto-generated research brief"}</td>
+                    <td className="mono queues-agent__cell-mono">{job.totalDiscoveries ?? 0}{job.targetDiscoveries && ` / ${job.targetDiscoveries}`}</td>
                     <td className="mono queues-agent__cell-mono">{job.approvedDiscoveries || 0}/{job.rejectedDiscoveries || 0}</td>
                     <td className="mono queues-agent__cell-mono">
                       {formatCost(job.estimatedCostUsd)}
@@ -770,7 +770,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                         >
                           <TableCell className="font-medium">#{job.id}</TableCell>
                           <TableCell>{getStatusBadge(job.status)}</TableCell>
-                          <TableCell className="max-w-[200px] truncate text-xs">{job.prompt}</TableCell>
+                          <TableCell className="max-w-[200px] truncate text-xs">{job.categoryFocus && <strong className="block">{job.categoryFocus}</strong>}{job.prompt}</TableCell>
                           {/* NB-031 (run18): a cancelled run can't have accrued
                               metrics it never reached — show "—" for zeroed
                               approved/cost/turns; keep a real "found" count but
@@ -973,6 +973,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
               {selectedJob.resolvedConfig ? (
                 <div className="space-y-3">
                   <ResearchRunConfigSummary config={selectedJob.resolvedConfig} testId="research-job-config" />
+                  <ResearchCoverage config={selectedJob.resolvedConfig} />
                   <div>
                     <Label className="text-xs text-muted-foreground">Discovery Target</Label>
                     <p className="text-xs font-mono mt-1">{selectedJob.targetDiscoveries != null ? `Stop after ${selectedJob.targetDiscoveries}` : 'None'}</p>

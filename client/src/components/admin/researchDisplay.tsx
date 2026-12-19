@@ -55,6 +55,10 @@ export function getStatusBadge(status: string) {
       return <Badge variant="destructive" className={`queues-agent__status ${statusClass}`}><AlertCircle className="w-3 h-3 mr-1" />Failed</Badge>;
     case "cancelled":
       return <Badge variant="outline" className={`queues-agent__status ${statusClass}`}><XCircle className="w-3 h-3 mr-1" />Cancelled</Badge>;
+    case "exhausted":
+    case "usage_unavailable":
+    case "stalled":
+      return <Badge variant="outline" className={WARN_OUTLINE}>{status === "usage_unavailable" ? "Usage unavailable" : status === "stalled" ? "Stalled" : "Exhausted"}</Badge>;
     case "budget_stopped":
       // The run spent its configured USD cap — not a crash, not a normal finish.
       return <Badge variant="outline" className={`queues-agent__status ${statusClass} ${WARN_OUTLINE}`}><AlertCircle className="w-3 h-3 mr-1" />Stopped at budget</Badge>;

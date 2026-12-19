@@ -252,16 +252,7 @@ Research started. Endpoint router.hack.ski (router via ANTHROPIC_BASE_URL) · Or
 
 ### Accounting
 
-- **Turns** — always the orchestrator's distinct API turns (assistant
-  `message.id`s with no `parent_tool_use_id`) seen in the stream, on every
-  terminal path (success, turn cap, budget cap, error, cancel). Scout turns are
-  left out because `maxTurns` limits the orchestrator only; counting them showed
-  cancelled runs as "50 of 40" turns. The SDK's raw `num_turns` counts every
-  user/tool message and is cap+1 on a max_turns stop, so it is kept only as
-  `sdk_num_turns` in the result event detail. `detail.streamed` records both
-  `turns` (orchestrator) and `api_messages` (all agents).
-  A retry mints a new message id without advancing the SDK's turn counter, so
-  the streamed count can run slightly high, never low.
+- **Turns** — sum distinct streamed API turns across the sequential planning, reader, investigator and evaluator stages. Each gets only the remaining budget and turns. A stage result is not a job verdict. Historical delegated runs counted only orchestrator turns.
 - **Tokens** — streamed usage deduplicated by `message.id` (the SDK repeats a
   turn's usage on every content-block message).
 - **Cost** — `research_jobs.cost_basis` says where `estimated_cost_usd` came
@@ -287,7 +278,7 @@ Research started. Endpoint router.hack.ski (router via ANTHROPIC_BASE_URL) · Or
 **`GET /api/researcher/config`** (admin) — what a launch would use, resolved
 exactly as `POST /api/researcher/start` resolves it. Optional query params
 preview overrides: `model`, `scoutModel`, `baseUrl` (validated like start),
-`hasAuthToken=1`, `allowInsecureHttp=1`. The token itself is never sent.
+`hasAuthToken=1`, `allowInsecureHttp=1`, `categories` (JSON array of zero to two distinct catalog names, also accepted by the brief endpoint). POST uses the array directly; legacy `categoryFocus` accepts one name. The token itself is never sent.
 
 ```json
 {
@@ -535,7 +526,8 @@ All routes are admin-only (`isAuthenticated` + `isAdmin`) unless noted.
 [Model IDs](https://platform.claude.com/docs/en/about-claude/models/overview) · [Anthropic's research system](https://www.anthropic.com/engineering/multi-agent-research-system) · [SDK index](https://code.claude.com/docs/llms.txt)
 
 - Opus 5.5 plans, compares evidence to catalog gaps and decides what to save. Sonnet 5.5 scouts use separate contexts. Both use medium effort; the lead requests adaptive thinking on recognized 5.5 IDs. Custom models retain SDK defaults. A custom lead without a scout override still means inherit.
-- Delegate one narrow topic or two independent gaps. Each scout is instructed to run at most four GitHub searches, narrowing from an initial concept. This is guidance, not a billing cap. The SDK turn and USD settings and the server concurrency and discovery controls remain distinct.
+- The server allocates one or two independent search slots, alternates priority, and rotates gap topics. Opus plans up to two GitHub queries per slot. A Researcher-only Haiku 5.5 binding reads each bounded batch without tools. Sonnet investigates ambiguities against original material; only Opus evaluation has catalog tools. No recursive delegation. The admin usage summary groups streamed model messages and SDK stage totals by role.
+- A discovery target continues beyond the minimum duration until met or stopped. Three consecutive rounds without confirmed saves stop as exhausted. Five minutes without model or tool activity stops as stalled even if the process is heartbeating. Missing turn or spend accounting prevents another stage. A cancelled or reclaimed job cannot accept late saves.
 - Search skips archived, disabled and forked repositories. For the first two eligible results per search, the server requests up to 2,400 characters of README context from GitHub with a five-second timeout. Missing excerpts leave only the description. Third-party text is untrusted. There is no general web browser or paper retrieval.
 - A report has at most 12 entries. Empty, malformed or unmatched entries add no eligible URLs. A quote must be at least 16 characters and match the returned description or README after whitespace normalization. The exact repository URL, quote, last push and scout caveat accompany the reasoning. These are claims for human review, not proof of maintenance or a successful install.
 - To verify access, inspect the admin launch preview, then with cost approval run a one-discovery target and check the job's actual model usage, scout events, source quote and pending status. Preview checks configuration, not provider availability. Do not approve a resource solely on the model score.

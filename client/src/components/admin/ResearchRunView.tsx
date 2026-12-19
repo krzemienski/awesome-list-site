@@ -17,6 +17,7 @@ import { describeWriteError } from "@/lib/apiError";
 import { sanitizeDisplay } from "@/lib/sanitize-display";
 import type { AgentEvent, ResearchDiscovery, ResearchJob } from "@shared/schema";
 import { COST_BASIS_NOTE, formatCost, getStatusBadge, humanizeJobError, isActiveJobStatus, isConfigJobError, isTurnCutOff, turnCutOffTitle } from "./researchDisplay";
+import { ResearchCoverage } from "./ResearchRunConfigSummary";
 import { OUTCOME_LABEL, STEP_LABEL, deriveRunProgress, type RunOutcome } from "./researchRunProgress";
 import { ResearchPhaseTimeline } from "./ResearchPhaseTimeline";
 import { ResearchRunDiscoveries } from "./ResearchRunDiscoveries";
@@ -50,7 +51,14 @@ function plural(n: number, one: string, many: string) {
 function endingCopy(outcome: RunOutcome, saved: number, job: ResearchJob): string {
   const found = plural(saved, "saved discovery", "saved discoveries");
   switch (outcome) {
+    case "exhausted":
+    case "stalled":
+    case "usage_unavailable":
+      return `${job.errorMessage ?? OUTCOME_LABEL[outcome]} ${found} kept.`;
     case "completed":
+      if (job.targetDiscoveries) return saved < job.targetDiscoveries
+        ? `Run ended below target: ${saved} of ${job.targetDiscoveries} saved.`
+        : `Target reached with ${found}. Review them below.`;
       return saved > 0 ? `Run finished with ${found}. Review them below.` : "Run finished without saving a discovery. Relaunch with a different focus or brief.";
     case "budget_stopped": {
       const cap = `Budget cap reached ($${Number(job.maxBudgetUsd ?? 0).toFixed(2)})`;
@@ -314,6 +322,7 @@ export function ResearchRunView({ jobId, focusOnMount, onStartNew, onRelaunchHig
 
         {job && !bodyPending && (
           <>
+            {job.resolvedConfig?.progress && <ResearchCoverage config={job.resolvedConfig} />}
             <ResearchPhaseTimeline progress={progress} active={active} />
 
             <dl className="research-run__meters" data-testid="research-run-meters">

@@ -94,6 +94,9 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
   const [briefMode, setBriefModeState] = useState<BriefMode>("auto");
   const [prompt, setPrompt] = useState("");
   const [categoryFocus, setCategoryFocus] = useState("all");
+  const [second, setSecond] = useState("none");
+  const categories = categoryFocus === "all" ? [] : [categoryFocus, ...(second === "none" ? [] : [second])];
+  const focusLabel = categories.join(" + ") || "Automatic gap rotation";
   // $3 / 40 turns: on the cc/claude-opus-5 orchestrator one saved discovery
   // cost $1.14 in 8 turns and two hit a $1.50 cap (docs/AI-SERVICES.md).
   // Raw strings so typing "5.5" or "0" is never silently rewritten.
@@ -124,6 +127,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
   // The summary is re-queried as the advanced fields change, debounced on a
   // string key (a fresh object each render would never settle).
   const overridesKey = JSON.stringify({
+    categories,
     model,
     scoutModel,
     baseUrl,
@@ -134,7 +138,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
   const configQuery = useResearcherConfig(JSON.parse(debouncedKey) as ResearcherConfigOverrides);
   const config = configQuery.data?.config;
   // A preview that lags the typed fields must not unlock a launch.
-  const previewCurrent = debouncedKey === overridesKey && !configQuery.isPlaceholderData && !!config;
+  const previewCurrent = debouncedKey === overridesKey && !configQuery.isError && !configQuery.isPlaceholderData && !!config;
   const preflightBlocked = !!config && !config.preflight.ok;
   const overrideCount = config ? Object.entries(config.overrides).filter(([k, v]) => k !== "insecureHttp" && v).length : 0;
 
@@ -174,7 +178,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
 
   const brief = useMutation({
     mutationFn: async () => {
-      const res = await apiFetch("/api/researcher/brief", { credentials: "include" });
+      const res = await apiFetch(`/api/researcher/brief?categories=${encodeURIComponent(JSON.stringify(categories))}`, { credentials: "include" });
       if (!res.ok) throw new ApiError(res.status, await res.text());
       return (await res.json()) as { brief?: string; angle?: string };
     },
@@ -194,7 +198,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
       method: "POST",
       body: JSON.stringify({
         prompt: effectivePrompt,
-        categoryFocus: categoryFocus !== "all" ? categoryFocus : undefined,
+        categories,
         maxBudgetUsd: isBlank("budget", maxBudget) ? undefined : parseField("budget", maxBudget),
         maxTurns: isBlank("turns", maxTurns) ? undefined : parseField("turns", maxTurns),
         minDurationMinutes: isBlank("minimum-duration", minDurationMinutes) ? undefined : parseField("minimum-duration", minDurationMinutes),
@@ -234,7 +238,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
       return { field: "prompt", message: "Brief too short: write at least 10 characters, or choose \"Auto-generate at launch\"." };
     }
     if (!isBlank("budget", maxBudget)) {
-      if (!budgetInRange(parseField("budget", maxBudget))) return { field: "budget", message: "Invalid budget: enter a positive number, or leave it blank for no cap." };
+      if (!budgetInRange(parseField("budget", maxBudget))) return { field: "budget", message: "Invalid budget: enter a positive amount in whole cents, or leave it blank for no cap." };
     }
     if (!isBlank("turns", maxTurns)) {
       if (!turnsInRange(parseField("turns", maxTurns))) return { field: "turns", message: "Invalid max turns: enter a positive whole number, or leave it blank for no cap." };
@@ -341,18 +345,28 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
         )}
       </Step>
 
-      <Step n={2} title="Focus" summary={categoryFocus === "all" ? "All categories" : categoryFocus}>
-        <Select value={categoryFocus} onValueChange={setCategoryFocus}>
+      <Step n={2} title="Focus" summary={focusLabel}>
+        <Select value={categoryFocus} onValueChange={(value) => { setCategoryFocus(value); setSecond("none"); }}>
           <SelectTrigger className="min-h-11" aria-label="Category focus" data-testid="select-research-focus">
             <SelectValue placeholder="All categories" />
           </SelectTrigger>
           <SelectContent>
-            <SelectItem value="all">All categories</SelectItem>
+            <SelectItem value="all">Automatic gap rotation</SelectItem>
             {categoryNames.map((name) => (
               <SelectItem key={name} value={name}>{name}</SelectItem>
             ))}
           </SelectContent>
         </Select>
+        {categoryFocus !== "all" && (
+          <Select value={second} onValueChange={setSecond}>
+            <SelectTrigger className="mt-2 min-h-11" aria-label="Second category"><SelectValue /></SelectTrigger>
+            <SelectContent>
+              <SelectItem value="none">No second category</SelectItem>
+              {categoryNames.filter(name => name !== categoryFocus).map(name => <SelectItem key={name} value={name}>{name}</SelectItem>)}
+            </SelectContent>
+          </Select>
+        )}
+        <p className={hint(false)}>Choose up to two categories. Each gets a separate scout. A custom brief limits which gaps are relevant.</p>
       </Step>
 
       <Step n={3} title="Limits" summary={limitsSummary}>
@@ -364,20 +378,20 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
               {...invalidProps("target-discoveries")}
               className="mt-1 min-h-11" data-testid="input-target-discoveries" />
             <p className={hint(target !== null && !targetInRange(target))} data-testid="text-target-hint">
-              {target === null ? "No target — runs until the budget or turns end."
+              {target === null ? "No target — stops after the research pass or minimum duration, subject to caps."
                 : !targetInRange(target) ?"Whole number from 1 to 1000, or blank."
                   : `Stops after ${target} new ${target === 1 ? "discovery" : "discoveries"}.`}
             </p>
           </div>
           <div>
             <Label htmlFor="budget">Budget cap (USD)</Label>
-            <Input id="budget" ref={budgetRef} type="number" step="0.25" min="0" placeholder="No cap"
+            <Input id="budget" ref={budgetRef} type="number" step="0.01" min="0" placeholder="No cap"
               {...numberInputProps("budget", maxBudget, setMaxBudget)}
               {...invalidProps("budget")}
               className="mt-1 min-h-11" data-testid="input-research-budget" />
             <p className={hint(!isBlank("budget", maxBudget) && !(budgetInRange(budgetN)))}>
               {isBlank("budget", maxBudget) ? "No cap — the run spends until it stops or you cancel it."
-                : !(budgetInRange(budgetN)) ? "Enter a positive amount in USD (blank = no cap)."
+                : !(budgetInRange(budgetN)) ? "Enter a positive USD amount in whole cents (blank = no cap)."
                   : "Spend is checked between turns, so a run can go over this cap by up to one turn's cost before it stops."}
             </p>
             {budgetInRange(budgetN) && budgetN < Math.max(cheapestSavingRun?.costUsd ?? 0, LOW_BUDGET_USD) && (
@@ -408,7 +422,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
             <p className={hint(!isBlank("minimum-duration", minDurationMinutes) && !minutesValid)} data-testid="text-min-duration-hint">
               {!isBlank("minimum-duration", minDurationMinutes) && !minutesValid
                 ? "Whole minutes from 1 to 240, or blank."
-                : "Optional. If the first turn ends early, the run continues with fresh research until this elapsed time, budget and turns allow."}
+                : "Optional. Unmet targets continue beyond this minimum. Caps, a reached target or three rounds without saves stop the run."}
             </p>
           </div>
         </div>
@@ -474,7 +488,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
 
       <Step n={5} title="About to run on">
         <div aria-busy={!previewCurrent}>
-          {config ? (
+          {config && !configQuery.isError ? (
             <ResearchRunConfigSummary config={config} testId="research-launch-config" />
           ) : configQuery.isError ? (
             <p role="alert" className="text-xs text-destructive">{describeWriteError(configQuery.error, { outcome: "Could not resolve the run configuration." })}</p>
@@ -516,7 +530,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
           <AlertDialogHeader>
             <AlertDialogTitle>Launch research run?</AlertDialogTitle>
             <AlertDialogDescription>
-              This starts a paid Claude research agent ({limitsSummary}) on {config?.endpoint.host ?? "the configured endpoint"}. It runs in the background{maxBudget.trim() === "" && target === null ? " with no spending cap — cancel it when you're satisfied" : ""}.
+              Focus: {focusLabel}. This starts a paid Claude research agent ({limitsSummary}) on {config?.endpoint.host ?? "the configured endpoint"}. It runs in the background{maxBudget.trim() === "" && target === null ? " with no spending cap — cancel it when you're satisfied" : ""}.
             </AlertDialogDescription>
           </AlertDialogHeader>
           {start.isError && (

@@ -25,6 +25,16 @@ export interface ResearchPreflightIssue {
 
 export interface ResolvedResearchConfig {
   version: 1;
+  categories?: string[];
+  automaticBrief?: boolean;
+  minDurationMs?: number | null;
+  reader?: { model: string; source: string };
+  progress?: {
+    round: number;
+    coverage: { category: string; topic: string; searches: number; saved: number }[];
+    usage: { role: string; model: string; turns: number; usd: number; basis: CostBasis }[];
+    historyQueries: number;
+  };
   endpoint: {
     /** Host the run's API calls go to, e.g. "router.hack.ski". Null when unresolvable. */
     host: string | null;

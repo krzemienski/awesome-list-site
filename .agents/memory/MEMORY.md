@@ -1,3 +1,4 @@
+- [Researcher reader scope](research-reader.md) — keep the Haiku 5.5 reader binding local to Researcher.
 - [Production catalog counts](catalog-counts.md) — report resource and sitemap totals from production, not development.
 - [Quiet-hours latency alerts](quiet-hours-latency.md) — night p95 alerts are cold-DB cache rebuilds; public cache serves stale-while-revalidate to keep them off requests
 - [Preview routing](preview-routing.md) — the design-system preview can answer catalog requests instead of Express.

@@ -372,11 +372,33 @@ export function registerAiJobsRoutes(
   }));
 
   // --- AI Researcher Routes ---
+  async function researchScope(input: Record<string, unknown>, query = false): Promise<string[] | null> {
+    let names = input.categories;
+    if (query && typeof names === 'string') {
+      try { names = JSON.parse(names); } catch { return null; }
+    }
+    const legacy = input.categoryFocus;
+    if (legacy != null && legacy !== '') {
+      if (names !== undefined) return null;
+      names = [legacy];
+    }
+    if (names === undefined) return [];
+    if (!Array.isArray(names) || names.length > 2 || names.some(n => typeof n !== 'string' || !n.trim() || n.length > 200 || SINGLE_LINE_CONTROL_RE.test(n) || BIDI_CONTROL_RE.test(n))) return null;
+    if (!names.length) return [];
+    const allowed = new Set((await categoryRepo.listCategories()).map(c => c.name));
+    const selected = (names as string[]).map(n => n.trim());
+    return selected.every(n => allowed.has(n)) && new Set(selected.map(n => n.toLowerCase())).size === selected.length ? selected : null;
+  }
+  const invalidScope = { success: false, message: 'Select up to two distinct catalog categories.' };
 
-  app.post('/api/researcher/start', isAuthenticated, isAdmin, asyncHandler(async (req: any, res) => {
+  app.post('/api/researcher/start', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
     try {
       const { researchService } = await import('../../ai/researchService');
-      const { prompt, categoryFocus, maxBudgetUsd, maxTurns } = req.body ?? {};
+      const body = (req.body ?? {}) as Record<string, unknown>;
+      const { prompt, maxBudgetUsd, maxTurns } = body;
+      const categories = await researchScope(body);
+      if (!categories) return res.status(400).json(invalidScope);
+      const categoryFocus = categories.join(' + ');
 
       // WS1 (July 30, 2026): an EMPTY/omitted prompt means "auto-generate the
       // brief server-side" (gap-aware, history-aware, rotating campaign angle).
@@ -386,7 +408,7 @@ export function registerAiJobsRoutes(
       let effectivePrompt: string;
       const promptIsEmpty = prompt === undefined || prompt === null || (typeof prompt === 'string' && prompt.trim() === '');
       if (promptIsEmpty) {
-        const generated = await researchService.generateBrief();
+        const generated = await researchService.generateBrief(categories);
         effectivePrompt = generated.brief;
       } else {
         if (typeof prompt !== 'string' || prompt.trim().length < 10) {
@@ -406,11 +428,6 @@ export function registerAiJobsRoutes(
         }
         effectivePrompt = prompt.trim();
       }
-      if (categoryFocus !== undefined && categoryFocus !== null && categoryFocus !== '') {
-        if (typeof categoryFocus !== 'string' || categoryFocus.length > 200 || SINGLE_LINE_CONTROL_RE.test(categoryFocus)) {
-          return res.status(400).json({ success: false, message: 'categoryFocus must be a string of at most 200 characters' });
-        }
-      }
 
       // Budget/turns are UNBOUNDED per explicit owner request (July 24, 2026):
       // omitted/blank => unlimited (stored as NULL, no cap passed to the SDK).
@@ -425,6 +442,7 @@ export function registerAiJobsRoutes(
         if (typeof maxBudgetUsd !== 'number' || !Number.isFinite(n) || n <= 0) {
           return res.status(400).json({ success: false, message: 'maxBudgetUsd must be a positive number, or omitted for unlimited' });
         }
+        if (n < 0.01 || Number(n.toFixed(2)) !== n) return res.status(400).json({ success: false, message: 'Budget must be in whole cents.' });
         budget = n.toFixed(2);
       }
       let turns: number | null = null;
@@ -435,7 +453,7 @@ export function registerAiJobsRoutes(
         }
         turns = n;
       }
-      const { minDurationMinutes } = req.body ?? {};
+      const { minDurationMinutes } = body;
       let minDurationMs: number | null = null;
       if (minDurationMinutes !== undefined && minDurationMinutes !== null && String(minDurationMinutes).trim() !== '') {
         const n = Number(minDurationMinutes);
@@ -446,7 +464,7 @@ export function registerAiJobsRoutes(
       }
       // Stop-after-N target: omitted/blank => no target. Bounded to the
       // per-run discovery ceiling (1000) so a typo can't demand a month-long run.
-      const { targetDiscoveries, scoutModel, allowInsecureHttp } = req.body ?? {};
+      const { targetDiscoveries, scoutModel, allowInsecureHttp } = body;
       let target: number | null = null;
       if (targetDiscoveries !== undefined && targetDiscoveries !== null && String(targetDiscoveries).trim() !== '') {
         const n = Number(targetDiscoveries);
@@ -474,6 +492,7 @@ export function registerAiJobsRoutes(
       // Strict resolution for the researcher: no fallback endpoint or model,
       // and a plain-http override needs the explicit allowInsecureHttp flag.
       const resolvedConfig = resolveResearchRunConfig({
+        categories,
         model: agentConfig.model,
         scoutModel: scout,
         baseUrl: agentConfig.baseUrl,
@@ -481,6 +500,8 @@ export function registerAiJobsRoutes(
         authTokenLast4: agentConfig.authTokenLast4,
         allowInsecureHttp: allowInsecureHttp === true,
       });
+      resolvedConfig.automaticBrief = promptIsEmpty;
+      resolvedConfig.minDurationMs = minDurationMs;
       if (!resolvedConfig.preflight.ok) {
         return res.status(400).json({
           success: false,
@@ -518,6 +539,8 @@ export function registerAiJobsRoutes(
           model: agentConfig.model ?? resolvedConfig.orchestrator.model,
           scoutModel: scout ?? resolvedConfig.scout.model,
           categoryFocus: categoryFocus || null,
+          categories,
+          reader: resolvedConfig.reader?.model,
           maxBudgetUsd: budget,
           maxTurns: turns,
           minDurationMs,
@@ -556,7 +579,10 @@ export function registerAiJobsRoutes(
         baseUrl = null;
       }
     }
+    const categories = await researchScope(q, true);
+    if (!categories) return res.status(400).json(invalidScope);
     const config = resolveResearchRunConfig({
+      categories,
       model: str(q.model),
       scoutModel: str(q.scoutModel),
       baseUrl,
@@ -576,7 +602,9 @@ export function registerAiJobsRoutes(
   app.get('/api/researcher/brief', isAuthenticated, isAdmin, asyncHandler(async (_req, res) => {
     try {
       const { researchService } = await import('../../ai/researchService');
-      const { brief, angle } = await researchService.generateBrief();
+      const categories = await researchScope(_req.query, true);
+      if (!categories) return res.status(400).json(invalidScope);
+      const { brief, angle } = await researchService.generateBrief(categories);
       res.json({ success: true, brief, angle });
     } catch (error: any) {
       logger.error('Error generating research brief:', error);

@@ -1,6 +1,6 @@
 import type { ResearchPreflightIssue, ResolvedResearchConfig } from "@shared/researcherContract";
 import { insecureHttpRefusal } from "@shared/validation";
-import { FLOW_TIERS, MODEL_TIERS, tierEnvVar } from "./anthropicConfig";
+import { FLOW_TIERS, MODEL_TIERS, resolveTierModel, tierEnvVar } from "./anthropicConfig";
 
 /**
  * Strict endpoint / credential / model resolution for Researcher runs.
@@ -25,6 +25,7 @@ import { FLOW_TIERS, MODEL_TIERS, tierEnvVar } from "./anthropicConfig";
 type Env = Record<string, string | undefined>;
 
 export interface ResearchRunConfigInput {
+  categories?: string[];
   model?: string | null;
   scoutModel?: string | null;
   /** Override base URL, already validated by agentRuntime.validateBaseUrl. */
@@ -137,8 +138,15 @@ export function resolveResearchRunConfig(input: ResearchRunConfigInput, env: Env
     scout = { value: tier, model: id, source: variable };
   }
 
+  // Scope the alias binding to this reader. Never mutate process.env or use
+  // the SDK subagent allowlist (which may silently substitute an older id).
+  const key = tierEnvVar('haiku');
+  const reader = resolveTierModel('haiku', { [key]: 'cc/claude-haiku-5-5' });
+  if (!/^(?:cc\/)?claude-haiku-5-5$/.test(reader)) throw new Error('Research requires Haiku 5.5');
   return {
     version: 1,
+    categories: input.categories ?? [],
+    reader: { model: reader, source: 'Researcher haiku binding' },
     endpoint: {
       host: endpoint?.host ?? null,
       baseUrl: endpoint?.baseUrl ?? null,
@@ -177,5 +185,5 @@ export function describeResearchRunConfig(config: ResolvedResearchConfig): strin
   const s = config.scout;
   const scoutSource = s.source === "override" ? `OVERRIDE as ${s.value}` : s.source === "inherit" ? "inherit from orchestrator" : `${s.value} via ${s.source}`;
   const scout = `Scout ${s.model ?? "(unresolved)"} (${scoutSource})`;
-  return `${endpoint} · ${orchestrator} · ${scout}`;
+  return `${endpoint} · ${orchestrator} · ${scout} · Reader ${config.reader?.model ?? "not configured"}`;
 }
