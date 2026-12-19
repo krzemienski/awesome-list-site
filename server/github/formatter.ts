@@ -196,7 +196,7 @@ export class AwesomeListFormatter {
    * Format a single resource
    * Format: - [Name](url) - Description.
    */
-  private formatResource(resource: Resource): string {
+  formatResource(resource: Pick<Resource, "title" | "url" | "description">): string {
     // Replace brackets in title with parentheses to avoid breaking markdown link syntax
     // Titles with brackets break the [title](url) pattern in awesome-lint validator
     let title = resource.title.replace(/\[/g, '(').replace(/\]/g, ')');

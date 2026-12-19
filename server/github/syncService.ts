@@ -1,3 +1,5 @@
+import { repository as canonicalRepository } from "./contributions";
+import { normalizeGithubRepoInput } from "@shared/validation";
 /**
  * ============================================================================
  * SYNC SERVICE - GitHub Bidirectional Synchronization
@@ -599,6 +601,9 @@ export class GitHubSyncService {
     logger.info('Import started', { repo: repoUrl, dryRun: !!options.dryRun });
 
     try {
+      if (!options.dryRun && normalizeGithubRepoInput(repoUrl)?.toLowerCase() === canonicalRepository.toLowerCase()) {
+        throw new Error("Canonical blanket imports are disabled. Use contribution review.");
+      }
       // Fetch README content
       logger.info(`Fetching README from ${repoUrl}...`);
       const { content: readmeContent, branch: readmeBranch } = await this.client.fetchFile(repoUrl, 'README.md');
@@ -796,7 +801,7 @@ export class GitHubSyncService {
                   ...conflict.resource,
                   metadata,
                   status: 'approved',
-                  githubSynced: true
+                  githubSynced: false
                 } as InsertResource);
                 catalog.record(created);
                 result.resources.push(created);
@@ -1143,6 +1148,10 @@ export class GitHubSyncService {
 
       // Get repository info
       const { data: repoInfo } = await octokit.repos.get({ owner, repo });
+      if (!options.dryRun && (repoInfo.full_name?.toLowerCase() === canonicalRepository.toLowerCase() ||
+        `${owner}/${repo}`.toLowerCase() === canonicalRepository.toLowerCase())) {
+        throw new Error("Use contribution review instead of overwriting the canonical repository.");
+      }
       await beat();
       const repoTitle = repoInfo.name.replace(/-/g, ' ').replace(/\b\w/g, (l: string) => l.toUpperCase());
 
@@ -1339,11 +1348,6 @@ export class GitHubSyncService {
         ...(typeof options.queueId === 'number' ? { queueId: options.queueId } : {}),
       });
 
-      // Update resources as synced (single bulk UPDATE — a per-resource
-      // Promise.all here exhausted the pg pool on large exports)
-      const resourceIds = currentResources.map(r => r.id);
-      await this.resourceRepo.markResourcesSynced(resourceIds);
-      await beat();
 
       // Store sync history with snapshot and diff counts
       await this.syncRepo.saveSyncHistory({

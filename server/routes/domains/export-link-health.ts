@@ -1,3 +1,5 @@
+import { repository, ReviewConflict } from "../../github/contributions";
+import { previewContributions, reconcile } from "../../github/reconcile";
 /**
  * ----------------------------------------------------------------------------
  * DOMAIN ROUTER: export-link-health
@@ -181,6 +183,33 @@ export function registerExportLinkHealthRoutes(
   } = ctx;
 
   // --- GitHub Sync Routes ---
+  app.get('/api/github/contributions', isAuthenticated, isAdmin, asyncHandler(async (_req, res) => {
+    res.set('Cache-Control', 'private, no-store');
+    try {
+      res.json(await runHeavyWork('github-sync', previewContributions));
+    } catch (error) {
+      if (error instanceof ReviewConflict) return res.status(409).json({ message: error.message });
+      sendOperationalFailure(res, error, 'Cannot read the full GitHub backlog. Check access and retry.');
+    }
+  }));
+
+  const approval = z.discriminatedUnion('action', [
+    z.object({ action: z.literal('stage'), token: z.string().length(64), pull: z.number().int().positive().optional(), url: z.string().max(2048), path: z.string().max(512) }).strict(),
+    z.object({ action: z.literal('verify'), token: z.string().length(64) }).strict(),
+    z.object({ action: z.literal('propose'), id: z.number().int().positive(), token: z.string().length(64) }).strict(),
+  ]);
+  app.post('/api/github/contributions', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
+    const input = approval.safeParse(req.body);
+    if (!input.success) return res.status(400).json({ message: 'Select an action from a fresh preview.' });
+    const actor = req.dbUser?.id;
+    if (!actor) return res.sendStatus(403);
+    try {
+      res.json(await runHeavyWork('github-sync', () => reconcile(input.data, actor)));
+    } catch (error) {
+      if (error instanceof ReviewConflict) return res.status(409).json({ message: error.message });
+      sendOperationalFailure(res, error, 'Reconciliation interrupted. Check GitHub and refresh before retrying.');
+    }
+  }));
   
   // POST /api/github/configure - Configure GitHub repository
   app.post('/api/github/configure', isAuthenticated, isAdmin, asyncHandler(async (req: any, res) => {
@@ -222,6 +251,9 @@ export function registerExportLinkHealthRoutes(
       
       // BUG-042 (run25): "not a repo!!" must 400 here, not fail later in the queue.
       const repositoryUrl = normalizeGithubRepoInput(rawImportRepo);
+      if (repositoryUrl?.toLowerCase() === repository.toLowerCase()) {
+        return res.status(409).json({ message: 'Use contribution review for the canonical repository.' });
+      }
       if (!repositoryUrl) {
         return res.status(400).json({ message: 'Invalid repository. Use owner/repository (e.g. krzemienski/awesome-video) or a github.com URL.' });
       }
@@ -305,6 +337,9 @@ export function registerExportLinkHealthRoutes(
       
       // BUG-042 (run25): "not a repo!!" must 400 here, not fail later in the queue.
       const repositoryUrl = normalizeGithubRepoInput(rawExportRepo);
+      if (repositoryUrl?.toLowerCase() === repository.toLowerCase()) {
+        return res.status(409).json({ message: 'Use contribution review for the canonical repository.' });
+      }
       if (!repositoryUrl) {
         return res.status(400).json({ message: 'Invalid repository. Use owner/repository (e.g. krzemienski/awesome-video) or a github.com URL.' });
       }
@@ -1316,6 +1351,9 @@ export function registerExportLinkHealthRoutes(
   app.post('/api/admin/import-github', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
     try {
       const { repoUrl, dryRun = false, strictMode = false } = req.body;
+      if (!dryRun && normalizeGithubRepoInput(repoUrl)?.toLowerCase() === repository.toLowerCase()) {
+        return res.status(409).json({ message: 'Use contribution review for the canonical repository.' });
+      }
       
       if (!repoUrl) {
         return res.status(400).json({ message: 'Repository URL is required' });

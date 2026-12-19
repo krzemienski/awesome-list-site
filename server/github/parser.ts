@@ -343,7 +343,7 @@ export function convertToDbResources(parsed: ParsedAwesomeList): Partial<Resourc
       subcategory: normalizedSubcategory,
       subSubcategory: normalizedSubSubcategory,
       status: 'approved',
-      githubSynced: true,
+      githubSynced: false,
       metadata: {
         sourceList: parsed.title,
         importedAt: new Date().toISOString()

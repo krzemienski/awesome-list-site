@@ -1,3 +1,5 @@
+import ContributionReview from "./ContributionReview";
+import { resolveSiteIdentity } from "@shared/site-identity";
 import { useEffect, useMemo, useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -105,6 +107,7 @@ export default function GitHubSyncPanel() {
   // BUG-042 (run25): validate the repo reference BEFORE queueing a sync job —
   // "not a repo!!" used to be accepted and fail minutes later in the queue.
   const normalizedRepo = normalizeGithubRepoInput(repoUrl);
+  const canonical = normalizedRepo?.toLowerCase() === normalizeGithubRepoInput(resolveSiteIdentity().repoUrl)?.toLowerCase();
   const repoInvalid = repoUrl.trim().length > 0 && !normalizedRepo;
   const repoMissing = repoUrlTouched && repoUrl.trim().length === 0;
   const repositoryExample = configuredRepo ?? "owner/repository";
@@ -311,7 +314,7 @@ export default function GitHubSyncPanel() {
                   {importPreview.isPending && <RefreshCw className="h-4 w-4 mr-2 animate-spin" />}
                   {importPreview.isPending ? "Previewing..." : "Preview import"}
                 </Button>
-                <Button
+                {!canonical && <Button
                   variant="outline"
                   onClick={() => setConfirmAction("import")}
                   disabled={importMutation.isPending || !normalizedRepo}
@@ -320,8 +323,8 @@ export default function GitHubSyncPanel() {
                 >
                   {importMutation.isPending && <RefreshCw className="h-4 w-4 mr-2 animate-spin" />}
                   {importMutation.isPending ? "Importing..." : "Pull"}
-                </Button>
-                <Button
+                </Button>}
+                {!canonical && <Button
                   onClick={() => setConfirmAction("export")}
                   disabled={exportMutation.isPending || !normalizedRepo}
                   aria-describedby={targetNote ? "repo-target-note" : undefined}
@@ -329,7 +332,7 @@ export default function GitHubSyncPanel() {
                 >
                   {exportMutation.isPending && <RefreshCw className="h-4 w-4 mr-2 animate-spin" />}
                   {exportMutation.isPending ? "Exporting..." : "Sync now"}
-                </Button>
+                </Button>}
               </div>
             </div>
           </div>
@@ -386,6 +389,8 @@ export default function GitHubSyncPanel() {
           <GitHubImportPreview state={importPreview} />
         </CardContent>
       </Card>
+
+      <ContributionReview />
 
       {showDetails && <Card className="ops-github-panel__status-card">
           <CardHeader>
