@@ -108,7 +108,7 @@ async function isTokenValid(token: string, limit?: LimitCheck): Promise<boolean>
       }
     });
     const failure = { status: res.status, response: { headers: Object.fromEntries(res.headers.entries()) } };
-    if (limit?.(failure)) throw failure;
+    if (limit?.(failure)) throw Object.assign(new Error('GitHub rate limit'), failure);
     if (res.status !== 401 && res.status !== 403) {
       validatedToken = { token, validatedAt: Date.now() };
       return true;

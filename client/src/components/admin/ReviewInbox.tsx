@@ -53,7 +53,7 @@ function ReviewCard({
                 <Button
                   type="button"
                   key={action}
-                  disabled={busy || item.incomplete || (action === "approve" && item.blocked)}
+                  disabled={busy || item.incomplete === true || (action === "approve" && item.blocked)}
                   variant={choice === action ? "default" : "outline"}
                   onClick={() => setChoice(action)}
                 >
@@ -83,7 +83,7 @@ function ReviewCard({
                 )}
                 <Button
                   type="button"
-                  disabled={busy || item.incomplete || reason.trim().length < 10}
+                  disabled={busy || item.incomplete === true || reason.trim().length < 10}
                   onClick={() => submit(choice, reason)}
                 >
                   Confirm {choice}
