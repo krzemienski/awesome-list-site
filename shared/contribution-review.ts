@@ -57,6 +57,7 @@ export interface QueueItem {
   previous?: string;
 }
 export interface ReviewRun {
+  slot?: string;
   day: string;
   manual?: boolean;
   state: 'running' | 'failed' | 'complete';
@@ -65,6 +66,7 @@ export interface ReviewRun {
   items?: Pick<QueueItem, 'key' | 'href' | 'recommendation' | 'evidence'>[];
 }
 export interface ReviewStatus {
+  day: string;
   configured: boolean;
   next: string;
   overdue: boolean;

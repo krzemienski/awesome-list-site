@@ -1,5 +1,3 @@
-import { POST_BOOT_DELAY_MS, deferUntilServing } from "../ops/serviceActivity";
-import { createLogger } from "../lib/logger";
 import { timingSafeEqual } from "node:crypto";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { resourceAuditLog as log } from "@shared/schema";
@@ -48,7 +46,7 @@ export async function reviewStatus(summaryOnly = false): Promise<ReviewStatus> {
     );
   }
   const latest =
-    runs.find((run) => !run.manual && run.day === day) ??
+    runs.find((run) => run.slot === `daily:${day}`) ??
     ((
       await db
         .select({ changes: log.changes })
@@ -60,6 +58,7 @@ export async function reviewStatus(summaryOnly = false): Promise<ReviewStatus> {
   const covered = latest?.state === "complete" || (latest?.state === "running" && !expired(latest));
   return {
     configured: configured(),
+    day,
     next,
     overdue: (configured() || process.env.NODE_ENV === "production") && !covered,
     runs,
@@ -81,7 +80,7 @@ interface Manual {
 // The audit event is the private inbox entry. Claim and finish under the same
 // cross-instance lock, never holding a connection during external reads.
 async function record(day: string, manual?: Manual, result?: { claim: number; run: ReviewRun }) {
-  const slot = manual ? `manual:${manual.id}` : `daily:${day}`;
+  const slot = `daily:${day}`;
   return runInTransaction(async () => {
     await db.execute(sql`select pg_advisory_xact_lock(72401,1)`);
     const [latest] = await events().limit(1);
@@ -93,11 +92,24 @@ async function record(day: string, manual?: Manual, result?: { claim: number; ru
       .limit(1);
     const prior = last?.changes as ReviewRun | undefined;
     if (result) {
-      if (latest?.id !== result.claim) return 0;
+      if (latest?.id !== result.claim) throw new Error("Review lease superseded");
     } else {
-      if (prior?.state === "complete" || (manual && prior)) return 0;
+      if (prior?.state === "complete") return 0;
+      if (manual) {
+        const [seen] = await db
+          .select({ id: log.id })
+          .from(log)
+          .where(
+            and(
+              eq(log.action, event),
+              sql`(${log.changes}->>'requestId'=${manual.id} or ${log.changes}->>'slot'=${`manual:${manual.id}`})`,
+            ),
+          )
+          .limit(1);
+        if (seen) return 0;
+      }
       if (latest?.changes?.state === "running" && !expired(latest.changes as ReviewRun)) {
-        if (!manual && latest.changes.slot !== slot) throw new Error("Retry after active review");
+        if (!manual) throw new Error("Retry after active review");
         return 0;
       }
     }
@@ -112,7 +124,7 @@ async function record(day: string, manual?: Manual, result?: { claim: number; ru
       .values({
         action: event,
         performedBy: manual?.actor,
-        changes: { ...run, slot, manual: !!manual, claim: result?.claim },
+        changes: { ...run, slot, manual: !!manual, requestId: manual?.id, claim: result?.claim },
         notes: run.summary,
       })
       .returning({ id: log.id });
@@ -159,24 +171,4 @@ export async function runDueReview(manual?: Manual) {
     });
     throw error;
   }
-}
-
-// Best-effort backstop only. The external delivery wakes idle autoscale instances.
-export function initializeReviewCatchup() {
-  const tick = deferUntilServing(async () => {
-    try {
-      await runDueReview();
-    } catch {
-      createLogger("contribution-review").error("Daily review failed; see private review history.");
-    }
-  });
-  const hour = 3600000;
-  setTimeout(tick, POST_BOOT_DELAY_MS).unref();
-  setTimeout(
-    () => {
-      tick();
-      setInterval(tick, hour).unref();
-    },
-    hour - (Date.now() % hour),
-  ).unref();
 }

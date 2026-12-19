@@ -65,7 +65,7 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
         res.json({
           message: ran
             ? "Review finished. Open the latest digest below."
-            : "Already requested or running. Check run history.",
+            : "Already delivered, requested or running. Check run history. Preview queue for fresh evidence.",
         });
       } catch {
         res

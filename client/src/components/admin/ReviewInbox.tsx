@@ -29,60 +29,70 @@ function ReviewCard({
       <p>
         {item.recommendation} — {item.evidence.join(" · ")}
       </p>
-      {item.previous && <p>Last decision: {item.previous}</p>}
-      <details>
-        <summary className="cursor-pointer">Review submitted content</summary>
-        <pre className="max-h-72 overflow-auto whitespace-pre-wrap p-2 text-xs">{item.details}</pre>
-        {!item.resourceId && (
-          <p>
-            PR decisions are private.{" "}
-            <a className="underline" href="/admin/github">
-              Stage additions in GitHub sync
-            </a>
-            . No merge or comment will be sent.
-          </p>
-        )}
-        <div className="flex flex-wrap gap-2 py-2">
-          {(["approve", "reject", "defer"] as const).map((action) => (
-            <Button
-              type="button"
-              key={action}
-              disabled={busy || (action === "approve" && item.blocked)}
-              variant={choice === action ? "default" : "outline"}
-              onClick={() => setChoice(action)}
-            >
-              {action === "approve" ? "Approve" : action === "reject" ? "Reject" : "Defer"}
-            </Button>
-          ))}
-        </div>
-        {item.blocked && <p>Approval blocked. Resolve the flagged content or conflict first.</p>}
-        {choice && (
-          <div className="space-y-2">
-            <label>
-              Reason (10–1000 characters) ·{" "}
-              {item.resourceId && choice === "reject" ? "Visible to contributor" : "Internal"}
-              <Textarea
-                maxLength={1000}
-                value={reason}
-                onChange={(event) => setReason(event.target.value)}
-              />
-            </label>
-            {item.resourceId && choice === "approve" && (
+      {item.key === "readme" ? (
+        <p>{item.details}</p>
+      ) : (
+        <>
+          {item.previous && <p>Last decision: {item.previous}</p>}
+          <details>
+            <summary className="cursor-pointer">Review submitted content</summary>
+            <pre className="max-h-72 overflow-auto whitespace-pre-wrap p-2 text-xs">
+              {item.details}
+            </pre>
+            {!item.resourceId && (
               <p>
-                This publishes the reviewed content to the site. A GitHub PR requires separate
-                confirmation.
+                PR decisions are private.{" "}
+                <a className="underline" href="/admin/github">
+                  Stage additions in GitHub sync
+                </a>
+                . No merge or comment will be sent.
               </p>
             )}
-            <Button
-              type="button"
-              disabled={busy || reason.trim().length < 10}
-              onClick={() => submit(choice, reason)}
-            >
-              Confirm {choice}
-            </Button>
-          </div>
-        )}
-      </details>
+            <div className="flex flex-wrap gap-2 py-2">
+              {(["approve", "reject", "defer"] as const).map((action) => (
+                <Button
+                  type="button"
+                  key={action}
+                  disabled={busy || (action === "approve" && item.blocked)}
+                  variant={choice === action ? "default" : "outline"}
+                  onClick={() => setChoice(action)}
+                >
+                  {action === "approve" ? "Approve" : action === "reject" ? "Reject" : "Defer"}
+                </Button>
+              ))}
+            </div>
+            {item.blocked && (
+              <p>Approval blocked. Resolve the flagged content or conflict first.</p>
+            )}
+            {choice && (
+              <div className="space-y-2">
+                <label>
+                  Reason (10–1000 characters) ·{" "}
+                  {item.resourceId && choice === "reject" ? "Visible to contributor" : "Internal"}
+                  <Textarea
+                    maxLength={1000}
+                    value={reason}
+                    onChange={(event) => setReason(event.target.value)}
+                  />
+                </label>
+                {item.resourceId && choice === "approve" && (
+                  <p>
+                    This publishes the reviewed content to the site. A GitHub PR requires separate
+                    confirmation.
+                  </p>
+                )}
+                <Button
+                  type="button"
+                  disabled={busy || reason.trim().length < 10}
+                  onClick={() => submit(choice, reason)}
+                >
+                  Confirm {choice}
+                </Button>
+              </div>
+            )}
+          </details>
+        </>
+      )}
     </article>
   );
 }
@@ -141,7 +151,7 @@ export default function ReviewInbox() {
           <p>Every day at 09:00 America/New_York · Private admin alerts</p>
         </div>
         <Button disabled={busy} onClick={() => run.mutate()}>
-          {run.isPending ? "Running…" : "Run now"}
+          {run.isPending ? "Running…" : "Catch up now"}
         </Button>
         <Button
           disabled={busy}
@@ -167,15 +177,24 @@ export default function ReviewInbox() {
           <>
             <p>
               Next scheduled time: {data.next} New York ·{" "}
-              {!data.configured
-                ? "Idle wake-up not configured"
-                : data.overdue
-                  ? "Run overdue — check the external trigger"
-                  : "Idle trigger key configured"}
+              {data.configured ? "Idle trigger key configured" : "Idle wake-up not configured"}
             </p>
+            {data.overdue && (
+              <p role="alert">
+                Review due {data.day} at 09:00 New York. Catch up now or wait for the next daily
+                run.
+              </p>
+            )}
             {last ? (
               <p role={last.state === "failed" ? "alert" : "status"}>
-                Last run · {formatAdminDateTime(last.at)} · {last.summary}
+                Last run · {last.day} {last.manual && "· Manual"} · {formatAdminDateTime(last.at)} ·{" "}
+                {last.state === "complete"
+                  ? "Delivered to private inbox"
+                  : last.state === "running"
+                    ? "Delivery pending"
+                    : "Not delivered — retry with Catch up now"}
+                {" · "}
+                {last.summary}
               </p>
             ) : (
               <p>No runs recorded.</p>
@@ -190,7 +209,14 @@ export default function ReviewInbox() {
                   </summary>
                   {run.items?.map((item) => (
                     <p className="py-1" key={item.key}>
-                      <a href={`/admin/approvals?review=${item.key}`} className="underline">
+                      <a
+                        href={
+                          item.key === "readme"
+                            ? "/admin/github"
+                            : `/admin/approvals?review=${item.key}`
+                        }
+                        className="underline"
+                      >
                         Review {item.key}
                       </a>{" "}
                       · {item.recommendation} — {item.evidence.join(" · ")}

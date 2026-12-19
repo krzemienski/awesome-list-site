@@ -1,10 +1,8 @@
 name: Private contribution review
 on:
   schedule:
-    # Both offsets for 09:00 America/New_York. The app decides what is due.
-    - cron: '0 13,14 * * *'
-    # Recover missed deliveries or an interrupted lease, including weekends.
-    - cron: '37 15 * * *'
+    - cron: '0 9 * * *'
+      timezone: 'America/New_York'
   workflow_dispatch:
 permissions: {}
 concurrency: contribution-review
@@ -12,7 +10,7 @@ jobs:
   notify:
     if: vars.REVIEW_FREE_RUNNER_APPROVED == 'true' && github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    timeout-minutes: 9
+    timeout-minutes: 18
     steps:
       - name: Request due review only
         env:
@@ -21,6 +19,6 @@ jobs:
         run: |
           set -eo pipefail
           [[ "$SITE" =~ ^https://[A-Za-z0-9.-]+$ && ${#KEY} -ge 32 ]] || exit 1
-          curl --silent --show-error --fail --max-time 110 --retry 3 --retry-delay 15 --retry-all-errors \
+          curl --silent --show-error --fail --max-time 110 --retry 7 --retry-delay 90 --retry-max-time 900 --retry-all-errors \
             -X POST -H "X-Review-Secret: $KEY" -o /dev/null --write-out '%{http_code}' \
             "$SITE/api/jobs/contribution-review" | grep -qx 204

@@ -250,6 +250,29 @@ export async function reviewQueue(target?: string) {
     if (!item.evidence.length) item.evidence.push("Video topic match; no detected URL overlap");
     item.evidence.push(...health);
   }
+  if (!target) {
+    const counts = new Map<string, number>();
+    for (const { kind } of review.differences) {
+      if (kind !== "Represented" && kind !== "Pending submission")
+        counts.set(kind, (counts.get(kind) ?? 0) + 1);
+    }
+    if (counts.size || review.warnings.length) {
+      items.push({
+        key: "readme",
+        title: "README comparison",
+        details: "Open GitHub sync and preview contributions to inspect differences.",
+        href: "/admin/github",
+        evidence: [
+          `${review.branch} @ ${review.revision.slice(0, 12)}`,
+          ...Array.from(counts, ([kind, count]) => `${kind}: ${count}`),
+          ...review.warnings,
+        ],
+        recommendation: "Needs judgment",
+        blocked: true,
+        revision: review.token,
+      });
+    }
+  }
   return { items, versions, previous, all, data, recheck };
 }
 

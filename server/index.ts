@@ -7,7 +7,6 @@ import { handleSSR, prewarmSSRRenderer } from "./ssr";
 import { errorHandler } from "./middleware/errorHandler";
 import { runMigrations } from "./migrate";
 import { initializeLinkHealthScheduler } from "./jobs/linkHealthScheduler";
-import { initializeReviewCatchup } from "./jobs/contributionReviews";
 import { initializeDigestScheduler } from "./jobs/digestScheduler";
 import { initializeContactRetentionScheduler } from "./jobs/contactRetentionScheduler";
 import { initializeBackupScheduler } from "./jobs/backupScheduler";
@@ -782,7 +781,6 @@ void (async () => {
     // Initialize link health monitoring cron job
     initializeLinkHealthScheduler();
     initializeDigestScheduler();
-    if (isProduction) initializeReviewCatchup();
     initializeContactRetentionScheduler();
     initializeBackupScheduler();
     initializeTrafficFlush();
