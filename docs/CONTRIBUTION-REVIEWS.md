@@ -13,3 +13,7 @@ The production app checks for missing runs on active instances after startup and
 - After confirming free execution, set `REVIEW_FREE_RUNNER_APPROVED` to `true`. Unset it to stop external deliveries. Removing the app secret disables the endpoint; rotate both copies together.
 
 The trigger can only request the latest due review. 13:00 and 14:00 UTC cover daylight and standard time; the app computes 09:00 using the New York calendar. The earlier winter wake-up may recover yesterday but cannot consume today's slot. A 15:37 UTC retry covers interruptions. Runner delays are possible. The next invocation coalesces missed days into one current backlog review, not fictional historical snapshots. An unfinished claim expires after ten minutes. Repeated successful triggers return 204 without another digest. The audit log holds claims, outcomes and attributed decisions; there is no new migration. If the database or site itself is down, check the workflow result; the app can only display overdue status after recovery.
+
+## Optional AI review design
+
+[On-demand contribution advice](CONTRIBUTION-AI-REVIEW.md) is a proposal only. Neither scheduled nor manual reviews authorize AI spending.
