@@ -3,6 +3,7 @@ import { z } from "zod";
 import { authorized, reviewStatus, runDueReview } from "../../jobs/contributionReviews";
 import { decide, reviewQueue } from "../../github/reviewQueue";
 import { ReviewConflict } from "../../github/contributions";
+import { ReviewPaused, sendPause } from "../../github/reviewLimits";
 import { asyncHandler } from "../../middleware/asyncHandler";
 import { runHeavyWork } from "../../ops/heavyWork";
 import { stripInvisible } from "@shared/validation";
@@ -27,7 +28,11 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
       try {
         await runDueReview();
         res.sendStatus(204);
-      } catch {
+      } catch (error) {
+        if (error instanceof ReviewPaused) {
+          res.set("Retry-After", String(error.seconds)).sendStatus(429);
+          return;
+        }
         res.sendStatus(503);
       }
     }),
@@ -41,7 +46,9 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
       const status = await reviewStatus(true);
       const run = status.runs[0];
       const alert =
-        run?.state === "failed"
+        run?.state === "paused" || run?.state === "incomplete"
+          ? run.summary
+          : run?.state === "failed"
           ? "Contribution review failed"
           : status.overdue
             ? "Contribution review overdue"
@@ -64,10 +71,11 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
         const ran = await runDueReview({ actor, id: id.data.requestId });
         res.json({
           message: ran
-            ? "Review finished. Open the latest digest below."
+            ? "Review recorded. Check the latest status below."
             : "Already delivered, requested or running. Check run history. Preview queue for fresh evidence.",
         });
-      } catch {
+      } catch (error) {
+        if (error instanceof ReviewPaused) return sendPause(res, error);
         res
           .status(503)
           .json({ message: "Review failed. Check history and retry. No decisions made." });
@@ -91,6 +99,7 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
       try {
         res.json((await runHeavyWork("github-sync", () => reviewQueue())).items);
       } catch (error) {
+        if (error instanceof ReviewPaused) return sendPause(res, error);
         res.status(error instanceof ReviewConflict ? 409 : 503).json({
           message:
             error instanceof ReviewConflict
@@ -115,6 +124,7 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
       try {
         res.json(await runHeavyWork("github-sync", () => decide(input.data, actor)));
       } catch (error) {
+        if (error instanceof ReviewPaused) return sendPause(res, error);
         res.status(error instanceof ReviewConflict ? 409 : 503).json({
           message:
             error instanceof ReviewConflict

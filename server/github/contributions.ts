@@ -1,6 +1,10 @@
 import type { Octokit } from '@octokit/rest';
 import { repositoryDisplayName, resolveSiteIdentity } from '@shared/site-identity';
 import type { Contribution } from '@shared/contribution-review';
+import { inArray } from 'drizzle-orm';
+import { contributionCheckpoints as checkpoints } from '@shared/schema';
+import { db } from '../db';
+import { checkpointCount, ReviewPaused } from './reviewLimits';
 
 export const repository = repositoryDisplayName(resolveSiteIdentity().repoUrl);
 const [owner, repo] = repository.split('/');
@@ -55,6 +59,7 @@ export async function openPulls(api: Octokit) {
     head: p.head.sha,
     branch: p.head.ref,
     base: p.base.ref,
+    baseSha: p.base.sha,
     local: p.head.repo?.full_name === repository,
   }));
 }
@@ -73,10 +78,10 @@ type Pull = Awaited<ReturnType<typeof openPulls>>[number];
 type File = Contribution['files'][number];
 // GitHub omits the patch for large diffs. Compare project data at the
 // merge base, not today's default branch (which includes unrelated edits).
-async function projectDiff(api: Octokit, pull: Pull, revision: string) {
+async function projectDiff(api: Octokit, pull: Pull) {
   const comparison = await api.repos.compareCommits({
     ...target,
-    base: revision,
+    base: pull.baseSha,
     head: pull.head,
     per_page: 1,
   });
@@ -84,10 +89,8 @@ async function projectDiff(api: Octokit, pull: Pull, revision: string) {
     const data = JSON.parse(await content(api, sha, 'contents.json')) as { projects: unknown[] };
     return new Set(data.projects.map((p) => JSON.stringify(p)));
   };
-  const [before, after] = await Promise.all([
-    projects(comparison.data.merge_base_commit.sha),
-    projects(pull.head),
-  ]);
+  const before = await projects(comparison.data.merge_base_commit.sha);
+  const after = await projects(pull.head);
   return [
     ...Array.from(before)
       .filter((s) => !after.has(s))
@@ -98,12 +101,7 @@ async function projectDiff(api: Octokit, pull: Pull, revision: string) {
   ].join('\n');
 }
 
-// Cache only immutable head/base pairs. A fresh pull inventory brackets every scan.
-const patches = new Map<string, File[]>();
-async function changedFiles(api: Octokit, p: Pull, revision: string) {
-  const key = `${p.number}:${p.head}:${p.base}:${revision}`;
-  const cached = patches.get(key);
-  if (cached) return cached;
+async function changedFiles(api: Octokit, p: Pull) {
   const raw = await pages(async (page) =>
     page > 30
       ? []
@@ -116,8 +114,9 @@ async function changedFiles(api: Octokit, p: Pull, revision: string) {
     let warning: string | undefined;
     if (!changes && name === 'contents.json') {
       try {
-        changes = await projectDiff(api, p, revision);
-      } catch {
+        changes = await projectDiff(api, p);
+      } catch (error) {
+        if (error instanceof ReviewPaused) throw error;
         warning = 'Could not compare project data. Inspect on GitHub.';
       }
     }
@@ -127,10 +126,6 @@ async function changedFiles(api: Octokit, p: Pull, revision: string) {
   }
   if (!files.length)
     files.push({ name: 'No files returned', status: 'unknown', changes: '', warning: 'Inspect on GitHub.' });
-  if (!files.some((f) => f.warning)) {
-    if (patches.size >= 500) patches.delete(patches.keys().next().value!);
-    patches.set(key, files);
-  }
   return files;
 }
 
@@ -197,16 +192,38 @@ function links(files: File[]): Contribution['links'] {
 }
 
 export async function contributions(api: Octokit, revision: string, pulls: Pull[]) {
-  const result: Contribution[] = [];
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: 5 }, async () => {
-      while (next < pulls.length) {
-        const i = next++;
-        const files = await changedFiles(api, pulls[i], revision);
-        result[i] = { ...pulls[i], files, links: links(files) };
-      }
-    }),
-  );
-  return result;
+  if (!pulls.length) return [];
+  const key = (p: Pull) => JSON.stringify(['files-v1', repository, revision, p.number, p.head, p.base, p.baseSha]);
+  if (!revision || pulls.some(p => !p.head || !p.baseSha))
+    throw new ReviewConflict('Missing pull revision. Refresh before continuing.');
+  const rows = await db.select().from(checkpoints).where(inArray(checkpoints.key, pulls.map(key)));
+  const files = new Map(rows.map(row => [row.key, JSON.parse(row.payload) as File[]]));
+  const missing = pulls.filter(p => !files.has(key(p)));
+  let saved = files.size;
+  checkpointCount(api, saved, pulls.length);
+  // listFiles addresses a mutable PR number. Bracket each batch with live
+  // inventories before persisting anything. One request at a time means
+  // a throttle cannot leave sibling workers draining the queue.
+  for (let start = 0; start < missing.length;) {
+    // Start small so even short quota windows can advance a cold scan.
+    const batch = missing.slice(start, start + (start === 0 ? 4 : 16));
+    start += batch.length;
+    for (const pull of batch) files.set(key(pull), await changedFiles(api, pull));
+    const current = new Set((await openPulls(api)).map(key));
+    if (batch.some(p => !current.has(key(p))))
+      throw new ReviewConflict('Pull requests changed while reading files. Refresh to resume.');
+    const complete = batch.filter(p => !files.get(key(p))!.some(f => f.warning));
+    if (complete.length) {
+      const expires = new Date(Date.now() + 7 * 86400_000);
+      await db.insert(checkpoints).values(complete.map(p => ({
+        key: key(p), payload: JSON.stringify(files.get(key(p))), expires,
+      }))).onConflictDoNothing();
+      saved += complete.length;
+      checkpointCount(api, saved, pulls.length);
+    }
+  }
+  return pulls.map(p => {
+    const patch = files.get(key(p))!;
+    return { ...p, files: patch, links: links(patch) };
+  });
 }

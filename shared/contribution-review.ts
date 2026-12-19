@@ -53,6 +53,7 @@ export interface QueueItem {
   recommendation: string;
   evidence: string[];
   blocked: boolean;
+  incomplete?: boolean;
   revision: string;
   previous?: string;
 }
@@ -60,7 +61,8 @@ export interface ReviewRun {
   slot?: string;
   day: string;
   manual?: boolean;
-  state: 'running' | 'failed' | 'complete';
+  state: 'running' | 'failed' | 'complete' | 'paused' | 'incomplete';
+  retryAt?: string;
   at: string;
   summary: string;
   items?: Pick<QueueItem, 'key' | 'href' | 'recommendation' | 'evidence'>[];

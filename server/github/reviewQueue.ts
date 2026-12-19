@@ -96,7 +96,7 @@ export async function reviewQueue(target?: string) {
   ) => {
     if (target && target !== key) return;
     const version = hash([key, revision]);
-    if (review.warnings.length) issues.push("Incomplete README comparison");
+    if (review.warnings.length) issues.push("Incomplete GitHub comparison — decisions disabled");
     if (!relevant.test(`${title} ${JSON.stringify(details)}`))
       issues.push("Video relevance unclear");
     if (/\p{Cf}/u.test(JSON.stringify(details))) issues.push("Invisible formatting characters");
@@ -112,6 +112,7 @@ export async function reviewQueue(target?: string) {
       href,
       evidence: issues,
       blocked: false,
+      incomplete: review.warnings.length > 0,
       recommendation: "",
       revision: version,
     });
@@ -239,6 +240,7 @@ export async function reviewQueue(target?: string) {
       .get(item.key)!
       .map((url) => (unsafe(url) ? "Unsafe URL" : (results.get(url) ?? "Not checked: scan limit")));
     item.blocked =
+      !!item.incomplete ||
       item.evidence.some((e) => /Stale|Inconsistent|Duplicate URL|Invalid title/.test(e)) ||
       health.includes("Unsafe URL");
     item.recommendation =
@@ -272,8 +274,9 @@ export async function reviewQueue(target?: string) {
         revision: review.token,
       });
     }
+    await recheck();
   }
-  return { items, versions, previous, all, data, recheck };
+  return { items, versions, previous, all, data, recheck, warnings: review.warnings };
 }
 
 export async function decide(
@@ -283,6 +286,8 @@ export async function decide(
   const { key, revision, action, reason } = input;
   const state = await reviewQueue(key);
   const item = state.items[0];
+  if (state.warnings.length)
+    throw new ReviewConflict("Incomplete comparison. Inspect GitHub sync warnings and refresh before deciding.");
   if (item?.revision !== revision || (action === "approve" && item.blocked)) throw conflict();
   const version = state.versions.get(key)!;
   await state.recheck();

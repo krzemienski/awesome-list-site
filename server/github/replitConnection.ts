@@ -71,7 +71,8 @@ let connectorVerdict: { ok: boolean; checkedAt: number } | undefined;
 let validatedToken: { token: string; validatedAt: number } | undefined;
 
 /** True when the Replit GitHub connector answers an authenticated request. */
-async function connectorWorks(): Promise<boolean> {
+type LimitCheck = (error: unknown) => Date | undefined;
+async function connectorWorks(limit?: LimitCheck): Promise<boolean> {
   if (connectorVerdict && Date.now() - connectorVerdict.checkedAt < VALIDATION_TTL_MS) {
     return connectorVerdict.ok;
   }
@@ -80,6 +81,7 @@ async function connectorWorks(): Promise<boolean> {
     await octokit.rest.users.getAuthenticated();
     connectorVerdict = { ok: true, checkedAt: Date.now() };
   } catch (err) {
+    if (limit?.(err)) throw err;
     logger.warn(
       'Replit GitHub connector unavailable:',
       err instanceof Error ? err.message : err
@@ -93,7 +95,7 @@ async function connectorWorks(): Promise<boolean> {
  * Validate a GitHub token with a lightweight authenticated request.
  * Returns true when GitHub accepts the token.
  */
-async function isTokenValid(token: string): Promise<boolean> {
+async function isTokenValid(token: string, limit?: LimitCheck): Promise<boolean> {
   if (validatedToken?.token === token && Date.now() - validatedToken.validatedAt < VALIDATION_TTL_MS) {
     return true;
   }
@@ -105,12 +107,15 @@ async function isTokenValid(token: string): Promise<boolean> {
         'User-Agent': 'awesome-list-sync v1.0.0'
       }
     });
+    const failure = { status: res.status, response: { headers: Object.fromEntries(res.headers.entries()) } };
+    if (limit?.(failure)) throw failure;
     if (res.status !== 401 && res.status !== 403) {
       validatedToken = { token, validatedAt: Date.now() };
       return true;
     }
     return false;
-  } catch {
+  } catch (error) {
+    if (limit?.(error)) throw error;
     // Network error — assume the token itself may still be fine.
     return true;
   }
@@ -121,13 +126,13 @@ async function isTokenValid(token: string): Promise<boolean> {
  * to the personal access token secret when the connector is unavailable.
  * WARNING: Never cache this client. Always call this function fresh.
  */
-export async function getGitHubClient(): Promise<Octokit> {
-  if (await connectorWorks()) {
+export async function getGitHubClient(limit?: LimitCheck): Promise<Octokit> {
+  if (await connectorWorks(limit)) {
     return buildConnectorOctokit();
   }
 
   const fallback = getFallbackToken();
-  if (fallback && await isTokenValid(fallback)) {
+  if (fallback && await isTokenValid(fallback, limit)) {
     logger.info('GitHub connector unavailable; using personal access token fallback.');
     return new Octokit({
       ...OCTOKIT_BASE_OPTIONS,

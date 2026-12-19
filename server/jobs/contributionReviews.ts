@@ -4,6 +4,7 @@ import { resourceAuditLog as log } from "@shared/schema";
 import type { ReviewRun, ReviewStatus } from "@shared/contribution-review";
 import { db, runInTransaction } from "../db";
 import { decisions, reviewQueue } from "../github/reviewQueue";
+import { ReviewPaused } from "../github/reviewLimits";
 import { runHeavyWork } from "../ops/heavyWork";
 
 const event = "contribution.review";
@@ -55,7 +56,8 @@ export async function reviewStatus(summaryOnly = false): Promise<ReviewStatus> {
         .orderBy(desc(log.id))
         .limit(1)
     )[0]?.changes as ReviewRun | undefined);
-  const covered = latest?.state === "complete" || (latest?.state === "running" && !expired(latest));
+  const covered = latest?.state === "complete" || latest?.state === "incomplete" ||
+    (latest?.state === "running" && !expired(latest));
   return {
     configured: configured(),
     day,
@@ -94,7 +96,9 @@ async function record(day: string, manual?: Manual, result?: { claim: number; ru
     if (result) {
       if (latest?.id !== result.claim) throw new Error("Review lease superseded");
     } else {
-      if (prior?.state === "complete") return 0;
+      if (prior?.state === "complete" || prior?.state === "incomplete") return 0;
+      if (prior?.state === "paused" && prior.retryAt && Date.parse(prior.retryAt) > Date.now())
+        throw new ReviewPaused(new Date(prior.retryAt), "");
       if (manual) {
         const [seen] = await db
           .select({ id: log.id })
@@ -149,10 +153,12 @@ export async function runDueReview(manual?: Manual) {
         claim,
         run: {
           day,
-          state: "complete",
+          state: queue.warnings.length ? "incomplete" : "complete",
           at: new Date().toISOString(),
           items,
-          summary: items.length
+          summary: queue.warnings.length
+            ? `${items.length} contributions · ${queue.warnings.length} comparison warnings. Inspect GitHub sync and retry. Decisions disabled.`
+            : items.length
             ? `${items.length} contributions · ${flagged} need judgment · ${items.length - flagged} recommendations`
             : "No pending contributions",
         },
@@ -163,9 +169,10 @@ export async function runDueReview(manual?: Manual) {
       claim,
       run: {
         day,
-        state: "failed",
+        state: error instanceof ReviewPaused ? "paused" : "failed",
+        retryAt: error instanceof ReviewPaused ? error.until.toISOString() : undefined,
         at: new Date().toISOString(),
-        summary:
+        summary: error instanceof ReviewPaused ? error.message :
           "Contribution review failed. Check GitHub access and run again. No decisions made.",
       },
     });

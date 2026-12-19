@@ -1,4 +1,5 @@
 import { registerReviews } from "./reviews";
+import { ReviewPaused, sendPause } from "../../github/reviewLimits";
 import { repository, ReviewConflict } from "../../github/contributions";
 import { previewContributions, reconcile } from "../../github/reconcile";
 /**
@@ -191,6 +192,7 @@ export function registerExportLinkHealthRoutes(
     try {
       res.json(await runHeavyWork('github-sync', previewContributions));
     } catch (error) {
+      if (error instanceof ReviewPaused) return sendPause(res, error);
       if (error instanceof ReviewConflict) return res.status(409).json({ message: error.message });
       sendOperationalFailure(res, error, 'Cannot read the full GitHub backlog. Check access and retry.');
     }
@@ -209,6 +211,7 @@ export function registerExportLinkHealthRoutes(
     try {
       res.json(await runHeavyWork('github-sync', () => reconcile(input.data, actor)));
     } catch (error) {
+      if (error instanceof ReviewPaused) return sendPause(res, error);
       if (error instanceof ReviewConflict) return res.status(409).json({ message: error.message });
       sendOperationalFailure(res, error, 'Reconciliation interrupted. Check GitHub and refresh before retrying.');
     }

@@ -16,7 +16,7 @@ import {
 import { normalizeTitleForDedup, normalizeUrlForDedup } from './importHygiene';
 import { validateAwesomeList } from '../validation/awesomeLint';
 import { runExportLinkGate } from '../validation/exportLinkGate';
-import { getGitHubClient } from './replitConnection';
+import { reviewClient, ReviewPaused } from './reviewLimits';
 import { catalogDiff } from './catalogDiff';
 import { contributions, content, openPulls, pin, repository, ReviewConflict, target } from './contributions';
 
@@ -62,7 +62,8 @@ export async function catalog() {
 
 async function snapshot(api: Octokit) {
   const base = await pin(api);
-  const [markdown, pulls] = await Promise.all([content(api, base.revision), openPulls(api)]);
+  const markdown = await content(api, base.revision);
+  const pulls = await openPulls(api);
   const proposals = await contributions(api, base.revision, pulls);
   const data = await catalog();
   const { differences, warnings } = catalogDiff(markdown, data.rows, data.edits, proposals, base.branch);
@@ -89,11 +90,11 @@ async function snapshot(api: Octokit) {
 }
 
 export async function reviewSnapshot() {
-  return snapshot(await getGitHubClient());
+  return snapshot(await reviewClient());
 }
 
 export async function previewContributions() {
-  return (await snapshot(await getGitHubClient())).review;
+  return (await reviewSnapshot()).review;
 }
 
 type Approval = { token: string } & (
@@ -336,7 +337,7 @@ async function propose(api: Octokit, state: Awaited<ReturnType<typeof snapshot>>
 
 export async function reconcile(approval: Approval, actor: string) {
   try {
-    const api = await getGitHubClient();
+    const api = await reviewClient();
     const state = await snapshot(api);
     if (state.review.token !== approval.token) throw stale();
     if (approval.action === 'verify') return await verify(state.review, state.data, actor);
@@ -344,7 +345,7 @@ export async function reconcile(approval: Approval, actor: string) {
     return await propose(api, state, approval.id, actor);
   } catch (error) {
     const message =
-      error instanceof ReviewConflict
+      error instanceof ReviewConflict || error instanceof ReviewPaused
         ? error.message
         : 'Reconciliation interrupted. Check GitHub and refresh before retrying.';
     await history.saveSyncHistory({

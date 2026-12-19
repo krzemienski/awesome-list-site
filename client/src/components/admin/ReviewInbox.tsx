@@ -53,7 +53,7 @@ function ReviewCard({
                 <Button
                   type="button"
                   key={action}
-                  disabled={busy || (action === "approve" && item.blocked)}
+                  disabled={busy || item.incomplete || (action === "approve" && item.blocked)}
                   variant={choice === action ? "default" : "outline"}
                   onClick={() => setChoice(action)}
                 >
@@ -83,7 +83,7 @@ function ReviewCard({
                 )}
                 <Button
                   type="button"
-                  disabled={busy || reason.trim().length < 10}
+                  disabled={busy || item.incomplete || reason.trim().length < 10}
                   onClick={() => submit(choice, reason)}
                 >
                   Confirm {choice}
@@ -179,7 +179,7 @@ export default function ReviewInbox() {
               Next scheduled time: {data.next} New York ·{" "}
               {data.configured ? "Idle trigger key configured" : "Idle wake-up not configured"}
             </p>
-            {data.overdue && (
+            {data.overdue && !(last?.day === data.day && last.state === "paused" && last.retryAt && Date.parse(last.retryAt) > Date.now()) && (
               <p role="alert">
                 Review due {data.day} at 09:00 New York. Catch up now or wait for the next daily
                 run.
@@ -188,7 +188,11 @@ export default function ReviewInbox() {
             {last ? (
               <p role={last.state === "failed" ? "alert" : "status"}>
                 Last run · {last.day} {last.manual && "· Manual"} · {formatAdminDateTime(last.at)} ·{" "}
-                {last.state === "complete"
+                {last.state === "paused"
+                  ? "Paused by GitHub"
+                  : last.state === "incomplete"
+                  ? "Delivered read-only"
+                  : last.state === "complete"
                   ? "Delivered to private inbox"
                   : last.state === "running"
                     ? "Delivery pending"

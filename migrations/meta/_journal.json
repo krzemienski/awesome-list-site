@@ -260,6 +260,13 @@
       "when": 1792339200000,
       "tag": "0062_consent_hourly",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1792425600000,
+      "tag": "0063_contribution_checkpoints",
+      "breakpoints": true
     }
   ]
 }

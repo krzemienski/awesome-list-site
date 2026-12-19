@@ -70,6 +70,14 @@ export const sessions = pgTable(
   (table) => [index("IDX_session_expire").on(table.expire)],
 );
 
+// Private, expiring GitHub read checkpoints. Preserve JSON property order
+// because review tokens include the serialized patch.
+export const contributionCheckpoints = pgTable("contribution_checkpoints", {
+  key: text("key").primaryKey(),
+  payload: text("payload").notNull(),
+  expires: timestamp("expires", { withTimezone: true }).notNull(),
+});
+
 /**
  * Application users and authorization roles
  *
