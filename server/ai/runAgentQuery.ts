@@ -624,7 +624,7 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
             actor,
             actorType,
             eventType: "message",
-            model: msg.message?.model || model,
+            model: msg.message?.model || null,
             summary:
               combinedText ||
               (toolNames.length ? `→ tools: ${toolNames.join(", ")}` : "(no text)"),

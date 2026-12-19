@@ -1788,6 +1788,11 @@ export const enrichmentQueue = pgTable(
     maxRetries: integer("max_retries").default(3),
     errorMessage: text("error_message"),
     aiMetadata: jsonb("ai_metadata").$type<{
+      providerModel?: string;
+      savedAt?: string;
+      sourceUrl?: string;
+      sourceTitle?: string;
+      sourceDescription?: string;
       suggestedTitle?: string;
       suggestedDescription?: string;
       suggestedTags?: string[];

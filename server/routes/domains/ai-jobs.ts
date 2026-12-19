@@ -48,6 +48,10 @@ import { resourceAuditLog } from "@shared/schema";
 
 const logger = createLogger("ai-jobs");
 
+function validBudget(value: unknown): value is number {
+  return typeof value === 'number' && Number.isFinite(value) && value >= 0.01;
+}
+
 function enrichmentView(job: EnrichmentJob) {
   const metadata = { ...job.metadata };
   delete metadata.agentLog;
@@ -83,8 +87,12 @@ export function registerAiJobsRoutes(
   // POST /api/enrichment/start - Start batch enrichment job
   app.post('/api/enrichment/start', isAuthenticated, isAdmin, asyncHandler(async (req: any, res) => {
     try {
-      const { filter = 'unenriched', batchSize = 10, allowInsecureHttp } = req.body;
+      const { filter = 'unenriched', batchSize = 10, allowInsecureHttp, pilot, budgetUsd } = req.body as Record<string, unknown>;
       const userId = req.dbUser?.id;
+      if (!validBudget(budgetUsd)) return res.status(400).json({ message: 'Enter a USD job budget of at least $0.01.' });
+      if (pilot !== undefined && typeof pilot !== 'boolean') {
+        return res.status(400).json({ message: 'Invalid pilot setting' });
+      }
       if (filter !== 'all' && filter !== 'unenriched') {
         return res.status(400).json({ success: false, message: 'Invalid enrichment filter' });
       }
@@ -112,7 +120,9 @@ export function registerAiJobsRoutes(
 
       const jobId = await enrichmentService.queueBatchEnrichment({
         filter,
-        batchSize,
+        batchSize: parsedBatchSize,
+        pilot: pilot === true,
+        budgetUsd,
         startedBy: userId,
         model: agentConfig.model,
         baseUrl: agentConfig.baseUrl,
@@ -204,7 +214,8 @@ export function registerAiJobsRoutes(
 
   app.post('/api/enrichment/jobs/:id/resume', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
     const id = Number(req.params.id);
-    const body = req.body as { fingerprint?: unknown; allowInsecureHttp?: boolean } | undefined;
+    const body = req.body as { fingerprint?: unknown; allowInsecureHttp?: boolean; budgetUsd?: unknown } | undefined;
+    if (!validBudget(body?.budgetUsd)) return res.status(400).json({ message: 'Enter a USD recovery budget of at least $0.01.' });
     if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647 || typeof body?.fingerprint !== 'string') {
       return res.status(400).json({ message: 'Preview recovery before resuming.' });
     }
@@ -217,7 +228,7 @@ export function registerAiJobsRoutes(
         }
         await validateBaseUrl(source.baseUrl);
       }
-      const jobId = await enrichmentService.resume(id, body.fingerprint, req.dbUser?.id);
+      const jobId = await enrichmentService.resume(id, body.fingerprint, body.budgetUsd, req.dbUser?.id);
       res.json({ success: true, jobId });
     } catch (error) {
       const code = (error as { code?: string }).code;

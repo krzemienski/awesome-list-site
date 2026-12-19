@@ -146,6 +146,20 @@ export default function BatchEnrichmentPanel() {
   const [filter, setFilter] = useState<'all' | 'unenriched'>('unenriched');
   // C6-V5A-02: the field's own text, so it can be emptied; the number is derived.
   const [batchSizeText, setBatchSizeText] = useState("10");
+  const [pilot, setPilot] = useState(true);
+  const [budgetText, setBudgetText] = useState('');
+  const budgetUsd = Number(budgetText);
+  const budgetInvalid = !Number.isFinite(budgetUsd) || budgetUsd < 0.01;
+  const budgetField = (id: string) => (
+    <div className="space-y-2">
+      <Label htmlFor={id}>Budget for this job (USD)</Label>
+      <Input id={id} type="number" min="0.01" step="0.01" value={budgetText}
+        onChange={event => setBudgetText(event.target.value)} required />
+      <p className="text-xs text-muted-foreground">
+        The SDK checks spend between turns. A final turn can exceed this amount. Use a provider limit for a hard ceiling.
+      </p>
+    </div>
+  );
   // Number, not parseInt: "2.5" must stay 2.5 so the integer rule rejects it
   // instead of silently becoming 2.
   const batchSize = batchSizeText.trim() === "" ? 0 : Number(batchSizeText);
@@ -203,11 +217,14 @@ export default function BatchEnrichmentPanel() {
   // admin surface showing the gap.
   const { data: coverage } = useQuery<{
     approvedTotal: number;
+    complete: number;
+    remaining: number;
     tagged: number;
     untagged: number;
     coveragePct: number;
   }>({
     queryKey: ['/api/admin/enrichment/coverage'],
+    refetchInterval: isPolling ? 5000 : false,
     // R5-037: refresh admin data when the operator returns to the tab.
     staleTime: 30_000,
     refetchOnWindowFocus: true,
@@ -237,6 +254,8 @@ export default function BatchEnrichmentPanel() {
     mutationFn: async (config: {
       filter: 'all' | 'unenriched';
       batchSize: number;
+      pilot: boolean;
+      budgetUsd: number;
       model?: string;
       baseUrl?: string;
       authToken?: string;
@@ -264,7 +283,7 @@ export default function BatchEnrichmentPanel() {
   const resumeMutation = useMutation({
     mutationFn: (preview: JobStatusResponse) => apiRequest(`/api/enrichment/jobs/${preview.job.id}/resume`, {
       method: 'POST',
-      body: JSON.stringify({ fingerprint: preview.recovery?.fingerprint, allowInsecureHttp: !!plainHttpHost(preview.job.baseUrl ?? '') }),
+      body: JSON.stringify({ fingerprint: preview.recovery?.fingerprint, budgetUsd, allowInsecureHttp: !!plainHttpHost(preview.job.baseUrl ?? '') }),
     }),
     onSuccess: () => {
       setResumePreview(null);
@@ -314,12 +333,11 @@ export default function BatchEnrichmentPanel() {
 
   useEffect(() => {
     setIsPolling(hasActiveJob);
-  }, [hasActiveJob]);
+    if (!hasActiveJob && isPolling) void queryClient.invalidateQueries({ queryKey: ['/api/admin/enrichment/coverage'] });
+  }, [hasActiveJob, isPolling, queryClient]);
 
-  // The server enriches every resource the filter matches; "unenriched" uses
-  // the same no-tags predicate as the coverage endpoint.
-  const startScopeCount = coverage
-    ? (filter === 'unenriched' ? coverage.untagged : coverage.approvedTotal)
+  const startScopeCount = coverage && Number.isInteger(coverage.remaining)
+    ? Math.min(pilot ? batchSize : Infinity, filter === 'unenriched' ? coverage.remaining : coverage.approvedTotal)
     : null;
   const startCostPerResource = costPerResource(jobs);
 
@@ -336,14 +354,17 @@ export default function BatchEnrichmentPanel() {
     }
     if (startConfigInvalid) return;
     // Run23 NB-040: explicit confirmation before starting a paid AI job.
+    setBudgetText('');
     setConfirmStart(true);
   };
 
   const launchEnrichment = () => {
-    if (!activeJobStateKnown || hasActiveJob) return;
+    if (!activeJobStateKnown || hasActiveJob || budgetInvalid) return;
     startMutation.mutate({
       filter,
       batchSize,
+      pilot,
+      budgetUsd,
       model: model.trim() || defaultEnrichmentModel,
       baseUrl: baseUrl.trim() || undefined,
       authToken: authToken.trim() || undefined,
@@ -605,12 +626,8 @@ export default function BatchEnrichmentPanel() {
               Tag coverage: {coverage.tagged.toLocaleString()} of{' '}
               {coverage.approvedTotal.toLocaleString()} approved resources have tags
               ({coverage.coveragePct}%).
-              {coverage.untagged > 0 && (
-                <>
-                  {' '}Run an enrichment job with the "Unenriched Only" filter to close
-                  the {coverage.untagged.toLocaleString()}-resource gap.
-                </>
-              )}
+              {' '}Verified Haiku 5.5: {coverage.complete?.toLocaleString() ?? 'unknown'} complete,
+              {' '}{coverage.remaining?.toLocaleString() ?? 'unknown'} remaining.
             </p>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -625,13 +642,17 @@ export default function BatchEnrichmentPanel() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="all">All Resources</SelectItem>
-                  <SelectItem value="unenriched">Unenriched Only</SelectItem>
+                  <SelectItem value="all">All Resources (redo completed work)</SelectItem>
+                  <SelectItem value="unenriched">Missing verified Haiku 5.5</SelectItem>
                 </SelectContent>
               </Select>
               <p className="text-xs text-muted-foreground">
-                Choose which resources to enrich
+                Other models do not count toward Haiku 5.5 coverage.
               </p>
+              <Label className="flex items-center gap-2">
+                <Checkbox checked={pilot} disabled={hasActiveJob} onCheckedChange={checked => setPilot(checked === true)} />
+                Stop after one batch
+              </Label>
             </div>
 
             <div className="space-y-2">
@@ -1209,7 +1230,7 @@ export default function BatchEnrichmentPanel() {
                     {selectedJobData.recovery.review > 0 && <p>{selectedJobData.recovery.review} excluded because AI usage may have occurred. Review the event log before any new run.</p>}
                     {selectedJobData.recovery.eligible > 0 && <Button
                       disabled={!activeJobStateKnown || hasActiveJob || selectedJobIsError || resumeMutation.isPending}
-                      onClick={() => { resumeMutation.reset(); setResumePreview(selectedJobData); }}>
+                      onClick={() => { resumeMutation.reset(); setBudgetText(''); setResumePreview(selectedJobData); }}>
                       Resume unfinished items
                     </Button>}
                   </>}
@@ -1346,10 +1367,11 @@ export default function BatchEnrichmentPanel() {
               {plainHttpHost(resumePreview?.job.baseUrl ?? '') && ' The saved token will be sent over unencrypted HTTP.'}
             </AlertDialogDescription>
           </AlertDialogHeader>
+          {budgetField('recovery-budget')}
           {resumeMutation.isError && <p role="alert">Recovery not confirmed. Close this dialog and refresh job history before retrying.</p>}
           <AlertDialogFooter>
             <AlertDialogCancel disabled={resumeMutation.isPending}>Cancel</AlertDialogCancel>
-            <Button disabled={!resumePreview || resumeMutation.isPending || resumeMutation.isError || !activeJobStateKnown || hasActiveJob}
+            <Button disabled={budgetInvalid || !resumePreview || resumeMutation.isPending || resumeMutation.isError || !activeJobStateKnown || hasActiveJob}
               onClick={() => resumePreview && resumeMutation.mutate(resumePreview)}>Confirm paid recovery</Button>
           </AlertDialogFooter>
         </AlertDialogContent>
@@ -1359,8 +1381,8 @@ export default function BatchEnrichmentPanel() {
           <AlertDialogHeader>
             <AlertDialogTitle>Start enrichment job?</AlertDialogTitle>
             <AlertDialogDescription>
-              This starts a Claude AI enrichment run over {filter === 'unenriched' ? 'unenriched' : 'all'} resources
-              in batches of {batchSize} on {startHost ?? "the server's configured endpoint"}{customHost ? " (custom endpoint)" : ""}.
+              This starts a Claude AI enrichment run over {filter === 'unenriched' ? 'resources missing verified Haiku 5.5' : 'all resources, including completed work'}
+              {' '}in batches of {batchSize} on {startHost ?? "the server's configured endpoint"}{customHost ? " (custom endpoint)" : ""}.
               {' '}Model: {model.trim() || defaultEnrichmentModel || 'Waiting for model configuration'}. The job runs in the background and incurs real API cost.
               {insecureHost && ` The auth token goes to ${insecureHost} over plain http, unencrypted.`}
             </AlertDialogDescription>
@@ -1375,9 +1397,10 @@ export default function BatchEnrichmentPanel() {
             ) : (
               <>
                 <p>
-                  It will process <strong>{startScopeCount.toLocaleString()}</strong>{' '}
+                  It will process up to <strong>{startScopeCount.toLocaleString()}</strong>{' '}
                   {startScopeCount === 1 ? 'resource' : 'resources'}
-                  {!batchSizeInvalid && ` (${Math.ceil(startScopeCount / batchSize).toLocaleString()} ${Math.ceil(startScopeCount / batchSize) === 1 ? 'batch' : 'batches'} of ${batchSize})`}, not just one batch.
+                  {pilot ? ' (one batch only).' : ` in up to ${Math.ceil(startScopeCount / batchSize).toLocaleString()} batches based on current coverage.`}
+                  {' '}Manually protected resources and invalid URLs remain visible in coverage but are excluded from processing.
                 </p>
                 {startCostPerResource !== null && (
                   <p className="text-muted-foreground">
@@ -1388,6 +1411,7 @@ export default function BatchEnrichmentPanel() {
               </>
             )}
           </div>
+          {budgetField('enrichment-budget')}
           {startMutation.isError && (
             <Alert variant="destructive" className="queues-agent__inline-error">
               <AlertCircle className="h-4 w-4" />
@@ -1401,7 +1425,7 @@ export default function BatchEnrichmentPanel() {
                 event.preventDefault();
                 launchEnrichment();
               }}
-              disabled={startMutation.isPending || !activeJobStateKnown || hasActiveJob || startScopeCount === 0 || !(model.trim() || defaultEnrichmentModel)}
+              disabled={budgetInvalid || startMutation.isPending || !activeJobStateKnown || hasActiveJob || !startScopeCount || !(model.trim() || defaultEnrichmentModel)}
               data-testid="button-confirm-enrichment-start"
             >
               {startMutation.isPending ? "Starting…" : "Start enrichment"}

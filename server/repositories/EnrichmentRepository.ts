@@ -102,6 +102,7 @@ export class EnrichmentRepository {
    */
   async createEnrichmentJobExclusive(
     data: InsertEnrichmentJob,
+    budgetUsd: number,
     isLocallyOwned: (jobId: number) => boolean = () => false,
     resume?: { id: number; fingerprint: string },
   ): Promise<EnrichmentJob> {
@@ -165,7 +166,7 @@ export class EnrichmentRepository {
       const [job] = await tx
         .insert(enrichmentJobs)
         .values({ ...data, workerId: WORKER_ID, heartbeatAt: new Date(),
-          metadata: { dispatchTracking: true, continuedFrom: source?.id },
+          metadata: { dispatchTracking: true, continuedFrom: source?.id, budgetUsd },
           totalResources: resourceIds.length,
           authTokenEncrypted: source?.authTokenEncrypted, authTokenLast4: source?.authTokenLast4 })
         .returning();

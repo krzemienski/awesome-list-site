@@ -65,6 +65,7 @@ import type { RequestHandler } from "express";
 import crypto from "crypto";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
+import { currentHaikuResult } from "../../ai/enrichmentCoverage";
 import type { Resource } from "@shared/schema";
 import { resourceKindSchema } from "@shared/resourceKinds";
 import {
@@ -1429,21 +1430,24 @@ export function registerExportLinkHealthRoutes(
   // This read-only census powers a coverage line in the enrichment panel.
   app.get('/api/admin/enrichment/coverage', isAuthenticated, isAdmin, asyncHandler(async (_req, res) => {
     try {
-      const result = await db.execute(sql`
+      const result = await db.execute<{ approved_total: number; tagged: number; complete: number }>(sql`
         SELECT
           count(*)::int AS approved_total,
+          count(*) FILTER (WHERE ${currentHaikuResult})::int AS complete,
           count(*) FILTER (
             WHERE jsonb_typeof(metadata->'tags') = 'array'
-              AND jsonb_array_length(metadata->'tags') > 0
+              AND metadata->'tags' <> '[]'::jsonb
           )::int AS tagged
-        FROM resources
+        FROM resources r
         WHERE status = 'approved'
       `);
-      const row = (result.rows as any[])[0];
-      const approvedTotal = row.approved_total as number;
-      const tagged = row.tagged as number;
+      const row = result.rows[0];
+      const approvedTotal = row.approved_total;
+      const tagged = row.tagged;
       res.json({
         approvedTotal,
+        complete: row.complete,
+        remaining: approvedTotal - row.complete,
         tagged,
         untagged: approvedTotal - tagged,
         coveragePct: approvedTotal > 0 ? Math.round((tagged / approvedTotal) * 1000) / 10 : 0,

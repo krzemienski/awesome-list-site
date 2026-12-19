@@ -5,6 +5,7 @@ import { EnrichmentRepository, lockOwnedJob } from '../repositories/EnrichmentRe
 import { ResourceRepository } from '../repositories/ResourceRepository';
 import { transitionResourceInTransaction, withResourcePublication } from '../repositories/resourcePublication';
 import { READ_FAILURE, REVIEW, retryRead, safeReason } from './enrichmentRecovery';
+import { currentHaikuResult } from './enrichmentCoverage';
 import { CategoryRepository } from '../repositories/CategoryRepository';
 import { fetchUrlMetadata, type UrlMetadata } from './urlScraper';
 import { checkSingleLink, type SingleLinkCheck } from '../services/linkRemediation';
@@ -21,12 +22,15 @@ import type { EnrichmentJob, EnrichmentQueueItem, InsertResource } from '@shared
 import { createLogger } from "../lib/logger";
 
 const logger = createLogger("enrichment");
+const haiku55 = /(?:^|\/)claude-haiku-5-5(?:-\d{8})?$/;
 
 type EnrichmentOutcome = 'success' | 'skipped' | 'failed';
 
 interface QueueBatchEnrichmentOptions {
+  budgetUsd: number;
   filter?: 'all' | 'unenriched';
   batchSize?: number;
+  pilot?: boolean;
   startedBy?: string;
   model?: string | null;
   baseUrl?: string | null;
@@ -180,24 +184,15 @@ export class EnrichmentService {
       startedBy
     } = options;
 
-    const { resources } = await this.resourceRepo.listResources({
-      status: 'approved',
-      limit: 10000
-    });
-
-    let resourcesToEnrich = resources;
-
-    if (filter === 'unenriched') {
-      // BUG-015 (run25): this predicate must match the coverage banner
-      // (GET /api/admin/enrichment/coverage counts resources with NO tags).
-      // The old "aiEnriched flag + empty description" test found 0 of the
-      // advertised 2,780 untagged resources.
-      resourcesToEnrich = resources.filter(resource => {
-        const metadata = (resource.metadata || {}) as Record<string, any>;
-        const tags = metadata.tags;
-        return !(Array.isArray(tags) && tags.length > 0);
-      });
-    }
+    // One ordered snapshot, independent of the public listing's page cap.
+    const { rows: candidates } = await db.execute<{ id: number; url: string }>(sql`
+      SELECT r.id, r.url FROM resources r WHERE r.status = 'approved'
+      AND coalesce(r.metadata->>'manuallyEnriched', 'false') = 'false'
+      ${filter === 'unenriched' ? sql`AND NOT ${currentHaikuResult}` : sql``}
+      ORDER BY r.id
+    `);
+    const eligible = candidates.filter(row => this.isValidUrl(row.url));
+    const resourcesToEnrich = options.pilot ? eligible.slice(0, batchSize) : eligible;
 
     // BUG-047 (run25): one enrichment run at a time — a double-click or a
     // second admin used to silently queue a concurrent job over the same
@@ -212,7 +207,7 @@ export class EnrichmentService {
       startedBy: startedBy || undefined,
       model: options.model?.trim() || defaultEnrichmentModel(),
       baseUrl: options.baseUrl || undefined,
-    }, (id) => this.processingJobs.has(id));
+    }, options.budgetUsd, (id) => this.processingJobs.has(id));
 
     // Initialization is one transaction, and any failure marks the admitted
     // job failed before rethrowing — a job stuck in 'pending' would otherwise
@@ -256,8 +251,8 @@ export class EnrichmentService {
     return job.id;
   }
 
-  async resume(id: number, fingerprint: string, startedBy?: string) {
-    const job = await this.enrichmentRepo.createEnrichmentJobExclusive({ startedBy },
+  async resume(id: number, fingerprint: string, budgetUsd: number, startedBy?: string) {
+    const job = await this.enrichmentRepo.createEnrichmentJobExclusive({ startedBy }, budgetUsd,
       jobId => this.processingJobs.has(jobId), { id, fingerprint });
     this.launch(job.id);
     return job.id;
@@ -296,7 +291,9 @@ export class EnrichmentService {
     // event insert must not hide a substituted model from the save guard.
     const emitter = new class extends AgentEventEmitter {
       override emit(event: Parameters<AgentEventEmitter['emit']>[0]) {
-        if (event.eventType === 'message' && event.model && event.model !== '<synthetic>') totals.actualModel = event.model;
+        if (event.eventType === 'message' && event.model !== '<synthetic>') {
+          totals.actualModel = event.model || undefined;
+        }
         return super.emit(event);
       }
     }('enrichment', jobId);
@@ -352,7 +349,8 @@ export class EnrichmentService {
       // cancellation verdict is a deliberate user cancel.
       const cancelled = updatedJob?.status === 'cancelled';
       if (abortController.signal.aborted && !cancelled) throw new Error('Agent interrupted');
-      const partial = (updatedJob?.failedResources ?? 0) > 0;
+      const partial = (updatedJob?.failedResources ?? 0) > 0 ||
+        (updatedJob?.successfulResources ?? 0) + (updatedJob?.skippedResources ?? 0) !== job.totalResources;
       const finalStatus = cancelled ? 'cancelled' : partial ? 'failed' : 'completed';
       const finished = await this.enrichmentRepo.updateEnrichmentJobIfActive(jobId, {
         status: finalStatus,
@@ -398,13 +396,14 @@ export class EnrichmentService {
       const total = cur?.totalResources || 0;
       const processed = cur?.processedResources || 0;
       const failedItems = cur?.failedResources || 0;
-      const finishedAllWork = total > 0 && processed >= total && failedItems === 0 && (cur?.successfulResources || 0) > 0;
+      const finishedAllWork = total > 0 && processed === total && failedItems === 0 && cur?.successfulResources === total;
       // A batch that hit its configured USD cap is a budget stop, not a crash:
       // give it a distinct status so admins can tell "spent its allowance"
       // from "broke".
       const budgetStop = isBudgetCapStop(error);
       const turnStop = isTurnCapStop(error);
-      const status = finishedAllWork ? 'completed' : budgetStop ? BUDGET_STOPPED_STATUS : turnStop ? TURN_STOPPED_STATUS : 'failed';
+      const status = budgetStop ? BUDGET_STOPPED_STATUS : turnStop ? TURN_STOPPED_STATUS :
+        finishedAllWork && !totals.unknownCost && !totals.costEstimated && totals.costUsd > 0 && totals.tokensOut > 0 ? 'completed' : 'failed';
       const errorMetadata = this.buildJobMetadata(cur, cur?.model || defaultEnrichmentModel(), totals, agentLog);
       const ended = await this.enrichmentRepo.updateEnrichmentJobIfActive(jobId, {
         status,
@@ -484,6 +483,10 @@ export class EnrichmentService {
 
       const pendingItems = await retryRead(() => this.enrichmentRepo.getPendingEnrichmentQueueItems(jobId, batchSize));
       if (pendingItems.length === 0) break;
+      const budget: unknown = job.metadata?.budgetUsd;
+      if (typeof budget !== 'number' || !Number.isFinite(budget) || budget - totals.costUsd < 0.01) {
+        throw Object.assign(new Error('Job budget reached'), { agentSubtype: 'error_max_budget_usd' });
+      }
 
       // Prepare the batch: load resources, apply skip rules, pre-scrape.
       const batch = await this.prepareBatch(jobId, pendingItems, job.filter, abortController.signal);
@@ -496,7 +499,8 @@ export class EnrichmentService {
       if (abortController.signal.aborted) break;
       await this.enrichmentRepo.claimBatch(jobId, batch.map(item => item.queueItemId));
       if (abortController.signal.aborted) break;
-      await this.runEnrichmentBatch(jobId, batch, model, config, abortController, emitter, totals, agentLog);
+      totals.actualModel = undefined;
+      await this.runEnrichmentBatch(jobId, batch, model, config, abortController, emitter, totals, agentLog, budget - totals.costUsd);
 
       if (abortController.signal.aborted) break;
       // No automatic replay after dispatch. A lost commit acknowledgement
@@ -522,14 +526,22 @@ export class EnrichmentService {
       if (signal.aborted) break;
       let resource;
       try {
+        if (filter === 'unenriched') {
+          const check = await retryRead(() => db.execute<{ complete: boolean }>(sql`
+            SELECT ${currentHaikuResult} AS complete FROM resources r WHERE r.id = ${queueItem.resourceId}
+          `), queueItem.resourceId);
+          if (check.rows[0]?.complete) {
+            await this.settle(jobId, queueItem.id, queueItem.resourceId, 'skipped', 'Already enriched');
+            continue;
+          }
+        }
         resource = await retryRead(() => this.resourceRepo.getResource(queueItem.resourceId), queueItem.resourceId);
       } catch {
         await this.settle(jobId, queueItem.id, queueItem.resourceId, 'failed', READ_FAILURE);
         continue;
       }
       const metadata = resource?.metadata ?? {};
-      if (resource?.status !== 'approved' || !this.isValidUrl(resource.url) || metadata.manuallyEnriched ||
-          (filter === 'unenriched' && Array.isArray(metadata.tags) && metadata.tags.length)) {
+      if (resource?.status !== 'approved' || !this.isValidUrl(resource.url) || metadata.manuallyEnriched) {
         await this.settle(jobId, queueItem.id, queueItem.resourceId, 'skipped', 'No longer eligible');
         continue;
       }
@@ -580,6 +592,7 @@ export class EnrichmentService {
     emitter: AgentEventEmitter,
     totals: EnrichmentRunTotals,
     agentLog: Array<{ role: string; content: string; timestamp: string }>,
+    remainingBudget: number,
   ): Promise<void> {
     const byResourceId = new Map<number, BatchItem>();
     for (const item of batch) byResourceId.set(item.resourceId, item);
@@ -626,11 +639,11 @@ export class EnrichmentService {
       'Persist your categorization for ONE resource from the batch. Call once per resource.',
       {
         resourceId: z.number().describe('The resourceId from get_pending_batch'),
-        tags: z.array(z.string().trim().min(1)).min(1).describe('3-5 relevant tags (video technologies, codecs, streaming, processing features)'),
-        category: z.string().describe('Primary category (e.g. Video Processing, Streaming, Codecs, Players, Editing). Prefer an existing category from the guidance list.'),
+        tags: z.array(z.string().trim().min(1)).min(3).max(5).describe('3-5 relevant tags (video technologies, codecs, streaming, processing features)'),
+        category: z.string().trim().min(1).describe('Primary category (e.g. Video Processing, Streaming, Codecs, Players, Editing). Prefer an existing category from the guidance list.'),
         subcategory: z.string().optional().describe('Subcategory if applicable'),
         subSubcategory: z.string().optional().describe('Sub-subcategory (more specific topic) if applicable'),
-        confidence: z.number().describe('Confidence 1-100 in this categorization'),
+        confidence: z.number().min(1).max(100).describe('Confidence 1-100 in this categorization'),
       },
       async (input) => {
         const started = Date.now();
@@ -644,7 +657,7 @@ export class EnrichmentService {
         } else {
           item.attempted = true;
           try {
-            if (/haiku-5-5$/.test(model) && totals.actualModel && !/haiku-5-5(-\d{8})?$/.test(totals.actualModel)) {
+            if (!totals.actualModel || (haiku55.test(model) && !haiku55.test(totals.actualModel))) {
               throw new Error('Unexpected model');
             }
             await this.applyEnrichment(jobId, item, {
@@ -653,7 +666,7 @@ export class EnrichmentService {
               subcategory: input.subcategory,
               subSubcategory: input.subSubcategory,
               confidence: input.confidence,
-            }, totals.actualModel ?? model);
+            }, totals.actualModel);
             item.submitted = true;
             const remaining = batch.filter(b => !b.submitted).length;
             text = JSON.stringify({ saved: true, remaining });
@@ -698,7 +711,7 @@ ${taxonomyHint}`;
 
     const items = batch.length;
     const maxTurns = Math.min(80, items * 4 + 12);
-    const maxBudgetUsd = Math.min(2.0, +(items * 0.03 + 0.05).toFixed(2));
+    const maxBudgetUsd = Math.min(remainingBudget, 2.0, +(items * 0.03 + 0.05).toFixed(2));
 
     await addLog('system', `Enrichment batch started. Model: ${model}, Items: ${items}, Budget: $${maxBudgetUsd}, Max turns: ${maxTurns}${config.baseUrl ? `, Base URL: ${config.baseUrl}` : ''}`);
 
@@ -739,15 +752,15 @@ ${taxonomyHint}`;
       metadata: this.buildJobMetadata(cur, model, totals, agentLog),
     });
 
-    if (/haiku-5-5$/.test(model) && totals.actualModel && !/haiku-5-5(-\d{8})?$/.test(totals.actualModel)) {
-      throw new Error('Unexpected model');
+    if (result.aborted) {
+      if (!abortController.signal.aborted) throw new Error('Agent interrupted');
+      return;
     }
-    if (result.aborted && !abortController.signal.aborted) throw new Error('Agent interrupted');
     // The SDK can also RETURN (not throw) a budget-cap result. With items of
     // this batch still unsubmitted, the next loop pass would re-run them and
     // pay again; stop the job here so processJob records budget_stopped.
     // Usage is already folded into totals above, so the error carries none.
-    if (!result.aborted && submitted < items && isBudgetCapStop(result)) {
+    if (isBudgetCapStop(result) || result.totalCostUsd > remainingBudget) {
       const stop = new Error(
         `Reached maximum budget (${maxBudgetUsd}) for an enrichment batch with ${submitted}/${items} enriched`,
       ) as Error & { agentSubtype?: string; agentTerminalReason?: string };
@@ -757,14 +770,21 @@ ${taxonomyHint}`;
     }
     // Same for a returned turn-cap result: re-running the unsubmitted items
     // would pay again, so stop the job and record turn_stopped.
-    if (!result.aborted && submitted < items && isTurnCapStop(result)) {
+    if (isTurnCapStop(result)) {
       const stop = new Error(
         `Reached maximum number of turns (${maxTurns}) for an enrichment batch with ${submitted}/${items} enriched`,
       ) as Error & { agentSubtype?: string };
       stop.agentSubtype = 'error_max_turns';
       throw stop;
     }
-    if (!result.aborted && !submitted) {
+    if (!totals.actualModel || (haiku55.test(model) && !haiku55.test(totals.actualModel))) {
+      throw new Error('Unexpected model');
+    }
+    if (result.costBasis !== 'reported' || !(result.totalCostUsd > 0) || !result.tokensOut) {
+      totals.unknownCost = true;
+      throw new Error(REVIEW);
+    }
+    if (!submitted) {
       throw new Error('Model produced no confirmed saves. Check the endpoint and tool support.');
     }
   }
@@ -787,6 +807,7 @@ ${taxonomyHint}`;
     // Task #248: decode entity-escaped LLM output ("A &amp; B") before the
     // suggestions are stashed in metadata or promoted onto hierarchy columns.
     if (ai.category) ai.category = decodeHtmlEntities(ai.category);
+    if (!ai.category.trim() || new Set(ai.tags.map(tag => tag.toLowerCase())).size !== ai.tags.length) throw new Error(REVIEW);
     if (ai.subcategory) ai.subcategory = decodeHtmlEntities(ai.subcategory);
     if (ai.subSubcategory) ai.subSubcategory = decodeHtmlEntities(ai.subSubcategory);
 
@@ -809,10 +830,6 @@ ${taxonomyHint}`;
     };
 
     // Promote AI tags into the live `tags` field when the resource has none.
-    // The "unenriched" filter and the coverage banner both count resources
-    // with no metadata.tags; storing only suggestedTags left every enriched
-    // resource "unenriched" forever, so each later run re-enriched (and
-    // re-paid for) the same rows. Existing tags are never overwritten.
     const existingTags = (item.metadata as Record<string, unknown> | null | undefined)?.tags;
     if (!(Array.isArray(existingTags) && existingTags.length > 0)) {
       const seen = new Set<string>();
@@ -851,7 +868,7 @@ ${taxonomyHint}`;
       if (description) updates.description = description;
     }
 
-    if (this.needsTitleImprovement(item.title)) {
+    if (!item.title.trim()) {
       const improvedTitle = this.improveTitle(item.title, item.url);
       if (improvedTitle) updates.title = improvedTitle;
     }
@@ -876,11 +893,16 @@ ${taxonomyHint}`;
       });
     }
 
+    const receipt = {
+      providerModel: model, savedAt: enhancedMetadata.aiEnrichedAt, sourceUrl: item.url,
+      sourceTitle: updates.title ?? item.title, sourceDescription: updates.description ?? item.description,
+    };
     await withResourcePublication(async tx => {
       await lockOwnedJob(tx, jobId);
       const [claimed] = await tx.update(enrichmentQueue).set({
         status: 'completed', processedAt: new Date(), updatedAt: new Date(),
         aiMetadata: {
+          ...receipt,
           suggestedTags: ai.tags, suggestedCategory: ai.category,
           suggestedSubcategory: ai.subcategory, suggestedSubSubcategory: ai.subSubcategory,
           confidence: confidence01,
@@ -892,7 +914,10 @@ ${taxonomyHint}`;
       // Reject stale scrape snapshots, including edits that did not touch updatedAt.
       const [current] = await tx.select().from(resources).where(and(eq(resources.id, item.resourceId),
         sql`coalesce(${resources.metadata}, '{}'::jsonb) = ${JSON.stringify(item.metadata)}::jsonb`)).for('update');
-      if (!current || current.updatedAt?.getTime() !== item.updatedAt?.getTime() || current.url !== item.url) {
+      if (!current || current.updatedAt?.getTime() !== item.updatedAt?.getTime() || current.url !== item.url ||
+          current.title !== item.title || (current.description ?? '') !== item.description ||
+          current.category !== item.category || current.subcategory !== item.subcategory ||
+          current.subSubcategory !== item.subSubcategory || current.kind !== item.kind) {
         throw new Error('Resource changed while enriching');
       }
       await transitionResourceInTransaction(tx, item.resourceId, updates, undefined, { audit: false, expectedStatus: 'approved' });
@@ -1010,16 +1035,6 @@ ${taxonomyHint}`;
     } catch {
       return false;
     }
-  }
-
-  private needsTitleImprovement(title: string): boolean {
-    const patterns = [
-      /^[a-z0-9-]+\/[a-z0-9-]+$/i,
-      /^https?:\/\//i,
-      /github\.com/i
-    ];
-
-    return patterns.some(pattern => pattern.test(title)) || title.length < 3;
   }
 
   private improveTitle(title: string, url: string): string | null {

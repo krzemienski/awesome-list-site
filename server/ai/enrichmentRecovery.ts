@@ -5,6 +5,7 @@ import { db } from "../db";
 import { databaseErrorCode, isDatabaseUnavailableError, markDatabaseOperationError } from "../db/errors";
 import { createLogger } from "../lib/logger";
 import { defaultEnrichmentModel } from "./agentRuntime";
+import { currentHaikuResult } from "./enrichmentCoverage";
 
 const logger = createLogger("enrichment");
 type Executor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -89,7 +90,7 @@ export async function recoveryPlan(job: EnrichmentJob, executor: Executor = db) 
     SELECT q.id, q.resource_id, r.url,
       (q.status = 'processing' OR q.retry_count > 0 OR q.error_message = ${REVIEW}) AS attempted,
       (r.status = 'approved' AND coalesce(r.metadata->>'manuallyEnriched','false') = 'false'
-        AND (${job.filter} = 'all' OR coalesce(jsonb_typeof(r.metadata->'tags') <> 'array' OR r.metadata->'tags' = '[]'::jsonb, true))
+        AND (${job.filter} = 'all' OR NOT ${currentHaikuResult})
         AND coalesce(r.metadata->>'aiEnrichedAt','') < ${job.createdAt?.toISOString() ?? ''}
         AND q.ai_metadata IS NULL AND q.retry_count = 0
         AND (q.status IN ('cancelled','pending') OR (q.status='failed' AND q.error_message=${READ_FAILURE}))
