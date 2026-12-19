@@ -42,3 +42,17 @@ mtime_ms = 1797671707711
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/dd9a71b7-8060-495b-acc8-65214c8b64c9/487a0104-e1b4-41a4-aa71-11fba64cdb90"
 storage_version_token = "1797671727292566"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "ARqZhViOW5thmfEAu7-aD"
+uri = "file://docs/production-decisions-2026-12-19.csv"
+type = "table"
+title = "Production decisions · December 19"
+description = "15 submissions, one research candidate and 159 open GitHub PRs with links and head revisions. No decisions applied."
+logical_id = "f0a139df-3c52-4505-966a-d766b1708ef4"
+content_hash = "sha256:e191dd02731768f09d889de7f76c20c5c77ff29c3706f15814874c05cebd9857"
+size = 34947
+mtime_ms = 1797675599684
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/f0a139df-3c52-4505-966a-d766b1708ef4/840441e7-8a27-45bd-a86e-142b31a1397c"
+storage_version_token = "1797675600274751"
+content_type = "text/csv"
