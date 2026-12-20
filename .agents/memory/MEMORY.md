@@ -1,3 +1,4 @@
+- [Main release workflow](main-release.md) — use main for all tasks and verify the released work in production.
 - [AI routing policy](research-reader.md) — use owner-provided endpoints and models across every AI feature, including visitor suggestions.
 - [Production catalog counts](catalog-counts.md) — report resource and sitemap totals from production, not development.
 - [Quiet-hours latency alerts](quiet-hours-latency.md) — night p95 alerts are cold-DB cache rebuilds; public cache serves stale-while-revalidate to keep them off requests
