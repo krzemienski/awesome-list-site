@@ -56,3 +56,17 @@ mtime_ms = 1797819287799
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/f0a139df-3c52-4505-966a-d766b1708ef4/96d7a2eb-b46f-45e3-890b-dc0b8fcf7ac3"
 storage_version_token = "1797819301679133"
 content_type = "text/csv"
+
+[[outputs]]
+id = "ucN3llmjSp46ZCaDojMWU"
+uri = "file://generated-artifacts/av757.zip"
+type = "unspecified"
+title = "Canonical README reconciliation — December 21"
+description = "Itemized differences, full original Markdown entries, 128 sync histories, outstanding submissions and open PRs. Review only."
+logical_id = "a2c92511-4818-47d9-bee6-fb8f728c49b0"
+content_hash = "sha256:0e09e2d7753bcca45d79040f9ae776becb31489a09c4df5bf2036565a407b75e"
+size = 999409
+mtime_ms = 1797873202462
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/a2c92511-4818-47d9-bee6-fb8f728c49b0/59d53889-aa03-405c-94d2-92ea0ecdb395"
+storage_version_token = "1797873210623099"
+content_type = "application/octet-stream"
