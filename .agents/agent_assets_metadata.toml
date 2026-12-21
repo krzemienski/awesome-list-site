@@ -70,3 +70,17 @@ mtime_ms = 1797873202462
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/a2c92511-4818-47d9-bee6-fb8f728c49b0/59d53889-aa03-405c-94d2-92ea0ecdb395"
 storage_version_token = "1797873210623099"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "M-4GGUW19uGbf1tl7ap24"
+uri = "file://generated-artifacts/url-review-128.zip"
+type = "unspecified"
+title = "128 URL pairs for human review"
+description = "Review CSV with blank decisions, before-and-after lines for 25 URL-only candidates, and original evidence in JSON. No changes applied."
+logical_id = "157e4357-daf7-4e74-9c30-e9b13cd2ee86"
+content_hash = "sha256:be3125c3f62a49eedf8609f8604eeb53405130f601d537a38eecce91f7b135df"
+size = 58599
+mtime_ms = 1797873888293
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/157e4357-daf7-4e74-9c30-e9b13cd2ee86/99ec4e65-e7ff-46e9-8d0a-35af0657b3d7"
+storage_version_token = "1797873895293400"
+content_type = "application/octet-stream"
