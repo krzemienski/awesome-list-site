@@ -84,3 +84,17 @@ mtime_ms = 1797873888293
 storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/157e4357-daf7-4e74-9c30-e9b13cd2ee86/99ec4e65-e7ff-46e9-8d0a-35af0657b3d7"
 storage_version_token = "1797873895293400"
 content_type = "application/octet-stream"
+
+[[outputs]]
+id = "0biK3PTwaZy6vHmLToqzC"
+uri = "file://generated-artifacts/homepage-review-19.zip"
+type = "unspecified"
+title = "19 source URL corrections for review"
+description = "Local contents.json patch, 25 review decisions, pinned upstream revision and redirect results. Six entries held."
+logical_id = "268f1a6c-222d-487a-86b8-6229c7a12f09"
+content_hash = "sha256:01e33f56f6a1ac256279152b65ac06bb5a8f381aecb37d02831350949f493461"
+size = 7319
+mtime_ms = 1797880769746
+storage_uri = "gcs://replit-rams-assets-picard/rams/assets/repl:71ccccc7-37f7-4f07-a880-5973ae4aa911/268f1a6c-222d-487a-86b8-6229c7a12f09/50036250-ede7-402e-8c2c-6babcf2d758a"
+storage_version_token = "1797880778631520"
+content_type = "application/octet-stream"
