@@ -8,7 +8,7 @@ import { transitionResourceInTransaction, withResourcePublication } from '../rep
 import { tool, createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk';
 import { z } from 'zod';
 import { AgentEventEmitter } from './agentEvents';
-import { cleanGithubSlugTitle } from '../lib/titleClean';
+import { researchTitle } from '../lib/titleClean';
 
 /** Thrown when an approve/reject targets a discovery id that does not exist. */
 export class DiscoveryNotFoundError extends Error {
@@ -31,7 +31,8 @@ export class DiscoveryConflictError extends Error {
   }
 }
 import { decodeHtmlEntities, decodeResourceTextFields } from '../github/importHygiene';
-import { campaignHistory, assignments, CampaignEvents, ResearchStop, runCampaign } from './researchCampaign';
+import { CampaignEvents, ResearchStop, runCampaign } from './researchCampaign';
+import { assignments, campaignHistory } from './researchHistory';
 import { agentUsageFromError, isBudgetCapStop, isTurnCapStop, BUDGET_STOPPED_STATUS, TURN_STOPPED_STATUS, type AgentRunUsage } from './runAgentQuery';
 import { isJobOrphaned, livenessUnchangedSince, ORPHANED_BY_RESTART_MESSAGE, startJobHeartbeat, WORKER_ID } from './jobLiveness';
 import { validateBaseUrl, type AgentRunConfig } from './agentRuntime';
@@ -531,7 +532,7 @@ class ResearchService {
       'save_discovery',
       "Persist a verified, NON-DUPLICATE resource for admin review. Only call after check_duplicate returns false AND the scout actually surfaced the resource via a real web search (no fabricated URLs).",
       {
-        title: z.string().optional().describe('REQUIRED: The resource title'),
+        title: z.string().optional().describe('REQUIRED: The project\'s own name as its README writes it, without the owner and without a description after it'),
         url: z.string().optional().describe('REQUIRED: The exact URL the scout surfaced (never fabricated)'),
         description: z.string().optional().describe('REQUIRED: 1-2 sentence description of what the resource offers'),
         suggested_category: z.string().optional().describe('REQUIRED: Best matching category name from the taxonomy in the system prompt'),
@@ -787,12 +788,10 @@ class ResearchService {
         }
         const inserted = await tx.insert(researchDiscoveries).values({
         jobId: ctx.jobId,
-        // Run24 R5-041: scouts report GitHub results as "owner/repo — desc";
-        // store the cleaned title (repo name, not full_name) at the choke
-        // point every save path (direct, retry queue flush) funnels through.
+        // Every save path (direct, retry queue flush) gets its title rule here.
         // Task #248: LLM output can arrive entity-escaped ("A &amp; B") —
         // decode at this choke point so "&amp;" never reaches storage.
-        title: decodeHtmlEntities(cleanGithubSlugTitle(input.title)),
+        title: researchTitle(decodeHtmlEntities(input.title), input.url),
         url: input.url,
         description: decodeHtmlEntities(input.description || ''),
         suggestedCategory: taxonomy.category || '',

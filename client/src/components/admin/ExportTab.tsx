@@ -494,6 +494,7 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
           >
             {isJsonExporting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             {isJsonExporting ? "Downloading..." : "Download"}
+            <span className="sr-only"> JSON snapshot</span>
           </Button>
         </article>
 
@@ -515,6 +516,7 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
           >
             {isCsvExporting && <RefreshCw className="h-4 w-4 animate-spin" />}
             {isCsvExporting ? "Downloading..." : "Download"}
+            <span className="sr-only"> CSV resources</span>
           </Button>
         </article>
 
@@ -536,6 +538,7 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
           >
             {isExporting ? <RefreshCw className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
             {isExporting ? "Generating..." : "Generate"}
+            <span className="sr-only"> README.md</span>
           </Button>
         </article>
 
@@ -557,6 +560,7 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
           >
             {isOpmlExporting && <RefreshCw className="h-4 w-4 animate-spin" />}
             {isOpmlExporting ? "Downloading..." : "Download"}
+            <span className="sr-only"> OPML categories</span>
           </Button>
         </article>
 

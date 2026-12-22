@@ -61,7 +61,7 @@ function endingCopy(outcome: RunOutcome, saved: number, job: ResearchJob): strin
         : `Target reached with ${found}. Review them below.`;
       return saved > 0 ? `Run finished with ${found}. Review them below.` : "Run finished without saving a discovery. Relaunch with a different focus or brief.";
     case "budget_stopped": {
-      const cap = `Budget cap reached ($${Number(job.maxBudgetUsd ?? 0).toFixed(2)})`;
+      const cap = job.errorMessage?.startsWith("Stopped at $") ? job.errorMessage.replace(/\.$/, "") : `Budget cap reached ($${Number(job.maxBudgetUsd ?? 0).toFixed(2)})`;
       return saved > 0
         ? `${cap} — review the ${found}, or relaunch with a higher cap.`
         : `${cap} before the run saved a discovery. Relaunch with a higher cap.`;

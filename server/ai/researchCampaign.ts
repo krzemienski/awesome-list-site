@@ -1,6 +1,6 @@
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
-import { agentEvents, researchJobs } from "@shared/schema";
+import { researchJobs } from "@shared/schema";
 import type { ResolvedResearchConfig } from "@shared/researcherContract";
 import { db } from "../db";
 import { AgentEventEmitter, type EmitInput } from "./agentEvents";
@@ -15,6 +15,7 @@ import {
 import { webResearchService } from "./webResearch";
 import type { ResearchPhaseTracker } from "./researchPhases";
 import { ResearchEvidence, scoutPrompt } from "./researchEvidence";
+import { assignments, broaden, normalize, type History } from "./researchHistory";
 
 export type CampaignProgress = NonNullable<ResolvedResearchConfig["progress"]>;
 type Role = "reader" | "scout" | "orchestrator";
@@ -35,80 +36,6 @@ export class CampaignEvents extends AgentEventEmitter {
         : event,
     );
   }
-}
-
-function normalize(query: string) {
-  return query.trim().toLowerCase().replace(/\s+/g, " ");
-}
-
-export async function campaignHistory() {
-  const [events, runs, outcomes, gaps] = await Promise.all([
-    db
-      .select({ summary: agentEvents.summary })
-      .from(agentEvents)
-      .where(
-        and(
-          eq(agentEvents.jobType, "research"),
-          eq(agentEvents.eventType, "tool_call"),
-          inArray(agentEvents.targetActor, ["WebSearch", "search_primary_sources"]),
-        ),
-      )
-      .orderBy(desc(agentEvents.id))
-      .limit(100),
-    db
-      .select({
-        status: researchJobs.status,
-        duplicates: researchJobs.duplicatesSkipped,
-        saved: researchJobs.totalDiscoveries,
-        scope: researchJobs.categoryFocus,
-      })
-      .from(researchJobs)
-      .where(sql`${researchJobs.status} not in ('pending','processing')`)
-      .orderBy(desc(researchJobs.id))
-      .limit(6),
-    db.execute<{
-      status: string;
-      lead: string;
-    }>(sql`select status, left(split_part(url,'?',1),150) lead from (
-      select status,url,row_number() over(partition by status order by id desc) as rank from research_discoveries
-      where url like 'https://github.com/%') d where rank <= 6`),
-    db.execute<{
-      category: string;
-      topic: string;
-      n: number;
-    }>(sql`select c.name category, coalesce(s.name,c.name) topic, count(r.id)::int n
-      from categories c left join subcategories s on s.category_id=c.id
-      left join resources r on r.status='approved' and r.category=c.name and (s.id is null or r.subcategory=s.name)
-      group by c.name,s.name order by n,c.name,s.name`),
-  ]);
-  const queries = new Set<string>();
-  for (const e of events) {
-    try {
-      const q = (JSON.parse(e.summary ?? "") as { query?: unknown }).query;
-      if (typeof q === "string") queries.add(normalize(q));
-    } catch {
-      /* legacy truncated event */
-    }
-  }
-  return { queries, runs, outcomes: outcomes.rows, gaps: gaps.rows };
-}
-
-type History = Awaited<ReturnType<typeof campaignHistory>>;
-export function assignments(history: History, focus: string[], round: number) {
-  const groups = new Map<string, History["gaps"]>();
-  for (const gap of history.gaps) {
-    if (!groups.has(gap.category)) groups.set(gap.category, []);
-    groups.get(gap.category)!.push(gap);
-  }
-  const names = focus.length ? focus : [...groups.keys()];
-  const offset = focus.length ? round : round * 2;
-  return names.slice(0, 2).map((_, i) => {
-    const category = names[(offset + i) % names.length];
-    const topics = groups.get(category);
-    if (!topics) throw new Error("Selected category no longer exists.");
-    const index = focus.length ? round : Math.floor((offset + i) / names.length);
-    return topics[index % topics.length];
-  });
 }
 
 export class ResearchStop extends Error {
@@ -160,7 +87,8 @@ export async function runCampaign(o: Options) {
     totalCostUsd: 0,
     costBasis: "reported",
   };
-  function checkLimits() {
+  const largestStage: Partial<Record<Role, number>> = {};
+  function checkLimits(next?: Role) {
     if (abortController.signal.aborted)
       throw new ResearchStop(
         "stalled",
@@ -170,9 +98,15 @@ export async function runCampaign(o: Options) {
       throw new ResearchStop("turn_stopped", "Turn cap reached.");
     if (o.maxBudgetUsd !== null && usage.totalCostUsd >= o.maxBudgetUsd - 0.000001)
       throw new ResearchStop("budget_stopped", "Budget cap reached.");
+    const usual = next && largestStage[next];
+    if (o.maxBudgetUsd !== null && usual && usage.totalCostUsd + usual > o.maxBudgetUsd)
+      throw new ResearchStop(
+        "budget_stopped",
+        `Stopped at $${usage.totalCostUsd.toFixed(2)}: the next step usually costs $${usual.toFixed(2)} and would pass the $${o.maxBudgetUsd.toFixed(2)} cap.`,
+      );
   }
   async function stage(role: Role, systemPrompt: string, prompt: string, evaluate = false) {
-    checkLimits();
+    checkLimits(role);
     const model = resolved[role]?.model;
     if (!model || (role === "reader" && !/^(?:cc\/)?claude-haiku-5-5$/.test(model)))
       throw new Error(`Unverified ${role} model.`);
@@ -258,6 +192,7 @@ export async function runCampaign(o: Options) {
       const turns = consumed?.numTurns ?? 0;
       usage.numTurns += turns;
       usage.totalCostUsd += usd;
+      largestStage[role] = Math.max(largestStage[role] ?? 0, usd);
       usage.tokensIn += consumed?.tokensIn ?? 0;
       usage.tokensOut += consumed?.tokensOut ?? 0;
       if (basis !== "reported")
@@ -306,6 +241,7 @@ export async function runCampaign(o: Options) {
           .slice(0, 18)
           .concat([...history.queries].slice(-16))
           .map((q) => q.slice(0, 180)),
+        foundNothing: [...history.empty].slice(0, 24).map((q) => q.slice(0, 180)),
         previous: history.runs,
         leads: leads.filter((lead) => !o.isKnown(lead.url)),
         outcomes: history.outcomes,
@@ -314,7 +250,7 @@ export async function runCampaign(o: Options) {
       });
       const plan = await stage(
         "orchestrator",
-        `${safety} Plan public GitHub repository searches only. Respect the brief and selected categories strictly; assigned topics are rotating gap suggestions, not permission to broaden a custom brief. Return ONLY a JSON array of {"slot":1,"query":"..."}, one or two narrow queries per relevant slot (1-based), distinct terms, no repeats. Cover both slots when in scope. Use protocol synonyms, language and topic filters, follow productive leads, pivot after duplicates or rejections. No URLs or credentials.`,
+        `${safety} Plan public GitHub repository searches only. Respect the brief and selected categories strictly; assigned topics are rotating gap suggestions, not permission to broaden a custom brief. Return ONLY a JSON array of {"slot":1,"query":"..."}, one or two narrow queries per relevant slot (1-based), distinct terms, no repeats. Cover both slots when in scope. GitHub only returns repositories containing every word, so use two to four plain words plus in:name,description,readme and at most one language: or topic: filter; longer queries return nothing. Queries in foundNothing gave no new results: change the words, not just the filters. Use protocol synonyms, follow productive leads, pivot after duplicates or rejections. No URLs or credentials.`,
         context,
       );
       let parsed;
@@ -334,11 +270,12 @@ export async function runCampaign(o: Options) {
         const task = { taskId, toolUseId: null, subagentType: "scout" };
         let searches = 0;
         const sources = new Map<string, ReturnType<typeof historySource>>();
+        const sourceQuery = new Map<string, string>();
         let coverage = progress.coverage.find(
           (c) => c.category === gap.category && c.topic === gap.topic,
         );
         if (!coverage) {
-          coverage = { ...gap, searches: 0, saved: 0 };
+          coverage = { category: gap.category, topic: gap.topic, searches: 0, saved: 0 };
           progress.coverage.push(coverage);
         } else {
           progress.coverage.splice(progress.coverage.indexOf(coverage), 1);
@@ -362,6 +299,7 @@ export async function runCampaign(o: Options) {
             query: (gap.topic + " video in:name,description,readme").slice(0, 180),
           });
         }
+        const log: NonNullable<CampaignProgress["queries"]> = [];
         for (const { query } of planned) {
           checkLimits();
           const key = normalize(query);
@@ -379,7 +317,11 @@ export async function runCampaign(o: Options) {
           });
           await o.checkpoint(usage);
           checkLimits();
-          const hits = await webResearchService.searchPrimarySources(query, 8);
+          const hits = await webResearchService.searchPrimarySources(
+            query,
+            8,
+            (url) => o.isKnown(url) || seen.has(url),
+          );
           let duplicates = 0;
           for (const hit of hits) {
             if (o.isKnown(hit.url) || seen.has(hit.url)) {
@@ -388,6 +330,7 @@ export async function runCampaign(o: Options) {
             }
             seen.add(hit.url);
             sources.set(hit.url, historySource(hit));
+            sourceQuery.set(hit.url, query);
           }
           if (duplicates)
             await db
@@ -398,6 +341,14 @@ export async function runCampaign(o: Options) {
               .where(and(eq(researchJobs.id, o.jobId), eq(researchJobs.status, "processing")));
           const summary = `${query}: ${hits.length} hits, ${duplicates} duplicates`;
           recent.push(summary);
+          const entry = { query, hits: hits.length, known: duplicates, supported: 0 };
+          log.push(entry);
+          (progress.queries ??= []).push(entry);
+          if (hits.length === 0 && planned.length < 4) {
+            const wider = broaden(query);
+            if (wider && !history.queries.has(normalize(wider)))
+              planned.push({ slot: i + 1, query: wider });
+          }
           await emitter.emit({
             actor: "search_primary_sources",
             actorType: "tool",
@@ -433,6 +384,8 @@ export async function runCampaign(o: Options) {
             if (!citation) continue;
             o.candidateScopes.set(hit.url, coverage);
             leads.push({ url: hit.url, citation });
+            const from = log.find((q) => q.query === sourceQuery.get(hit.url));
+            if (from) from.supported++;
           }
           leads = leads.slice(-8);
           reports.push(
@@ -467,6 +420,7 @@ export async function runCampaign(o: Options) {
         prior = (
           await stage("orchestrator", o.system, JSON.stringify({ context, reports }), true)
         ).slice(0, 1600);
+      if (prior) progress.conclusion = prior;
       if (o.targetReached()) break;
       checkLimits();
       if (

@@ -127,6 +127,15 @@ function DiscoveryEvidence({ reasoning }: { reasoning?: string | null }) {
   );
 }
 
+/** One line for a table cell; the run view shows the whole brief. */
+function briefSummary(prompt: string | null | undefined): string {
+  if (!prompt) return "Auto-generated research brief";
+  const angle = /^AUTO-GENERATED RESEARCH BRIEF.*?campaign angle: ([^.\n]+)/.exec(prompt)?.[1];
+  if (angle) return `Auto brief: ${angle}`;
+  const line = prompt.trim().split("\n")[0];
+  return line.length > 140 ? `${line.slice(0, 139).trimEnd()}…` : line;
+}
+
 export default function ResearcherTab({ initialTab = "review" }: ResearcherTabProps) {
   const { toast } = useToast();
   const queryClient = useQueryClient();
@@ -484,7 +493,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                 {visibleJobs.map((job) => (
                   <tr key={job.id} aria-current={job.id === historyJobId ? "true" : undefined} className={job.id === historyJobId ? "bg-muted/50" : undefined}>
                     <td><StatusChip status={job.status}>{job.status === 'usage_unavailable' ? 'usage unavailable' : job.status === 'completed' && job.targetDiscoveries && (job.totalDiscoveries ?? 0) < job.targetDiscoveries ? 'below target' : undefined}</StatusChip></td>
-                    <td className="prompt">{job.categoryFocus && <strong className="block">{job.categoryFocus}</strong>}{job.prompt || "Auto-generated research brief"}</td>
+                    <td className="prompt">{job.categoryFocus && <strong className="block">{job.categoryFocus}</strong>}{briefSummary(job.prompt)}</td>
                     <td className="mono queues-agent__cell-mono">{job.totalDiscoveries ?? 0}{job.targetDiscoveries && ` / ${job.targetDiscoveries}`}</td>
                     <td className="mono queues-agent__cell-mono">{job.approvedDiscoveries || 0}/{job.rejectedDiscoveries || 0}</td>
                     <td className="mono queues-agent__cell-mono">
@@ -770,7 +779,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                         >
                           <TableCell className="font-medium">#{job.id}</TableCell>
                           <TableCell>{getStatusBadge(job.status)}</TableCell>
-                          <TableCell className="max-w-[200px] truncate text-xs">{job.categoryFocus && <strong className="block">{job.categoryFocus}</strong>}{job.prompt}</TableCell>
+                          <TableCell className="max-w-[200px] truncate text-xs">{job.categoryFocus && <strong className="block">{job.categoryFocus}</strong>}{briefSummary(job.prompt)}</TableCell>
                           {/* NB-031 (run18): a cancelled run can't have accrued
                               metrics it never reached — show "—" for zeroed
                               approved/cost/turns; keep a real "found" count but

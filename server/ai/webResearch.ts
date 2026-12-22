@@ -49,8 +49,9 @@ export interface WebSearchResult {
 async function readmeExcerpt(repo: string): Promise<string | undefined> {
   if (!/^[\w-]+\/[\w.-]+$/.test(repo) || /\/\.{1,2}$/.test(repo)) return;
   try {
-    const response = await fetch(`https://api.github.com/repos/${repo}/readme`, {
-      headers: { Accept: 'application/vnd.github.raw+json', 'User-Agent': 'AwesomeListBot/1.0' },
+    // The raw host has no hourly API quota, so evidence does not vanish mid-run.
+    const response = await fetch(`https://raw.githubusercontent.com/${repo}/HEAD/README.md`, {
+      headers: { 'User-Agent': 'AwesomeListBot/1.0' },
       redirect: 'error',
       signal: AbortSignal.timeout(5000),
     });
@@ -132,7 +133,7 @@ export class WebResearchService {
   }
 
   /** Search GitHub's official REST API without depending on the Agent SDK's WebSearch tool. */
-  public async searchPrimarySources(query: string, limit = 10): Promise<WebSearchResult[]> {
+  public async searchPrimarySources(query: string, limit = 10, isKnown: (url: string) => boolean = () => false): Promise<WebSearchResult[]> {
     const q = query.trim();
     if (!q) throw new Error('query is required');
     if (q.length > 500) throw new Error('query must be at most 500 characters');
@@ -184,7 +185,7 @@ export class WebResearchService {
       }
     }
     // Bound extra requests and context per search, even on broad queries.
-    await Promise.all(results.slice(0, 2).map(async result => {
+    await Promise.all(results.filter(result => !isKnown(result.url)).slice(0, 5).map(async result => {
       result.readme = await readmeExcerpt(result.title);
     }));
     return results;

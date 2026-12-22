@@ -81,6 +81,11 @@ export function ResearchRunConfigSummary({ config, testId }: { config: ResolvedR
   );
 }
 
+function searchTotals(queries: NonNullable<NonNullable<ResolvedResearchConfig['progress']>['queries']>) {
+  const sum = (key: 'hits' | 'known' | 'supported') => queries.reduce((n, q) => n + q[key], 0);
+  return `${queries.length} searches: ${sum('hits')} projects found, ${sum('known')} already known, ${sum('supported')} with usable evidence`;
+}
+
 export function ResearchCoverage({ config }: { config: ResolvedResearchConfig }) {
   const progress = config.progress;
   if (!progress) return null;
@@ -93,6 +98,22 @@ export function ResearchCoverage({ config }: { config: ResolvedResearchConfig })
           <p key={`${c.category}/${c.topic}`}>{c.category} › {c.topic} · {c.searches} searches · {c.saved} saved</p>
         ))}
       </div>
+      {!!progress.queries?.length && (
+        <details data-testid="research-run-searches">
+          <summary className="min-h-11 cursor-pointer content-center font-medium">{searchTotals(progress.queries)}</summary>
+          <ul className="max-h-60 space-y-1 overflow-auto">
+            {progress.queries.map(q => (
+              <li key={q.query} className="break-words">{q.query} <span className="text-muted-foreground">· {q.hits === 0 ? 'nothing found' : `${q.hits} found, ${q.known} already known, ${q.supported} with evidence`}</span></li>
+            ))}
+          </ul>
+        </details>
+      )}
+      {progress.conclusion && (
+        <details open={progress.coverage.every(c => c.saved === 0)} data-testid="research-run-conclusion">
+          <summary className="min-h-11 cursor-pointer content-center font-medium">What was kept and turned down, and why</summary>
+          <p className="max-h-60 overflow-auto whitespace-pre-wrap break-words">{progress.conclusion.replace(/\*\*/g, '')}</p>
+        </details>
+      )}
       <h5 className="font-medium">Observed model usage</h5>
       {progress.usage.length === 0 && <p>Waiting for the first stage to report usage.</p>}
       {progress.usage.map(u => (

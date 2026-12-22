@@ -18,6 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ApiError, apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { plainHttpHost } from "@shared/validation";
+import { DEFAULT_RESEARCH_BUDGET_USD, DEFAULT_RESEARCH_TURNS } from "@shared/researcherContract";
 import { WARN_OUTLINE, WARN_TEXT, type CheapestSavingRun } from "./researchDisplay";
 import { apiFetch } from "@/lib/api-fetch";
 import { budgetInRange, minutesInRange, targetInRange, turnsInRange } from "./research-launch-limits";
@@ -100,8 +101,8 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
   // $3 / 40 turns: on the cc/claude-opus-5 orchestrator one saved discovery
   // cost $1.14 in 8 turns and two hit a $1.50 cap (docs/AI-SERVICES.md).
   // Raw strings so typing "5.5" or "0" is never silently rewritten.
-  const [maxBudget, setMaxBudget] = useState("3.00");
-  const [maxTurns, setMaxTurns] = useState("40");
+  const [maxBudget, setMaxBudget] = useState(DEFAULT_RESEARCH_BUDGET_USD.toFixed(2));
+  const [maxTurns, setMaxTurns] = useState(String(DEFAULT_RESEARCH_TURNS));
   const [minDurationMinutes, setMinDurationMinutes] = useState("");
   const [targetDiscoveries, setTargetDiscoveries] = useState("");
   const [showAdvanced, setShowAdvanced] = useState(false);
@@ -199,8 +200,8 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
       body: JSON.stringify({
         prompt: effectivePrompt,
         categories,
-        maxBudgetUsd: isBlank("budget", maxBudget) ? undefined : parseField("budget", maxBudget),
-        maxTurns: isBlank("turns", maxTurns) ? undefined : parseField("turns", maxTurns),
+        maxBudgetUsd: isBlank("budget", maxBudget) ? null : parseField("budget", maxBudget),
+        maxTurns: isBlank("turns", maxTurns) ? null : parseField("turns", maxTurns),
         minDurationMinutes: isBlank("minimum-duration", minDurationMinutes) ? undefined : parseField("minimum-duration", minDurationMinutes),
         targetDiscoveries: target ?? undefined,
         model: model.trim() || undefined,
@@ -392,7 +393,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
             <p className={hint(!isBlank("budget", maxBudget) && !(budgetInRange(budgetN)))}>
               {isBlank("budget", maxBudget) ? "No cap — the run spends until it stops or you cancel it."
                 : !(budgetInRange(budgetN)) ? "Enter a positive USD amount in whole cents (blank = no cap)."
-                  : "Spend is checked between turns, so a run can go over this cap by up to one turn's cost before it stops."}
+                  : "The run stops before a step that would usually pass this cap. A single unusually long step can still end slightly over it."}
             </p>
             {budgetInRange(budgetN) && budgetN < Math.max(cheapestSavingRun?.costUsd ?? 0, LOW_BUDGET_USD) && (
               <p className={hint(true)} data-testid="text-budget-low">

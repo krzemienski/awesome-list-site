@@ -46,6 +46,7 @@ import { REJECTION_REASON_MESSAGE, resourceRejectionSchema } from "../../validat
 import { isUniqueViolation } from "../../errors/pgErrors";
 import { createLogger } from "../../lib/logger";
 import { resourceAuditLog } from "@shared/schema";
+import { DEFAULT_RESEARCH_BUDGET_USD, DEFAULT_RESEARCH_TURNS } from "@shared/researcherContract";
 
 const logger = createLogger("ai-jobs");
 
@@ -226,27 +227,22 @@ export function registerAiJobsRoutes(
         effectivePrompt = prompt.trim();
       }
 
-      // Budget/turns are UNBOUNDED per explicit owner request (July 24, 2026):
-      // omitted/blank => unlimited (stored as NULL, no cap passed to the SDK).
-      // When a value IS provided it still must be a sane positive number so
-      // garbage like NaN/-5/5.5-turns can't silently start a run (type checks
-      // from R5-021 retained; the old $100 / 100-turn ceilings and $0.25 / 5
-      // floors are deliberately removed — this supersedes Run16 BUG-008 and
-      // the R5-021 cost-amplification ceiling).
-      let budget: string | null = null;
+      // An omitted limit gets the default; an explicit null runs without one
+      // (the owner allows uncapped runs, but only when asked for).
+      let budget: string | null = maxBudgetUsd === undefined ? DEFAULT_RESEARCH_BUDGET_USD.toFixed(2) : null;
       if (maxBudgetUsd !== undefined && maxBudgetUsd !== null && String(maxBudgetUsd).trim() !== '') {
         const n = Number(maxBudgetUsd);
         if (typeof maxBudgetUsd !== 'number' || !Number.isFinite(n) || n <= 0) {
-          return res.status(400).json({ success: false, message: 'maxBudgetUsd must be a positive number, or omitted for unlimited' });
+          return res.status(400).json({ success: false, message: 'maxBudgetUsd must be a positive number, or null for no cap' });
         }
         if (n < 0.01 || Number(n.toFixed(2)) !== n) return res.status(400).json({ success: false, message: 'Budget must be in whole cents.' });
         budget = n.toFixed(2);
       }
-      let turns: number | null = null;
+      let turns: number | null = maxTurns === undefined ? DEFAULT_RESEARCH_TURNS : null;
       if (maxTurns !== undefined && maxTurns !== null && String(maxTurns).trim() !== '') {
         const n = Number(maxTurns);
         if (typeof maxTurns !== 'number' || !Number.isInteger(n) || n <= 0) {
-          return res.status(400).json({ success: false, message: 'maxTurns must be a positive integer, or omitted for unlimited' });
+          return res.status(400).json({ success: false, message: 'maxTurns must be a positive integer, or null for no cap' });
         }
         turns = n;
       }
