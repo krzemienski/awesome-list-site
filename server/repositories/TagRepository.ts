@@ -98,7 +98,7 @@ async function listTagSpellings(): Promise<TagSpellings> {
  */
 export async function findTagSpellings(canonicalTags: string[]): Promise<string[]> {
   const generation = getPublicCacheGeneration();
-  if (!tagSpellings || tagSpellings.generation !== generation || tagSpellings.expiresAt <= Date.now()) {
+  if (tagSpellings?.generation !== generation || tagSpellings.expiresAt <= Date.now()) {
     const value = listTagSpellings();
     const entry = { generation, expiresAt: Date.now() + TAG_SPELLINGS_TTL_MS, value };
     tagSpellings = entry;
