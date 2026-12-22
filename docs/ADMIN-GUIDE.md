@@ -286,7 +286,7 @@ The run continues on the server if you leave the page, and after a server restar
 The model, endpoint and batch size are optional settings.
 
 ### Watching a run
-- Phases, what each of the four agents is doing, progress, speed and time left
+- Phases, what each of the 12 agents is doing, progress, speed and time left
 - Spend against the limit, and how much is held for running requests
 - Latest saves with the fields that were saved or not shown by the page
 - Failed resources with the reason

@@ -9,7 +9,7 @@ import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { useAiDefaults } from "@/hooks/useAiDefaults";
 import { describeWriteError } from "@/lib/apiError";
 import { apiRequest } from "@/lib/queryClient";
-import type { EnrichmentScope } from "@shared/enrichmentContract";
+import { ENRICHMENT_AGENTS, type EnrichmentScope } from "@shared/enrichmentContract";
 import { count, limitProblem, resources, suggestedLimit, usd, type Coverage } from "./enrichmentApi";
 import { DEFAULT_ENDPOINT, EndpointFields, endpointProblem } from "./EndpointFields";
 import { ResourcePicker, type PickedResource } from "./ResourcePicker";
@@ -90,7 +90,7 @@ export function EnrichmentLauncher({ coverage, totalSpentUsd, blocked, onStarted
 
       <div className="research-guide__step space-y-3">
         <p className="text-sm" data-testid="text-enrich-summary">
-          {size === undefined ? "The number of resources is not loaded yet." : <>Four agents will work through <strong>{count(size)}</strong> {size === 1 ? "resource" : "resources"}</>}
+          {size === undefined ? "The number of resources is not loaded yet." : <>{ENRICHMENT_AGENTS} agents will work through <strong>{count(size)}</strong> {size === 1 ? "resource" : "resources"}</>}
           {size !== undefined && ` with ${model ?? "the default model"}${host ? ` on ${host}` : ""}. The run continues on the server if you leave this page.`}
         </p>
         {start.isError && (

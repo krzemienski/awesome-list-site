@@ -13,7 +13,7 @@ import {
   cleanDescription, cleanTags, cleanTitle, descriptionProblem, pageWasRead, providerFromUrl, quoteProblem, titleProblem,
   type AgentAnswer,
 } from "./enrichmentFields";
-import { REASONS } from "./enrichmentRecovery";
+import { REASONS, retryRead } from "./enrichmentRecovery";
 import { promoteEnrichmentSuggestions } from "./promoteEnrichmentSuggestions";
 import type { UrlMetadata } from "./urlScraper";
 
@@ -141,7 +141,23 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
   }
   fields.kind = resource.kind ? "kept" : "saved";
 
-  await withResourcePublication(async tx => {
+  // Retry only the database checkpoint, never the paid request. A confirmed
+  // receipt with this exact timestamp means COMMIT won the disconnect race.
+  await retryRead(() => withResourcePublication(async tx => {
+    const [previous] = await tx.select({ status: enrichmentQueue.status, data: enrichmentQueue.aiMetadata }).from(enrichmentQueue)
+      .where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId)));
+    if (previous?.status === "completed" && previous.data?.savedAt === savedAt && previous.data.agent === by.agent) return;
+    await assertUnchanged(tx, resource);
+    await transitionResourceInTransaction(tx, resource.id, updates, undefined, { audit: false, expectedStatus: "approved" });
+    await saveTags(tx, resource.id, finalTags);
+    const replaced = Object.fromEntries((["title", "description"] as const).filter(key => updates[key]).map(key => [key, resource[key]]));
+    await tx.insert(resourceAuditLog).values({
+      resourceId: resource.id, originalResourceId: resource.id, action: "ai_enriched",
+      changes: { jobId, queueItemId: item.queueItemId, agent: by.agent, fields, aiResult: { ...answer, confidence }, updates, replaced },
+      notes: `AI enrichment completed with confidence ${confidence}`,
+    });
+    // The run's row is locked last, so agents saving at the same time queue only
+    // for these writes. A cancelled or taken-over run refuses the whole save here.
     await lockOwnedJob(tx, jobId);
     const [receipt] = await tx.update(enrichmentQueue).set({
       status: "completed", errorMessage: null, processedAt: new Date(), updatedAt: new Date(),
@@ -152,17 +168,8 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
     }).where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.status, "processing")))
       .returning({ id: enrichmentQueue.id });
     if (!receipt) throw new Error(REASONS.notSaved);
-    await assertUnchanged(tx, resource);
-    await transitionResourceInTransaction(tx, resource.id, updates, undefined, { audit: false, expectedStatus: "approved" });
-    await saveTags(tx, resource.id, finalTags);
-    const replaced = Object.fromEntries((["title", "description"] as const).filter(key => updates[key]).map(key => [key, resource[key]]));
-    await tx.insert(resourceAuditLog).values({
-      resourceId: resource.id, originalResourceId: resource.id, action: "ai_enriched",
-      changes: { jobId, queueItemId: item.queueItemId, agent: by.agent, fields, aiResult: { ...answer, confidence }, updates, replaced },
-      notes: `AI enrichment completed with confidence ${confidence}`,
-    });
     await countSettled(tx, jobId, "successful", 1);
-  });
+  }), resource.id);
   return fields;
 }
 

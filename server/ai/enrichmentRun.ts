@@ -16,7 +16,7 @@ interface StoredSpend {
 /**
  * The live state of one run: money, phase and what each agent is doing. It is
  * kept in memory by the owning server and merged into the job row in order, so
- * four agents never overwrite each other and another server can take over.
+ * the agents never overwrite each other and another server can take over.
  */
 export class EnrichmentRun {
   readonly jobId: number;

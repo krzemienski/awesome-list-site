@@ -1,13 +1,13 @@
 import { createSdkMcpServer, tool } from "@anthropic-ai/claude-agent-sdk";
 import { inArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { resources, type EnrichmentQueueItem } from "@shared/schema";
+import { resources, type EnrichmentQueueItem, type Resource } from "@shared/schema";
 import { RESOURCE_FORMAT_VALUES, RESOURCE_SKILL_LEVEL_VALUES } from "@shared/resourceFacets-core";
 import { db } from "../db";
 import { createLogger } from "../lib/logger";
 import type { EnrichmentRepository } from "../repositories/EnrichmentRepository";
 import { MAX_ITEM_TRIES } from "../repositories/EnrichmentRepository";
-import { checkSingleLink } from "../services/linkRemediation";
+import { checkSingleLink, type SingleLinkCheck } from "../services/linkRemediation";
 import type { AgentEventEmitter } from "./agentEvents";
 import type { AgentRunConfig } from "./agentRuntime";
 import { currentHaikuResult } from "./enrichmentCoverage";
@@ -16,12 +16,14 @@ import { REASONS, retryRead } from "./enrichmentRecovery";
 import type { EnrichmentRun } from "./enrichmentRun";
 import { AnswerProblem, applyEnrichment, type BatchItem } from "./enrichmentSave";
 import { agentUsageFromError, runAgentQuery, type AgentRunUsage } from "./runAgentQuery";
-import { fetchUrlMetadata } from "./urlScraper";
+import { fetchUrlMetadata, type UrlMetadata } from "./urlScraper";
 
 const logger = createLogger("enrichment");
 const haiku55 = /(?:^|\/)claude-haiku-5-5(?:-\d{8})?$/;
-/** Pages read at the same time by one agent. Four agents at more than this trip GitHub's rate limit. */
+/** Pages read at the same time by one agent. */
 const PAGES_AT_ONCE = 3;
+/** GitHub pages read at the same time by all agents together. More than this trips its rate limit. */
+const GITHUB_PAGES_AT_ONCE = 12;
 const PASSING_PAGE_FAULT = /timeout|HTTP (429|5\d\d)|fetch failed|ECONN/i;
 /** The service refused the request outright, so nothing was billed. */
 const REFUSED = /\b(401|403|404|429)\b|ECONNREFUSED|ENOTFOUND/;
@@ -42,6 +44,34 @@ function isWebUrl(url: string): boolean {
     return ["http:", "https:"].includes(new URL(url).protocol);
   } catch {
     return false;
+  }
+}
+
+let githubReads = 0;
+const githubWaiting: (() => void)[] = [];
+
+/** Read a page and check its link. A GitHub page that opened at its own address needs no second request. */
+async function readPage(resource: Resource): Promise<{ page: UrlMetadata; linkCheck: SingleLinkCheck | null }> {
+  const check = () => checkSingleLink(resource.url).catch((error: unknown) => {
+    logger.warn("Link check failed", { resourceId: resource.id }, error);
+    return null;
+  });
+  if (!/^https?:\/\/(?:www\.)?github\.com\//i.test(resource.url)) {
+    const [page, linkCheck] = await Promise.all([fetchUrlMetadata(resource.url), check()]);
+    return { page, linkCheck };
+  }
+  if (githubReads >= GITHUB_PAGES_AT_ONCE) await new Promise<void>(resolve => githubWaiting.push(resolve));
+  else githubReads += 1;
+  try {
+    const page = await fetchUrlMetadata(resource.url);
+    const opened = !page.error && page.finalUrl === new URL(resource.url).href;
+    return { page, linkCheck: opened
+      ? { state: "ok", httpStatus: 200, finalUrl: page.finalUrl ?? null, verdict: null, checkedAt: new Date().toISOString() }
+      : await check() };
+  } finally {
+    const next = githubWaiting.shift();
+    if (next) next();
+    else githubReads -= 1;
   }
 }
 
@@ -73,24 +103,18 @@ export async function prepareBatch(ctx: AgentContext, claimed: EnrichmentQueueIt
       const known = factsById.get(item.resourceId);
       const metadata = (resource?.metadata ?? {}) as Record<string, unknown>;
       if (!resource || !known || resource.status !== "approved" || metadata.manuallyEnriched) {
-        await repo.skipItem(run.jobId, item.id, "No longer eligible");
+        await retryRead(() => repo.skipItem(run.jobId, item.id, "No longer eligible"));
         continue;
       }
       if (!isWebUrl(resource.url)) {
-        await repo.skipItem(run.jobId, item.id, "The address is not a web page");
+        await retryRead(() => repo.skipItem(run.jobId, item.id, "The address is not a web page"));
         continue;
       }
       if (ctx.scope === "unenriched" && known.complete) {
-        await repo.skipItem(run.jobId, item.id, "Already enriched");
+        await retryRead(() => repo.skipItem(run.jobId, item.id, "Already enriched"));
         continue;
       }
-      const [page, linkCheck] = await Promise.all([
-        fetchUrlMetadata(resource.url),
-        checkSingleLink(resource.url).catch((error: unknown) => {
-          logger.warn("Link check failed", { resourceId: resource.id }, error);
-          return null;
-        }),
-      ]);
+      const { page, linkCheck } = await readPage(resource);
       if (page.error && PASSING_PAGE_FAULT.test(page.error) && linkCheck?.state === "ok" && (item.retryCount ?? 0) < MAX_ITEM_TRIES) {
         later.push(item.id);
         continue;
@@ -105,7 +129,7 @@ export async function prepareBatch(ctx: AgentContext, claimed: EnrichmentQueueIt
       });
     }
   }));
-  await repo.returnToQueue(run.jobId, later, REASONS.page);
+  await retryRead(() => repo.returnToQueue(run.jobId, later, REASONS.page, ctx.agent));
   return ready;
 }
 

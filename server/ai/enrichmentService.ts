@@ -1,6 +1,6 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { resources, type EnrichmentJob } from "@shared/schema";
-import type { EnrichmentScope } from "@shared/enrichmentContract";
+import { ENRICHMENT_AGENTS, type EnrichmentScope } from "@shared/enrichmentContract";
 import { db } from "../db";
 import { createLogger } from "../lib/logger";
 import { EnrichmentRepository } from "../repositories/EnrichmentRepository";
@@ -14,8 +14,8 @@ import { isJobOrphaned, startJobHeartbeat } from "./jobLiveness";
 import { BUDGET_STOPPED_STATUS } from "./runAgentQuery";
 
 const logger = createLogger("enrichment");
-const AGENTS = ["agent-1", "agent-2", "agent-3", "agent-4"];
-const MAX_BATCHES_WITHOUT_SAVES = 8;
+const AGENTS = Array.from({ length: ENRICHMENT_AGENTS }, (_, index) => `agent-${index + 1}`);
+const MAX_BATCHES_WITHOUT_SAVES = 2 * ENRICHMENT_AGENTS;
 const TAKEOVER_CHECK_MS = 30_000;
 
 interface StartOptions {
@@ -32,7 +32,7 @@ interface StartOptions {
 
 /**
  * Runs enrichment from start to finish. One run is active at a time across all
- * servers; four agents share its queue. A resource that is not saved is tried
+ * servers; its agents share one queue. A resource that is not saved is tried
  * again, up to three times. When the server running it goes away, another
  * server continues the same run.
  */
@@ -76,7 +76,7 @@ class EnrichmentService {
   }
 
   private async takeOverOrphans(): Promise<void> {
-    for (const job of await this.repo.listActiveJobs()) {
+    for (const job of await retryRead(() => this.repo.listActiveJobs())) {
       if (!isJobOrphaned(job, this.running.has(job.id))) continue;
       const mine = await this.repo.takeOverJob(job);
       if (!mine) continue;
@@ -92,7 +92,7 @@ class EnrichmentService {
     // A cancel or takeover on another server shows up here as a lost heartbeat.
     const stopHeartbeat = startJobHeartbeat({
       label: `enrichment:${job.id}`,
-      beat: () => this.repo.heartbeatEnrichmentJob(job.id),
+      beat: () => retryRead(() => this.repo.heartbeatEnrichmentJob(job.id)),
       onLost: () => run.abort.abort(),
     });
     this.process(job, run, model, continued)
@@ -109,9 +109,9 @@ class EnrichmentService {
   }
 
   private async process(job: EnrichmentJob, run: EnrichmentRun, model: string, continued: boolean): Promise<void> {
-    const started = await this.repo.updateEnrichmentJobIfActive(job.id, { status: "processing", startedAt: job.startedAt ?? new Date() });
+    const started = await retryRead(() => this.repo.updateEnrichmentJobIfActive(job.id, { status: "processing", startedAt: job.startedAt ?? new Date() }));
     if (!started) return;
-    const events = await AgentEventEmitter.continuing("enrichment", job.id);
+    const events = await retryRead(() => AgentEventEmitter.continuing("enrichment", job.id));
     const say = (eventType: "phase" | "lifecycle", summary: string, detail: Record<string, unknown> = {}) =>
       events.emit({ actor: "orchestrator", actorType: "orchestrator", eventType, summary, detail });
     await run.save();
@@ -152,7 +152,7 @@ class EnrichmentService {
     const giveBack = async () => {
       for (const reason of new Set(unreturned.values())) {
         const ids = [...unreturned].filter(([, why]) => why === reason).map(([id]) => id);
-        await retryRead(() => repo.returnToQueue(run.jobId, ids, reason));
+        await retryRead(() => repo.returnToQueue(run.jobId, ids, reason, agent));
         ids.forEach(id => unreturned.delete(id));
       }
     };
@@ -165,7 +165,7 @@ class EnrichmentService {
       working.add(agent);
       try {
         await giveBack();
-        const claimed = await repo.claimNext(run.jobId, batchSize);
+        const claimed = await retryRead(() => repo.claimNext(run.jobId, batchSize, agent));
         if (!claimed.length) {
           working.delete(agent);
           // Another agent may still hand back resources that need another try.
@@ -231,7 +231,6 @@ class EnrichmentService {
     await run.save();
     const ended = await retryRead(() => this.repo.updateEnrichmentJobIfActive(run.jobId, { status, errorMessage: message, completedAt: new Date() }));
     if (!ended) return;
-    await this.repo.closeOutQueue(run.jobId, "Not processed: the run ended first");
     logger.info("Enrichment run ended", { jobId: run.jobId, status, costUsd: run.spentUsd });
   }
 }
