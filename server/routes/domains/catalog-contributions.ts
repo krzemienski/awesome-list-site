@@ -1,3 +1,6 @@
+import { getSessionIdentity } from "../../clerkAuth";
+import { clerkUserHasVerifiedEmail } from "../../lib/clerkAccountLink";
+import { submitWithinLimit } from "../../lib/submissionGroups";
 /**
  * ----------------------------------------------------------------------------
  * DOMAIN ROUTER: catalog-contributions
@@ -43,7 +46,7 @@
  * ----------------------------------------------------------------------------
  */
 
-import type { Express, Response, RequestHandler } from "express";
+import type { Express, Request, Response, RequestHandler } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { buildValidationEnvelope } from "../../contracts/envelope";
@@ -767,8 +770,9 @@ export function registerCatalogContributionsRoutes(
   // POST /api/resources - Submit new resource (authenticated)
   // Mounted on both the canonical path and the /api/submit alias (BUG-019) via a
   // shared handler so both inherit the identical auth + validation chain.
-  const createResourceHandler = async (req: any, res: any) => {
+  const createResourceHandler = async (req: Request, res: Response) => {
     try {
+      if (!req.dbUser) return res.status(401).json({ message: "Sign in to submit." });
       const userId = req.dbUser.id;
 
       // BUG-008: explicit server-side validation before DB insert
@@ -872,9 +876,19 @@ export function registerCatalogContributionsRoutes(
         metadata: submitValidation.data.metadata,
       });
 
+      const identity = getSessionIdentity(req);
+      const email: string | null = req.dbUser.email;
+      try {
+        if (!identity || !email || !(await clerkUserHasVerifiedEmail(identity.clerkUserId, email))) {
+          return res.status(403).json({ message: "Confirm your account email in Profile → Manage account security before submitting. Your draft is saved on this device." });
+        }
+      } catch {
+        return res.status(503).json({ message: "We could not check your email. Please try again later." });
+      }
+
       // BUG-012: unique-constraint safety net (Postgres error code 23505)
       try {
-        const resource = await resourceRepo.createResource({
+        const resource = await submitWithinLimit(email, resourceData.url, () => resourceRepo.createResource({
           ...resourceData,
           ...filedUnder,
           submittedBy: userId,
@@ -882,7 +896,10 @@ export function registerCatalogContributionsRoutes(
           // Contributors never choose a kind; createResource stores the
           // classifier's answer and an admin can override it on review.
           kind: null,
-        });
+        }));
+        if (!resource) {
+          return res.status(429).json({ message: "We accept three submissions per sender, organization or website in seven days. Try again later or contact the maintainers through About for a larger contribution." });
+        }
 
         // Task #233: server-side conversion event — survives ad blockers.
         // Consent-gated inside trackServerEvent; props mirror the client's
