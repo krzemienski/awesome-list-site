@@ -105,6 +105,7 @@ const resourceKindCountsResponseSchema = z.object({
   standards: z.number().int().nonnegative(),
   events: z.number().int().nonnegative(),
   protocols: z.number().int().nonnegative(),
+  guides: z.number().int().nonnegative(),
   other: z.number().int().nonnegative(),
   total: z.number().int().nonnegative(),
 });

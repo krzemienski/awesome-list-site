@@ -267,6 +267,13 @@
       "when": 1792425600000,
       "tag": "0063_contribution_checkpoints",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1792512000000,
+      "tag": "0064_resource_kind_guides",
+      "breakpoints": true
     }
   ]
 }

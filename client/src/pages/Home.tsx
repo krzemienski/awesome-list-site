@@ -645,7 +645,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
 
   const tagScopedKindCounts = useMemo<ResourceKindCounts | undefined>(() => {
     if (selectedTags.length === 0) return undefined;
-    const counts = { total: tagScopedResources.length, other: 0 } as ResourceKindCounts;
+    const counts = { total: tagScopedResources.length } as ResourceKindCounts;
     for (const kind of STRIP_KINDS) counts[kind] = 0;
     for (const resource of tagScopedResources) {
       const kind = resolvedKindOf(resource);

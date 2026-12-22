@@ -75,7 +75,7 @@ import {
   type ResourceSkillLevel,
 } from "@shared/resourceFacets-core";
 import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
-import type { ResourceKind } from "@shared/resourceKinds-core";
+import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
 import { findCachedResource } from "@/lib/cached-resource";
 import "@/styles/pages/resource.css";
 
@@ -90,14 +90,6 @@ const VariantResourceAction = import.meta.env.VITE_CONTACT_VARIANT === "d"
   ? lazy(() => import("@/components/contact/contact-resource-action").then((module) => ({ default: module.ContactResourceAction })))
   : null;
 
-const RESOURCE_KIND_LABELS: Record<ResourceKind, string> = {
-  tools: "Tools & SDKs",
-  libraries: "Libraries",
-  standards: "Standards",
-  events: "Events",
-  protocols: "Protocols",
-  other: "Other",
-};
 
 function ContactResourceAction(props: { onSuggestEdit: () => void; fallback: ReactNode }) {
   return VariantResourceAction ? (

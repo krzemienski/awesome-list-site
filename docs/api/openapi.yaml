@@ -229,6 +229,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
                   - null
               resolvedKind:
@@ -239,6 +240,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
             required:
               - id
@@ -313,6 +315,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
                   - null
               resolvedKind:
@@ -323,6 +326,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
             required:
               - id
@@ -405,7 +409,7 @@ components:
           maxLength: 512
         kind:
           description: >-
-            Case-insensitive; one of: tools, libraries, standards, events, protocols, other. Other values answer 400
+            Case-insensitive; one of: tools, libraries, standards, events, protocols, guides, other. Other values answer 400
             invalid_kind with allowed[]
           type: string
           maxLength: 512
@@ -514,6 +518,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
                   - null
               resolvedKind:
@@ -524,6 +529,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
             required:
               - id
@@ -651,6 +657,10 @@ components:
           type: integer
           minimum: 0
           maximum: 9007199254740991
+        guides:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
         other:
           type: integer
           minimum: 0
@@ -665,6 +675,7 @@ components:
         - standards
         - events
         - protocols
+        - guides
         - other
         - total
       additionalProperties: false
@@ -775,6 +786,7 @@ components:
             - standards
             - events
             - protocols
+            - guides
             - other
             - null
         resolvedKind:
@@ -785,6 +797,7 @@ components:
             - standards
             - events
             - protocols
+            - guides
             - other
       required:
         - id
@@ -1066,6 +1079,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
                   - null
               resolvedKind:
@@ -1076,6 +1090,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
             required:
               - id
@@ -1563,6 +1578,7 @@ components:
             - standards
             - events
             - protocols
+            - guides
             - other
             - null
       required:
@@ -1588,6 +1604,7 @@ components:
             - standards
             - events
             - protocols
+            - guides
             - other
             - null
         metadata:
@@ -1642,6 +1659,7 @@ components:
             - standards
             - events
             - protocols
+            - guides
             - other
             - null
         metadata:
@@ -2066,6 +2084,7 @@ components:
             - standards
             - events
             - protocols
+            - guides
             - other
       required:
         - level
@@ -2227,6 +2246,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
                   - null
               resolvedKind:
@@ -2237,6 +2257,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
             required:
               - id
@@ -2360,6 +2381,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
                   - null
               resolvedKind:
@@ -2370,6 +2392,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
             required:
               - id
@@ -2532,6 +2555,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
                   - null
               resolvedKind:
@@ -2542,6 +2566,7 @@ components:
                   - standards
                   - events
                   - protocols
+                  - guides
                   - other
             required:
               - id
@@ -4384,7 +4409,7 @@ paths:
           required: false
           schema:
             description: >-
-              Case-insensitive; one of: tools, libraries, standards, events, protocols, other. Other values answer 400
+              Case-insensitive; one of: tools, libraries, standards, events, protocols, guides, other. Other values answer 400
               invalid_kind with allowed[]
             type: string
             maxLength: 512
@@ -18843,6 +18868,7 @@ paths:
               - standards
               - events
               - protocols
+              - guides
               - other
       x-domain: awesome-list
       x-middleware: []

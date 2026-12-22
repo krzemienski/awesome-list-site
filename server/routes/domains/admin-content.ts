@@ -1167,7 +1167,7 @@ export function registerAdminContentRoutes(
          // omitting it here silently discarded the featured toggle.
          metadata: validatedData.metadata,
       }, {
-        changes: { title: validatedData.title, url: validatedData.url },
+        changes: { title: validatedData.title, url: validatedData.url, ...(validatedData.kind ? { kind: validatedData.kind } : {}) },
         notes: 'Resource created by admin',
       });
       

@@ -214,7 +214,7 @@ additive fields:
 
 | Field | Type | Meaning |
 |-------|------|---------|
-| `kind` | `"tools" \| "libraries" \| "standards" \| "events" \| "protocols" \| "other" \| null` | The stored, admin-editable column. `null` until an admin sets one. |
+| `kind` | `"tools" \| "libraries" \| "standards" \| "events" \| "protocols" \| "guides" \| "other" \| null` | The stored, admin-editable column. `null` until an admin sets one. |
 | `resolvedKind` | same enum, never null | What the read-time resolver decided: the stored value if present, else a tag mapping from `metadata.tags`, else a category mapping, else `"other"`. UI must render this one. |
 
 Resolution is deterministic and configured in `awesome-list.config.yaml`
@@ -226,7 +226,7 @@ precedence rules are recorded in
 per-resource work) and is cached for 60 s like the other catalog aggregates:
 
 ```json
-{ "tools": 23, "libraries": 61, "standards": 47, "events": 18, "protocols": 11, "other": 1656, "total": 1816 }
+{ "tools": 2152, "libraries": 836, "standards": 218, "events": 66, "protocols": 39, "guides": 864, "other": 68, "total": 4243 }
 ```
 
 `total` always equals `SELECT count(*) FROM resources WHERE status = 'approved'`
@@ -445,7 +445,7 @@ interface Resource {
   updatedAt: string;
 }
 
-type ResourceKind = 'tools' | 'libraries' | 'standards' | 'events' | 'protocols' | 'other';
+type ResourceKind = 'tools' | 'libraries' | 'standards' | 'events' | 'protocols' | 'guides' | 'other';
 
 interface Category { id: number; name: string; slug: string }
 interface Tag { id: number; name: string; slug: string; createdAt: string }

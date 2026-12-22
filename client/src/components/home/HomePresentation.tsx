@@ -2,8 +2,8 @@ import { homeHeading } from "@shared/page-headings";
 import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import type { Resource } from "@/types/awesome-list";
-import type { ResourceKind } from "@shared/resourceKinds-core";
-import { KIND_LABELS, kindStatusText } from "@/components/home/home-kind-status";
+import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
+import { kindStatusText } from "@/components/home/home-kind-status";
 import { STRIP_KINDS,type ResourceKindCounts } from "@/lib/static-data";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryGlyph } from "@/components/layout/new/category-glyphs";
@@ -212,10 +212,10 @@ function KindStrip({
           data-testid={`home-kind-chip-${kind}`}
           aria-label={
             counts
-              ? countedName(KIND_LABELS[kind], counts[kind])
-              : `${KIND_LABELS[kind]} count ${pendingState}`
+              ? countedName(RESOURCE_KIND_LABELS[kind], counts[kind])
+              : `${RESOURCE_KIND_LABELS[kind]} count ${pendingState}`
           }
-          title={`Browse ${KIND_LABELS[kind]}`}
+          title={`Browse ${RESOURCE_KIND_LABELS[kind]}`}
           aria-pressed={selectedKind === kind}
           onClick={(event) => {
             // The first filter fetches the corpus behind the home skeleton,
@@ -228,19 +228,12 @@ function KindStrip({
             onKindChange?.(selectedKind === kind ? null : kind);
           }}
         >
-          <span>{KIND_LABELS[kind]}</span>{" "}
+          <span>{RESOURCE_KIND_LABELS[kind]}</span>{" "}
           <span className="home-kind-count mono">
             {counts ? formatCount(counts[kind]) : isError ? "—" : "…"}
           </span>
         </ChipButton>
       ))}
-      {/* "other" is intentionally not a sixth visual chip: the canonical
-          strip has five content types. Keep its full-set count available to
-          assistive technology and QA so the visible counts can be reconciled
-          with the endpoint total. */}
-      <span className="sr-only" data-testid="home-kind-count-other">
-        other — {counts ? `${formatCount(counts.other)} resources` : `count ${pendingState}`}
-      </span>
     </div>
   );
 }

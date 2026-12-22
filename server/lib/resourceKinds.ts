@@ -195,5 +195,5 @@ export function resolvedResourceKindSql(
 }
 
 export function emptyResourceKindCounts(): ResourceKindCounts {
-  return { tools: 0, libraries: 0, standards: 0, events: 0, protocols: 0, other: 0, total: 0 };
+  return { tools: 0, libraries: 0, standards: 0, events: 0, protocols: 0, guides: 0, other: 0, total: 0 };
 }

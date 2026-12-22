@@ -9,7 +9,7 @@ import BookmarkButton from "./BookmarkButton";
 import { cn } from "@/lib/utils";
 import { Blurhash } from "react-blurhash";
 import type { Resource } from "@shared/schema";
-import type { ResourceKind } from "@shared/resourceKinds-core";
+import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
 import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 import { trackResourceCardOpened, trackResourceClick, trackTagInteraction } from "@/lib/analytics";
 import "@/styles/components/resource-card.css";
@@ -139,14 +139,6 @@ function ResourceCard({
     fullResource?.kind ??
     resource.kind ??
     null;
-  const kindLabels: Record<ResourceKind, string> = {
-    tools: "Tools & SDKs",
-    libraries: "Libraries",
-    standards: "Standards",
-    events: "Events",
-    protocols: "Protocols",
-    other: "Other",
-  };
 
   // Run3 audit R3-31: the card title is a REAL anchor (stretched-link pattern)
   // instead of a JS-only onClick <div>, so middle-click / cmd-click / "open in
@@ -417,7 +409,7 @@ function ResourceCard({
               data-kind-source="resolvedKind"
               data-testid={`badge-kind-${resource.id}`}
             >
-              {kindLabels[resolvedKind]}
+              {RESOURCE_KIND_LABELS[resolvedKind]}
             </Badge>
           )}
           {/* BUG-018 (run14): tag pills are interactive — they filter the

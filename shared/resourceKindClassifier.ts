@@ -12,15 +12,14 @@
  * same "Automatic" answer the server would store.
  *
  * Order of decisions (first match wins):
- *  1. Community / event placement or event wording → events.
+ *  1. Recordings, proceedings and podcasts → guides; forums and chat groups →
+ *     other; event placement, hosts or wording → events.
  *  2. Code or package hosting (GitHub, npm, PyPI, app stores, …) → software:
  *     libraries vs tools by library/tool wording, then taxonomy hints.
  *  3. Specification hosts and spec identifiers (RFC, ISO/IEC, SMPTE ST, …) →
  *     protocols when the resource sits under a protocols branch, else
  *     standards.
- *  4. Articles, talks, papers and learning material → the subject kind for
- *     standards/protocols branches, otherwise "other" (no kind describes a
- *     blog post or tutorial).
+ *  4. Articles, talks, papers and learning material → guides.
  *  5. Taxonomy branch defaults (standards, protocols, tool categories) with
  *     the same library/tool split for software-like branches.
  *  6. Nothing applies → "other".
@@ -28,6 +27,38 @@
  * See docs/RESOURCE-KINDS.md for the operator-facing description.
  */
 import type { ResourceKind } from "./resourceKinds-core";
+import {
+  APP_STORE_HOSTS,
+  ARTICLE_HOSTS,
+  ARTICLE_PATH_PATTERN,
+  CODE_HOSTS,
+  COMMUNITY_BRANCHES,
+  COMMUNITY_HOST_PATTERN,
+  COMMUNITY_WORDS,
+  EVENT_BRANCHES,
+  EVENT_HOSTS,
+  EVENT_WORDS,
+  GUIDE_TITLE_WORDS,
+  LEARNING_BRANCHES,
+  LEARNING_WORDS,
+  LIBRARY_BRANCHES,
+  LIBRARY_WORDS,
+  PACKAGE_HOSTS,
+  PROGRAMME_WORDS,
+  PROTOCOL_BRANCHES,
+  PROTOCOL_WORDS,
+  RECORDED_BRANCHES,
+  RECORDED_HOSTS,
+  RECORDED_WORDS,
+  SPEC_HOSTS,
+  SPEC_TITLE_PATTERN,
+  STANDARDS_BRANCHES,
+  TALK_PAGE_PATTERN,
+  TEST_MEDIA_WORDS,
+  TOOL_BRANCHES,
+  TOOL_WORDS,
+  WRITTEN_REPOSITORY_WORDS,
+} from "./resourceKindRules";
 
 export interface ResourceKindClassifierInput {
   title?: string | null;
@@ -45,287 +76,6 @@ export interface ResourceKindClassification {
   /** Short machine-readable reason, e.g. "software:library-words". */
   rule: string;
 }
-
-// ---------------------------------------------------------------------------
-// Host tables
-// ---------------------------------------------------------------------------
-
-/** Source-code hosting: the resource is a piece of software. */
-const CODE_HOSTS = [
-  "github.com",
-  "gitlab.com",
-  "bitbucket.org",
-  "sourceforge.net",
-  "codeberg.org",
-  "code.videolan.org",
-  "googlesource.com",
-  "git.ffmpeg.org",
-  "gitee.com",
-  "launchpad.net",
-  "sr.ht",
-  "hub.docker.com",
-  "huggingface.co",
-];
-
-/** Package registries: the resource is a library by construction. */
-const PACKAGE_HOSTS = [
-  "npmjs.com",
-  "npmjs.org",
-  "pypi.org",
-  "crates.io",
-  "docs.rs",
-  "pkg.go.dev",
-  "godoc.org",
-  "rubygems.org",
-  "nuget.org",
-  "packagist.org",
-  "cocoapods.org",
-  "mvnrepository.com",
-  "search.maven.org",
-  "central.sonatype.com",
-  "hex.pm",
-  "pub.dev",
-  "jsdelivr.com",
-  "unpkg.com",
-  "swiftpackageindex.com",
-];
-
-/** App stores / extension galleries: the resource is an end-user tool. */
-const APP_STORE_HOSTS = [
-  "apps.apple.com",
-  "play.google.com",
-  "chrome.google.com",
-  "chromewebstore.google.com",
-  "addons.mozilla.org",
-  "microsoft.com/store",
-  "apps.microsoft.com",
-  "marketplace.visualstudio.com",
-  "channelstore.roku.com",
-  "flathub.org",
-  "snapcraft.io",
-];
-
-/** Standards bodies and specification archives. */
-const SPEC_HOSTS = [
-  "iso.org",
-  "itu.int",
-  "smpte.org",
-  "ietf.org",
-  "rfc-editor.org",
-  "w3.org",
-  "w3c.github.io",
-  "whatwg.org",
-  "ebu.ch",
-  "tech.ebu.ch",
-  "etsi.org",
-  "atsc.org",
-  "dvb.org",
-  "scte.org",
-  "3gpp.org",
-  "cta.tech",
-  "aomedia.org",
-  "aomediacodec.github.io",
-  "mpeg.org",
-  "mpeg.chiariglione.org",
-  "mpegstandards.org",
-  "vesa.org",
-  "dashif.org",
-  "svta.org",
-  "ultrahdforum.org",
-  "hdmi.org",
-  "aes.org",
-  "ansi.org",
-  "mpegla.com",
-  "jvet-experts.org",
-  "vqeg.org",
-  "streamingvideoalliance.org",
-  "cablelabs.com",
-  "hbbtv.org",
-  "dolby.com/technologies",
-  "ieee.org",
-];
-
-/** Event / meetup hosts. */
-const EVENT_HOSTS = [
-  "meetup.com",
-  "demuxed.com",
-  "nabshow.com",
-  "ibc.org",
-  "eventbrite.com",
-  "lu.ma",
-  "sessionize.com",
-  "mile-high.video",
-  "fosdem.org",
-  "streamingmedia.com/conferences",
-  "streamingmediaconference.com",
-  "videotechconf.com",
-  "vdc.vidpro.org",
-];
-
-/** Article / video / paper hosts: written or recorded material, not artifacts. */
-const ARTICLE_HOSTS = [
-  "medium.com",
-  "netflixtechblog.com",
-  "wikipedia.org",
-  "youtube.com",
-  "youtu.be",
-  "vimeo.com",
-  "arxiv.org",
-  "dev.to",
-  "hackernoon.com",
-  "substack.com",
-  "streaminglearningcenter.com",
-  "streamingmedia.com",
-  "tvtechnology.com",
-  "slideshare.net",
-  "speakerdeck.com",
-  "researchgate.net",
-  "ieeexplore.ieee.org",
-  "dl.acm.org",
-  "sciencedirect.com",
-  "springer.com",
-  "docs.google.com",
-  "stackoverflow.com",
-  "reddit.com",
-  "news.ycombinator.com",
-  "quora.com",
-  "towardsdatascience.com",
-  "freecodecamp.org",
-  "coursera.org",
-  "udemy.com",
-  "edx.org",
-  "oreilly.com",
-  "amazon.com/dp",
-  "amazon.com/gp/product",
-  "packtpub.com",
-  "manning.com",
-  "smashingmagazine.com",
-  "css-tricks.com",
-  "html5rocks.com",
-  "web.dev",
-  "infoq.com",
-  "theverge.com",
-  "techcrunch.com",
-  "videonuze.com",
-  "fierce-network.com",
-  "broadbandtvnews.com",
-  "rapidtvnews.com",
-  "csimagazine.com",
-  "ottverse.com",
-  "probe.dev/resources",
-  "gist.github.com",
-];
-
-const ARTICLE_PATH_PATTERN =
-  /\/([a-z0-9-]*blog[a-z0-9-]*|articles?|news|posts?|insights|learn|learning|resources\/blog|tutorials?|guides?|whitepapers?|white-papers?|case-stud(y|ies)|webinars?|podcasts?|stories|press|talks?)(\/|$|\?)|[?&]v=/;
-
-// ---------------------------------------------------------------------------
-// Word tables (matched on lowercased text with word boundaries)
-// ---------------------------------------------------------------------------
-
-const LIBRARY_WORDS =
-  /\b(librar(y|ies)|lib|sdks?|frameworks?|bindings?|wrappers? (for|around)|api (client|wrapper)|client librar(y|ies)|modules?|packages?|crates?|gem|npm|pypi|plugins?|add-?ons?|components?|toolkits?|parsers?|muxers?|demuxers?|decoder librar(y|ies)|headers?-only|header only|implementation in|implemented in|written in (pure )?(rust|go|golang|c\+\+|c|java|kotlin|swift|python|javascript|typescript)|for (node(\.js)?|python|rust|go|golang|java|kotlin|swift|react|vue|angular|flutter|dart|unity|\.net|c#|ruby|php|elixir|javascript|typescript|ios|android)|(node(\.js)?|python|rust|go|golang|java|kotlin|swift|ruby|php|elixir|javascript|typescript|c\+\+|c#|\.net) (library|module|package|implementation|port|bindings?|client|wrapper|sdk))\b/g;
-
-const TOOL_WORDS =
-  /\b(tools?|cli|command[- ]line|utilit(y|ies)|apps?|applications?|gui|desktop|editors?|players?|servers?|services?|platforms?|converters?|analy[sz]ers?|viewers?|inspectors?|monitors?|dashboards?|extensions?|scripts?|daemons?|proxy|proxies|recorders?|downloaders?|encoders?|transcoders?|generators?|validators?|checkers?|testers?|benchmarks?|simulators?|studio|suite|software|online|web ?app|saas|solutions?|products?|appliances?|cloud)\b/g;
-
-const EVENT_WORDS =
-  /\b(conferences?|summits?|meetups?|expo|festival|symposium|hackathon|devcon|user group|annual (event|gathering)|community (call|meeting|event)s?|workshop series)\b/;
-
-const SPEC_TITLE_PATTERN =
-  /\b(rfc ?\d{3,5}|draft-ietf-|iso\/iec|iso \d{4,5}|itu-t|itu-r|h\.26[1-6] ?(spec|standard|recommendation)|smpte (st|rp|eg|rdd)? ?\d|etsi (ts|en|tr)|scte[- ]\d|atsc a\/\d|ebu tech|cta-\d|specifications?|recommendation itu|standard (document|specification))\b/;
-
-const PROTOCOL_WORDS =
-  /\b(protocols?|rtmp|rtsp|rtp|rtcp|srt|rist|webrtc|whip|whep|quic|moq|media over quic|hls|http live streaming|mpeg-dash|dash|cmaf|ll-hls|low[- ]latency hls|mpeg-ts|transport streams?|sdp|icecast|ndi|st ?2110|zixi)\b/;
-
-const LEARNING_WORDS =
-  /\b(tutorials?|guides?|introduction|intro to|how to|how-to|explained|primer|course|courses|book|books|lessons?|learn|learning|handbook|cheat ?sheet|overview|deep dive|walkthrough|case stud(y|ies)|whitepapers?|white paper|blog|articles?|podcasts?|webinars?|talks?|presentation|slides|paper|thesis|survey|history of|comparison|vs\.?|versus|benchmark results|best practices|lessons learned)\b/;
-
-// ---------------------------------------------------------------------------
-// Taxonomy hints (normalised names; matched as substrings of the joined path)
-// ---------------------------------------------------------------------------
-
-const EVENT_BRANCHES = [
-  "community & events",
-  "community groups",
-  "events & conferences",
-  "online forums",
-];
-
-const STANDARDS_BRANCHES = [
-  "standards & industry",
-  "specs & standards",
-  "standards",
-  "specifications",
-  "best practices & guidelines",
-  "standards bodies",
-  "industry forums",
-  "official specs",
-];
-
-const PROTOCOL_BRANCHES = ["protocols & transport", "transport protocols", "adaptive streaming"];
-
-const LEARNING_BRANCHES = [
-  "intro & learning",
-  "learning resources",
-  "books & courses",
-  "tutorials",
-  "case studies",
-  "whitepapers",
-  "guides",
-  "documentation",
-  "research projects & academic resources",
-  "comparative analysis",
-  // Recorded talks and community writing are material ABOUT the field, not
-  // events or communities themselves.
-  "webinars & conference talks",
-  "podcasts & webinars",
-  "community blogs & forums",
-  "community & collaboration platforms",
-];
-
-const LIBRARY_BRANCHES = [
-  "api libraries & sdks",
-  "frameworks & ui components",
-  "manifest parsers",
-  "parsers & generators",
-  "web players",
-  "embedded players",
-];
-
-const TOOL_BRANCHES = [
-  "tools",
-  "utilities",
-  "encoding & codecs",
-  "media tools",
-  "general tools",
-  "players & clients",
-  "infrastructure & delivery",
-  "servers",
-  "solutions",
-  "platforms",
-  "players",
-  "editing suites",
-  "browser extensions",
-  "automation",
-  "drm",
-  "cdn",
-  "cloud",
-  "analytics",
-  "monitoring",
-  "transcoding",
-  "acceleration",
-  "packaging",
-  "encoder",
-  "codecs",
-  "sample streams",
-  "test content",
-  "ads & qoe",
-  "quality",
-  "audio",
-  "subtitles",
-  "metadata",
-];
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -467,6 +217,7 @@ export function classifyResourceKind(input: ResourceKindClassifierInput): Resour
   const s: Signals = { title, description, text: `${title} ${description}`, tags, taxonomyPath, category, url, head };
 
   const inEventBranch = branchMatches(taxonomyPath, EVENT_BRANCHES);
+  const inCommunityBranch = branchMatches(taxonomyPath, COMMUNITY_BRANCHES);
   const inStandardsBranch = branchMatches(taxonomyPath, STANDARDS_BRANCHES);
   // "Adaptive Streaming Standards" under a standards category is a standard.
   const inProtocolBranch = !inStandardsBranch && branchMatches(taxonomyPath, PROTOCOL_BRANCHES);
@@ -481,15 +232,42 @@ export function classifyResourceKind(input: ResourceKindClassifierInput): Resour
   const isArticle =
     isGist || hostMatches(url, ARTICLE_HOSTS) || ARTICLE_PATH_PATTERN.test(url.path) || /^blog\./.test(url.host);
 
-  // 1. Events and communities.
-  if (isEventHost) return { kind: "events", rule: "events:host" };
-  if (inEventBranch && !isPackage && !isAppStore) return { kind: "events", rule: "events:branch" };
-  if (!isCode && !isPackage && EVENT_WORDS.test(title)) return { kind: "events", rule: "events:title" };
+  // 1. Events, what they leave behind, and the communities around them.
+  // Software filed next to them is still software (rule 2).
+  if (isCode && inCommunityBranch && COMMUNITY_WORDS.test(title)) return { kind: "other", rule: "community" };
+  if (!isCode && !isPackage && !isAppStore) {
+    const inEventContext = isEventHost || inEventBranch || inCommunityBranch || EVENT_WORDS.test(title);
+    if (
+      TALK_PAGE_PATTERN.test(url.path) ||
+      (inEventContext &&
+        !PROGRAMME_WORDS.test(title) &&
+        (hostMatches(url, RECORDED_HOSTS) || RECORDED_WORDS.test(title) || branchMatches(taxonomyPath, RECORDED_BRANCHES)))
+    ) {
+      return { kind: "guides", rule: "guides:recorded" };
+    }
+    const titleNamesEvent = EVENT_WORDS.test(title);
+    if (inCommunityBranch && GUIDE_TITLE_WORDS.test(title)) return { kind: "guides", rule: "guides:title" };
+    if (!isEventHost && !titleNamesEvent && !inEventBranch) {
+      const namesCommunity = taxonomyPath.includes("communit") && COMMUNITY_WORDS.test(title) && !/\bblogs?\b/.test(title);
+      if (COMMUNITY_HOST_PATTERN.test(url.host) || namesCommunity) return { kind: "other", rule: "community" };
+      if (inCommunityBranch && !EVENT_WORDS.test(firstSentenceOf(description))) return { kind: "other", rule: "community" };
+    }
+    if (isEventHost) return { kind: "events", rule: "events:host" };
+    if (inEventBranch || inCommunityBranch) return { kind: "events", rule: "events:branch" };
+    if (titleNamesEvent) return { kind: "events", rule: "events:title" };
+  }
 
   // 2. Software, identified by where it is hosted.
   if (isPackage) return { kind: "libraries", rule: "software:package-registry" };
   if (isAppStore) return { kind: "tools", rule: "software:app-store" };
-  if (isCode && head !== "document") {
+  const isWrittenRepository =
+    isCode &&
+    head === "document" &&
+    (inLearningBranch ||
+      /\/wiki(\/|$)|\.(md|pdf|ipynb)$/.test(url.path) ||
+      WRITTEN_REPOSITORY_WORDS.test(title) ||
+      WRITTEN_REPOSITORY_WORDS.test(firstSentenceOf(description).slice(0, 70)));
+  if (isCode && !isWrittenRepository) {
     // A spec repository on GitHub (e.g. a W3C/AOM spec source) is still a spec.
     if (SPEC_TITLE_PATTERN.test(title) && !countMatches(LIBRARY_WORDS, title) && !countMatches(TOOL_WORDS, title)) {
       return { kind: inProtocolBranch ? "protocols" : "standards", rule: "spec:repository" };
@@ -511,6 +289,7 @@ export function classifyResourceKind(input: ResourceKindClassifierInput): Resour
 
   // 4. Written / recorded material. A product page that says what it is
   // ("X is a monetization service") stays a product even in a learning branch.
+  if (TEST_MEDIA_WORDS.test(title)) return { kind: "other", rule: "test-media" };
   const productStatement = head === "library" || head === "tool";
   const titleNamesArtifact = countMatches(TOOL_WORDS, title) + countMatches(LIBRARY_WORDS, title) > 0;
   if (
@@ -519,9 +298,12 @@ export function classifyResourceKind(input: ResourceKindClassifierInput): Resour
     (inLearningBranch && !productStatement) ||
     (LEARNING_WORDS.test(title) && !titleNamesArtifact && !productStatement)
   ) {
-    if (inStandardsBranch) return { kind: "standards", rule: "article:standards-branch" };
-    if (inProtocolBranch) return { kind: "protocols", rule: "article:protocol-branch" };
-    return { kind: "other", rule: "article" };
+    // An encyclopedia page filed under a standard or protocol stands for it.
+    if (hostMatches(url, ["wikipedia.org"])) {
+      if (inStandardsBranch) return { kind: "standards", rule: "reference:standards" };
+      if (inProtocolBranch) return { kind: "protocols", rule: "reference:protocol" };
+    }
+    return { kind: "guides", rule: "article" };
   }
 
   // 5. Taxonomy branch defaults.

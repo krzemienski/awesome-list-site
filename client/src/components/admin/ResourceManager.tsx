@@ -58,6 +58,7 @@ import { resourceKindSchema } from "@shared/resourceKinds";
 import {
   RESOURCE_KIND_VALUES,
   type ResourceKind,
+  RESOURCE_KIND_LABELS,
 } from "@shared/resourceKinds-core";
 import { classifyResourceKind } from "@shared/resourceKindClassifier";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
@@ -66,14 +67,6 @@ import { ChipButton } from "@/components/ui/chip-button";
 import "@/styles/pages/admin-catalog-resources.css";
 import { apiFetch } from "@/lib/api-fetch";
 
-const RESOURCE_KIND_LABELS: Record<ResourceKind, string> = {
-  tools: "Tools",
-  libraries: "Libraries",
-  standards: "Standards",
-  events: "Events",
-  protocols: "Protocols",
-  other: "Other",
-};
 const resourceKindLabel = (kind: ResourceKind) => RESOURCE_KIND_LABELS[kind];
 type ResourceMetadata = Record<string, unknown> & { featured?: boolean };
 type AdminResourceWire = Omit<Resource, "kind" | "metadata"> & {
