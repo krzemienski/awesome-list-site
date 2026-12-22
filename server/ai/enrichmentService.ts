@@ -8,14 +8,13 @@ import { AgentEventEmitter } from "./agentEvents";
 import { defaultEnrichmentModel, resolveModel } from "./agentRuntime";
 import { enrichBatch, prepareBatch, type AgentContext } from "./enrichmentAgent";
 import { currentHaikuResult } from "./enrichmentCoverage";
-import { failedItemsMessage, REASONS, retryRead, safeReason } from "./enrichmentRecovery";
+import { failedItemsMessage, MAX_BATCHES_WITHOUT_SAVES, REASONS, retryRead, safeReason } from "./enrichmentRecovery";
 import { EnrichmentRun } from "./enrichmentRun";
 import { isJobOrphaned, startJobHeartbeat } from "./jobLiveness";
 import { BUDGET_STOPPED_STATUS } from "./runAgentQuery";
 
 const logger = createLogger("enrichment");
 const AGENTS = Array.from({ length: ENRICHMENT_AGENTS }, (_, index) => `agent-${index + 1}`);
-const MAX_BATCHES_WITHOUT_SAVES = 2 * ENRICHMENT_AGENTS;
 const TAKEOVER_CHECK_MS = 30_000;
 
 interface StartOptions {
@@ -195,7 +194,7 @@ class EnrichmentService {
             else unreturned.set(item.queueItemId, item.problem ?? REASONS.notSubmitted);
           }
           saved = batch.filter(item => item.saved).length;
-          problem = saved < batch.length && sent ? [...unreturned.values()][0] ?? null : null;
+          problem = saved < batch.length && sent && !run.abort.signal.aborted ? [...unreturned.values()][0] ?? null : null;
           await tell("delegation_result", sent ? `${agent} saved ${saved} of ${batch.length}` : `${agent} did not start: no money left under the limit`);
         }
         if (!run.halted) await giveBack();
@@ -212,7 +211,7 @@ class EnrichmentService {
       if (sent) {
         const before = run.agents[agent];
         run.batchesWithoutSaves = saved ? 0 : run.batchesWithoutSaves + 1;
-        await run.setAgent(agent, { status: "waiting", working: [], saved: (before?.saved ?? 0) + saved, batches: (before?.batches ?? 0) + 1, lastProblem: problem })
+        await run.setAgent(agent, { status: "waiting", working: [], batches: (before?.batches ?? 0) + 1, lastProblem: problem })
           .catch(() => undefined);
         if (run.batchesWithoutSaves >= MAX_BATCHES_WITHOUT_SAVES) run.stop("no_saves");
         else if (!saved) await this.pause(run, Math.min(60_000, 2_000 * 2 ** run.batchesWithoutSaves));

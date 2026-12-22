@@ -30,7 +30,7 @@ import {
 } from "@shared/schema";
 import { db } from "../db";
 import { eq, and, asc, sql } from "drizzle-orm";
-import { getPublicCacheValue, invalidatePublicCache } from "../cache/publicCache";
+import { getPublicCacheGeneration, getPublicCacheValue, invalidatePublicCache } from "../cache/publicCache";
 import { normalizeTagFilter } from "@shared/tagNormalize";
 
 /**
@@ -61,6 +61,51 @@ export async function listApprovedResourceTags(): Promise<{ total: number; tags:
   const counted = Array.from(resourcesByTag, ([tag, ids]) => ({ tag, count: ids.size }))
     .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
   return { total: counted.length, tags: counted };
+}
+
+type TagSpellings = Map<string, string[]>;
+const TAG_SPELLINGS_TTL_MS = 60_000;
+let tagSpellings: { generation: number; expiresAt: number; value: Promise<TagSpellings> } | undefined;
+
+/** Every stored spelling of each canonical tag, whatever the resource's status. */
+async function listTagSpellings(): Promise<TagSpellings> {
+  const result = await db.execute(sql`
+    SELECT DISTINCT tag
+    FROM resources r,
+         jsonb_array_elements_text(
+           CASE WHEN jsonb_typeof(r.metadata->'tags') = 'array'
+                THEN r.metadata->'tags' ELSE '[]'::jsonb END
+         ) AS tag
+  `);
+  const spellings: TagSpellings = new Map();
+  for (const row of result.rows) {
+    const stored = String(row.tag);
+    const tag = normalizeTagFilter(stored);
+    const known = spellings.get(tag);
+    if (known) known.push(stored);
+    else spellings.set(tag, [stored]);
+  }
+  return spellings;
+}
+
+/**
+ * The stored spellings of the given canonical tags. Tag filters compare against
+ * these, so Postgres never folds every tag of every resource per request.
+ * Kept outside the public cache: tag pages load inside one of its rebuild slots,
+ * and waiting there for a second slot can starve when all of them are taken.
+ */
+export async function findTagSpellings(canonicalTags: string[]): Promise<string[]> {
+  const generation = getPublicCacheGeneration();
+  if (tagSpellings?.generation !== generation || tagSpellings.expiresAt <= Date.now()) {
+    const value = listTagSpellings();
+    const entry = { generation, expiresAt: Date.now() + TAG_SPELLINGS_TTL_MS, value };
+    tagSpellings = entry;
+    value.catch(() => {
+      if (tagSpellings === entry) tagSpellings = undefined;
+    });
+  }
+  const spellings = await tagSpellings.value;
+  return canonicalTags.flatMap((tag) => spellings.get(tag) ?? []);
 }
 
 /** The tag vocabulary through the public cache; /api/tags and /api/public/tags share one entry. */

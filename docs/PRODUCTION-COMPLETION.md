@@ -61,7 +61,7 @@ The work is finished when X3 shows current production evidence for every request
 | E4 (#767) | Record what each enrichment agent is doing | E1 | background | built Dec 22, checked in development, not live |
 | E5 (#768) | Rebuild the enrichment screen like the Researcher | E4 | background | built Dec 22, checked in development, not live |
 | E6 (#769) | Prove the new enrichment before publishing | E3, E5 | here | done in development Dec 22; see the log |
-| E7 (#771) | Enrich the whole production catalog from the admin panel | P1 | here | not started |
+| E7 (#771) | Enrich the whole production catalog from the admin panel | P1 | here | done Dec 22 on `36d4cdc66`: 4,243 of 4,243 saved |
 | E8 (#805) | Check every enriched resource independently | E7, C2, C3, Q2 | here | not started |
 
 ### Contributions, GitHub and Researcher
@@ -81,7 +81,7 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | Q1 (#772) | Combine duplicate resources | E8 | here | not started |
-| Q2 (#773) | Resolve broken and suspect resource links | nothing | here | all listed links resolved Dec 22; fresh check (job 126) running |
+| Q2 (#773) | Resolve broken and suspect resource links | nothing | here | done in production Dec 22 |
 | Q3 (#774) | Keep categories and subcategories valid | E3 | background | not started |
 | Q4 (#775) | Make tag pages and tag counts agree | nothing | background | not started |
 | Q5 (#776) | Fix the resource type filters | nothing | background | not started |
@@ -135,7 +135,7 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| P1 (#770) | Publish 1: put the new enrichment live | E6 | here | not started |
+| P1 (#770) | Publish 1: put the new enrichment live | E6 | here | done Dec 22, live as `36d4cdc66` |
 | P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | not started |
 | P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | not started |
 | P4 (#802) | Publish 4: fixes from the full check | X2 | here | not started |
@@ -251,12 +251,43 @@ Release checks from the old drafts, all working on the live site: withdrawn reso
 - Two were confirmed working and kept (184843, 185265). One withdrawn resource works again and was restored (185547).
 - The two cut-short titles are now "mpn" and "dl (Node.js DASH and HLS downloader)".
 - Every changed resource page and its new address was opened after the change.
+- Fresh check, job 127, 17:39–18:16 UTC: all 4,276 links checked, 4,236 healthy, 39 broken, 1 suspect. The counts include links changed or retired while it ran.
+- Moved links from the checks of December 22: 102 now have the current address, three of them an archive.org copy because the original is gone (185275, 186257, 189146). Nine were renamed with the product or page.
+- 11 were combined with an existing entry, because the new address was already listed, and lead visitors there: 185391, 185440, 185771, 185858, 186383, 186384, 186415, 186465, 189074, 189347, 189539. Step 6 of journey 9 now uses 185996.
+- Three were retired because the content is gone (answer 410): Azure Media Services (185321), ISE Broadcast AV Summit (189575) and a removed Kahana article (189792).
+- 13 archive.org links are marked as fine for the checker. archive.org refuses connections from our servers, so the check would have hidden them. Each copy was opened another way and shows a saved page.
+- The other flagged links stay as they are: bot challenges and ordinary language or landing redirects. Unverified: the SoX page (184937) and the SlideShare deck (185829) block automated reading. SlideShare redirects to the matching deck.
+- For the owner: UrgiClinic (191408) and SunHost Resorts (191410) are published but have nothing to do with video. They were approved on December 18, so they were left in place.
 
 ### December 22: Q6, learning journeys
 
 - No step in the five published journeys points to a withdrawn resource.
 - Two poor matches were replaced: the FairPlay step in "DRM & Content Protection" linked a Widevine library and now links Apple's FairPlay overview (188993). The players step in "Video Streaming Fundamentals" links "Demystifying HTML5 Video Player" (185654).
 - Journeys 6, 9 and 10 were opened at 1366 and 390 pixels. No page is wider than the screen.
+
+### December 22: P1, first publish
+
+- Before: every table in the December 21 production backup exists in development, which has one more (`contribution_checkpoints`). Table names and totals were compared, not each column. No enrichment, research or link job was running.
+- After, at 15:59 UTC: the live version is `36d4cdc66`, readiness answers 200, and the run, progress, graph and coverage requests answer 200.
+- The admin code served by the live site contains the new run view and starts with "Everything" selected.
+- Coverage: 3,009 of 4,243 complete, 1,234 left. Run 43 can be resumed.
+- Signed in to the production admin panel at 1366 and 390 pixels: the new screen opens with "Everything" selected, 4,243 resources and Start enabled. No page is wider than the screen. Nothing was started.
+
+### December 22: E7, the whole production catalog
+
+Started from the production admin screen on version `36d4cdc66`, with Claude Haiku 5.5.
+
+| Run | Scope | Result | Cost |
+|---|---|---|---|
+| 43 (older version) | Everything, 4,243 | 3,009 saved, then stopped by us because it slowed the live pages | $2.58 |
+| 44 | Resumed run 43, 1,234 left, $1.50 limit, 17:20–17:35 UTC | 1,234 saved, 0 failed, 0 skipped; ran to the end by itself | $0.99 |
+
+- Coverage: 4,243 of 4,243 complete. All have a description, tags and a provider.
+- Haiku 5.5 spend: about $9.39 of the $10 (production $3.59, development $5.80). This leaves out $1.19 from the failed run 38 on December 18. About $0.61 is left.
+- Public pages: ten answered 200 during the run; five of them were opened in a browser at 1366 or 390 pixels.
+- Exceptions: skill level is unknown for 4,223, format for 485, and 184 have no subcategory. A level or format is saved only when the page supports it.
+- Speed: most pages stayed under 2 seconds during the run, but several uncached resource pages took 4–12 seconds and one took 25. Afterwards the slowest of 25 took 2.5 seconds. Left for V5 and V11.
+- Unverified, left for E8: that edits made by people were kept in production, and link results from run 43, which could record an unconfirmed link as working.
 
 ## What can run in tandem
 

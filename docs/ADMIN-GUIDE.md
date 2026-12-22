@@ -283,17 +283,20 @@ Automatically enrich resources with metadata using Claude AI.
 4. Click **Start enrichment**
 
 The run continues on the server if you leave the page, and after a server restart.
-The model, endpoint and batch size are optional settings.
+The model, endpoint and batch size are optional settings. If **Start enrichment** is
+disabled, the reason is shown on the form.
+Only one enrichment run can be active at a time.
 
 ### Watching a run
 - Phases, what each of the 12 agents is doing, progress, speed and time left
 - Spend against the limit, and how much is held for running requests
-- Latest saves with the fields that were saved or not shown by the page
+- Latest saves with the fields that were saved or could not be determined
 - Failed resources with the reason
 - The communication graph and every agent event, newest first
 
 ### Cancelling and resuming
-- **Cancel run** stops the run. Saved resources keep their details.
+- **Cancel run** asks you to confirm, then stops the run. Saved resources keep their details.
+  Requests cut off by the cancel count at the full amount held for them, marked "estimated".
 - A run that was cancelled, failed or stopped at its limit offers **Resume** for the
   resources it did not save, with a new spending limit.
 - Open any earlier run from **Run history**.
@@ -304,8 +307,16 @@ The model, endpoint and batch size are optional settings.
 - Kind, provider, format and skill level
 - Page image and a link check
 
-Titles and descriptions a person wrote are kept. A detail the page does not show
+Titles and descriptions a person wrote are kept. A detail that cannot be determined
 stays empty.
+
+If a website is slow or briefly down, the run tries it up to three times. A website that is
+gone is tried once. When the page cannot be read, the run uses the
+stored title, description and tags, does not rewrite the description, and still
+counts the resource as saved. The link check says "broken" only when the address no
+longer exists, refuses the connection, has an invalid certificate or returns 404 or
+410. After a timeout or a blocked request it is recorded as unknown and the run shows
+"Could not be determined: link check".
 
 See [AI-SERVICES.md](./AI-SERVICES.md) for the enrichment pipeline internals.
 
@@ -489,7 +500,8 @@ directly in the database.
 
 ### Enrichment Stuck
 - Open the run and read each agent's last problem and the event log
-- After a server restart, wait 30 seconds for the run to continue
+- After a server restart, the run continues by itself within about 30 seconds. Work that was
+  cut off is done again and its cost is shown as estimated
 - Cancel it, then resume the remaining resources
 
 ### Validation Errors

@@ -8,6 +8,9 @@ import type { AgentRunUsage } from "./runAgentQuery";
 const logger = createLogger("enrichment");
 const MIN_GRANT_USD = 0.01;
 
+/** What an agent records about itself; its saves are counted from the queue. */
+type StoredAgent = Omit<EnrichmentAgentState, "saved">;
+
 interface StoredSpend {
   model?: string; requestedModel?: string; batches?: number; turns?: number;
   totalInputTokens?: number; totalOutputTokens?: number; estimatedCostUsd?: string; assumedUsd?: number;
@@ -21,7 +24,7 @@ interface StoredSpend {
 export class EnrichmentRun {
   readonly jobId: number;
   readonly abort = new AbortController();
-  readonly agents: Record<string, EnrichmentAgentState>;
+  readonly agents: Record<string, StoredAgent>;
   /** Set once the run must hand out no more work; batches already sent still finish. */
   stopped: "budget" | "no_saves" | null = null;
   batchesWithoutSaves = 0;
@@ -37,7 +40,7 @@ export class EnrichmentRun {
 
   constructor(job: EnrichmentJob, model: string, private readonly repo: EnrichmentRepository) {
     this.jobId = job.id;
-    this.agents = { ...(job.metadata?.agents as Record<string, EnrichmentAgentState> | undefined) };
+    this.agents = { ...(job.metadata?.agents as Record<string, StoredAgent> | undefined) };
     this.phases = { preparing: new Date().toISOString(), ...(job.metadata?.phases as Partial<Record<EnrichmentPhase, string>> | undefined) };
     this.limitUsd = Number(job.metadata?.budgetUsd);
     const before = (job.metadata?.agent ?? {}) as StoredSpend;
@@ -123,9 +126,9 @@ export class EnrichmentRun {
     return true;
   }
 
-  async setAgent(name: string, patch: Partial<EnrichmentAgentState>): Promise<void> {
+  async setAgent(name: string, patch: Partial<StoredAgent>): Promise<void> {
     this.agents[name] = {
-      ...(this.agents[name] ?? { status: "starting", working: [], saved: 0, batches: 0, lastProblem: null }),
+      ...(this.agents[name] ?? { status: "starting", working: [], batches: 0, lastProblem: null }),
       ...patch, updatedAt: new Date().toISOString(),
     };
     await this.save();

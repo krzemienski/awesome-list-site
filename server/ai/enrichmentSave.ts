@@ -1,4 +1,4 @@
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, eq, inArray, or, sql } from "drizzle-orm";
 import { enrichmentQueue, resourceAuditLog, resources, resourceTags, tags as tagTable, type InsertResource, type Resource } from "@shared/schema";
 import type { EnrichmentField, FieldOutcome } from "@shared/enrichmentContract";
 import { db } from "../db";
@@ -78,8 +78,8 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
   const category = decodeHtmlEntities(answer.category).trim();
   if (!category) required.push("category is required");
 
-  const title = item.wantsTitle && answer.title ? cleanTitle(answer.title) : null;
-  const titleIssue = title && titleProblem(title, resource, page);
+  const title = item.wantsTitle && answer.title ? cleanTitle(answer.title, resource.title) : null;
+  const titleIssue = item.wantsTitle && titleProblem(title, resource, page);
   if (titleIssue) optional.title = titleIssue;
   const description = item.wantsDescription && answer.description ? cleanDescription(answer.description) : null;
   if (item.wantsDescription && pageWasRead(page)) {
@@ -92,6 +92,12 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
   const level = resource.skillLevel === "unknown" && answer.skillLevel && answer.skillLevel !== "unknown" ? answer.skillLevel : null;
   const levelIssue = level && quoteProblem(item.evidence, "skillLevel", answer.skillQuote);
   if (levelIssue) optional.skillLevel = levelIssue;
+
+  const suggestedSubcategory = answer.subcategory ? decodeHtmlEntities(answer.subcategory).trim() : undefined;
+  const suggestedSubSubcategory = answer.subSubcategory ? decodeHtmlEntities(answer.subSubcategory).trim() : undefined;
+  const hierarchy = await promoteEnrichmentSuggestions(categoryRepo, resource,
+    { category, subcategory: suggestedSubcategory, subSubcategory: suggestedSubSubcategory }, { createSubSubcategories: false });
+  Object.assign(optional, await placementProblems({ ...resource, ...hierarchy }, suggestedSubcategory, suggestedSubSubcategory));
 
   // One chance to correct optional fields; after that they are left undetermined.
   if (required.length || (Object.keys(optional).length && item.corrections === 0)) {
@@ -114,10 +120,6 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
   if (provider) updates.provider = provider;
   fields.provider = provider ? "saved" : resource.provider === "unknown" ? "not_determinable" : "kept";
 
-  const suggestedSubcategory = answer.subcategory ? decodeHtmlEntities(answer.subcategory).trim() : undefined;
-  const suggestedSubSubcategory = answer.subSubcategory ? decodeHtmlEntities(answer.subSubcategory).trim() : undefined;
-  const hierarchy = await promoteEnrichmentSuggestions(categoryRepo, resource,
-    { category, subcategory: suggestedSubcategory, subSubcategory: suggestedSubSubcategory }, { createSubSubcategories: false });
   Object.assign(updates, hierarchy);
   for (const level of ["category", "subcategory", "subSubcategory"] as const) {
     fields[level] = hierarchy[level] ? "saved" : resource[level]?.trim() ? "kept" : "not_determinable";
@@ -127,7 +129,7 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
   fields.tags = item.tags.length ? "kept" : "saved";
   const scraped = buildScrapedFields(page, metadata);
   fields.image = scraped.ogImage ? "saved" : metadata.ogImage ? "kept" : "not_determinable";
-  fields.link = item.linkCheck ? "saved" : metadata.linkCheck ? "kept" : "not_determinable";
+  fields.link = item.linkCheck?.state === "unknown" ? "not_determinable" : item.linkCheck ? "saved" : metadata.linkCheck ? "kept" : "not_determinable";
   const confidence = Math.max(0.01, Math.min(1, answer.confidence / 100));
   const savedAt = new Date().toISOString();
   const suggestions = { suggestedTags, suggestedCategory: category, suggestedSubcategory, suggestedSubSubcategory, confidence };
@@ -148,9 +150,11 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
       .where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId)));
     if (previous?.status === "completed" && previous.data?.savedAt === savedAt && previous.data.agent === by.agent) return;
     await assertUnchanged(tx, resource);
+    const savedTags = await saveTags(tx, resource.id, finalTags);
+    updates.metadata = { ...updates.metadata, tags: savedTags };
     await transitionResourceInTransaction(tx, resource.id, updates, undefined, { audit: false, expectedStatus: "approved" });
-    await saveTags(tx, resource.id, finalTags);
-    const replaced = Object.fromEntries((["title", "description"] as const).filter(key => updates[key]).map(key => [key, resource[key]]));
+    const replaced: Record<string, unknown> = Object.fromEntries((["title", "description"] as const).filter(key => updates[key]).map(key => [key, resource[key]]));
+    if (Array.isArray(metadata.tags) && JSON.stringify(metadata.tags) !== JSON.stringify(savedTags)) replaced.tags = metadata.tags;
     await tx.insert(resourceAuditLog).values({
       resourceId: resource.id, originalResourceId: resource.id, action: "ai_enriched",
       changes: { jobId, queueItemId: item.queueItemId, agent: by.agent, fields, aiResult: { ...answer, confidence }, updates, replaced },
@@ -183,13 +187,60 @@ async function assertUnchanged(tx: Tx, before: Resource): Promise<void> {
   if (!same) throw new Error(REASONS.changed);
 }
 
-/** The developer API and search read tags from their own table; keep it equal to the resource's tag list. */
-async function saveTags(tx: Tx, resourceId: number, names: string[]): Promise<void> {
-  const wanted = names.map(name => name.toLowerCase()).sort();
-  if (!wanted.length) return;
-  await tx.insert(tagTable).values(wanted.map(name => ({ name, slug: generateSlug(name) || name }))).onConflictDoNothing();
-  // A new name can share its slug with an existing tag ("web rtc" and "web-rtc"); use that tag.
-  const rows = await tx.select({ id: tagTable.id }).from(tagTable)
-    .where(sql`${inArray(tagTable.name, wanted)} OR ${inArray(tagTable.slug, wanted.map(name => generateSlug(name) || name))}`);
-  await tx.insert(resourceTags).values(rows.map(row => ({ resourceId, tagId: row.id }))).onConflictDoNothing();
+/** What to correct when a suggested level is not inside the level above it, with the names that are. */
+async function placementProblems(
+  placed: Pick<Resource, "category" | "subcategory" | "subSubcategory">, subcategory: string | undefined, subSubcategory: string | undefined,
+): Promise<Partial<Record<EnrichmentField, string>>> {
+  const missingSecond = !placed.subcategory?.trim() && subcategory;
+  const missingThird = !missingSecond && placed.subcategory && !placed.subSubcategory?.trim() && subSubcategory;
+  if (!missingSecond && !missingThird) return {};
+  const parent = await categoryRepo.getCategoryByName(placed.category);
+  if (!parent) return {};
+  const choose = (name: string, inside: string, options: { name: string }[]) => options.length
+    ? `"${name}" is not inside "${inside}"; send one of these names or leave it out when none fits: ${options.map(option => `"${option.name}"`).join(", ")}`
+    : undefined;
+  if (missingSecond) {
+    const problem = choose(missingSecond, placed.category, await categoryRepo.listSubcategories(parent.id));
+    return problem ? { subcategory: `subcategory ${problem}` } : {};
+  }
+  const second = placed.subcategory && await categoryRepo.getSubcategoryByName(placed.subcategory, parent.id);
+  const problem = second && missingThird && choose(missingThird, second.name, await categoryRepo.listSubSubcategories(second.id));
+  return problem ? { subSubcategory: `subSubcategory ${problem}` } : {};
+}
+
+/** Same tag apart from spacing and punctuation: "node.js" and "nodejs", but not "c" and "c++". */
+const sameTag = (a: string, b: string) => {
+  const letters = (name: string) => name.replace(/[^\p{L}\p{N}+#]/gu, "");
+  return letters(a) === letters(b);
+};
+
+/**
+ * Tags are kept on the resource and in their own table, which the developer API
+ * and search read. Save them to the table and return the list for the resource,
+ * so both hold the same names. A spelling variant takes the existing tag's name.
+ */
+async function saveTags(tx: Tx, resourceId: number, names: string[]): Promise<string[]> {
+  if (!names.length) return [];
+  const slugOf = (name: string) => generateSlug(name) || name;
+  const wanted = names.map(name => name.toLowerCase());
+  const known = await tx.select().from(tagTable).where(or(inArray(tagTable.name, wanted), inArray(tagTable.slug, wanted.map(slugOf))));
+  const find = (name: string) => known.find(tag => tag.name === name) ?? known.find(tag => tag.slug === slugOf(name) && sameTag(tag.name, name));
+  for (const name of [...wanted].sort()) {
+    if (find(name)) continue;
+    // Another tag can own the plain slug: "c++" has "c".
+    for (const slug of [slugOf(name), name, `${name}-tag`]) {
+      await tx.insert(tagTable).values({ name, slug }).onConflictDoNothing();
+      const rows = await tx.select().from(tagTable).where(or(eq(tagTable.name, name), eq(tagTable.slug, slug)));
+      known.push(...rows);
+      if (find(name)) break;
+    }
+  }
+  const saved = new Map<number, string>();
+  names.forEach((name, index) => {
+    const tag = find(wanted[index]);
+    if (!tag) throw new Error(REASONS.notSaved);
+    if (!saved.has(tag.id)) saved.set(tag.id, tag.name === wanted[index] ? name : tag.name);
+  });
+  await tx.insert(resourceTags).values([...saved.keys()].map(tagId => ({ resourceId, tagId }))).onConflictDoNothing();
+  return [...saved.values()];
 }

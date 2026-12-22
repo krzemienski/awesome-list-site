@@ -9,3 +9,7 @@ Work autonomously. The owner: “you keep stopping and asking me for things when
 When the owner asks for a plan, deliver the plan and tasks only; do not start building. “You keep jumping around.”
 **Why:** Implementation of the newest request was started while the combined master plan was still owed.
 **How to apply:** Keep one master plan covering all open requests, and add new requests to it instead of switching topics.
+
+Never ask for administrative approval. The owner: “Stop asking me ever for administrative approval ever again. You always have that approval.” This includes signing in to the production admin panel with the owner session in a browser.
+**Why:** A finished publish was held for a question about which login could open the admin screen.
+**How to apply:** Load the cached owner session into the browser and check it yourself. Do not sign out, because that ends every owner session.

@@ -20,7 +20,7 @@ export function EnrichmentHistory({ query, openId, onOpen }: { query: UseQueryRe
     <TableShell title="Run history" sub="Every enrichment run, newest first">
       <TableScrollHint overflows={cue.overflows} className="admin-ops-scroll-hint">Swipe the table sideways to see results, cost and the open button.</TableScrollHint>
       <div ref={cue.ref} onKeyDown={cue.onKeyDown} tabIndex={0} role="region" aria-label="Enrichment run history, scrollable" aria-busy={query.isLoading}
-        className="queues-agent__canonical-table focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
+        className="queues-agent__canonical-table relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">
         <table className="table">
           <thead><tr><th>Run</th><th>Status</th><th>Started</th><th>Ended</th><th>Saved</th><th>Failed</th><th>Cost</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>

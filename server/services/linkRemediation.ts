@@ -458,7 +458,8 @@ export async function checkSingleLink(url: string): Promise<SingleLinkCheck> {
   if (!r.valid) {
     const v = await browserVerifyLink(url, 15000);
     verdict = v.verdict;
-    status = v.confirmedDead ? (String(v.status).includes("ENOTFOUND") ? "dns_failure" : "broken") : "healthy";
+    // A scan passes a link it cannot confirm as dead; a saved check must not call it working.
+    status = v.confirmedDead ? (String(v.status).includes("ENOTFOUND") ? "dns_failure" : "broken") : v.confirmedAlive ? "healthy" : "unconfirmed";
   }
   const seen = observe({ jobId: 0, status, httpStatus: r.status || null, url, finalUrl: r.finalUrl ?? null, errorMessage: verdict });
   return {

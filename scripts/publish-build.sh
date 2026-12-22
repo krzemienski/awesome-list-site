@@ -48,6 +48,26 @@ show_first_lines() {
   printf '%s\n' "$1" | sed -n '1,20p' >&2
 }
 
+# Replit adds a [[ports]] entry to .replit whenever a dev server opens a port,
+# and may commit it. Those entries do not reach the build, so they are ignored.
+# The entry for external port 80 is the published one, so it still counts.
+replit_config_without_dev_ports() {
+  awk '
+    function flush() { if (block != "" && block ~ /\nexternalPort *= *80\n/) printf "%s", block; block = "" }
+    /^[[:space:]]*$/ { next }
+    /^\[/ { flush(); in_ports = ($0 ~ /^\[\[ports\]\]/) }
+    in_ports { block = block $0 "\n"; next }
+    { print }
+    END { flush() }'
+}
+
+only_dev_ports_differ() {
+  local main_config other_config
+  main_config=$(git show "$MAIN_REF:.replit" | replit_config_without_dev_ports) || return 1
+  other_config=$(replit_config_without_dev_ports) || return 1
+  [ -n "$main_config" ] && [ "$main_config" = "$other_config" ]
+}
+
 # Replit publishes the workspace HEAD, which can carry autosave or Agent commits
 # that GitHub never saw. Comparing trees lets Replit's empty "Published your
 # App" commits through, because they keep their parent's tree. The ref comes
@@ -68,7 +88,9 @@ require_head_on_origin_main() {
     || refuse_publish "$MAIN_REF is missing, so this build cannot prove it matches GitHub main."
   MAIN_COMMIT=$(git rev-parse --verify --quiet "$MAIN_REF^{commit}") \
     || refuse_publish "$MAIN_REF is not a commit, so this build cannot prove it matches GitHub main."
-  if [ "$head_tree" != "$main_tree" ]; then
+  if [ "$head_tree" != "$main_tree" ] \
+    && ! { [ "$(git diff --name-status "$MAIN_REF" HEAD)" = $'M\t.replit' ] \
+      && git show HEAD:.replit | only_dev_ports_differ; }; then
     echo "publish-build: HEAD $(git rev-parse --short HEAD) differs from origin/main $(git rev-parse --short "$MAIN_REF") (git diff --stat origin/main HEAD):" >&2
     git --no-pager diff --stat "$MAIN_REF" HEAD >&2
     refuse_publish "this build would ship files that are not GitHub main's."
@@ -247,6 +269,10 @@ require_workspace_files_match_main() {
   local drift extra inputs config
   drift=$(scan_git diff-files --name-status -- .) \
     || refuse_publish "could not compare tracked files with $MAIN_REF."
+  if [ "$drift" = $'M\t.replit' ] && [ ! -L .replit ] && only_dev_ports_differ <.replit; then
+    echo "publish-build: ignoring development port entries that Replit added to .replit."
+    drift=""
+  fi
   if [ -n "$drift" ]; then
     echo "publish-build: tracked files differ from origin/main (git status letter, path):" >&2
     show_first_lines "$drift"

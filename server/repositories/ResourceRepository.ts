@@ -39,6 +39,7 @@ import { eq, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from 
 import { isLiteralSearchToken, tokenizeSearchQuery, videoSearchTokens } from "@shared/searchNormalize";
 import { decodeResourceTextFields } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
+import { findTagSpellings } from "./TagRepository";
 import { transitionResourceInTransaction, withResourcePublication } from "./resourcePublication";
 import { resolveCategoryPath } from "./categoryPath";
 import { LearningJourneyRepository } from "./LearningJourneyRepository";
@@ -538,12 +539,13 @@ export class ResourceRepository {
     // metadata.tags is what pages show and /api/tags counts, so filters and
     // facets read it too; resource_tags is a copy for the developer API.
     const resourceTagSource = sql`jsonb_array_elements_text(${safeMetadataTags})`;
-    const tagExists = (predicate: ReturnType<typeof sql>) => sql`EXISTS (
-      SELECT 1
-      FROM ${resourceTagSource} AS resource_tag(value)
-      WHERE ${predicate}
-    )`;
     const canonicalTag = canonicalTagSql(sql`resource_tag.value`);
+    const tagSpellings = tags.length > 0
+      ? await findTagSpellings(Array.from(new Set(tags.map(normalizeTagFilter))))
+      : [];
+    const tagCondition = tagSpellings.length > 0
+      ? sql`${safeMetadataTags} ?| ARRAY[${sql.join(tagSpellings.map((v) => sql`${v}`), sql`, `)}]::text[]`
+      : sql`false`;
 
     const buildConditions = (
       omit?: "category" | "subcategory" | "subSubcategory" | "tags" | "provider" | "resourceFormat" | "skillLevel",
@@ -567,8 +569,7 @@ export class ResourceRepository {
       // Same predicate as the public home feed (server/routes/domains/home-feed.ts).
       if (featuredOnly) conditions.push(sql`${resources.metadata}->'featured' = 'true'::jsonb`);
       if (tags.length > 0 && omit !== "tags") {
-        const canonicalTags = Array.from(new Set(tags.map(normalizeTagFilter)));
-        conditions.push(tagExists(sql`${canonicalTag} IN (${sql.join(canonicalTags.map((v) => sql`${v}`), sql`, `)})`));
+        conditions.push(tagCondition);
       }
       if (searchCondition) conditions.push(searchCondition);
       return conditions;

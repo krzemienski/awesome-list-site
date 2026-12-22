@@ -14,6 +14,7 @@ import { AgentEventLog } from "@/components/admin/AgentEventLog";
 import { getStatusBadge } from "@/components/admin/researchDisplay";
 import { focusElement } from "@/hooks/focus-handoff";
 import { describeWriteError } from "@/lib/apiError";
+import { queryUnavailableReason } from "@/lib/query-availability";
 import { apiRequest } from "@/lib/queryClient";
 import type { EnrichmentProgress } from "@shared/enrichmentContract";
 import { count, COVERAGE_KEY, isActive, JOBS_KEY, resources, shownStatus, usd, type JobResponse } from "./enrichmentApi";
@@ -27,8 +28,8 @@ const SETTLE_MS = 10_000;
 
 function duration(seconds: number): string {
   const minutes = Math.round(seconds / 60);
-  if (minutes < 1) return "under a minute";
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  if (minutes < 1) return "Under a minute";
+  return minutes < 60 ? `About ${minutes} min` : `About ${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
 interface Props {
@@ -94,7 +95,7 @@ export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onC
     },
   });
 
-  const failedQuery = progressQuery.isError && !progress ? progressQuery : jobQuery.isError && !job ? jobQuery : null;
+  const failedQuery = !progress && queryUnavailableReason(progressQuery) ? progressQuery : !job && queryUnavailableReason(jobQuery) ? jobQuery : null;
   const settled = progress ? progress.queue.saved + progress.queue.skipped + progress.queue.failed : 0;
   const spend = progress?.spend;
   const model = (job?.metadata?.agent as { model?: string } | undefined)?.model ?? job?.model;
@@ -124,7 +125,7 @@ export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onC
       <p className="sr-only" aria-live="polite">{announcement}</p>
 
       {failedQuery ? (
-        <AdminLoadError subject={`run #${jobId}`} error={failedQuery.error} onRetry={() => { void failedQuery.refetch(); }}
+        <AdminLoadError subject={`run #${jobId}`} error={failedQuery.error} offline={queryUnavailableReason(failedQuery) === "offline"} onRetry={() => { void failedQuery.refetch(); }}
           retrying={failedQuery.isFetching} testId="error-enrichment-run" retryTestId="button-retry-enrichment-run" />
       ) : !progress || !spend || !jobQuery.data || !job ? (
         <div className="research-run__skeleton" role="status"><span className="sr-only">Loading run #{jobId}…</span><Skeleton className="h-full w-full" /></div>
@@ -166,9 +167,12 @@ export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onC
             <div>
               <dt className="text-xs text-muted-foreground">{active ? "Time left" : "Tokens"}</dt>
               {active ? <>
-                <dd className="text-sm font-medium">{progress.etaSeconds === null ? "Working it out" : `About ${duration(progress.etaSeconds)}`}</dd>
+                <dd className="text-sm font-medium">{progress.etaSeconds === null ? "Working it out" : duration(progress.etaSeconds)}</dd>
                 <dd className="mt-1 text-xs text-muted-foreground">{progress.ratePerMinute.toFixed(1)} resources a minute</dd>
-              </> : <dd className="text-sm font-medium">{count(spend.tokensIn)} in · {count(spend.tokensOut)} out</dd>}
+              </> : <>
+                <dd className="text-sm font-medium">{count(spend.tokensIn)} in · {count(spend.tokensOut)} out</dd>
+                <dd className="mt-1 text-xs text-muted-foreground">Cached input is not counted</dd>
+              </>}
             </div>
           </dl>
 

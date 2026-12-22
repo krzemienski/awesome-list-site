@@ -5,15 +5,15 @@ import type { UrlMetadata } from "./urlScraper";
 
 /** The rules for which fields enrichment may fill, and what counts as a good value. */
 
-const SLUG_TITLE = /^[a-z0-9_.-]+(\/[a-z0-9_.-]+)?$/i;
-const PLAIN_WORD = /^[A-Z][A-Za-z0-9]*$/;
+/** Words joined the way repositories join them: "mp4-wasm-encoder", "owner/repo". A single word such as "libvpx" is a name already. */
+const REPOSITORY_TITLE = /^[a-z0-9.]+([-_/]+[a-z0-9.]+)+[-_.]*$/i;
 const CUT_SHORT = /(…|\.\.\.)$/;
 const BOILERPLATE = /^contribute to .+ development|a github repository for|- resource from |video development resource( from |\.$)/i;
 const MAX_DESCRIPTION_LENGTH = 500;
 
 export function titleNeedsWork(title: string): boolean {
   const text = title.trim();
-  return !text || CUT_SHORT.test(text) || (SLUG_TITLE.test(text) && !PLAIN_WORD.test(text));
+  return !text || CUT_SHORT.test(text) || REPOSITORY_TITLE.test(text);
 }
 
 export function descriptionNeedsWork(description: string | null): boolean {
@@ -40,11 +40,16 @@ export function quoteProblem(evidence: string, field: string, quote: string | un
   return evidence.includes(wanted) ? null : `the ${field} quote is not in the page text; copy it exactly or leave ${field} out`;
 }
 
-export function cleanTitle(proposed: string): string {
-  return humanizeTitle(proposed);
+/** The agent may confirm a current title ("yt-dlp", "iOS/tvOS"), so that one is not rewritten. */
+export function cleanTitle(proposed: string, current: string): string {
+  return proposed.trim() === current ? current : humanizeTitle(proposed);
 }
 
-export function titleProblem(proposed: string, resource: Resource, page: UrlMetadata | null): string | null {
+export function titleProblem(proposed: string | null, resource: Resource, page: UrlMetadata | null): string | null {
+  if (proposed === null) {
+    return "the current title is a repository name; send the title as readable words, or send it unchanged when the project itself always writes its name that way (yt-dlp)";
+  }
+  if (/_|\/.*\//.test(proposed)) return "write the title as readable words, without underscores or folder paths";
   if (!proposed || proposed.length > MAX_TITLE_LENGTH || CUT_SHORT.test(proposed)) return `title must be 1-${MAX_TITLE_LENGTH} characters and complete`;
   const words = (text: string) => text.toLowerCase().split(/[^a-z0-9]+/).filter(word => word.length > 1);
   const known = [resource.title, resource.url, page?.title ?? "", page?.ogTitle ?? ""].join(" ").toLowerCase().replace(/[^a-z0-9]+/g, "");

@@ -63,12 +63,13 @@ export function EndpointFields({ value, onChange }: { value: EndpointChoice; onC
             {field("authToken", "Auth token", "Needed with a base URL. Stored encrypted.", undefined, "password")}
             {field("batchSize", "Batch size", "Resources per request, 1 to 50.", undefined, "number")}
           </div>
-          {plainHttpHost(value.baseUrl) && (
+          {plainHttpHost(value.baseUrl) && (<>
             <Label htmlFor="enrich-insecure" className="flex min-h-11 cursor-pointer items-start gap-2 py-2 font-normal">
-              <Checkbox id="enrich-insecure" checked={value.allowInsecureHttp} onCheckedChange={checked => set({ allowInsecureHttp: checked === true })} />
+              <Checkbox id="enrich-insecure" aria-describedby={problem?.field === "allowInsecureHttp" ? "enrich-insecure-error" : undefined} checked={value.allowInsecureHttp} onCheckedChange={checked => set({ allowInsecureHttp: checked === true })} />
               <span className="text-xs">Send the auth token to this plain http:// endpoint unencrypted. Anyone on the network path can read it.</span>
             </Label>
-          )}
+            {problem?.field === "allowInsecureHttp" && <p id="enrich-insecure-error" role="alert" className="text-xs font-medium text-destructive">{problem.message}</p>}
+          </>)}
         </div>
       )}
     </div>
