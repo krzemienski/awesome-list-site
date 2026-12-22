@@ -1,3 +1,4 @@
+import { parseRouteId } from "@shared/route-id";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LegalPolicyContent, legalPolicies, type LegalPolicyPath } from "@shared/legal-policy-content";
@@ -146,6 +147,7 @@ export function escapeHtml(s: unknown): string {
 // else (protocol-relative "//", "javascript:", a bare slug) collapses to "/" so
 // a malformed slug can never inject an unexpected or dangerous URL.
 function internalHref(path: string): string {
+  if (path.startsWith("/resource/") && parseRouteId(path.slice("/resource/".length)) === null) return "/search";
   if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
     return "/";
   }

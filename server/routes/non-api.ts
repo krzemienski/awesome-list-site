@@ -1,3 +1,4 @@
+import { parseRouteId } from "@shared/route-id";
 import { loadHomeNav } from "../home-ssr-data";
 /**
  * ----------------------------------------------------------------------------
@@ -334,6 +335,7 @@ ${date ? `    <lastmod>${date}</lastmod>\n` : ""}    <changefreq>${changefreq}</
       });
 
       awesomeListData?.resources?.forEach(resource => {
+        if (parseRouteId(String(resource.id)) === null) return;
         addUrl(
           `/resource/${resource.id}`,
           'monthly',
