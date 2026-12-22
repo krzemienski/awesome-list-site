@@ -41,6 +41,7 @@ import { eq, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from 
 import { isLiteralSearchToken, tokenizeSearchQuery } from "@shared/searchNormalize";
 import { decodeResourceTextFields } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
+import { findTagSpellings } from "./TagRepository";
 import { transitionResourceInTransaction, withResourcePublication } from "./resourcePublication";
 import { LearningJourneyRepository } from "./LearningJourneyRepository";
 import { ConflictError } from "../middleware/errors";
@@ -543,11 +544,18 @@ export class ResourceRepository {
       SELECT metadata_tag.value
       FROM jsonb_array_elements_text(${safeMetadataTags}) AS metadata_tag(value)
     `;
-    const tagExists = (predicate: ReturnType<typeof sql>) => sql`EXISTS (
-      SELECT 1
-      FROM (${resourceTagSource}) AS resource_tag(value)
-      WHERE ${predicate}
-    )`;
+    const tagSpellings = tags.length > 0
+      ? await findTagSpellings(Array.from(new Set(tags.map(normalizeTagFilter))))
+      : [];
+    const tagSpellingsSql = sql.join(tagSpellings.map((v) => sql`${v}`), sql`, `);
+    const tagCondition = tagSpellings.length > 0
+      ? sql`(${safeMetadataTags} ?| ARRAY[${tagSpellingsSql}]::text[] OR ${resources.id} IN (
+          SELECT ${resourceTags.resourceId}
+          FROM ${resourceTags}
+          INNER JOIN ${tagTable} ON ${tagTable.id} = ${resourceTags.tagId}
+          WHERE ${tagTable.name} IN (${tagSpellingsSql})
+        ))`
+      : sql`false`;
     const foldTagSql = sql`lower(regexp_replace(trim(resource_tag.value), '[ _]+', '-', 'g'))`;
     // This CASE is the SQL replica of shared/tagNormalize.ts#normalizeTagFilter
     // and MUST stay in lockstep with it (both sides changed together for audit
@@ -593,8 +601,7 @@ export class ResourceRepository {
       // Same predicate as the public home feed (server/routes/domains/home-feed.ts).
       if (featuredOnly) conditions.push(sql`${resources.metadata}->'featured' = 'true'::jsonb`);
       if (tags.length > 0 && omit !== "tags") {
-        const canonicalTags = Array.from(new Set(tags.map(normalizeTagFilter)));
-        conditions.push(tagExists(sql`${canonicalTagSql} IN (${sql.join(canonicalTags.map((v) => sql`${v}`), sql`, `)})`));
+        conditions.push(tagCondition);
       }
       if (searchCondition) conditions.push(searchCondition);
       return conditions;

@@ -391,6 +391,11 @@ function clearPublicCache(reason: PublicCacheInvalidationReason): void {
   logger.info("Public cache cleared", { reason, generation });
 }
 
+/** Changes whenever public data changed; a value derived from it is stale once this moves. */
+export function getPublicCacheGeneration(): number {
+  return generation;
+}
+
 export function getPublicCacheSnapshot() {
   return {
     policy: {
