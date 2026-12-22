@@ -1,7 +1,7 @@
 import { db } from "../db";
 import { agentEvents, type AgentEvent } from "@shared/schema";
 import { and, desc, asc, eq, gt, lt, sql } from "drizzle-orm";
-import { createLogger } from "../lib/logger";
+import { createLogger, scrubText } from "../lib/logger";
 import { logDatabaseError } from "../db/errors";
 
 const logger = createLogger("ai-agent");
@@ -52,6 +52,19 @@ export interface EmitInput {
 }
 
 const MAX_SUMMARY = 4000;
+
+const DATABASE_TEXT = /failed query:|(?:select|insert into|update|delete from) "[a-z_]+"|violates [a-z-]+(?: key)? constraint|(?:relation|column) "[^"]+" (?:of relation "[^"]+" )?does not exist/i;
+
+/** Take credentials and database text out of anything an event carries, however deeply nested. */
+export function cleanEventText<T>(value: T): T;
+export function cleanEventText(value: unknown): unknown {
+  if (typeof value === "string") return DATABASE_TEXT.test(value) ? "A database operation failed." : scrubText(value);
+  if (Array.isArray(value)) return value.map(item => cleanEventText<unknown>(item));
+  if (value && typeof value === "object" && !(value instanceof Date)) {
+    return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, cleanEventText<unknown>(item)]));
+  }
+  return value;
+}
 
 /**
  * Hard cap on how long one event insert may take. A wedged DB pool must never
@@ -137,8 +150,8 @@ export class AgentEventEmitter {
         eventType: e.eventType,
         model: e.model ?? null,
         targetActor: e.targetActor ?? null,
-        summary: e.summary ? e.summary.slice(0, MAX_SUMMARY) : null,
-        detail: e.detail ?? {},
+        summary: e.summary ? cleanEventText(e.summary).slice(0, MAX_SUMMARY) : null,
+        detail: cleanEventText(e.detail ?? {}),
         tokensIn: e.tokensIn ?? null,
         tokensOut: e.tokensOut ?? null,
         costUsd: e.costUsd ?? null,

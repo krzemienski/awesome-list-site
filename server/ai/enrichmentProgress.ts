@@ -29,7 +29,7 @@ export async function totalEnrichmentSpend(): Promise<number> {
 }
 
 export async function enrichmentProgress(job: EnrichmentJob): Promise<EnrichmentProgress> {
-  const [counts, saves, failures] = await Promise.all([
+  const [counts, perAgent, saves, failures] = await Promise.all([
     db.execute<EnrichmentProgress["queue"] & { recent: number }>(sql`
       SELECT count(*)::int AS total,
         count(*) FILTER (WHERE status = 'pending')::int AS waiting,
@@ -42,6 +42,9 @@ export async function enrichmentProgress(job: EnrichmentJob): Promise<Enrichment
         count(*) FILTER (WHERE status IN ('completed', 'skipped', 'failed')
           AND processed_at > now() - make_interval(mins => ${RATE_WINDOW_MINUTES}))::int AS recent
       FROM enrichment_queue WHERE job_id = ${job.id}`),
+    db.execute<{ agent: string; saved: number }>(sql`
+      SELECT ai_metadata->>'agent' AS agent, count(*)::int AS saved FROM enrichment_queue
+      WHERE job_id = ${job.id} AND status = 'completed' AND ai_metadata->>'agent' IS NOT NULL GROUP BY 1`),
     db.execute<EnrichmentProgress["recentSaves"][number]>(sql`
       SELECT q.resource_id AS "resourceId", r.title, q.ai_metadata->>'agent' AS agent, q.ai_metadata->>'savedAt' AS "savedAt",
         coalesce(q.ai_metadata->'fields', '{}'::jsonb) AS fields
@@ -53,6 +56,9 @@ export async function enrichmentProgress(job: EnrichmentJob): Promise<Enrichment
       WHERE q.job_id = ${job.id} AND q.status = 'failed' ORDER BY q.id LIMIT 200`),
   ]);
   const { recent, ...queue } = counts.rows[0];
+  const savedBy = new Map(perAgent.rows.map(row => [row.agent, row.saved]));
+  const agents = Object.entries((job.metadata?.agents ?? {}) as Record<string, EnrichmentAgentState>)
+    .map(([name, state]) => [name, { ...state, saved: savedBy.get(name) ?? 0 }]);
   const active = job.status === "pending" || job.status === "processing";
   const minutes = Math.min(RATE_WINDOW_MINUTES, Math.max(0.5, (Date.now() - (job.startedAt?.getTime() ?? Date.now())) / 60_000));
   const ratePerMinute = active ? recent / minutes : 0;
@@ -60,7 +66,7 @@ export async function enrichmentProgress(job: EnrichmentJob): Promise<Enrichment
     jobId: job.id, status: job.status, queue, ratePerMinute,
     phase: active ? ((job.metadata?.phase as EnrichmentPhase | undefined) ?? "preparing") : null,
     phases: (job.metadata?.phases ?? {}) as EnrichmentProgress["phases"],
-    agents: (job.metadata?.agents ?? {}) as Record<string, EnrichmentAgentState>,
+    agents: Object.fromEntries(agents) as EnrichmentProgress["agents"],
     etaSeconds: ratePerMinute > 0 ? Math.round(((queue.waiting + queue.working) / ratePerMinute) * 60) : null,
     spend: spendOf(job),
     recentSaves: saves.rows,

@@ -2,7 +2,7 @@ import type { Express, Request, RequestHandler, Response } from "express";
 import { z } from "zod";
 import type { EnrichmentJob } from "@shared/schema";
 import { insecureHttpRefusal } from "@shared/validation";
-import { getAgentEventPage, getAgentGraph } from "../../ai/agentEvents";
+import { cleanEventText, getAgentEventPage, getAgentGraph } from "../../ai/agentEvents";
 import { parseAgentConfigFromRequest, stripJobAuthSecret, validateBaseUrl } from "../../ai/agentRuntime";
 import { enrichmentProgress, totalEnrichmentSpend } from "../../ai/enrichmentProgress";
 import { reconcileCounts, recoveryPlan, safeReason } from "../../ai/enrichmentRecovery";
@@ -107,8 +107,7 @@ export function registerEnrichmentRoutes(app: Express, context: {
     const query = eventsQuery.safeParse(req.query);
     if (!query.success) return refuse(res, 400, "limit must be 1-500, afterSeq and beforeSeq whole numbers");
     const events = await getAgentEventPage("enrichment", job.id, query.data);
-    return res.json(events.map(event => /failed query:|params:|(?:select|insert into|update) ".*"/i.test(JSON.stringify(event))
-      ? { ...event, summary: "Database operation failed. Review job progress.", detail: {} } : event));
+    return res.json(events.map(event => ({ ...event, summary: cleanEventText(event.summary), detail: cleanEventText(event.detail) })));
   }));
 
   app.post("/api/enrichment/jobs/:id/resume", ...guard, withJob(async (job, req, res) => {

@@ -24,6 +24,7 @@ export interface EnrichmentAgentState {
   status: EnrichmentAgentStatus;
   /** Resources in the batch it is working on now. */
   working: { id: number; title: string }[];
+  /** Counted from the saved resources, never from the agent's own tally. */
   saved: number;
   batches: number;
   /** Why its last batch left something unsaved. */
