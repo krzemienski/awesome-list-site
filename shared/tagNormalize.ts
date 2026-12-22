@@ -26,6 +26,7 @@ export const TAG_PLURAL_KEEP = new Set([
  * written two ways, which split one tag over two pages.
  */
 export const TAG_ALIASES: Record<string, string> = {
+  "video.j": "video.js",
   window: "windows", aao: "aaos", "amazon-kinesi": "amazon-kinesis",
   bioinformatic: "bioinformatics", esport: "esports", haptic: "haptics",
   jingo: "jingos", libopu: "libopus", llhl: "llhls", luf: "lufs",

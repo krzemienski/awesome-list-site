@@ -13,7 +13,7 @@ import {
   cleanDescription, cleanTags, cleanTitle, descriptionProblem, pageWasRead, providerFromUrl, quoteProblem, titleProblem,
   type AgentAnswer,
 } from "./enrichmentFields";
-import { REASONS } from "./enrichmentRecovery";
+import { REASONS, retryRead } from "./enrichmentRecovery";
 import { promoteEnrichmentSuggestions } from "./promoteEnrichmentSuggestions";
 import type { UrlMetadata } from "./urlScraper";
 
@@ -141,7 +141,9 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
   }
   fields.kind = resource.kind ? "kept" : "saved";
 
-  await withResourcePublication(async tx => {
+  // Retry only the database checkpoint, never the paid request. A confirmed
+  // receipt with this exact timestamp means COMMIT won the disconnect race.
+  await retryRead(() => withResourcePublication(async tx => {
     await lockOwnedJob(tx, jobId);
     const [receipt] = await tx.update(enrichmentQueue).set({
       status: "completed", errorMessage: null, processedAt: new Date(), updatedAt: new Date(),
@@ -151,7 +153,12 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
       },
     }).where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.status, "processing")))
       .returning({ id: enrichmentQueue.id });
-    if (!receipt) throw new Error(REASONS.notSaved);
+    if (!receipt) {
+      const [previous] = await tx.select({ data: enrichmentQueue.aiMetadata }).from(enrichmentQueue)
+        .where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.status, "completed")));
+      if (previous?.data?.savedAt === savedAt && previous.data.agent === by.agent) return;
+      throw new Error(REASONS.notSaved);
+    }
     await assertUnchanged(tx, resource);
     await transitionResourceInTransaction(tx, resource.id, updates, undefined, { audit: false, expectedStatus: "approved" });
     await saveTags(tx, resource.id, finalTags);
@@ -162,7 +169,7 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
       notes: `AI enrichment completed with confidence ${confidence}`,
     });
     await countSettled(tx, jobId, "successful", 1);
-  });
+  }), resource.id);
   return fields;
 }
 

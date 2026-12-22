@@ -1,3 +1,4 @@
+import { parseRouteId } from "@shared/route-id";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { LegalPolicyContent, legalPolicies, type LegalPolicyPath } from "@shared/legal-policy-content";
@@ -66,6 +67,10 @@ export type TaxonomyMatch = {
   subcategory?: any;
 };
 
+function nodeCount(node: Parameters<typeof corpusTotalCount>[0] & { totalResourceCount?: number }) {
+  return node.totalResourceCount ?? corpusTotalCount(node);
+}
+
 export function findCategory(tree: any, slug: string): TaxonomyMatch | null {
   const category = (tree?.categories ?? []).find((item: any) => item.slug === slug);
   if (!category) return null;
@@ -73,7 +78,7 @@ export function findCategory(tree: any, slug: string): TaxonomyMatch | null {
   return {
     name: category.name,
     path,
-    count: corpusTotalCount(category),
+    count: nodeCount(category),
     crumbs: [{ name: "Home", path: "/" }, { name: category.name, path }],
     node: category,
     category,
@@ -88,7 +93,7 @@ export function findSubcategory(tree: any, slug: string): TaxonomyMatch | null {
     return {
       name: subcategory.name,
       path,
-      count: corpusTotalCount(subcategory),
+      count: nodeCount(subcategory),
       crumbs: [
         { name: "Home", path: "/" },
         { name: category.name, path: `/category/${category.slug}` },
@@ -113,7 +118,7 @@ export function findSubSubcategory(tree: any, slug: string): TaxonomyMatch | nul
       return {
         name: subSubcategory.name,
         path,
-        count: corpusTotalCount(subSubcategory),
+        count: nodeCount(subSubcategory),
         crumbs: [
           { name: "Home", path: "/" },
           { name: category.name, path: `/category/${category.slug}` },
@@ -142,6 +147,7 @@ export function escapeHtml(s: unknown): string {
 // else (protocol-relative "//", "javascript:", a bare slug) collapses to "/" so
 // a malformed slug can never inject an unexpected or dangerous URL.
 function internalHref(path: string): string {
+  if (path.startsWith("/resource/") && parseRouteId(path.slice("/resource/".length)) === null) return "/search";
   if (typeof path !== "string" || !path.startsWith("/") || path.startsWith("//")) {
     return "/";
   }

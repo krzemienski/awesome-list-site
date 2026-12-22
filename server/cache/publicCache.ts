@@ -1,3 +1,4 @@
+import { publicRead } from "../db/publicRead";
 /**
  * The process-local public cache has one policy for every public catalog
  * representation. It never stores moderation/admin/session data.
@@ -22,7 +23,7 @@ import { ServiceUnavailableError } from "../middleware/errors";
 import { afterCommit } from "../db";
 import { isDatabaseUnavailableError } from "../db/errors";
 import { createLogger } from "../lib/logger";
-import { markRequestDatabaseUnavailable, runWithJobContext } from "../ops/requestContext";
+import { markRequestDatabaseUnavailable, pageTiming, runWithJobContext } from "../ops/requestContext";
 import { refreshCatalogStampIfDue } from "./catalogStamp";
 
 const logger = createLogger("public-cache");
@@ -289,16 +290,27 @@ function refreshInBackground<T>(
     .finally(() => releaseFlight(flightKey, loader));
 }
 
-export async function getPublicCacheValue<T>(options: {
+type CacheOptions<T> = {
   namespace: PublicCacheNamespace;
   key: string;
   ttlMs: number;
   load: () => Promise<T>;
-}): Promise<T> {
+};
+
+export async function getPublicCacheValue<T>(options: CacheOptions<T>): Promise<T> {
+  const stop = options.namespace === "route-meta" ? undefined : pageTiming()?.start("cache");
+  try {
+    return await readCache(options);
+  } finally {
+    stop?.();
+  }
+}
+
+async function readCache<T>(options: CacheOptions<T>): Promise<T> {
   // Not awaited, by design: a due check must not add a database round trip to a
   // cache hit. The one request that finds the check due can still be served the
   // old entry; the clear lands when the check resolves (see catalogStamp.ts).
-  refreshCatalogStampIfDue(() => clearPublicCache("catalog-stamp"));
+  runWithJobContext("catalog-stamp", generation, () => refreshCatalogStampIfDue(() => clearPublicCache("catalog-stamp")));
   const key = fullKey(options.namespace, options.key);
   const stats = namespaceMetrics(options.namespace);
 
@@ -316,6 +328,7 @@ export async function getPublicCacheValue<T>(options: {
       cached.expiresAt > now
     ) {
       stats.hits++;
+      pageTiming()?.hit(false);
       // Refresh insertion order for simple LRU eviction.
       entries.delete(key);
       entries.set(key, cached);
@@ -326,6 +339,7 @@ export async function getPublicCacheValue<T>(options: {
       now - cached.expiresAt < STALE_WHILE_REVALIDATE_MS
     ) {
       stats.staleHits++;
+      pageTiming()?.hit(false);
       entries.delete(key);
       entries.set(key, cached);
       refreshInBackground(options, key, `${requestGeneration}:${key}`, requestGeneration, stats);
@@ -333,16 +347,19 @@ export async function getPublicCacheValue<T>(options: {
     }
     if (cached) removeEntry(key);
     stats.misses++;
+    pageTiming()?.hit(true);
 
     const flightKey = `${requestGeneration}:${key}`;
     let loader = inFlight.get(flightKey) as Promise<T> | undefined;
     if (loader) {
       stats.coalesced++;
+      const stop = pageTiming()?.start("wait");
+      if (stop) void loader.then(stop, stop);
     } else {
       if (inFlight.size >= MAX_IN_FLIGHT) {
         slotDeadline ??= Date.now() + SLOT_WAIT_MS;
         try {
-          await waitForFlightSlot(slotDeadline);
+          await waitForFlightSlot(slotDeadline).finally(pageTiming()?.start("wait"));
         } catch (error) {
           stats.rejectedRebuilds++;
           throw error;
@@ -352,7 +369,7 @@ export async function getPublicCacheValue<T>(options: {
         continue;
       }
       stats.rebuilds++;
-      loader = options.load();
+      loader = publicRead(options.load);
       inFlight.set(flightKey, loader);
     }
 

@@ -80,10 +80,6 @@
   margin-top: 18px;
 }
 
-.system-state-heading {
-  justify-content: center;
-  flex-wrap: wrap;
-}
 
 .system-state-title {
   font-family: var(--font-display);

@@ -1,3 +1,5 @@
+import { publicRead } from "../../db/publicRead";
+import { loadHomeNav } from "../../home-ssr-data";
 /**
  * ----------------------------------------------------------------------------
  * DOMAIN ROUTER: catalog-contributions
@@ -692,7 +694,7 @@ export function registerCatalogContributionsRoutes(
       if (id === null) {
         return sendInvalidResourceId(res, req.params.id);
       }
-      const resource = await resourceRepo.getResource(id);
+      const resource = await publicRead(() => resourceRepo.getResource(id));
 
       if (!resource) {
         return res.status(404).json({ message: 'Resource not found' });
@@ -718,7 +720,7 @@ export function registerCatalogContributionsRoutes(
           const removed = resource.status === 'archived'
             ? await buildRemovedResourcePayload(
                 resource,
-                await storage.getAwesomeListFromDatabase(),
+                await loadHomeNav(),
                 (filter) => resourceRepo.listResources({ status: 'approved', ...filter }),
               )
             : undefined;
@@ -746,7 +748,7 @@ export function registerCatalogContributionsRoutes(
         return sendInvalidResourceId(res, req.params.id);
       }
       const limit = Math.min(Math.max(parseInt(req.query.limit as string) || 5, 1), 10);
-      const resource = await resourceRepo.getResource(id);
+      const resource = await publicRead(() => resourceRepo.getResource(id));
       if (!resource) {
         return res.status(404).json({ message: 'Resource not found' });
       }
@@ -760,7 +762,7 @@ export function registerCatalogContributionsRoutes(
           return res.status(404).json({ message: 'Resource not found' });
         }
       }
-      res.json(await loadRelatedResources(resourceRepo, resource, limit));
+      res.json(await publicRead(() => loadRelatedResources(resourceRepo, resource, limit)));
     } catch (error) {
       logger.error('Error fetching related resources:', error);
       sendOperationalFailure(res, error, 'Failed to fetch related resources');

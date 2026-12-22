@@ -103,12 +103,32 @@ export default function ConsentBanner() {
   const [legacyConsentReconciled, setLegacyConsentReconciled] = useState(
     () => !isInitialHomeHydration,
   );
-  // The server-rendered Home banner is inert until React hydrates: a click on
-  // its buttons before then is dropped and the banner silently stays. Render
-  // them disabled (identically on server and first client render) until the
-  // mount effect proves the handlers are attached.
-  const [interactive, setInteractive] = useState(() => !isInitialHomeHydration);
-  useEffect(() => setInteractive(true), []);
+  // Never paint an inert banner over the server document. Wait for page
+  // content and a paint before showing live controls; routes without a
+  // visible heading still get the choice after a bounded delay.
+  const [painted, setPainted] = useState(false);
+  useEffect(() => {
+    if (!hasAnalyticsVendors || choiceMade || !legacyConsentReconciled) return;
+    let frame = 0;
+    const reveal = () => { observer.disconnect(); setPainted(true); };
+    const observer = new MutationObserver(check);
+    const timeout = window.setTimeout(reveal, 3000);
+    function check() {
+      if (document.getElementById("ssr-seo-hold") || document.documentElement.hasAttribute("data-home-layout-pending") ||
+          !document.querySelector("#root h1:not(.sr-only)")) return;
+      observer.disconnect();
+      window.clearTimeout(timeout);
+      frame = requestAnimationFrame(() => { frame = requestAnimationFrame(reveal); });
+    }
+    observer.observe(document.body, { childList: true, subtree: true });
+    observer.observe(document.documentElement, { attributeFilter: ["data-home-layout-pending"] });
+    check();
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timeout);
+      cancelAnimationFrame(frame);
+    };
+  }, [choiceMade, legacyConsentReconciled]);
   const bannerRef = useRef<HTMLDivElement | null>(null);
   // Two consumers of the same node: `bannerRef` for the focus move on re-open,
   // and state so the inset hook re-observes if React ever swaps the element.
@@ -163,20 +183,11 @@ export default function ConsentBanner() {
       setAnalyticsConsent(legacyConsent);
       setChoiceMade(true);
     } else if (homeBoot?.consent === null && isConsentDismissedForSession()) {
-      // SSR always renders the banner; the prepaint marker already hides it
-      // for a session dismissal, and this commits that state before any `shown`.
       setChoiceMade(true);
     }
     setLegacyConsentReconciled(true);
   }, [homeBoot, isInitialHomeHydration, legacyConsentReconciled]);
 
-  // The prepaint marker is only a one-render bridge. In particular it must be
-  // removed once a persisted choice is reconciled, or Cookie settings would
-  // reopen a banner that CSS keeps permanently invisible.
-  useEffect(() => {
-    if (!legacyConsentReconciled || !choiceMade || typeof document === "undefined") return;
-    document.documentElement.removeAttribute("data-consent-known");
-  }, [choiceMade, legacyConsentReconciled]);
 
   // R4-071 / BUG-054 (run26): the banner used to steal focus on mount, which
   // made its Privacy link the page's FIRST tab stop — ahead of the skip link
@@ -190,7 +201,7 @@ export default function ConsentBanner() {
   // in sessionStorage, so reloads and navigation in this tab keep it hidden;
   // a new session shows the banner again because localStorage stays null.
   useEffect(() => {
-    if (choiceMade) return;
+    if (choiceMade || !painted) return;
     const onKeyDown = (e: KeyboardEvent) => {
       // An overlay that consumed this Escape (Radix dialogs, sheets and the
       // search palette preventDefault when they close) owns it; the banner
@@ -202,9 +213,9 @@ export default function ConsentBanner() {
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [choiceMade, closeBanner]);
+  }, [choiceMade, closeBanner, painted]);
 
-  const bannerVisible = hasAnalyticsVendors && !choiceMade && legacyConsentReconciled;
+  const bannerVisible = painted && hasAnalyticsVendors && !choiceMade && legacyConsentReconciled;
   useEffect(() => {
     if (!bannerVisible || shownReported) return;
     shownReported = true;
@@ -338,7 +349,7 @@ export default function ConsentBanner() {
 
   // One stable tree: the dialog stays mounted while the banner appears and
   // disappears, so saving a choice never remounts it (and drops focus return).
-  const banner = choiceMade ? null : (
+  const banner = !bannerVisible ? null : (
     <div
       ref={attachBanner}
       role="region"
@@ -349,9 +360,7 @@ export default function ConsentBanner() {
     >
       <div className="system-consent-banner__inner mx-auto w-full flex flex-col items-start gap-2 px-4 py-2 sm:flex-row sm:items-center sm:gap-3 sm:px-6 sm:py-3 md:px-12">
         <p className="system-consent-banner__copy flex-1 text-xs sm:text-sm">
-          {/* Phones get one sentence; Details opens the settings dialog, which keeps
-              the full vendor and Replit disclosure and the Privacy Policy link. */}
-          <span className="system-consent-banner__short">
+          <span>
             We use analytics only if you allow it.{" "}
             <button
               type="button"
@@ -361,17 +370,7 @@ export default function ConsentBanner() {
             >
               Details
             </button>
-          </span>
-          <span className="system-consent-banner__full">
-          We use analytics ({vendorList}) to understand how the site is used — only if you allow
-          it.{" "}
-          <span>
-            Decline and none of them load. Unless you decline, our host Replit counts page views without
-            cookies; Decline stops that on this browser.
-            {ANALYTICS_VENDORS.includes("Mixpanel")
-              ? " Allow and, if you are signed in, your name and email are attached to your analytics profile."
-              : ""}{" "}
-          </span>
+          </span>{" "}
           See our{" "}
           {/* An inline link in running text is exempt from the 24px target
               minimum (WCAG 2.5.8); a taller box would stretch its line. */}
@@ -383,14 +382,12 @@ export default function ConsentBanner() {
             Privacy Policy
           </Link>
           .
-          </span>
         </p>
         <div className="system-consent-banner__actions flex shrink-0 items-center gap-2 max-sm:w-full">
           <Button
             variant="ghost"
             size="sm"
             className="system-consent-banner__action min-h-[44px] max-sm:flex-1"
-            disabled={!interactive}
             onClick={() => decide("denied")}
             data-testid="consent-decline"
           >
@@ -401,7 +398,6 @@ export default function ConsentBanner() {
             variant="outline"
             size="sm"
             className="system-consent-banner__action min-h-[44px] max-sm:flex-1"
-            disabled={!interactive}
             onClick={() => decide("granted")}
             data-testid="consent-accept"
           >

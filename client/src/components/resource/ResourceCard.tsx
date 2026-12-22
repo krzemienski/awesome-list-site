@@ -1,3 +1,4 @@
+import { parseRouteId } from "@shared/route-id";
 import { useState, useRef, memo, lazy, Suspense } from "react";
 import { useLocation, Link } from "wouter";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -76,8 +77,8 @@ function ResourceCard({
   // Run15 BUG-022: expandable tag row ("+N more" reveals the hidden tags)
   const [showAllTags, setShowAllTags] = useState(false);
 
-  const numericId = parseInt(resource.id);
-  const isValidDbResource = !isNaN(numericId) && numericId > 0;
+  const numericId = parseRouteId(resource.id) ?? 0;
+  const isValidDbResource = numericId > 0;
 
   // Card-level analytics. The hosting page is identified by the auto-attached
   // page_path; hosts that pass onClick/onTagClick own those interactions.

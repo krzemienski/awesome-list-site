@@ -134,15 +134,14 @@ function getAllSubcategoryResources(subcategory: Subcategory): Resource[] {
   return all;
 }
 
-function resourceMatchesTags(resource: Resource, selectedTags: string[]): boolean {
+function resourceMatchesTags(resource: Resource, selectedTags: Set<string>): boolean {
   const tags = (Array.isArray(resource.tags)
     ? resource.tags
     : Array.isArray(resource.metadata?.tags)
       ? resource.metadata.tags
       : []
-  ).filter((tag): tag is string => typeof tag === "string").map(normalizeTag);
-  const normalizedSelectedTags = selectedTags.map(normalizeTag);
-  return normalizedSelectedTags.some((tag) => tags.includes(tag));
+  );
+  return tags.some((tag) => typeof tag === "string" && selectedTags.has(normalizeTag(tag)));
 }
 
 function resolvedKindOf(resource: Resource): ResourceKind {
@@ -161,16 +160,6 @@ function resolvedKindOf(resource: Resource): ResourceKind {
   );
 }
 
-function resourceMatchesFilters(
-  resource: Resource,
-  selectedTags: string[],
-  selectedKind: ResourceKind | null,
-): boolean {
-  const matchesTags =
-    selectedTags.length === 0 || resourceMatchesTags(resource, selectedTags);
-  const matchesKind = selectedKind === null || resolvedKindOf(resource) === selectedKind;
-  return matchesTags && matchesKind;
-}
 
 function isFeaturedResource(resource: Resource): boolean {
   const metadataFeatured = resource.metadata?.featured;
@@ -590,11 +579,21 @@ export default function Home({ nav, navLoading }: HomeProps) {
   }, [nav?.categories]);
 
   const corpusBaseCategories = useMemo(() => {
-    if (!awesomeList?.categories) return [] as Category[];
-    return awesomeList.categories.filter(
-      (category) => isRealCategory(category.name) && getAllResources(category).length > 0,
-    );
-  }, [awesomeList?.categories]);
+    if (!corpusFilterActive || !awesomeList?.categories) return [] as Category[];
+    return awesomeList.categories.filter(category => isRealCategory(category.name));
+  }, [awesomeList?.categories, corpusFilterActive]);
+
+  // Match each resource once per filter, not once per ancestor and again
+  // for both rails. The tree retains the same objects at every depth.
+  const tagScopedResources = useMemo(() => {
+    const tags = new Set(selectedTags.map(normalizeTag));
+    const rows = corpusBaseCategories.flatMap(getAllResources);
+    return tags.size ? rows.filter(row => resourceMatchesTags(row, tags)) : rows;
+  }, [corpusBaseCategories, selectedTags]);
+  const filteredCorpusResources = useMemo(() => selectedKind
+    ? tagScopedResources.filter(row => resolvedKindOf(row) === selectedKind)
+    : tagScopedResources, [selectedKind, tagScopedResources]);
+  const matches = useMemo(() => new Set(filteredCorpusResources), [filteredCorpusResources]);
 
   const filteredCategories = useMemo<DisplayCategory[]>(() => {
     let categories: DisplayCategory[];
@@ -609,7 +608,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
           );
           const count = corpusCategory
             ? getAllResources(corpusCategory).filter((resource) =>
-                resourceMatchesFilters(resource, selectedTags, selectedKind),
+                matches.has(resource),
               ).length
             : 0;
           return { ...navCategory, count };
@@ -632,16 +631,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
         break;
     }
     return categories;
-  }, [corpusFilterActive, navCategories, corpusBaseCategories, selectedTags, selectedKind, sortBy]);
-
-  // Resources matching the tag filter alone: the scope the kind chips count
-  // and the denominator of the "N OF M" header, like a category listing's scope.
-  const tagScopedResources = useMemo(() => {
-    if (selectedTags.length === 0) return [] as Resource[];
-    return corpusBaseCategories
-      .flatMap((category) => getAllResources(category))
-      .filter((resource) => resourceMatchesFilters(resource, selectedTags, null));
-  }, [corpusBaseCategories, selectedTags]);
+  }, [corpusFilterActive, navCategories, corpusBaseCategories, matches, sortBy]);
 
   const tagScopedKindCounts = useMemo<ResourceKindCounts | undefined>(() => {
     if (selectedTags.length === 0) return undefined;
@@ -654,15 +644,6 @@ export default function Home({ nav, navLoading }: HomeProps) {
     return counts;
   }, [selectedTags.length, tagScopedResources]);
 
-  const filteredCorpusResources = useMemo(() => {
-    if (!corpusFilterActive) return [] as Resource[];
-    if (selectedTags.length > 0) {
-      return tagScopedResources.filter((resource) => resourceMatchesFilters(resource, [], selectedKind));
-    }
-    return corpusBaseCategories
-      .flatMap((category) => getAllResources(category))
-      .filter((resource) => resourceMatchesFilters(resource, [], selectedKind));
-  }, [corpusBaseCategories, corpusFilterActive, selectedKind, selectedTags.length, tagScopedResources]);
 
   // The home feed is intentionally a bounded API response by default. Once a
   // kind/tag filter is active, derive both visible feeds from the authoritative
@@ -670,9 +651,10 @@ export default function Home({ nav, navLoading }: HomeProps) {
   // is not silently omitted.
   const filteredRecent = useMemo(() => {
     if (!corpusFilterActive) return homeData?.recent ?? [];
-    return [...filteredCorpusResources]
-      .sort((a, b) => resourceRecencyValue(b) - resourceRecencyValue(a) || Number(b.id) - Number(a.id))
-      .slice(0, 5);
+    return filteredCorpusResources
+      .map(row => ({ row, time: resourceRecencyValue(row) }))
+      .sort((a, b) => b.time - a.time || Number(b.row.id) - Number(a.row.id))
+      .slice(0, 5).map(item => item.row);
   }, [corpusFilterActive, filteredCorpusResources, homeData?.recent]);
 
   const filteredFeatured = useMemo(() => {
@@ -710,13 +692,13 @@ export default function Home({ nav, navLoading }: HomeProps) {
             );
             const matchingResources = corpusSubcategory
               ? getAllSubcategoryResources(corpusSubcategory).filter((resource) =>
-                  resourceMatchesFilters(resource, selectedTags, selectedKind),
+                  matches.has(resource),
                 )
               : [];
             const filteredNestedCount = corpusSubcategory
               ? (corpusSubcategory.subSubcategories ?? []).filter((nested) =>
                   (nested.resources ?? []).some((resource) =>
-                    resourceMatchesFilters(resource, selectedTags, selectedKind),
+                    matches.has(resource),
                   ),
                 ).length
               : 0;
@@ -737,8 +719,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
       corpusBaseCategories,
       corpusFilterActive,
       filteredCategories,
-      selectedKind,
-      selectedTags,
+      matches,
     ],
   );
 

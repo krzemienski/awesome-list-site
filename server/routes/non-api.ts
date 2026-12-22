@@ -1,3 +1,5 @@
+import { parseRouteId } from "@shared/route-id";
+import { loadHomeNav } from "../home-ssr-data";
 /**
  * ----------------------------------------------------------------------------
  * NON-API.TS - Non-/api Public Asset Route Registrar
@@ -333,6 +335,7 @@ ${date ? `    <lastmod>${date}</lastmod>\n` : ""}    <changefreq>${changefreq}</
       });
 
       awesomeListData?.resources?.forEach(resource => {
+        if (parseRouteId(String(resource.id)) === null) return;
         addUrl(
           `/resource/${resource.id}`,
           'monthly',
@@ -595,9 +598,7 @@ ${urls.join('\n')}
         kicker = meta.kicker;
       }
     }
-    let count = '2000+';
-    const data = await legacyRepo.getAwesomeListFromDatabase();
-    count = `${data?.resources?.length ?? 2000}+`;
+    const count = `${(await loadHomeNav()).totalResources}+`;
     return { ok: true, pageTitle, category, kicker, count };
   }
 
