@@ -1,3 +1,4 @@
+import { AsyncLocalStorage } from "node:async_hooks";
 import { publicRead } from "../db/publicRead";
 /**
  * The process-local public cache has one policy for every public catalog
@@ -18,7 +19,8 @@ import { publicRead } from "../db/publicRead";
  *   that were already waiting for it and is never stored; the next request loads again
  * - loader failures are never replaced with invented success data; a failed
  *   background refresh keeps the real previous value only inside that window
- * - committed entries, approximate bytes, and concurrent rebuilds are bounded
+ * - committed entries, approximate bytes, and concurrent rebuilds are bounded; a
+ *   read made inside a rebuild uses that rebuild's slot
  */
 import { ServiceUnavailableError } from "../middleware/errors";
 import { afterCommit } from "../db";
@@ -94,6 +96,11 @@ const STALE_WHILE_REVALIDATE_MS = 10 * 60_000;
 const entries = new Map<string, CacheEntry<unknown>>();
 const inFlight = new Map<string, Promise<unknown>>();
 const slotWaiters: (() => void)[] = [];
+// A page's loader reads other cached values (navigation, a listing branch, a
+// category's related pool). Those reads belong to a slot the page already holds,
+// so they never wait for one: if they did, 64 cold pages would hold every slot
+// while each waited for another to finish.
+const holdsFlightSlot = new AsyncLocalStorage<true>();
 const metrics = new Map<PublicCacheNamespace, CacheMetrics>();
 const invalidations: Record<PublicCacheInvalidationReason, number> = {
   "catalog-stamp": 0,
@@ -268,7 +275,7 @@ function refreshInBackground<T>(
   if (inFlight.has(flightKey) || inFlight.size >= MAX_IN_FLIGHT) return;
   stats.rebuilds++;
   const loader = runWithJobContext("public-cache-refresh", options.namespace, () =>
-    Promise.resolve().then(options.load),
+    holdsFlightSlot.run(true, () => Promise.resolve().then(options.load)),
   );
   inFlight.set(flightKey, loader);
   loader
@@ -358,7 +365,7 @@ async function readCache<T>(options: CacheOptions<T>): Promise<T> {
       const stop = pageTiming()?.start("wait");
       if (stop) void loader.then(stop, stop);
     } else {
-      if (inFlight.size >= MAX_IN_FLIGHT) {
+      if (inFlight.size >= MAX_IN_FLIGHT && !holdsFlightSlot.getStore()) {
         slotDeadline ??= Date.now() + SLOT_WAIT_MS;
         try {
           await waitForFlightSlot(slotDeadline).finally(pageTiming()?.start("wait"));
@@ -371,7 +378,7 @@ async function readCache<T>(options: CacheOptions<T>): Promise<T> {
         continue;
       }
       stats.rebuilds++;
-      loader = publicRead(options.load);
+      loader = holdsFlightSlot.run(true, () => publicRead(options.load));
       inFlight.set(flightKey, loader);
     }
 
