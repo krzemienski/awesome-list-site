@@ -9,3 +9,5 @@ Tag filters compare against stored spellings resolved once in memory. Never fold
 **How to apply:** after any bulk write that grows tags or metadata, check tag pages and share images with parallel requests, not single ones. When comparing old and new servers by curl, require HTTP 200 on both sides: the read limit (shared by servers on one database) returns 429, and two empty bodies compare as equal.
 
 The same rule holds for any per-page ranking over a whole category: prepare it once and cache it. A single request hides this cost (20 ms); 14 parallel requests show it. The `Server-Timing` header on public pages says whether time goes to server, database, cache or waiting.
+
+Test bursts against a freshly started server, with more than 64 different pages opened together by one `curl --parallel-immediate`, one category first and the others after. A warmed cache or a gradual start hides cache-slot deadlocks. A cached value read inside another cached loader must never wait for its own slot.

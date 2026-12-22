@@ -267,6 +267,7 @@ Both builds ran in production mode on one machine with a copy of the 4,229 live 
 - Main cause: every tag request cleaned up every tag of every resource inside the database. The fix is already on `main` (`e7220e56e`) but not live.
 - Second cause: category pages waited for the whole catalog. On `wave2` they read only their own branch. Only admin exports, checks and the full-catalog API still read everything.
 - Third cause, found by the new header: each resource page read and ranked its whole category again. The category is now prepared once and shared (`c7565b471`). Before this change `wave2` was slower than the live build here (0.34 against 0.27).
+- Review found a fault that these runs missed, now fixed (`c5af2167f`). When 64 or more new pages arrived at once on an empty cache, they used every rebuild slot and then waited for each other. A burst of 170 resource pages on a fresh server gave 107 errors (503) and waits up to 10.7 seconds. After the fix all 170 answered 200, the slowest in 1.6 seconds, and so did 127 listing pages.
 - The share image takes its count from the shared catalog total. The picture is identical on both builds and shows 4229.
 - Unchanged: related lists for 40 resources, and the order of resources on a tag, a category and two subcategory pages.
 - Not checked: the live site, where the database is farther away and the server pauses when idle. Real visitor times need Publish 2.
