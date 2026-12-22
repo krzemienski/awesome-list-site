@@ -1,3 +1,4 @@
+import { AudienceReport } from "./AudienceReport";
 import { useQuery } from "@tanstack/react-query";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -438,6 +439,7 @@ export default function AdminOverview({ stats }: AdminOverviewProps) {
 
   return (
     <div className="admin-overview admin-overview-canonical" data-testid="admin-overview">
+      <AudienceReport />
       <div className="admin-canonical-overview-grid">
         <TableShell
           title="Recent activity"

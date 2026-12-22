@@ -373,7 +373,7 @@ taxonomy further down and are not repeated here.
 
 | Catalog event (product name) | GA4 name | Tools | Properties | Helper / source |
 |---|---|---|---|---|
-| `page_viewed` | `page_view` | all four | `page_title`, `referrer_origin` (GA4: page context only) | `trackPageView` ← `use-analytics` |
+| `page_viewed` | `page_view` | all four | `page_type`, `audience`, `page_title`, `referrer_origin` (GA4: page context only) | `trackPageView` ← `use-analytics` |
 | `resource_viewed` | `select_content` | all four | `resource_id` + caller extras (GA4: `content_type`, `content_id`, extras) | `trackSelectContent('resource', …)` |
 | `resource_link_opened` | `resource_click` (+ GA4-only `outbound_link`) | all four | `resource_title`, `link_url` (origin+path), `link_domain`, `category`, `surface` (`resource_detail` \| `resource_card` \| `taxonomy_card` \| `home_card` \| `home_recent_rail` \| `home_recent_list`), `placement` (detail page only: `header` \| `after_description` \| `canonical_url`) | `trackResourceClick` ← detail page, `ResourceCard`, home cards |
 | `search_performed` | `search` | all four | `search_term`, `result_count`, `surface` | `trackSearch` |
@@ -454,7 +454,7 @@ taxonomy further down and are not repeated here.
 | `learning_preferences_saved` / `learning_preferences_reset` | same | all four | `surface: 'settings'`; saved adds `first_save` — preference values are never sent | `trackLearningPreferencesSaved` / `Reset` ← `Settings` (after the server confirms) |
 | `sign_up_completed` | `sign_up` | GA4 + Replit (client); Mixpanel (**server**) | client: `signup_method` + acquisition (GA4: `method` + acquisition); server: see `MIXPANEL.md` | `trackSignUp` ← `AuthConversionTracker`; server — Clerk JIT provisioning |
 | `resource_submitted` | `generate_lead` | GA4 + Replit (client); Mixpanel (**server**) | client: `content_type: "resource_submission"`, `category` (taxonomy name) + acquisition — never title, URL or description; server: see `MIXPANEL.md` | `trackGenerateLead` ← `SubmitResource` (server-confirmed); server — resource-submit handler |
-| `page_not_found` | same (legacy `event_category: "navigation"`, `event_label`: path only, no query, ≤200 chars, plus `reason`) | GA4 + Replit | `page_path` (path only, no query, ≤200 chars); `reason`: `resource_removed` (a settled 410 for an archived resource), `resource_missing` (a settled 404 or an invalid resource id), `tag_unknown` (`/tag/:slug` with no tag or no resources), `route_unknown` (every other missing path, taxonomy slug, journey or collection). Sent once per missing path (a second missing page reached by in-app navigation reports too); `NotFound` renders only after the request has settled, so a resource still loading never reports. | `trackPageNotFound` ← `NotFound` (every 404 surface; callers pass `reason`) |
+| `page_not_found` | same (legacy `event_category: "navigation"`, `event_label`: path only, no query, ≤200 chars, plus `reason`) | all four + Replit | `page_type`, `audience`, `page_path` (path only, no query, ≤200 chars); `reason`: `resource_removed` (a settled 410 for an archived resource), `resource_missing` (a settled 404 or an invalid resource id), `tag_unknown` (`/tag/:slug` with no tag or no resources), `route_unknown` (every other missing path, taxonomy slug, journey or collection). Sent once per missing path (a second missing page reached by in-app navigation reports too); `NotFound` renders only after the request has settled, so a resource still loading never reports. | `trackPageNotFound` ← `NotFound` (every 404 surface; callers pass `reason`) |
 | `site_error` | — (GA4 keeps its legacy `error` event) | Replit, Amplitude | `error_type` (`javascript_error` \| `unhandled_promise_rejection` \| `api_error` \| `component_crash` \| `route_crash` \| `chunk_load_failed` \| `page_load_failed`) and `detail` (≤200 chars), built only from allowlisted parts in `lib/site-error-detail.ts`: a known error name plus the file and line of the first frame in this site's own hashed bundle (`TypeError at index-AbCd1234.js:3`); a failed chunk's hashed file name (`chunk Category-AbCd1234.js`); an API route template and status (`/api/resources/:id/related 503`, `network` when no response arrived); for `page_load_failed`, `api <status>` or `network`. Origins, queries, fragments, ids and slugs never appear; anything else becomes `unrecognized`. Never the message. | `trackSiteError` ← `trackError`, `ErrorBoundary`, `RouteErrorBoundary`, `ErrorPage` |
 | `contact_message_sent` | same | all four | none — never the name, address, subject or message (the reply address is required, so no reply flag is sent) | `trackContactMessageSent` ← contact dialog (server-confirmed) |
 | `tool_tab_opened` | same | all four | `page: "advanced"`, `tab` (`explorer` \| `metrics` \| `export` \| `recommendations`) | `trackToolTabOpened` ← `Advanced` |
@@ -698,3 +698,24 @@ the same measurement gap.
 Tracking is verified by hand in a consented real browser (see [Adding an event](#adding-an-event-area-tasks), step 4). There is no validation script: the `vg2-*` harness was removed in `b4040bfe`.
 
 Manual-check tip: gtag batches events and flushes on `visibilitychange → hidden`, so a freshly loaded page can need several seconds before its `/g/collect` request appears. Switch tabs to force a flush rather than waiting.
+
+### Audience estimates and comparisons
+
+Admin Overview compares the two most recent **complete 14-day UTC periods**
+with the same rule in both. Both traffic and usage APIs expose `comparison`
+with an exclusive `end` date. Documents and 4xx/5xx errors use the existing
+server classification (`human` vs all recorded crawler, tool and QA classes).
+Sign-ups and submitted rows use the usage report's QA names, test domains,
+audit email patterns and configured QA IDs plus the observed bulk senders
+thereisnomoat.fyi and 546899.xyz. `real` and `test` are historical API keys,
+not proof of identity. No joining anonymous requests to accounts. Missing days,
+deleted accounts, shared domains and unmarked bots limit interpretation.
+
+Custom browser events include `page_type` from the event's route (performance
+retains its landing template) and `audience`: `likely_automation` for crawler
+or headless UA markers, `uncertain` for desktop UA with screen width under
+500px, otherwise `likely_person`. No UA or width is added to event properties.
+Keep uncertain cases separate in vendor traffic, errors and funnel comparisons;
+never compare periods using different rules or infer historical signals that
+were not collected. `page_not_found` is the common missing-page event;
+`navigation_not_found` remains a separate discovery diagnostic, not additive.

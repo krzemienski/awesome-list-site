@@ -367,7 +367,7 @@ export const trackPageNotFound = (pathname: string, reason: NotFoundReason) => {
     { page_path: path, reason },
     {
       ga: { name: 'page_not_found', params: { event_category: 'navigation', event_label: path, reason } },
-      product: false,
+      product: true,
       replit: true,
     },
   );

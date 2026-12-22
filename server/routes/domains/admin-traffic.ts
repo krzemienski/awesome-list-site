@@ -1,3 +1,4 @@
+import { reportEnd, trafficComparison } from "../../lib/audienceReport";
 /**
  * DOMAIN ROUTER: First-party page-document traffic (W1)
  *
@@ -32,7 +33,8 @@ export function registerAdminTrafficRoutes(app: Express, ctx: AdminTrafficContex
     }
     const { days } = parsed.data;
     const since = sql`now() - ${`${days} days`}::interval`;
-    const [totals, series] = await Promise.all([
+    const [comparison, totals, series] = await Promise.all([
+      trafficComparison(reportEnd()),
       db.execute(sql`
         SELECT template, class, status_class AS "statusClass", sum(count)::int AS count
         FROM traffic_hourly WHERE hour >= ${since}
@@ -44,6 +46,6 @@ export function registerAdminTrafficRoutes(app: Express, ctx: AdminTrafficContex
         GROUP BY 1, class ORDER BY 1, class`),
     ]);
     res.setHeader("Cache-Control", "private, no-store");
-    res.json({ days, totals: totals.rows, series: series.rows });
+    res.json({ comparison, days, totals: totals.rows, series: series.rows });
   }));
 }
