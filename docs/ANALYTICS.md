@@ -712,13 +712,63 @@ thereisnomoat.fyi and 546899.xyz. `real` and `test` are historical API keys,
 not proof of identity. No joining anonymous requests to accounts. Missing days,
 deleted accounts, shared domains and unmarked bots limit interpretation.
 
+Page requests from bots that look like ordinary browsers stay in the "Likely
+people, plus unmarked bots" group, because the server cannot see screen size.
+For visitors, use the rule below.
+
 Custom browser events include `page_type` from the event's route (performance
-retains its landing template) and `audience`: `likely_automation` for crawler
-or headless UA markers, `uncertain` for desktop UA with screen width under
-500px, otherwise `likely_person`. No UA or width is added to event properties.
-Keep uncertain cases separate in vendor traffic, errors and funnel comparisons;
-never compare periods using different rules or infer historical signals that
-were not collected. `page_not_found` is the common missing-page event;
+retains its landing template) and `audience`, set by `likelyAudience()` in
+`analytics-hygiene.ts`. No user agent or screen size is added to properties.
+
+| `audience` | Rule |
+|---|---|
+| `likely_automation` | Crawler or headless user agent, or exactly Windows 1280×1200, Mac 1366×1366 or Linux 1280×1280 |
+| `uncertain` | Desktop system with a screen under 500 px wide, or exactly Windows 1280×720 or 800×600 |
+| `likely_person` | Everything else. Silent bots with ordinary screens are still in here |
+
+Evidence, December 1–22, 2026, in Replit Analytics. "Acted" means opened a
+link or card, searched, filtered, opened the command palette, started or sent a
+submission, or signed up.
+
+| Group | Visitors | From another site | Acted |
+|---|---|---|---|
+| `likely_automation` | 8,094 | 0 | 0 |
+| `uncertain` | 947 | 36 | 9 |
+| `likely_person` | 3,675 | 1,069 | 432 |
+
+Check this again before adding a screen size: a size belongs in
+`likely_automation` only while nobody using it arrives from another site or acts.
+
+Replit records page views itself, so they carry no `audience`. Apply the same
+rule to its stored system and screen instead (it stores no user agent):
+
+```sql
+multiIf(
+  (os LIKE 'Windows%' AND screen = '1280x1200') OR (os = 'Mac OS' AND screen = '1366x1366')
+    OR (os = 'Linux' AND screen = '1280x1280'), 'likely_automation',
+  (os LIKE 'Windows%' AND screen IN ('1280x720', '800x600'))
+    OR ((os LIKE 'Windows%' OR os IN ('Mac OS', 'Linux'))
+      AND toInt32OrZero(splitByChar('x', screen)[1]) BETWEEN 1 AND 499), 'uncertain',
+  'likely_person')
+```
+
+Compare equal periods on the same weekdays, with this rule on both, and report
+`uncertain` as its own group. Events recorded before the rule shipped have no
+`audience`, so use the query for older periods. Exclude December 12–18, 2026,
+when the domain did not resolve. Example, the same weekdays before and after
+that gap:
+
+| Group | Visitors Dec 5–7 | Visitors Dec 19–21 |
+|---|---|---|
+| `likely_person` | 782 | 427 |
+| `uncertain` | 186 | 166 |
+| `likely_automation` | 197 | 587 |
+
+`likely_person` is an upper limit. On December 18–21, 230 of its 587 visitors
+were in China or Singapore, and about 2 of those came from another site.
+
+PostHog and Amplitude also send their own page
+views, which carry no `audience`. `page_not_found` is the common missing-page event;
 `navigation_not_found` remains a separate discovery diagnostic, not additive.
 
 ### Private text and withdrawal

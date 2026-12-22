@@ -27,7 +27,7 @@ import { documentTemplate } from "@shared/doc-template";
 // so neither the hygiene rules nor the fan-out ship in the entry bundle (the
 // vendor wrappers it calls are already there; their SDKs are not).
 import { getAnalyticsConsent, sendGaEvent } from './analytics';
-import { gaPageContext, sanitizeEventProps } from './analytics-hygiene';
+import { gaPageContext, likelyAudience, sanitizeEventProps } from './analytics-hygiene';
 import { mpTrack } from './mixpanel';
 import { phCapture } from './posthog';
 import { ampTrack } from './amplitude';
@@ -105,10 +105,7 @@ export const dispatchAnalyticsEvent = (request: AnalyticsDispatchRequest) => {
   }
 
   const path = new URL(request.pageUrl).pathname;
-  const audience = /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent) ? "likely_automation"
-    : /Windows NT|X11|Macintosh/.test(navigator.userAgent) && window.screen.width < 500 ? "uncertain"
-    : "likely_person";
-  const dimensions = { page_type: documentTemplate(path), audience };
+  const dimensions = { page_type: documentTemplate(path), audience: likelyAudience(navigator.userAgent, window.screen) };
 
   const props = sanitizeEventProps({
     ...dimensions, ...request.props,

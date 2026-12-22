@@ -93,6 +93,37 @@ export const sanitizeEventProps = (props: EventProps): EventProps => {
 };
 
 // ---------------------------------------------------------------------------
+// Likely audience (rule and evidence: docs/ANALYTICS.md → "Audience estimates")
+// ---------------------------------------------------------------------------
+
+export type Audience = 'likely_person' | 'likely_automation' | 'uncertain';
+
+const CRAWLER_UA = /bot|crawl|spider|headless|lighthouse/i;
+// No visitor with these exact pairs came from another site or acted on a page.
+const AUTOMATION_SCREENS = new Set(['Windows 1280x1200', 'Mac 1366x1366', 'Linux 1280x1280']);
+// Mostly silent visitors, but a few real ones share these sizes.
+const UNCERTAIN_SCREENS = new Set(['Windows 1280x720', 'Windows 800x600']);
+const PHONE_WIDTH = 500;
+
+const desktopSystem = (userAgent: string): string | undefined => {
+  if (/Android|CrOS/.test(userAgent)) return undefined;
+  if (userAgent.includes('Windows NT')) return 'Windows';
+  if (userAgent.includes('Macintosh')) return 'Mac';
+  return /X11|Linux/.test(userAgent) ? 'Linux' : undefined;
+};
+
+/** An estimate for reports only. It never blocks a visitor or drops an event. */
+export const likelyAudience = (userAgent: string, screen: { width: number; height: number }): Audience => {
+  if (CRAWLER_UA.test(userAgent)) return 'likely_automation';
+  const system = desktopSystem(userAgent);
+  if (!system) return 'likely_person';
+  const size = `${system} ${screen.width}x${screen.height}`;
+  if (AUTOMATION_SCREENS.has(size)) return 'likely_automation';
+  if (UNCERTAIN_SCREENS.has(size) || screen.width < PHONE_WIDTH) return 'uncertain';
+  return 'likely_person';
+};
+
+// ---------------------------------------------------------------------------
 // GA4 page context
 // ---------------------------------------------------------------------------
 

@@ -39,7 +39,7 @@ export function AudienceReport() {
     <CardContent className="space-y-4">
       <div className="grid gap-5 lg:grid-cols-2">
         {[false, true].map(automated => <div key={String(automated)}>
-          <h3 className="font-semibold">{automated ? 'Likely automation and tests' : 'Likely people'}</h3>
+          <h3 className="font-semibold">{automated ? 'Likely automation and tests' : 'Likely people, plus unmarked bots'}</h3>
           <table className="w-full text-sm tabular-nums">
             <thead><tr className="text-right"><th scope="col" className="text-left">Activity</th><th scope="col">Previous</th><th scope="col">Latest</th></tr></thead>
             <tbody>{(['documents', 'errors', 'signups', 'submissions'] as const).map(metric =>
@@ -57,7 +57,8 @@ export function AudienceReport() {
       </div>
       <p className="text-sm">Previous: {range(visits.end, 28)}. Latest: {range(visits.end, 14)}.</p>
       {(visits.rows.length < 4 || visits.rows.some(row => row.days < 14)) && <p role="status">Some days have no records in at least one group. Counts may be incomplete.</p>}
-      <p className="text-sm text-muted-foreground">Page requests and errors use crawler, headless, empty user-agent or QA markers. Sign-ups and submissions use QA accounts, test email patterns and the two observed bulk sender domains (thereisnomoat.fyi and 546899.xyz). Other activity counts as likely people. Bots can look like browsers, and shared domains can include real contributors. Screen size alone does not identify a bot.</p>
+      <p className="text-sm text-muted-foreground">Page requests and errors use crawler, headless, empty user-agent or QA markers. Sign-ups and submissions use QA accounts, test email patterns and the two observed bulk sender domains (thereisnomoat.fyi and 546899.xyz). Everything else counts as likely people. The server cannot see screen size, so bots that look like ordinary browsers are still in that group, and shared domains can include real contributors.</p>
+      <p className="text-sm text-muted-foreground">Visitor analytics can separate more of them. It marks three desktop screen sizes that no active visitor has used (Windows 1280 × 1200, Mac 1366 × 1366, Linux 1280 × 1280) as likely automation, and desktop systems with phone-sized screens as uncertain. Use those counts for visitors.</p>
     </CardContent>
   </Card>;
 }

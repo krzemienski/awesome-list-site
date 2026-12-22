@@ -111,8 +111,13 @@ export const posthogInitOptions = (apiHost: string): Partial<PostHogConfig> => (
   // hold sensitive tokens (e.g. /reset-password?token=...). URLs are reduced to
   // origin + path, referrers to their origin. $snapshot (replay) bodies are
   // skipped — they are large and their inputs are already masked.
-  sanitize_properties: (props: Record<string, unknown>, eventName: string) =>
-    eventName === '$snapshot' ? props : scrubSdkUrlFields(props),
+  // `token` is the public project key: PostHog rejects events without it.
+  sanitize_properties: (props: Record<string, unknown>, eventName: string) => {
+    if (eventName === '$snapshot') return props;
+    const { token } = props;
+    const scrubbed = scrubSdkUrlFields(props);
+    return token === undefined ? scrubbed : { ...scrubbed, token };
+  },
   // A running SDK drops its own events ($pageview, autocapture, ...) on a
   // QA path or once an admin session starts (analytics-suppression.ts).
   before_send: (event) => (isAnalyticsSuppressed() || getAnalyticsConsent() !== "granted" ? null : event),
