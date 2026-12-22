@@ -29,3 +29,18 @@ export async function resolveDuplicateTarget(
   }
   return null;
 }
+
+/** Public responses may only link to a published row, never a pending submission. */
+export function duplicateUrlResponse(conflictingResourceId: number | null) {
+  const message = conflictingResourceId
+    ? 'This address belongs to an existing resource. Edit that resource or use a different address.'
+    : 'This address has already been submitted. Check your contributions or use a different address.';
+  return {
+    error: 'duplicate_url', field: 'url', fieldErrors: { url: message },
+    message, conflictingResourceId, conflict: true,
+  };
+}
+
+export async function publicDuplicate(row: Resource | undefined, lookup: ResourceLookup) {
+  return duplicateUrlResponse(!row ? null : row.status === 'approved' ? row.id : await resolveDuplicateTarget(row, lookup));
+}

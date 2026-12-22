@@ -58,7 +58,7 @@ import { z } from "zod";
 import { adminResourceWriteSchema } from "@shared/schema";
 import { resourceKindSchema } from "@shared/resourceKinds";
 import { classifyKindForStorage } from "../../lib/resourceKinds";
-import { resolveDuplicateTarget } from "../../lib/duplicateTarget";
+import { resolveDuplicateTarget, duplicateUrlResponse } from "../../lib/duplicateTarget";
 import {
   httpsUrlSchema,
   resourceTitleSchema,
@@ -718,10 +718,7 @@ export function registerAdminContentRoutes(
       if (validatedData.url !== undefined && validatedData.url !== resource.url) {
         const conflicting = await resourceRepo.getResourceByUrl(validatedData.url);
         if (conflicting && conflicting.id !== resourceId) {
-          return res.status(409).json({
-            message: `Another resource already uses this URL (id ${conflicting.id}: "${conflicting.title}"). URLs must be unique.`,
-            conflictingResourceId: conflicting.id,
-          });
+          return res.status(409).json(duplicateUrlResponse(conflicting.id));
         }
       }
 
@@ -787,9 +784,9 @@ export function registerAdminContentRoutes(
       // Task #212 safety net: a concurrent writer can still win the race past
       // the pre-check — map the unique-URL violation to the same 409.
       if (isUniqueViolation(error, 'resources_url')) {
-        return res.status(409).json({
-          message: 'Another resource already uses this URL. URLs must be unique.',
-        });
+        const url = httpsUrlSchema.safeParse(req.body?.url);
+        const owner = url.success ? await resourceRepo.getResourceByUrl(url.data) : undefined;
+        return res.status(409).json(duplicateUrlResponse(owner?.id ?? null));
       }
       if (sendCategoryPathError(res, error)) return;
       logger.error('Error updating resource:', error);
@@ -1139,10 +1136,7 @@ export function registerAdminContentRoutes(
       // the admin edit path above.
       const duplicate = await resourceRepo.getResourceByUrl(validatedData.url);
       if (duplicate) {
-        return res.status(409).json({
-          message: `Another resource already uses this URL (id ${duplicate.id}: "${duplicate.title}"). URLs must be unique.`,
-          conflictingResourceId: duplicate.id,
-        });
+        return res.status(409).json(duplicateUrlResponse(duplicate.id));
       }
 
       const resolvedCategory = validatedData.category || 'General Tools';
@@ -1176,7 +1170,9 @@ export function registerAdminContentRoutes(
       // Race window: two concurrent creates can both pass the pre-check; the
       // loser's unique-violation is still a duplicate, not a server fault.
       if (isUniqueViolation(error, 'url')) {
-        return res.status(409).json({ message: 'Another resource already uses this URL. URLs must be unique.' });
+        const url = httpsUrlSchema.safeParse(req.body?.url);
+        const owner = url.success ? await resourceRepo.getResourceByUrl(url.data) : undefined;
+        return res.status(409).json(duplicateUrlResponse(owner?.id ?? null));
       }
       if (sendCategoryPathError(res, error)) return;
       logger.error('Error creating resource:', error);
@@ -1246,20 +1242,17 @@ export function registerAdminContentRoutes(
         if (cause.code === 'EDIT_URL_CONFLICT' ||
             (cause.code === '23505' && (!cause.constraint || String(cause.constraint).includes('url')))) {
           let conflictingResourceId = cause.conflictingResourceId;
-          let title = cause.title;
           if (!conflictingResourceId) {
             try {
               const edit = await auditRepo.getResourceEdit(Number(req.params.id));
               const url = (edit?.proposedData as { url?: string } | undefined)?.url;
               const conflict = url ? await resourceRepo.getResourceByUrl(url) : undefined;
               conflictingResourceId = conflict?.id;
-              title = conflict?.title;
             } catch {
               // The conflict response is still actionable if lookup fails.
             }
           }
-          const owner = conflictingResourceId ? ` (#${conflictingResourceId}${title ? `: "${title}"` : ''})` : '';
-          return res.status(409).json({ message: `That URL already belongs to another resource${owner}. Revise or reject the suggestion; it stays pending.`, conflictingResourceId, title, conflict: true });
+          return res.status(409).json(duplicateUrlResponse(conflictingResourceId ?? null));
         }
       }
       

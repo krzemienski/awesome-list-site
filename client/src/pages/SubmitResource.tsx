@@ -5,7 +5,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { z } from "zod";
-import { Loader2, Plus, CheckCircle, AlertCircle, AlertTriangle, LogIn, RefreshCw } from "lucide-react";
+import { Loader2, Plus, CheckCircle, AlertTriangle, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { focusElement } from "@/hooks/focus-handoff";
 import { Input } from "@/components/ui/input";
@@ -40,7 +40,6 @@ import {
 } from "@/components/ui/alert-dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
-import { useDebounce } from "@/hooks/useDebounce";
 import { ApiError, apiRequest, queryClient } from "@/lib/queryClient";
 import { humanizeApiError, extractFieldErrors } from "@/lib/apiError";
 import { safeGetItem, safeSetItem, safeRemoveItem } from "@/lib/safeStorage";
@@ -67,7 +66,8 @@ import "@/styles/pages/submit.css";
 // Run21 R4-015/048: rules now come from the SHARED validation module so the
 // two layers can't drift (visible-char titles, 2048-char URL cap).
 import { NO_HTML_RE as NO_HTML, MAX_URL_LENGTH, hasVisibleChars, isPlausiblePublicUrl, URL_HOSTNAME_MESSAGE, URL_WHITESPACE_MESSAGE } from "@shared/validation";
-import { apiFetch } from "@/lib/api-fetch";
+import { DuplicateNotice, SubmissionStart, useDuplicateCheck, LINK_DRAFT } from "@/components/resource/SubmissionStart";
+import { duplicateFrom } from "@/components/resource/DuplicateUrl";
 
 // Form validation schema
 const submitResourceSchema = z.object({
@@ -173,7 +173,7 @@ interface SubSubcategory {
 }
 
 export default function SubmitResource() {
-  const { isAuthenticated, isLoading: authLoading, error: authError, refetchAuth } = useAuth();
+  const { isAuthenticated, isAuthPending: authLoading, error: authError, refetchAuth } = useAuth();
   // BUG-002 (run19): a non-401 auth failure (network error, 5xx) used to leave
   // the form silently disabled forever — useAuth keeps the query in error state
   // (retryOnMount:false per NB-028) and isAuthenticated stays false with no UI.
@@ -187,7 +187,6 @@ export default function SubmitResource() {
   const [successCount, setSuccessCount] = useState(0);
   // NB-054 (run18): styled discard-confirmation dialog state (replaces window.confirm)
   const [showDiscardConfirm, setShowDiscardConfirm] = useState(false);
-  const [duplicateResource, setDuplicateResource] = useState(false);
 
   // Fetch categories
   const { data: categories = [], isFetched: categoriesFetched } = useQuery<Category[]>({
@@ -253,8 +252,6 @@ export default function SubmitResource() {
     startAmplitudeFlow();
   };
 
-  // Signed-out visitors cannot type (the fields are disabled), so the sign-in
-  // wall is the first and last step they reach.
   const signInGateShown = !authLoading && !authFailed && !isAuthenticated;
   useEffect(() => {
     if (signInGateShown) completeStep("sign_in_required");
@@ -293,7 +290,7 @@ export default function SubmitResource() {
   const selectedCategory = form.watch("category");
   const selectedSubcategory = form.watch("subcategory");
   const urlValue = form.watch("url");
-  const debouncedUrl = useDebounce(urlValue, 500);
+  const { duplicate, setDuplicate } = useDuplicateCheck(urlValue);
 
   // Filter subcategories based on selected category ID
   const filteredSubcategories = subcategories.filter(
@@ -310,34 +307,6 @@ export default function SubmitResource() {
       return subcategoryId ? subSub.subcategoryId === subcategoryId : false;
     }
   );
-
-  // Check for duplicate URLs
-  useEffect(() => {
-    let cancelled = false;
-    const checkDuplicateUrl = async () => {
-      // Only check if URL is valid and starts with https://
-      if (!debouncedUrl?.startsWith("https://")) {
-        setDuplicateResource(false);
-        return;
-      }
-
-      try {
-        const response = await apiFetch(`/api/resources/check-url?url=${encodeURIComponent(debouncedUrl)}`);
-        // The public endpoint exposes existence only, not resource details.
-        const data = (await response.json()) as {
-          exists?: boolean;
-        };
-
-        if (!cancelled) setDuplicateResource(data.exists === true);
-      } catch {
-        // Silently handle errors - don't block the user
-        if (!cancelled) setDuplicateResource(false);
-      }
-    };
-
-    void checkDuplicateUrl();
-    return () => { cancelled = true; };
-  }, [debouncedUrl]);
 
   // R4-055: draft persistence + unload guard so an accidental refresh, tab
   // close, or navigation no longer destroys everything typed into /submit.
@@ -388,13 +357,10 @@ export default function SubmitResource() {
     categoriesFetched && subcategoriesFetched && subSubcategoriesFetched;
   useEffect(() => {
     if (authLoading) return;
-    if (!isAuthenticated) {
-      // Anonymous visitors get a pristine form and never trigger a restore.
-      draftRestoredRef.current = true;
-      return;
-    }
+    if (!isAuthenticated) return;
     if (draftRestoredRef.current || !taxonomyFetched) return;
     const saved = safeGetItem(DRAFT_KEY);
+    const link = safeGetItem(LINK_DRAFT);
     if (saved) {
       const draft = parseDraft(saved);
       if (!draft) {
@@ -411,6 +377,17 @@ export default function SubmitResource() {
             "We brought back your unsaved submission — pick up where you left off.",
         });
       }
+    }
+    if (link) {
+      const values = { ...form.getValues(), url: link };
+      const updatedAt = Date.now();
+      const stored = JSON.stringify({ values, updatedAt });
+      safeSetItem(DRAFT_KEY, stored);
+      if (safeGetItem(DRAFT_KEY) === stored) safeRemoveItem(LINK_DRAFT);
+      draftSeenAtRef.current = updatedAt;
+      draftSyncedRef.current = values;
+      form.setValue("url", link, { shouldDirty: true, shouldValidate: true });
+      completeStep("link_restored");
     }
     draftRestoredRef.current = true;
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -480,6 +457,7 @@ export default function SubmitResource() {
   // this tab reflects it without a reload.
   useEffect(() => {
     const onStorage = (e: StorageEvent) => {
+      if (!isAuthenticated) return;
       if (e.key !== DRAFT_KEY) return;
       if (e.newValue === null) {
         draftSeenAtRef.current = 0;
@@ -521,7 +499,7 @@ export default function SubmitResource() {
     window.addEventListener("storage", onStorage);
     return () => window.removeEventListener("storage", onStorage);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isAuthenticated]);
 
   // Warn before the browser unloads (refresh/close/hard nav) while the form has
   // unsaved edits — a second safety net alongside the draft above.
@@ -616,6 +594,12 @@ export default function SubmitResource() {
       // `fieldErrors` — surface each at its form field (focusing the first)
       // instead of discarding them behind a generic toast.
       trackSubmitResult(submissionFailure(error), flow);
+      const conflict = duplicateFrom(error);
+      if (conflict) {
+        setDuplicate(conflict);
+        form.setFocus("url");
+        return;
+      }
       const fieldErrors = extractFieldErrors(error);
       const formFields = [
         "title",
@@ -762,27 +746,20 @@ export default function SubmitResource() {
                   </AlertDescription>
                 </Alert>
               ) : !isAuthenticated ? (
-                <Alert live="off" className="submit-auth-alert submit-login-alert" data-testid="alert-login-required"> {/* DS-OK: status warn */}
-                  <LogIn className="submit-alert-icon" /> {/* DS-OK: status warn */}
-                  <AlertTitle>Sign in to submit</AlertTitle> {/* DS-OK: status warn */}
-                  <AlertDescription className="leading-7">
-                    The form below is read-only. Please{" "}
-                    <a href="/sign-in?redirect_url=%2Fsubmit" className="inline-flex min-h-6 items-center" data-testid="link-login">sign in</a>{" "}
-                    to submit a resource.
-                  </AlertDescription>
-                </Alert>
+                <SubmissionStart validate={value => {
+                  const result = submitResourceSchema.shape.url.safeParse(value);
+                  return result.success ? undefined : result.error.issues[0]?.message;
+                }} />
               ) : null}
               {/* Run3 audit R3-04: explicit method="post" — submission goes via
                   fetch (react-hook-form onSubmit), but if JS ever fails the
                   browser must not leak form fields into the URL as a GET. */}
-              <form
+              {isAuthenticated && <form
                 method="post"
                 onSubmit={(e) => void form.handleSubmit(onSubmit, onInvalid)(e)}
                 className="submit-form"
                 noValidate
               >
-                {/* Fields are disabled for logged-out visitors — they can see the
-                    form layout as a preview but cannot fill or submit it (BUG-018). */}
                 <fieldset
                   disabled={!isAuthenticated}
                   className="submit-fields"
@@ -834,28 +811,7 @@ export default function SubmitResource() {
                         </FormDescription>
                         <FormMessage className="submit-error" />
 
-                        {/* Duplicate URL Warning */}
-                        {duplicateResource && (
-                          <Alert live="polite" className="submit-inline-alert"> {/* DS-OK: status warn */}
-                            <AlertCircle className="submit-alert-icon" /> {/* DS-OK: status warn */}
-                            <AlertTitle>Duplicate URL Detected</AlertTitle> {/* DS-OK: status warn */}
-                            <AlertDescription>
-                              {/* Run16 BUG-061: the server hard-blocks duplicate
-                                  URLs with a 409 — the old copy promised "you
-                                  can still submit", which was never true. */}
-                              {/* check-url only answers "exists" for a row of any
-                                  status (pending/rejected stay private), so the
-                                  copy can't claim the URL is listed. */}
-                              This URL has already been submitted, so it can&apos;t be submitted again.
-                              <br />
-                              <span>
-                                If it&apos;s listed and something about it is wrong, use &quot;Suggest Edit&quot; on its resource page.
-                                If you submitted it yourself, its status is in{" "}
-                                <Link href="/contributions" className="underline">your contributions</Link>.
-                              </span>
-                            </AlertDescription>
-                          </Alert>
-                        )}
+                        {duplicate && <DuplicateNotice duplicate={duplicate} />}
                       </FormItem>
                     )}
                   />
@@ -1102,7 +1058,7 @@ export default function SubmitResource() {
                     </AlertDialogFooter>
                   </AlertDialogContent>
                 </AlertDialog>
-              </form>
+              </form>}
             </Form>
           </CardContent>
         </Card>

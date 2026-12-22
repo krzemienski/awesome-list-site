@@ -1,3 +1,4 @@
+import { duplicateFrom, DuplicateLink } from "@/components/resource/DuplicateUrl";
 import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -202,6 +203,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
   const [confirmAnalyze, setConfirmAnalyze] = useState(false);
   // Friendly copy for a failed submit, shown inline next to the dialog's buttons.
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [duplicateId, setDuplicateId] = useState<number | null>(null);
   const submitButtonRef = useRef<HTMLButtonElement>(null);
   // Bumped when a server field error (duplicate URL) renders under the focused field.
   const [footerNudge, setFooterNudge] = useState(0);
@@ -526,15 +528,12 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
     },
     onError: (error: Error) => {
       // C05: a duplicate URL is a field problem — explain it next to the URL.
-      if (error instanceof ApiError && error.status === 409) {
-        let body: { field?: string; message?: string } | null = null;
-        try { body = JSON.parse(error.body); } catch { body = null; }
-        if (body?.field === 'url' && body.message) {
-          // Focus the field so the message is scrolled into view and the user can fix it.
-          form.setError('url', { type: 'server', message: body.message }, { shouldFocus: true });
-          setFooterNudge((n) => n + 1);
-          return;
-        }
+      const duplicate = duplicateFrom(error);
+      if (duplicate) {
+        setDuplicateId(duplicate.conflictingResourceId);
+        form.setError("url", { type: "duplicate", message: duplicate.message }, { shouldFocus: true });
+        setFooterNudge(n => n + 1);
+        return;
       }
       // BUG-007 (run14): map raw "STATUS: body" API errors to friendly copy.
       // LG-039: the dialog stays open, and a toast fixed bottom-right sat on
@@ -682,7 +681,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
             <FormField
               control={form.control}
               name="url"
-              render={({ field }) => (
+              render={({ field, fieldState }) => (
                 <FormItem>
                   <FormLabel>URL</FormLabel>
                   <FormControl>
@@ -693,6 +692,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                     />
                   </FormControl>
                   <FormMessage />
+                  {fieldState.error?.type === "duplicate" && <DuplicateLink id={duplicateId} />}
                 </FormItem>
               )}
             />

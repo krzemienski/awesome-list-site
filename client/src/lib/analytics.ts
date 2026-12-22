@@ -941,7 +941,7 @@ export const trackResourceNextStepClicked = (
   });
 };
 
-export type SubmitFormStep = 'sign_in_required' | 'details' | 'category' | 'review';
+export type SubmitFormStep = 'link_saved' | 'link_restored' | 'sign_in_required' | 'details' | 'category' | 'review';
 
 export const trackSubmitFormStarted = (signedIn: boolean, target: 'all' | 'amplitude' | 'legacy' = 'all'): SubmitAnalyticsFlow | undefined => {
   let flow: SubmitAnalyticsFlow | undefined;
