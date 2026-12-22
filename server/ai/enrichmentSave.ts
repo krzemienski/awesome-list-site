@@ -144,21 +144,9 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
   // Retry only the database checkpoint, never the paid request. A confirmed
   // receipt with this exact timestamp means COMMIT won the disconnect race.
   await retryRead(() => withResourcePublication(async tx => {
-    await lockOwnedJob(tx, jobId);
-    const [receipt] = await tx.update(enrichmentQueue).set({
-      status: "completed", errorMessage: null, processedAt: new Date(), updatedAt: new Date(),
-      aiMetadata: {
-        ...suggestions, providerModel: by.model, savedAt, agent: by.agent, fields,
-        sourceUrl: resource.url, sourceTitle: updates.title ?? resource.title, sourceDescription: updates.description ?? resource.description,
-      },
-    }).where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.status, "processing")))
-      .returning({ id: enrichmentQueue.id });
-    if (!receipt) {
-      const [previous] = await tx.select({ data: enrichmentQueue.aiMetadata }).from(enrichmentQueue)
-        .where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.status, "completed")));
-      if (previous?.data?.savedAt === savedAt && previous.data.agent === by.agent) return;
-      throw new Error(REASONS.notSaved);
-    }
+    const [previous] = await tx.select({ status: enrichmentQueue.status, data: enrichmentQueue.aiMetadata }).from(enrichmentQueue)
+      .where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId)));
+    if (previous?.status === "completed" && previous.data?.savedAt === savedAt && previous.data.agent === by.agent) return;
     await assertUnchanged(tx, resource);
     await transitionResourceInTransaction(tx, resource.id, updates, undefined, { audit: false, expectedStatus: "approved" });
     await saveTags(tx, resource.id, finalTags);
@@ -168,6 +156,18 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
       changes: { jobId, queueItemId: item.queueItemId, agent: by.agent, fields, aiResult: { ...answer, confidence }, updates, replaced },
       notes: `AI enrichment completed with confidence ${confidence}`,
     });
+    // The run's row is locked last, so agents saving at the same time queue only
+    // for these writes. A cancelled or taken-over run refuses the whole save here.
+    await lockOwnedJob(tx, jobId);
+    const [receipt] = await tx.update(enrichmentQueue).set({
+      status: "completed", errorMessage: null, processedAt: new Date(), updatedAt: new Date(),
+      aiMetadata: {
+        ...suggestions, providerModel: by.model, savedAt, agent: by.agent, fields,
+        sourceUrl: resource.url, sourceTitle: updates.title ?? resource.title, sourceDescription: updates.description ?? resource.description,
+      },
+    }).where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.status, "processing")))
+      .returning({ id: enrichmentQueue.id });
+    if (!receipt) throw new Error(REASONS.notSaved);
     await countSettled(tx, jobId, "successful", 1);
   }), resource.id);
   return fields;

@@ -18,6 +18,8 @@ export interface UrlMetadata {
   keywords?: string[];
   /** Opening text of the page's main content, for the enrichment agent only. Never stored. */
   excerpt?: string;
+  /** Where the page was finally read from. Never stored. */
+  finalUrl?: string;
   error?: string;
 }
 
@@ -48,7 +50,7 @@ export async function fetchUrlMetadata(url: string, timeout: number = 10000): Pr
     }
 
     const html = response.body.toString('utf8');
-    return await parseHtmlMetadata(html, response.url);
+    return { ...await parseHtmlMetadata(html, response.url), finalUrl: response.url };
 
   } catch (error: unknown) {
     if (error instanceof Error && error.name === 'AbortError') {

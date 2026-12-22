@@ -119,7 +119,7 @@ fetching. Cost is accumulated per model in `getCostStats()`.
 ## EnrichmentService — batch enrichment
 
 A run is a background job in `enrichment_jobs`, with one `enrichment_queue` row
-per resource. Four agents work through the queue in batches (default 10) until
+per resource. Twelve agents work through the queue in batches (default 10) until
 every resource is saved, skipped or has failed three times.
 
 | File in `server/ai/` | Responsibility |

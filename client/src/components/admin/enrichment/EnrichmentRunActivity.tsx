@@ -48,7 +48,7 @@ export function EnrichmentTimeline({ progress, endedAt }: { progress: Enrichment
 }
 
 export function EnrichmentAgents({ agents, active }: { agents: EnrichmentProgress["agents"]; active: boolean }) {
-  const list = Object.entries(agents).sort(([a], [b]) => a.localeCompare(b));
+  const list = Object.entries(agents).sort(([a], [b]) => a.localeCompare(b, undefined, { numeric: true }));
   if (!list.length) return null;
   return (
     <section className="research-run__scouts" aria-labelledby="enrichment-agents-heading">

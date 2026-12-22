@@ -1,6 +1,6 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { resources, type EnrichmentJob } from "@shared/schema";
-import type { EnrichmentScope } from "@shared/enrichmentContract";
+import { ENRICHMENT_AGENTS, type EnrichmentScope } from "@shared/enrichmentContract";
 import { db } from "../db";
 import { createLogger } from "../lib/logger";
 import { EnrichmentRepository } from "../repositories/EnrichmentRepository";
@@ -14,8 +14,8 @@ import { isJobOrphaned, startJobHeartbeat } from "./jobLiveness";
 import { BUDGET_STOPPED_STATUS } from "./runAgentQuery";
 
 const logger = createLogger("enrichment");
-const AGENTS = ["agent-1", "agent-2", "agent-3", "agent-4"];
-const MAX_BATCHES_WITHOUT_SAVES = 8;
+const AGENTS = Array.from({ length: ENRICHMENT_AGENTS }, (_, index) => `agent-${index + 1}`);
+const MAX_BATCHES_WITHOUT_SAVES = 2 * ENRICHMENT_AGENTS;
 const TAKEOVER_CHECK_MS = 30_000;
 
 interface StartOptions {
@@ -32,7 +32,7 @@ interface StartOptions {
 
 /**
  * Runs enrichment from start to finish. One run is active at a time across all
- * servers; four agents share its queue. A resource that is not saved is tried
+ * servers; its agents share one queue. A resource that is not saved is tried
  * again, up to three times. When the server running it goes away, another
  * server continues the same run.
  */

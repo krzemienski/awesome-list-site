@@ -1,6 +1,9 @@
 /** What the admin's enrichment run view reads from the server. */
 import type { CostBasis } from "./researcherContract";
 
+/** How many agents share one run. */
+export const ENRICHMENT_AGENTS = 12;
+
 export type EnrichmentScope = "all" | "unenriched" | "selected";
 
 export const ENRICHMENT_PHASES = ["preparing", "enriching", "retrying", "finishing"] as const;
