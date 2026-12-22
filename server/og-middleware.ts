@@ -72,6 +72,7 @@ import { tagScopeIntro, taxonomyScopeIntro } from "@shared/seo-content-templates
 import {
   normalizeTagFilter,
   normalizeTagPathSegment,
+  uniqueTags,
   parseTagFilterValues,
   TAG_LANDING_MIN_RESOURCES,
   tagDisplayName,
@@ -1523,13 +1524,9 @@ function homeShellChrome(): string {
           .slice(0, 6) ?? [];
       const relatedTagCounts = new Map<string, number>();
       for (const resource of pageResources as any[]) {
-        const tags = Array.isArray(resource?.metadata?.tags)
-          ? resource.metadata.tags
-          : [];
-        for (const value of tags) {
-          if (typeof value !== "string") continue;
+        for (const value of uniqueTags(resource?.metadata?.tags)) {
           const related = normalizeTagFilter(value);
-          if (!related || related === slug) continue;
+          if (related === slug) continue;
           relatedTagCounts.set(related, (relatedTagCounts.get(related) ?? 0) + 1);
         }
       }
@@ -1854,18 +1851,7 @@ function homeShellChrome(): string {
             tolerateLookupFailure(error);
           }
           crumbs.push({ name: resource.title });
-          const metadataTags = Array.isArray((resource as any).metadata?.tags)
-            ? (resource as any).metadata.tags
-            : [];
-          const tagMap = new Map<string, { name: string }>(
-              metadataTags
-                  .filter((tag: unknown): tag is string => typeof tag === "string" && tag.trim().length > 0)
-                  .map((tag: string) => [
-                    tag.trim().toLowerCase(),
-                    { name: tag.trim() },
-                  ] as const),
-            );
-          const tags = [...tagMap.values()];
+          const tags = uniqueTags((resource as any).metadata?.tags).map((name) => ({ name: name.trim() }));
           const format = (resource as any).resourceFormat ?? "unknown";
           const entityTypeByFormat: Record<string, string> = {
             // Directory entries link out to videos rather than hosting playback.

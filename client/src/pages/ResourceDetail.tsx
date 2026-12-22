@@ -75,7 +75,7 @@ import {
   type ResourceProvider,
   type ResourceSkillLevel,
 } from "@shared/resourceFacets-core";
-import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
+import { tagDisplayName, tagLandingPath, uniqueTags } from "@shared/tagNormalize";
 import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
 import { findCachedResource } from "@/lib/cached-resource";
 import "@/styles/pages/resource.css";
@@ -657,6 +657,7 @@ export default function ResourceDetail() {
   const scrapedDescription = metadata?.scrapedDescription || metadata?.ogDescription;
   const urlScraped = metadata?.urlScraped;
   const tags = metadata?.tags as string[] | undefined;
+  const shownTags = uniqueTags(tags);
 
   // P-07: only surface provider/format/skill rows that are actually classified.
   // When every dimension is "unknown" the metadata list collapses to a single
@@ -1226,7 +1227,7 @@ export default function ResourceDetail() {
                         RESOURCE_SKILL_LEVEL_LABELS[
                           (resource.skillLevel ?? "unknown") as ResourceSkillLevel
                         ] ?? "Not yet classified",
-                      tags,
+                      tags: shownTags,
                     });
                     // P-07: when every classification dimension is unclassified,
                     // drop the "Provider: … Format: … Skill level: …" filler
@@ -1278,7 +1279,7 @@ export default function ResourceDetail() {
                 </a>
               </div>
 
-              {tags && tags.length > 0 && (
+              {shownTags.length > 0 && (
                 <>
                   <Separator />
                   <div data-seo-section="resource-tags">
@@ -1287,7 +1288,7 @@ export default function ResourceDetail() {
                       Tags
                     </h2>
                     <div className="flex flex-wrap gap-x-2">
-                      {tags.map((tag, index) => (
+                      {shownTags.map((tag, index) => (
                         <span className="resource-detail-chip-wrap" key={index}>
                           <Link href={tagLandingPath(tag)} className="resource-detail-chip-link">
                             <span

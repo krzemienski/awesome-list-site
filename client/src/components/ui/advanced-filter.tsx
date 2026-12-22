@@ -7,6 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Collapsible, CollapsibleTrigger, CollapsibleContent } from "@/components/ui/collapsible";
 import { SlidersHorizontal, X, ChevronDown, Search, Check } from "lucide-react";
 import { normalizeTag } from "@/lib/tags";
+import { tagDisplayName } from "@shared/tagNormalize";
 import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 
 interface AdvancedFilterProps {
@@ -46,7 +47,7 @@ export default function AdvancedFilter({
   const matchingTags = useMemo(() => {
     const q = tagQuery.trim().toLowerCase();
     if (!q) return availableTags;
-    return availableTags.filter(({ tag }) => tag.toLowerCase().includes(q));
+    return availableTags.filter(({ tag }) => tag.includes(q) || tagDisplayName(tag).toLowerCase().includes(q));
   }, [availableTags, tagQuery]);
   const visibleTags = matchingTags.slice(0, TAG_RENDER_CAP);
   const hiddenCount = matchingTags.length - visibleTags.length;
@@ -55,6 +56,10 @@ export default function AdvancedFilter({
   // still check/uncheck the canonical chip (codec).
   const isSelected = (tag: string) =>
     selectedTags.some((t) => normalizeTag(t) === normalizeTag(tag));
+
+  // Unknown tags from a link keep the visitor's words.
+  const selectedLabel = (tag: string) =>
+    availableTags.some((known) => known.tag === normalizeTag(tag)) ? tagDisplayName(tag) : tag;
 
   const toggleTag = (tag: string) => {
     if (isSelected(tag)) {
@@ -201,13 +206,13 @@ export default function AdvancedFilter({
                           toggleTag(tag);
                         }}
                         aria-pressed={isSelected(tag)}
-                        aria-label={`${isSelected(tag) ? "Remove" : "Apply"} ${tag} tag filter`}
+                        aria-label={`${isSelected(tag) ? "Remove" : "Apply"} ${tagDisplayName(tag)} tag filter`}
                       >
                         <span aria-hidden="true" className={`flex h-4 w-4 shrink-0 items-center justify-center rounded-sm border ${isSelected(tag) ? "border-primary bg-primary text-primary-foreground" : "border-primary"}`}>
                           {isSelected(tag) && <Check className="h-3 w-3" />}
                         </span>
                         <div className="flex-1 flex items-center justify-between">
-                          <span className="text-sm">{tag}</span>
+                          <span className="text-sm">{tagDisplayName(tag)}</span>
                           <Badge variant="secondary" className="ml-2 text-xs">
                             {count}
                           </Badge>
@@ -270,9 +275,9 @@ export default function AdvancedFilter({
                 toggleTag(tag);
               }}
               data-tag-chip
-              aria-label={`Remove ${tag} filter`}
+              aria-label={`Remove ${selectedLabel(tag)} filter`}
             >
-              {tag}
+              {selectedLabel(tag)}
               <X className="h-3 w-3" />
             </button>
           ))}

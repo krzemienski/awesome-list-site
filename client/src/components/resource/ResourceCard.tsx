@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 import { Blurhash } from "react-blurhash";
 import type { Resource } from "@shared/schema";
 import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
-import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
+import { tagDisplayName, tagLandingPath, uniqueTags } from "@shared/tagNormalize";
 import { trackResourceCardOpened, trackResourceClick, trackTagInteraction } from "@/lib/analytics";
 import "@/styles/components/resource-card.css";
 
@@ -207,7 +207,8 @@ function ResourceCard({
 
   // Run15 BUG-022: "+N more" is a real control — clicking it reveals the
   // remaining tags (and can collapse them again).
-  const hiddenTagCount = (resource.tags?.length ?? 0) - 3;
+  const tags = uniqueTags(resource.tags);
+  const hiddenTagCount = tags.length - 3;
   const moreTagsButton = hiddenTagCount > 0 && (
     <button
       type="button"
@@ -415,9 +416,9 @@ function ResourceCard({
           )}
           {/* BUG-018 (run14): tag pills are interactive — they filter the
               hosting page (onTagClick) or link to the tag-filtered home. */}
-          {resource.tags && resource.tags.length > 0 && (
+          {tags.length > 0 && (
             <>
-              {(showAllTags ? resource.tags : resource.tags.slice(0, 3)).map((tag) => (
+              {(showAllTags ? tags : tags.slice(0, 3)).map((tag) => (
                 <Link
                   key={tag}
                   href={tagLandingPath(tag)}

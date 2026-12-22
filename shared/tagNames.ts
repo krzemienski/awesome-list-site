@@ -23,6 +23,8 @@ export const TAG_DISPLAY_ACRONYMS = new Set([
   "gnome", "id3", "jnd", "jwt", "lc3", "le", "lpips", "mcp", "mmt", "mpp", "mse", "nal", "nes",
   "nginx", "nmos", "nvenc", "nvidia", "obu", "omap", "onvif", "oram", "osint", "png", "qc",
   "qml", "qsv", "rest", "rgb", "sdp", "snpe", "st", "st2110", "svt", "trt", "ts", "tv", "vif",
+  "aes", "aces", "foms", "ipfs", "ivs", "lfs", "lhls", "lkfs", "mos", "mps", "nats", "opfs", "ps", "sdes", "sps",
+  "pps", "latm", "loas", "sqs", "vcas", "wmas", "vcm", "es", "js", "isobmff", "ll", "cern", "ohl", "rtcp",
   "vk", "vlm", "vtl", "vtr", "vudrm", "whep", "whip", "ws", "xpsnr", "xs", "yuv",
 ]);
 
@@ -109,5 +111,19 @@ export const TAG_BRAND_CASING = new Map<string, string>(Object.entries({
   vcodec: "VCodec", vod2live: "VOD2Live", vvenc: "VVenC", vapoursynth: "VapourSynth",
   vdocipher: "VdoCipher", videotoolbox: "VideoToolbox", webcodec: "WebCodecs", prores: "ProRes", websocket: "WebSocket",
   woocommerce: "WooCommerce", wordpress: "WordPress", fmp4: "fMP4", ironsource: "ironSource",
+  "hls.js": "hls.js", "dash.js": "dash.js", gplv3: "GPLv3", wvd: "WVD", jtc: "JTC", sc: "SC",
+  "mpeg-2-ts": "MPEG-2 TS", "mpeg-1": "MPEG-1", "aces2065-1": "ACES2065-1",
+  vaapi: "VA-API", clearkey: "ClearKey", mediainfo: "MediaInfo", webtransport: "WebTransport",
+  "vs-code": "VS Code", "ll-hls": "LL-HLS", asyncio: "asyncio", scenegraph: "SceneGraph",
+  angularjs: "AngularJS", cablelabs: "CableLabs", chromeos: "ChromeOS", cocoapods: "CocoaPods",
+  coredns: "CoreDNS", ctypes: "ctypes", devtools: "DevTools", edgeworkers: "EdgeWorkers",
+  getstats: "getStats", gitops: "GitOps", imscjs: "imscJS", itunes: "iTunes",
+  level1techs: "Level1Techs", mmsys: "MMSys", mp42hls: "mp42hls", mp4hls: "mp4hls",
+  nixpkgs: "nixpkgs", njs: "njs", openfaas: "OpenFaaS", openframeworks: "openFrameworks",
+  opensubtitles: "OpenSubtitles", peakutils: "peakutils", peerjs: "PeerJS", pixijs: "PixiJS",
+  qctools: "QCTools", radiovis: "RadioVIS", requirejs: "RequireJS", rtcstats: "RTCStats",
+  seaweedfs: "SeaweedFS", sebs: "SeBS", sockops: "sockops", ssimplus: "SSIMPLUS",
+  turbometrics: "TurboMetrics", twelvelabs: "TwelveLabs", vidtrans: "VidTrans", wasmjs: "wasmJs",
+  whaleos: "whaleOS",
   libvlc: "libVLC", webos: "webOS",
 }));

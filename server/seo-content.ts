@@ -7,7 +7,7 @@ import type { PreferredContactDestination } from "@shared/contact-destination";
 import { resourceFactsSummary } from "@shared/seo-content-templates";
 import { resourceDecision } from "@shared/resourceDecision";
 import { searchPageSeo } from "@shared/seo-templates";
-import { tagLandingPath } from "@shared/tagNormalize";
+import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 import { corpusTotalCount } from "@shared/catalog-counts";
 import { ABOUT_PROJECT, MAINTAINER } from "@shared/about-content";
 
@@ -586,7 +586,7 @@ export function renderResourceContent(opts: {
   ].join("");
   const tagItems = (opts.tags ?? []).map((tag) => ({
     href: internalHref(tagLandingPath(tag)),
-    label: tag,
+    label: tagDisplayName(tag),
   }));
   const tags = tagItems.length
     ? `<section data-seo-section="resource-tags"><h2>Tags</h2>${linkList(tagItems)}</section>`

@@ -159,7 +159,7 @@ export default function SearchFilters({ state, facets, onChange, onClear, hideTa
   };
   return <>
     <aside className="hidden w-64 shrink-0 rounded-lg border border-[var(--border)] bg-[var(--surface)] p-4 lg:block">
-      {showActiveFilters && <ActiveFilters state={state} onChange={onChange} onClear={onClear} />}
+      {showActiveFilters && <ActiveFilters state={state} facets={facets} onChange={onChange} onClear={onClear} />}
       {content(true)}
     </aside>
     <div className="flex items-center gap-2 lg:hidden">
@@ -167,19 +167,19 @@ export default function SearchFilters({ state, facets, onChange, onClear, hideTa
         <SheetTrigger asChild><Button ref={triggerRef} variant="outline" className="min-h-11 shrink-0 gap-2" data-testid="button-open-filters"><SlidersHorizontal className="h-4 w-4" /> Filters {activeCount > 0 && <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs text-black">{activeCount}</span>}</Button></SheetTrigger>
         <SheetContent side="left" className="flex w-[min(90vw,360px)] flex-col gap-0 overflow-hidden p-0" onCloseAutoFocus={e => { e.preventDefault(); triggerRef.current?.focus(); }}><SheetHeader className="shrink-0 px-6 pt-6"><SheetTitle>Filters</SheetTitle><SheetDescription data-testid="text-active-filter-count" aria-live="polite">{activeCount === 0 ? "No filters applied." : `${activeCount} ${activeCount === 1 ? "filter" : "filters"} applied.`}</SheetDescription></SheetHeader><div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-5">{content(false)}</div><div className="shrink-0 border-t border-[var(--border)] bg-background px-6 py-3"><Button className="min-h-11 w-full" onClick={() => setOpen(false)} data-testid="button-close-filters">Done</Button></div></SheetContent>
       </Sheet>
-      {showActiveFilters && <ActiveFilters compact state={state} onChange={onChange} onClear={onClear} />}
+      {showActiveFilters && <ActiveFilters compact state={state} facets={facets} onChange={onChange} onClear={onClear} />}
     </div>
   </>;
 }
 
-export function ActiveFilters({ state, onChange, onClear, defaultSort = "relevance", compact = false }: { state: FilterState; onChange: (key: keyof FilterState, value: string | string[]) => void; onClear: () => void; defaultSort?: string; compact?: boolean }) {
+export function ActiveFilters({ state, facets, onChange, onClear, defaultSort = "relevance", compact = false }: { state: FilterState; facets?: ResourceSearchFacets; onChange: (key: keyof FilterState, value: string | string[]) => void; onClear: () => void; defaultSort?: string; compact?: boolean }) {
   const chips: { key: keyof FilterState; value: string; text: string }[] = [];
   const chipLabels: Partial<Record<keyof FilterState, Record<string, string>>> = { provider: RESOURCE_PROVIDER_LABELS, format: RESOURCE_FORMAT_LABELS, skillLevel: RESOURCE_SKILL_LEVEL_LABELS };
   (["category", "subcategory", "subSubcategory", "provider", "format", "skillLevel"] as const).forEach(key => { if (state[key]) { const value = state[key] as string; chips.push({ key, value, text: `${fieldLabel(key)}: ${chipLabels[key]?.[value] ?? label(value)}` }); } });
   if (state.sort && state.sort !== defaultSort && !(state.sort in RESOURCE_SEARCH_SORT_LABELS)) {
     chips.push({ key: "sort", value: state.sort, text: `Unsupported sort: ${state.sort}` });
   }
-  state.tags.forEach(tag => chips.push({ key: "tags", value: tag, text: `Tag: ${tagLabel(tag)}` }));
+  state.tags.forEach(tag => chips.push({ key: "tags", value: tag, text: `Tag: ${tagLabel(tag, facets?.tags)}` }));
   if (!chips.length) return null;
   // Compact chips share Search's existing filter row and wrap (no hidden
   // scroll); a long chip truncates (full text in title and accessible name)

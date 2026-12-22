@@ -18,6 +18,16 @@ export const TAG_PLURAL_KEEP = new Set([
   "jingos", "libopus", "llhls", "lufs", "mpegts", "vorbis", "ptzoptics",
   "qualabs", "lms", "unityads", "vcms", "series", "prometheus", "webos",
   "angeles", "lpips", "opus", "nmos", "xs", "prores",
+  "aes", "aces", "ambisonics", "angularjs", "mps", "basics", "cablelabs", "chromeos", "cocoapods",
+  "commons", "coredns", "ctypes", "dailies", "databricks", "devtools", "diagnostics",
+  "edgeworkers", "electronics", "es", "exodus", "foms", "getstats", "gitops", "googletrans",
+  "highcharts", "imscjs", "invidious", "ios/tvos", "ipfs", "itunes", "ivs", "janus", "js",
+  "keras", "latm/loas", "level1techs", "lfs", "lhls", "lkfs", "mmsys", "mobius", "mos",
+  "mp42hls", "mp4hls", "nats", "nixpkgs", "njs", "openfaas", "openframeworks",
+  "opensubtitles", "opfs", "ops", "opsis", "peakutils", "peerjs", "pixijs", "ps", "qctools",
+  "radiovis", "requirejs", "rtcstats", "s", "sdes", "seaweedfs", "sebs", "semantics",
+  "sockops", "sps/pps", "sqs", "ssimplus", "statistics", "status", "synthesis",
+  "turbometrics", "twelvelabs", "vcas", "vidtrans", "wasmjs", "westeros", "whaleos", "wmas",
   "videojs", "hlsjs", "dashjs", "nodejs", "reactjs", "nextjs", "expressjs",
 ]);
 
@@ -32,14 +42,63 @@ export const TAG_ALIASES: Record<string, string> = {
   reactjs: "react.js", nextjs: "next.js", expressjs: "express.js",
   window: "windows", aao: "aaos", "amazon-kinesi": "amazon-kinesis",
   bioinformatic: "bioinformatics", esport: "esports", haptic: "haptics",
-  jingo: "jingos", libopu: "libopus", llhl: "llhls", luf: "lufs",
+  jingo: "jingos", libopu: "libopus", llhl: "ll-hls", luf: "lufs",
   mpegt: "mpeg-ts", "ogg-vorbi": "ogg-vorbis", ptzoptic: "ptzoptics",
   qualab: "qualabs", "tutor-lm": "tutor-lms", unityad: "unityads",
-  vcm: "vcms", webo: "webos",
+  webo: "webos",
   "los-angele": "los-angeles", lpip: "lpips", opu: "opus", nmo: "nmos", "jpeg-x": "jpeg-xs", prore: "prores",
   "vega-sery": "vega-series", prometheu: "prometheus",
   h264: "h.264", h265: "h.265", h266: "h.266", mpegts: "mpeg-ts",
   multiplatform: "multi-platform", multistreaming: "multi-streaming",
+  livestreaming: "live-streaming", contentprotection: "content-protection", mediaplayer: "media-player",
+  "multi-threading": "multithreading", speechrecognition: "speech-recognition",
+  multiformat: "multi-format", "multiformat-support": "multi-format-support",
+  "ffmpeg-wasm": "ffmpeg.wasm", "ffmpeg.filter": "ffmpeg-filter",
+  videoconferencing: "video-conferencing", videodecoder: "video-decoder", tailwindcss: "tailwind-css",
+  mediafile: "media-file", colorspace: "color-space", "scene-graph": "scenegraph", vscode: "vs-code",
+  "mpeg2-ts": "mpeg-2-ts", texttrack: "text-track", "iso-bmff": "isobmff", mpdparser: "mpd-parser",
+  "va-api": "vaapi", spritesheet: "sprite-sheet", ebur128: "ebu-r128",
+  "key-frame-extraction": "keyframe-extraction", python3: "python-3",
+  segmenttemplate: "segment-template", llhls: "ll-hls", "media-info": "mediainfo",
+  "async-io": "asyncio", "gpl-v.3": "gplv3", "qt-5": "qt5", framerate: "frame-rate",
+  "clear-key": "clearkey", mediaplaylist: "media-playlist", eventstream: "event-stream",
+  "web-transport": "webtransport", multitrack: "multi-track", main10: "main-10",
+  "intel-quicksync": "intel-quick-sync", mpeg1: "mpeg-1", ".wvd": "wvd", webaudio: "web-audio",
+  filtergraph: "filter-graph", mediacapability: "media-capability", "smpte-st2110": "smpte-st-2110",
+  "inband-event": "in-band-event", "aces-2065-1": "aces2065-1",
+  "iso/iec-jtc1/sc29": "iso/iec-jtc-1/sc-29", "node-js": "node.js",
+  "hls-js": "hls.js", "dash-js": "dash.js", "video-js": "video.js",
+  // Slugs the fold cut short before their last word joined TAG_PLURAL_KEEP.
+  // VCM, NAT, WMA, VCA, ACE and FOM are left out: they are terms of their own.
+  ambisonic: "ambisonics", angularj: "angularjs", cablelab: "cablelabs",
+  chromeo: "chromeos", cocoapod: "cocoapods", coredn: "coredns", ctype: "ctypes",
+  "vfx-daily": "vfx-dailies", databrick: "databricks", "chrome-devtool": "chrome-devtools",
+  edgeworker: "edgeworkers", exodu: "exodus", getstat: "getstats", gitop: "gitops",
+  "py-googletran": "py-googletrans", highchart: "highcharts", imscj: "imscjs", invidiou: "invidious",
+  "ios/tvo": "ios/tvos", ipf: "ipfs", itune: "itunes", janu: "janus", kera: "keras",
+  "latm/loa": "latm/loas", level1tech: "level1techs", lhl: "lhls", lkf: "lkfs", mmsy: "mmsys",
+  "acm-mmsy": "acm-mmsys", mobiu: "mobius", mp42hl: "mp42hls", mp4hl: "mp4hls",
+  nixpkg: "nixpkgs", openfaa: "openfaas", openframework: "openframeworks",
+  opensubtitle: "opensubtitles", opf: "opfs", "numato-opsi": "numato-opsis", peakutil: "peakutils",
+  peerj: "peerjs", pixij: "pixijs", qctool: "qctools", radiovi: "radiovis", requirej: "requirejs",
+  rtcstat: "rtcstats", seaweedf: "seaweedfs", seb: "sebs", sockop: "sockops", "sps/pp": "sps/pps",
+  ssimplu: "ssimplus", turbometric: "turbometrics", twelvelab: "twelvelabs",
+  vidtran: "vidtrans", wasmj: "wasmjs", westero: "westeros", whaleo: "whaleos",
+  "sample-ae": "sample-aes", "hls-ae": "hls-aes", "raw-to-ace": "raw-to-aces", "opengl-e": "opengl-es",
+  "git-lf": "git-lfs", "amazon-iv": "amazon-ivs", "amazon-sq": "amazon-sqs", "nginx-nj": "nginx-njs",
+  "mpeg-p": "mpeg-ps", "apsaravideo-mp": "apsaravideo-mps", "subjective-mo": "subjective-mos",
+  "xml-j": "xml-js", "vast-client-j": "vast-client-js", "e-flv-j": "e-flv-js", "rtcp-sde": "rtcp-sdes",
+  "cern-ohl-": "cern-ohl-s", "traffic-op": "traffic-ops", "film-grain-synthesi": "film-grain-synthesis",
+  "image-synthesi": "image-synthesis", "creative-common": "creative-commons",
+  "wikimedia-common": "wikimedia-commons", "higher-order-ambisonic": "higher-order-ambisonics",
+  "consumer-electronic": "consumer-electronics", "retry-semantic": "retry-semantics",
+  diagnostic: "diagnostics", "key-statu": "key-status", "standards-statu": "standards-status",
+  "ballot-statu": "ballot-status", "bitrate-statistic": "bitrate-statistics",
+  "motion-statistic": "motion-statistics", "rebuffering-statistic": "rebuffering-statistics",
+  "json-statistic": "json-statistics",
+  "spatiotemporal-scene-statistic": "spatiotemporal-scene-statistics",
+  "compression-basic": "compression-basics", "encoding-basic": "encoding-basics",
+  "video-delivery-basic": "video-delivery-basics", "node-j": "node.js",
 };
 
 /** Minimum approved-resource count for an indexable tag landing page. */
@@ -70,6 +129,17 @@ function singularSlug(tag: string): string {
     return folded.slice(0, -1);
   }
   return folded;
+}
+
+/** A resource's stored tags with one entry per canonical tag; the first spelling wins. */
+export function uniqueTags(stored: unknown): string[] {
+  const bySlug = new Map<string, string>();
+  for (const tag of Array.isArray(stored) ? stored : []) {
+    if (typeof tag !== "string") continue;
+    const slug = normalizeTagFilter(tag);
+    if (slug && !bySlug.has(slug)) bySlug.set(slug, tag);
+  }
+  return Array.from(bySlug.values());
 }
 
 /** Decode a route segment and return its canonical tag identity. */

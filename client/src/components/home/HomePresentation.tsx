@@ -12,7 +12,7 @@ import { ChipButton } from "@/components/ui/chip-button";
 import HomeTopCategories from "@/components/home/HomeTopCategories";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
+import { tagDisplayName, tagLandingPath, uniqueTags } from "@shared/tagNormalize";
 import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import { afterPaint } from "@/lib/after-paint";
 import { countedName } from "@/lib/a11y-labels";
@@ -94,12 +94,7 @@ const COUNT_WORDS = [
 ] as const;
 
 function resourceTags(resource: Resource): string[] {
-  const direct = Array.isArray(resource.tags) ? resource.tags : [];
-  if (direct.length > 0) return direct.filter((tag): tag is string => typeof tag === "string");
-  const metadataTags = resource.metadata?.tags;
-  return Array.isArray(metadataTags)
-    ? metadataTags.filter((tag): tag is string => typeof tag === "string")
-    : [];
+  return uniqueTags(resource.tags?.length ? resource.tags : resource.metadata?.tags);
 }
 
 function resourceHref(resource: Resource): string {
@@ -614,7 +609,7 @@ function RecentRail({ recent, featured }: { recent: Resource[]; featured: Resour
                 <span className="home-recent-title">{resource.title}</span>
                 <span className="home-recent-meta">
                   {categoryShortName(resource)}
-                  {resourceTags(resource)[0] ? ` · ${resourceTags(resource)[0]}` : null}
+                  {resourceTags(resource)[0] ? ` · ${tagDisplayName(resourceTags(resource)[0])}` : null}
                 </span>
               </span>
             </ResourceLink>

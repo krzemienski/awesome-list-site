@@ -36,6 +36,7 @@ import { TAG_MAX_LENGTH } from "@shared/validation-core";
 import {
   normalizeTagFilter,
   normalizeTagPathSegment,
+  uniqueTags,
   TAG_LANDING_MIN_RESOURCES,
   tagDisplayName,
   tagLandingPath,
@@ -52,8 +53,7 @@ interface TagListingResponse {
 }
 
 function resourceTags(resource: any): string[] {
-  const tags = resource?.tags ?? resource?.metadata?.tags;
-  return Array.isArray(tags) ? tags.filter((tag): tag is string => typeof tag === "string") : [];
+  return uniqueTags(resource?.tags ?? resource?.metadata?.tags);
 }
 
 function TagAlternatives({ match }: { match: Resource }) {
