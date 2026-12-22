@@ -19,6 +19,7 @@ import {
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import "@/styles/pages/admin-ops-users-audit.css";
 import "@/styles/pages/admin-ops-audit.css";
+import { auditActionInfo } from "@shared/auditActions";
 import { apiFetch } from "@/lib/api-fetch";
 import { queryUnavailableReason } from "@/lib/query-availability";
 
@@ -29,6 +30,7 @@ interface AuditLogEntry {
   action: string;
   performedBy: string | null;
   performedByEmail: string | null;
+  resourceTitle: string | null;
   changes: Record<string, any> | null;
   notes: string | null;
   createdAt: string | null;
@@ -39,84 +41,14 @@ interface AuditLogsResponse {
   total: number;
 }
 
-/* A log entry is recorded after the operation it describes. Keep this
-   translation explicit: rejected operations are not failed requests, a
-   deletion is not a failure, and an unknown action is not silently reported
-   as successful. */
-const ACTION_STATUS: Record<string, string> = {
-  contact_submission_deleted: "completed",
-  create: "completed",
-  created: "completed",
-  update: "completed",
-  updated: "completed",
-  approved: "approved",
-  rejected: "rejected",
-  pending: "pending",
-  archived: "completed",
-  deleted: "completed",
-  synced: "completed",
-  imported: "completed",
-  exported: "completed",
-  import: "completed",
-  export: "completed",
-  skip: "completed",
-  ai_enriched: "completed",
-  ai_enrichment_failed: "failed",
-  ai_enriched_degraded: "degraded",
-  recommendation_clicked: "completed",
-  recommendation_dismissed: "completed",
-  recommendation_feedback_helpful: "completed",
-  recommendation_feedback_not_for_me: "completed",
-  recommendation_feedback_already_known: "completed",
-  recommendation_feedback_hidden: "completed",
-  recommendation_feedback_restored: "completed",
-  edit_suggested: "pending",
-  edit_approved: "approved",
-  edit_rejected: "rejected",
-  edit_superseded: "completed",
-  edit_withdrawn: "completed",
-  bulk_import: "completed",
-  status_changed: "completed",
-  withdrawn: "completed",
-  category_created: "completed",
-  category_updated: "completed",
-  category_deleted: "completed",
-  subcategory_created: "completed",
-  subcategory_updated: "completed",
-  subcategory_deleted: "completed",
-  sub_subcategory_created: "completed",
-  sub_subcategory_updated: "completed",
-  sub_subcategory_deleted: "completed",
-  "users.exported": "completed",
-  "catalog.exported": "completed",
-  "catalog.exported_github": "pending",
-  "database.exported": "completed",
-  "resources.exported": "completed",
-  "categories.exported": "completed",
-  "database.backed_up": "completed",
-  maintenance_backfill_approved_at: "completed",
-  maintenance_canonicalize_tags: "completed",
-  "user.name_changed": "completed",
-  "user.role_changed": "completed",
-  "user.deleted": "completed",
-  "journey.updated": "completed",
-  "journey.step_created": "completed",
-  "journey.step_updated": "completed",
-  "journey.step_group_updated": "completed",
-  "journey.step_deleted": "completed",
-  "journey.step_group_deleted": "completed",
-  "journey.steps_reordered": "completed",
-  // auth.login and auth.register are written by the Clerk session middleware; logout and login_failed are legacy rows from the retired local-auth routes.
-  "auth.login": "completed",
-  "auth.register": "completed",
-  "auth.logout": "completed",
-  "auth.login_failed": "failed",
-};
-
 /* User-management and journey entries carry their own target identity in
    `changes.target` (copied at write time so it survives deletion). User
    targets are emails, so they follow the same mask as the actor column. */
 const recordedTarget = (changes: AuditLogEntry["changes"]): string | null => {
+  // Category rows store the whole item, so its name is the target.
+  const named = [changes?.after, changes?.category, changes?.subcategory, changes?.subSubcategory]
+    .find((value) => value && typeof value === "object" && typeof value.name === "string");
+  if (named) return named.name;
   const target = changes?.target;
   if (!target || typeof target !== "object") return null;
   if (target.type === "user") {
@@ -127,8 +59,12 @@ const recordedTarget = (changes: AuditLogEntry["changes"]): string | null => {
   if (target.type === "journey") {
     return typeof target.label === "string" ? `Journey: ${target.label}` : `Journey #${target.id}`;
   }
-  return null;
+  return typeof target.label === "string" && target.label ? target.label : null;
 };
+
+/** Recorded values can hold an email address; the log shows people masked. */
+const EMAIL = /[\w.+-]+@[\w-]+(?:\.[\w-]+)+/g;
+const maskEmails = (text: string): string => text.replace(EMAIL, (email) => maskEmail(email));
 
 const LIMIT_OPTIONS = ["25", "50", "100", "200"];
 
@@ -140,6 +76,8 @@ export default function AuditTab() {
   // Run16 BUG-083: clicking a row opens a detail view with the full payload.
   const [selectedLog, setSelectedLog] = useState<AuditLogEntry | null>(null);
   const [showTools, setShowTools] = useState(false);
+  const [searchText, setSearchText] = useState("");
+  const [appliedSearch, setAppliedSearch] = useState("");
 
   // Run17 BUG-010: real pagination — the tab used to silently cap at the row
   // limit with no way to reach older entries.
@@ -147,16 +85,17 @@ export default function AuditTab() {
   // Reaching the first/last page disables the pager button that was just
   // pressed; hand focus to its sibling so keyboard users don't drop to <body>.
   const prevButtonRef = useRef<HTMLButtonElement>(null);
-  const resourceIdInputRef = useRef<HTMLInputElement>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const nextButtonRef = useRef<HTMLButtonElement>(null);
 
   // Run23 NB-041: surface fetch failures as a distinct error state instead of
   // letting them render as the "No audit log entries found" empty state.
   const auditQuery = useQuery<AuditLogsResponse>({
-    queryKey: ['/api/admin/audit-logs', appliedFilter, appliedLimit, offset],
+    queryKey: ['/api/admin/audit-logs', appliedFilter, appliedSearch, appliedLimit, offset],
     queryFn: async () => {
       const params = new URLSearchParams({ limit: appliedLimit, offset: String(offset) });
       if (appliedFilter) params.set('resourceId', appliedFilter);
+      if (appliedSearch) params.set('q', appliedSearch);
       const response = await apiFetch(`/api/admin/audit-logs?${params}`, { credentials: 'include' });
       if (!response.ok) throw new ApiError(response.status, 'Failed to fetch audit logs');
       return response.json();
@@ -197,6 +136,7 @@ export default function AuditTab() {
     // Client-side gate: never send an out-of-range/invalid id to the server.
     if (resourceIdInvalid) return;
     setAppliedFilter(trimmedFilter);
+    setAppliedSearch(searchText.trim());
     setAppliedLimit(limit);
     setOffset(0);
   };
@@ -204,9 +144,11 @@ export default function AuditTab() {
   const clearFilter = () => {
     setResourceIdFilter("");
     setAppliedFilter("");
+    setSearchText("");
+    setAppliedSearch("");
     setOffset(0);
     // C5-V5B-03: Clear unmounts itself; hand focus to the now-empty filter.
-    resourceIdInputRef.current?.focus();
+    searchInputRef.current?.focus();
   };
 
   const formatDate = (date: string | null) => {
@@ -230,6 +172,7 @@ export default function AuditTab() {
         ? log.changes.title
         : "").trim();
     if (title) return title;
+    if (log.resourceTitle) return log.resourceTitle;
     const id = log.originalResourceId ?? log.resourceId;
     return id ? `#${id}` : log.notes ?? "System";
   };
@@ -275,8 +218,22 @@ export default function AuditTab() {
       className="admin-ops-audit-shell"
     >
       <div className="space-y-4">
-        {showTools && <form onSubmit={handleSearch} className="admin-ops-audit-toolbar flex flex-col sm:flex-row sm:items-start gap-3">
-          <div className="flex-1">
+        <form onSubmit={handleSearch} className="admin-ops-audit-toolbar flex flex-col sm:flex-row sm:items-start gap-3">
+          <div className="relative flex-[2]">
+            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[var(--text-2)]" aria-hidden="true" />
+            <Input
+              ref={searchInputRef}
+              type="search"
+              value={searchText}
+              onChange={(e) => setSearchText(e.target.value)}
+              placeholder="Search by person, item, action or reason"
+              aria-label="Search the audit log"
+              maxLength={200}
+              className="pl-10"
+              data-testid="input-audit-search"
+            />
+          </div>
+          {showTools && <div className="flex-1">
             {/* C3-V5B-08: the icon centres against the input alone, not the
                 wrapper that also grows to hold the error line below; the
                 toolbar aligns to the top so its controls stay level with the
@@ -284,8 +241,8 @@ export default function AuditTab() {
             <div className="relative">
               <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[var(--text-2)]" />
               <Input
-                ref={resourceIdInputRef}
                 placeholder="Filter by Resource ID..."
+                aria-label="Filter by resource ID"
                 value={resourceIdFilter}
                 onChange={(e) => setResourceIdFilter(e.target.value)}
                 className="pl-10"
@@ -309,7 +266,7 @@ export default function AuditTab() {
                 Enter a Resource ID between 1 and {PG_INT4_MAX.toLocaleString()}.
               </p>
             )}
-          </div>
+          </div>}
           {/* Run16 BUG-040: apply the row limit immediately on change — it
               previously only took effect after also pressing Search. */}
           <Select
@@ -328,7 +285,7 @@ export default function AuditTab() {
           <Button type="submit" variant="outline" size="icon" aria-label="Search" disabled={resourceIdInvalid}>
             <Search className="h-4 w-4" />
           </Button>
-          {appliedFilter && (
+          {(appliedFilter || appliedSearch) && (
             <Button type="button" variant="ghost" size="sm" onClick={clearFilter}>
               Clear
             </Button>
@@ -352,7 +309,7 @@ export default function AuditTab() {
           <p className="self-center text-xs text-muted-foreground" role="status" data-testid="text-audit-updated">
             {isFetching ? "Refreshing…" : dataUpdatedAt ? `Updated ${new Date(dataUpdatedAt).toLocaleTimeString()}` : null}
           </p>
-        </form>}
+        </form>
 
         {/* Run23 NB-041: fetch failures render a distinct, retryable error
             state — never the "No audit log entries found" empty state. */}
@@ -361,7 +318,7 @@ export default function AuditTab() {
             subject="the audit log"
             error={error}
             offline={unavailable === "offline"}
-            note={appliedFilter ? "Your filter is still applied." : undefined}
+            note={appliedFilter || appliedSearch ? "Your filter is still applied." : undefined}
             onRetry={() => { void refetch(); }}
             retrying={isFetching}
             testId="alert-audit-error"
@@ -395,7 +352,7 @@ export default function AuditTab() {
                       }
                     }}
                     tabIndex={0}
-                    aria-label={`View details for audit entry ${log.id}`}
+                    aria-label={`${auditActionInfo(log.action).label}: ${targetLabel(log)}. View details for audit entry ${log.id}`}
                     data-testid={`row-audit-log-${log.id}`}
                   >
                     <TableCell className="text-xs text-muted-foreground">
@@ -419,14 +376,17 @@ export default function AuditTab() {
                       {actorLabel(log)}
                     </TableCell>
                     <TableCell className="text-sm">
-                      {log.action.replace(/[._]/g, " ")}
+                      {auditActionInfo(log.action).label}
+                      {log.notes && log.notes !== targetLabel(log) && (
+                        <span className="admin-ops-audit-note" title={maskEmails(log.notes)}>{maskEmails(log.notes)}</span>
+                      )}
                     </TableCell>
                     <TableCell className="text-sm" title={targetLabel(log)}>
                        {targetLabel(log)}
                     </TableCell>
                     <TableCell>
-                      <StatusChip status={ACTION_STATUS[log.action] ?? "recorded"} className="text-xs">
-                        {(ACTION_STATUS[log.action] ?? "recorded").replace(/_/g, " ")}
+                      <StatusChip status={auditActionInfo(log.action).outcome} className="text-xs">
+                        {auditActionInfo(log.action).outcome}
                       </StatusChip>
                     </TableCell>
                     <TableCell className="text-xs text-muted-foreground">
@@ -437,7 +397,7 @@ export default function AuditTab() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                    No audit log entries found
+                    {appliedSearch || appliedFilter ? "No audit log entries match. Try fewer words or clear the search." : "No audit log entries found"}
                   </TableCell>
                 </TableRow>
               )}
@@ -507,10 +467,11 @@ export default function AuditTab() {
               <DialogDescription>
                 {selectedLog && (
                   <>
-                    {selectedLog.action.replace(/[._]/g, ' ')} ·{" "}
-                    {selectedLog.originalResourceId || selectedLog.resourceId
-                      ? `Resource #${selectedLog.originalResourceId || selectedLog.resourceId}`
-                      : recordedTarget(selectedLog.changes) ?? "system"}{" "}
+                    {auditActionInfo(selectedLog.action).label} ·{" "}
+                    {targetLabel(selectedLog)}
+                    {selectedLog.originalResourceId ?? selectedLog.resourceId
+                      ? ` (resource #${selectedLog.originalResourceId ?? selectedLog.resourceId})`
+                      : ""}{" "}
                     · {formatDate(selectedLog.createdAt)}
                   </>
                 )}
@@ -525,7 +486,7 @@ export default function AuditTab() {
                 <div>
                   <div className="text-muted-foreground mb-1">Notes</div>
                   <p className="whitespace-pre-wrap break-words" data-testid="text-audit-detail-notes">
-                    {selectedLog.notes || "—"}
+                    {selectedLog.notes ? maskEmails(selectedLog.notes) : "—"}
                   </p>
                 </div>
                 <div>
@@ -533,7 +494,7 @@ export default function AuditTab() {
                   {selectedLog.changes && Object.keys(selectedLog.changes).length > 0 ? (
                     <ScrollArea className="max-h-[300px] border rounded p-2" scrollLabel="Changes, scrollable">
                       <pre className="text-xs whitespace-pre-wrap break-all" data-testid="text-audit-detail-changes">
-                        {JSON.stringify(selectedLog.changes, null, 2)}
+                        {maskEmails(JSON.stringify(selectedLog.changes, null, 2))}
                       </pre>
                     </ScrollArea>
                   ) : (

@@ -16,7 +16,7 @@ import { ApiError, apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { sanitizeDisplay } from "@/lib/sanitize-display";
 import type { AgentEvent, ResearchDiscovery, ResearchJob } from "@shared/schema";
-import { COST_BASIS_NOTE, formatCost, getStatusBadge, humanizeJobError, isActiveJobStatus, isConfigJobError, isTurnCutOff, turnCutOffTitle } from "./researchDisplay";
+import { COST_BASIS_NOTE, formatJobCost, getStatusBadge, humanizeJobError, isActiveJobStatus, isConfigJobError, isTurnCutOff, turnCutOffTitle } from "./researchDisplay";
 import { ResearchCoverage } from "./ResearchRunConfigSummary";
 import { OUTCOME_LABEL, STEP_LABEL, deriveRunProgress, type RunOutcome } from "./researchRunProgress";
 import { ResearchPhaseTimeline } from "./ResearchPhaseTimeline";
@@ -349,7 +349,7 @@ export function ResearchRunView({ jobId, focusOnMount, onStartNew, onRelaunchHig
                 <dd className="text-sm font-medium" data-testid="text-run-cost">
                   {active && Number(job.estimatedCostUsd ?? 0) === 0
                     ? `reported at the end · cap ${budget !== null ? `$${budget.toFixed(2)}` : "none"}`
-                    : `${formatCost(job.estimatedCostUsd)}${costNote ? ` (${costNote})` : ""} of ${budget !== null ? `$${budget.toFixed(2)}` : "no cap"}`}
+                    : `${formatJobCost(job)}${costNote ? ` (${costNote})` : ""} of ${budget !== null ? `$${budget.toFixed(2)}` : "no cap"}`}
                 </dd>
                 {!active && budget ? <Progress value={(Math.min(Number(job.estimatedCostUsd ?? 0), budget) / budget) * 100} className="mt-1 h-1.5" aria-label="Spend against the budget cap" /> : null}
               </div>

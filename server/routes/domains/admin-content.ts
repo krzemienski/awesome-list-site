@@ -56,6 +56,7 @@ import type { Express, Request, Response } from "express";
 import type { RequestHandler } from "express";
 import { z } from "zod";
 import { adminResourceWriteSchema } from "@shared/schema";
+import { PgRateLimitStore } from "../../middleware/pgRateLimitStore";
 import { resourceKindSchema } from "@shared/resourceKinds";
 import { classifyKindForStorage } from "../../lib/resourceKinds";
 import { resolveDuplicateTarget } from "../../lib/duplicateTarget";
@@ -131,6 +132,18 @@ function sendTaxonomyConflict(res: Response, error: unknown): boolean {
  * operational-failure helper — is passed in so this module is decoupled from
  * routes.ts internals.
  */
+/** Audit note naming what changed on a category, including the old and new name. */
+function describeTaxonomyChange(kind: string, before: { name: string; slug: string }, after: { name: string; slug: string }): string {
+  const parts = [
+    before.name !== after.name && `renamed to “${after.name}”`,
+    before.slug !== after.slug && `address changed from ${before.slug} to ${after.slug}`,
+    ('categoryId' in before && 'categoryId' in after && before.categoryId !== after.categoryId)
+      || ('subcategoryId' in before && 'subcategoryId' in after && before.subcategoryId !== after.subcategoryId)
+      ? 'moved to another parent' : false,
+  ].filter(Boolean);
+  return `Updated ${kind} “${before.name}”: ${parts.length > 0 ? parts.join('; ') : 'saved with no change'}`;
+}
+
 export interface AdminContentContext {
   isAuthenticated: RequestHandler;
   isAdmin: RequestHandler;
@@ -504,9 +517,15 @@ export function registerAdminContentRoutes(
         actions = list;
       }
 
+      const rawSearch = req.query.q;
+      if (rawSearch !== undefined && (typeof rawSearch !== 'string' || rawSearch.length > 200)) {
+        return res.status(400).json({ message: 'q must be text of up to 200 characters' });
+      }
+      const search = (rawSearch as string | undefined)?.trim() || undefined;
+
       const [logs, total] = await Promise.all([
-        auditRepo.getResourceAuditLog(rid, limit, offset, actions),
-        auditRepo.countAuditLogs(rid, actions),
+        auditRepo.getResourceAuditLog(rid, limit, offset, actions, search),
+        auditRepo.countAuditLogs(rid, actions, search),
       ]);
       res.json({ logs, total, limit, offset });
     } catch (error) {
@@ -1320,7 +1339,10 @@ export function registerAdminContentRoutes(
   // 403 (the suggest-edit dialog hides the button for them). The per-user
   // daily quota is kept as defense-in-depth for admin accounts.
   const CLAUDE_ANALYZE_DAILY_LIMIT = 20;
-  const claudeAnalyzeQuota = new Map<string, { day: string; count: number }>();
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  // Counted in the shared rate_limit_hits table, so a restart or a second
+  // server instance does not hand out a fresh allowance.
+  const claudeAnalyzeQuota = new PgRateLimitStore('claude-analyze-daily', DAY_MS);
   app.post('/api/claude/analyze', isAuthenticated, isAdmin, aiLimiter, asyncHandler(async (req: any, res) => {
     try {
       const { url } = req.body ?? {};
@@ -1328,23 +1350,6 @@ export function registerAdminContentRoutes(
       const quotaUserId = req.dbUser?.id;
       if (!quotaUserId) {
         return res.status(401).json({ message: 'Unauthorized' });
-      }
-      const today = new Date().toISOString().slice(0, 10);
-      // Lazy prune: entries from previous days are dead weight.
-      if (claudeAnalyzeQuota.size > 5000) {
-        for (const [k, v] of claudeAnalyzeQuota) {
-          if (v.day !== today) claudeAnalyzeQuota.delete(k);
-        }
-      }
-      const quota = claudeAnalyzeQuota.get(quotaUserId);
-      const used = quota && quota.day === today ? quota.count : 0;
-      if (used >= CLAUDE_ANALYZE_DAILY_LIMIT) {
-        // BUG-001 (Audit 2): every 429 carries Retry-After — here, seconds
-        // until the daily quota resets at UTC midnight — and shares the
-        // negotiated response contract.
-        const nextUtcMidnight = new Date(`${today}T00:00:00.000Z`).getTime() + 24 * 60 * 60 * 1000;
-        res.setHeader("Retry-After", String(Math.max(1, Math.ceil((nextUtcMidnight - Date.now()) / 1000))));
-        return send429(req, res, `Daily AI analysis limit reached (${CLAUDE_ANALYZE_DAILY_LIMIT}/day). Try again tomorrow.`);
       }
 
       if (!url || typeof url !== 'string' || !url.trim()) {
@@ -1369,7 +1374,13 @@ export function registerAdminContentRoutes(
 
       // Count the attempt BEFORE the paid call — a failed/aborted analysis
       // still consumed a Claude request.
-      claudeAnalyzeQuota.set(quotaUserId, { day: today, count: used + 1 });
+      const quota = await claudeAnalyzeQuota.increment(quotaUserId);
+      if (quota.totalHits > CLAUDE_ANALYZE_DAILY_LIMIT) {
+        // BUG-001 (Audit 2): every 429 carries Retry-After.
+        const resetAt = quota.resetTime?.getTime() ?? Date.now() + DAY_MS;
+        res.setHeader("Retry-After", String(Math.max(1, Math.ceil((resetAt - Date.now()) / 1000))));
+        return send429(req, res, `AI analysis limit reached (${CLAUDE_ANALYZE_DAILY_LIMIT} in 24 hours). Try again later.`);
+      }
 
       const analysis = await claudeService.analyzeURL(url.trim());
       
@@ -1499,7 +1510,7 @@ export function registerAdminContentRoutes(
           'category_updated',
           req.dbUser.id,
           { before: existingCategory, after: updatedCategory },
-          `Updated category: ${existingCategory.name}`
+          describeTaxonomyChange('category', existingCategory, updatedCategory)
         );
         return updatedCategory;
       });
@@ -1689,7 +1700,7 @@ export function registerAdminContentRoutes(
           'subcategory_updated',
           req.dbUser.id,
           { before: existingSubcategory, after: updatedSubcategory },
-          `Updated subcategory: ${existingSubcategory.name}`
+          describeTaxonomyChange('subcategory', existingSubcategory, updatedSubcategory)
         );
         return updatedSubcategory;
       });
@@ -1858,7 +1869,7 @@ export function registerAdminContentRoutes(
           'sub_subcategory_updated',
           req.dbUser.id,
           { before: existingSubSubcategory, after: updatedSubSubcategory },
-          `Updated sub-subcategory: ${existingSubSubcategory.name}`
+          describeTaxonomyChange('sub-subcategory', existingSubSubcategory, updatedSubSubcategory)
         );
         return updatedSubSubcategory;
       });

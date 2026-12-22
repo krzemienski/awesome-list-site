@@ -36,6 +36,7 @@ import {
   type InsertResourceEdit,
   type ResolvedResourceEdit,
 } from "@shared/schema";
+import { auditActionsMatching } from "@shared/auditActions";
 import { resolveCategoryPath } from "./categoryPath";
 import { db } from "../db";
 import {
@@ -188,17 +189,32 @@ export class AuditRepository {
   // - New logs (have originalResourceId set)
   // - Old logs from before migration (only have resourceId set)
   // Note: Logs for deleted resources created before migration are lost (both fields NULL)
-  private auditLogWhere(resourceId: number | null, actions?: string[]) {
+  private auditLogWhere(resourceId: number | null, actions?: string[], search?: string) {
     const byResource = resourceId === null ? undefined : or(
       eq(resourceAuditLog.originalResourceId, resourceId),
       eq(resourceAuditLog.resourceId, resourceId)
     );
     const byAction = actions && actions.length > 0 ? inArray(resourceAuditLog.action, actions) : undefined;
-    return byResource && byAction ? and(byResource, byAction) : byResource ?? byAction;
+    const like = search ? `%${search.replace(/[\\%_]/g, "\\$&")}%` : undefined;
+    const labelled = search ? auditActionsMatching(search) : [];
+    // Match what the screen shows: the action's name, the item, the note and the person.
+    const bySearch = like
+      ? or(
+          sql`replace(replace(${resourceAuditLog.action}, '_', ' '), '.', ' ') ILIKE ${like}`,
+          labelled.length > 0 ? inArray(resourceAuditLog.action, labelled) : undefined,
+          sql`${resourceAuditLog.notes} ILIKE ${like}`,
+          sql`${resourceAuditLog.changes}->>'title' ILIKE ${like}`,
+          sql`${resourceAuditLog.changes}->'resource'->>'title' ILIKE ${like}`,
+          sql`${resourceAuditLog.changes}->'target'->>'label' ILIKE ${like}`,
+          sql`${resourceAuditLog.originalResourceId} IN (SELECT ${resources.id} FROM ${resources} WHERE ${resources.title} ILIKE ${like})`,
+          sql`${resourceAuditLog.performedBy} IN (SELECT ${users.id} FROM ${users} WHERE ${users.email} ILIKE ${like} OR concat_ws(' ', ${users.firstName}, ${users.lastName}) ILIKE ${like})`,
+        )
+      : undefined;
+    return and(byResource, byAction, bySearch);
   }
 
-  async getResourceAuditLog(resourceId: number | null, limit = 50, offset = 0, actions?: string[]): Promise<any[]> {
-    const whereClause = this.auditLogWhere(resourceId, actions);
+  async getResourceAuditLog(resourceId: number | null, limit = 50, offset = 0, actions?: string[], search?: string): Promise<any[]> {
+    const whereClause = this.auditLogWhere(resourceId, actions, search);
     let query = db
       .select({
         id: resourceAuditLog.id,
@@ -207,12 +223,14 @@ export class AuditRepository {
         action: resourceAuditLog.action,
         performedBy: resourceAuditLog.performedBy,
         performedByEmail: users.email,
+        resourceTitle: resources.title,
         changes: resourceAuditLog.changes,
         notes: resourceAuditLog.notes,
         createdAt: resourceAuditLog.createdAt,
       })
       .from(resourceAuditLog)
-      .leftJoin(users, eq(resourceAuditLog.performedBy, users.id));
+      .leftJoin(users, eq(resourceAuditLog.performedBy, users.id))
+      .leftJoin(resources, eq(resources.id, sql`coalesce(${resourceAuditLog.originalResourceId}, ${resourceAuditLog.resourceId})`));
 
     if (whereClause) {
       query = query.where(whereClause) as any;
@@ -230,8 +248,8 @@ export class AuditRepository {
    * Count audit log entries (same matching semantics as getResourceAuditLog)
    * so the admin UI can paginate against the REAL total, not the page size.
    */
-  async countAuditLogs(resourceId: number | null, actions?: string[]): Promise<number> {
-    const whereClause = this.auditLogWhere(resourceId, actions);
+  async countAuditLogs(resourceId: number | null, actions?: string[], search?: string): Promise<number> {
+    const whereClause = this.auditLogWhere(resourceId, actions, search);
     let query = db
       .select({ count: sql<number>`count(*)::int` })
       .from(resourceAuditLog);

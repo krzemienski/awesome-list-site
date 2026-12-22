@@ -8,6 +8,7 @@
  * remain last, notification routes remain before the API backstop limiter, and
  * crawler/OG/sitemap routes remain outside the API domain routers.
  */
+import { adminAudit } from "./middleware/adminAudit";
 import type { Express, Response } from "express";
 import { createServer, type Server } from "http";
 import rateLimit from "express-rate-limit";
@@ -257,6 +258,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
     return next();
   });
+
+  app.use(adminAudit(auditRepo));
 
   // Historical compatibility: notification API routes and the two unsubscribe
   // HTML routes are mounted before the /api backstop limiter.

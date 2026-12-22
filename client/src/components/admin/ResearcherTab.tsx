@@ -25,7 +25,7 @@ import {
   OK_SOLID_BUTTON,
   OK_TEXT,
   TURN_CUT_OFF_NOTE,
-  formatCost,
+  formatJobCost,
   getDiscoveryStatusBadge,
   getStatusBadge,
   getVerificationBadges,
@@ -497,7 +497,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                     <td className="mono queues-agent__cell-mono">{job.totalDiscoveries ?? 0}{job.targetDiscoveries && ` / ${job.targetDiscoveries}`}</td>
                     <td className="mono queues-agent__cell-mono">{job.approvedDiscoveries || 0}/{job.rejectedDiscoveries || 0}</td>
                     <td className="mono queues-agent__cell-mono">
-                      {formatCost(job.estimatedCostUsd)}
+                      {formatJobCost(job)}
                       {job.costBasis && COST_BASIS_NOTE[job.costBasis] && (
                         <span className="block text-[10px] text-muted-foreground">{COST_BASIS_NOTE[job.costBasis]}</span>
                       )}
@@ -684,10 +684,10 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                             {d.status === "pending_review" ? (
                               <div className="flex justify-end gap-1">
                                 <Button size="sm" variant="default" className={OK_SOLID_BUTTON} onClick={() => review.requestApprove(d)} disabled={review.approve.isPending}>
-                                  <ThumbsUp className="h-3 w-3 mr-1" />Approve
+                                  <ThumbsUp className="h-3 w-3 mr-1" />Approve<span className="sr-only"> {sanitizeDisplay(d.title)}</span>
                                 </Button>
                                 <Button size="sm" variant="destructive" onClick={() => review.requestReject(d.id)}>
-                                  <ThumbsDown className="h-3 w-3 mr-1" />Reject
+                                  <ThumbsDown className="h-3 w-3 mr-1" />Reject<span className="sr-only"> {sanitizeDisplay(d.title)}</span>
                                 </Button>
                               </div>
                             ) : <span className="text-xs text-muted-foreground">Reviewed</span>}
@@ -826,7 +826,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                               <span className="text-muted-foreground">—</span>
                             ) : (
                               <>
-                                {formatCost(job.estimatedCostUsd)}
+                                {formatJobCost(job)}
                                 {job.costBasis && COST_BASIS_NOTE[job.costBasis] && (
                                   <span className="block text-[10px] text-muted-foreground whitespace-nowrap">{COST_BASIS_NOTE[job.costBasis]}</span>
                                 )}
@@ -960,7 +960,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                 </div>
                 <div className="text-center p-2 border rounded">
                   {/* NB-033 (run18): same 4-decimal formatter as the table. */}
-                  <div className="text-lg font-bold">{formatCost(selectedJob.estimatedCostUsd)}</div>
+                  <div className="text-lg font-bold">{formatJobCost(selectedJob)}</div>
                   <div className="text-xs text-muted-foreground" data-testid="text-research-cost-basis">
                     Cost{selectedJob.costBasis && COST_BASIS_NOTE[selectedJob.costBasis] ? ` (${COST_BASIS_NOTE[selectedJob.costBasis]})` : ""}
                   </div>
