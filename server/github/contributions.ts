@@ -36,20 +36,30 @@ export async function content(api: Octokit, ref: string, path = 'README.md') {
   return data;
 }
 
+// GitHub takes about 2 s to build a page of 100 pull requests, so read smaller
+// pages together. Development and production share the connector's limit of 10
+// requests a second; going over it pauses every review for a minute.
+const PULLS_PER_PAGE = 50;
+const PULL_PAGES_AT_ONCE = 4;
+
 export async function openPulls(api: Octokit) {
-  const pulls = await pages(
-    async (page) =>
-      (
-        await api.pulls.list({
-          ...target,
-          state: 'open',
-          per_page: 100,
-          page,
-          sort: 'created',
-          direction: 'asc',
-        })
-      ).data,
-  );
+  const list = async (page: number) =>
+    (
+      await api.pulls.list({
+        ...target,
+        state: 'open',
+        per_page: PULLS_PER_PAGE,
+        page,
+        sort: 'created',
+        direction: 'asc',
+      })
+    ).data;
+  const pulls: Awaited<ReturnType<typeof list>> = [];
+  for (let first = 1; ; first += PULL_PAGES_AT_ONCE) {
+    const batch = await Promise.all(Array.from({ length: PULL_PAGES_AT_ONCE }, (_, i) => list(first + i)));
+    pulls.push(...batch.flat());
+    if (batch[batch.length - 1].length < PULLS_PER_PAGE) break;
+  }
   if (new Set(pulls.map((p) => p.number)).size !== pulls.length)
     throw new ReviewConflict('Pull requests changed during pagination. Refresh.');
   return pulls.map((p) => ({

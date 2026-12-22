@@ -61,9 +61,11 @@ export async function catalog() {
 }
 
 async function snapshot(api: Octokit) {
-  const base = await pin(api);
-  const markdown = await content(api, base.revision);
-  const pulls = await openPulls(api);
+  const readme = async () => {
+    const base = await pin(api);
+    return { base, markdown: await content(api, base.revision) };
+  };
+  const [{ base, markdown }, pulls] = await Promise.all([readme(), openPulls(api)]);
   const proposals = await contributions(api, base.revision, pulls);
   const data = await catalog();
   const { differences, warnings } = catalogDiff(markdown, data.rows, data.edits, proposals, base.branch);
@@ -77,24 +79,26 @@ async function snapshot(api: Octokit) {
     warnings,
   };
   async function recheck() {
-    const [now, current] = await Promise.all([openPulls(api), catalog()]);
+    const [now, current, tip] = await Promise.all([openPulls(api), catalog(), pin(api)]);
     if (
       digest(now) !== digest(pulls) ||
       digest(current) !== digest(data) ||
-      digest(await pin(api)) !== digest(base)
+      digest(tip) !== digest(base)
     )
       throw stale();
   }
-  await recheck();
   return { review, markdown, recheck, data };
 }
 
+// Callers recheck() before showing a preview. A decision instead has to match one.
 export async function reviewSnapshot() {
   return snapshot(await reviewClient());
 }
 
 export async function previewContributions() {
-  return (await reviewSnapshot()).review;
+  const { review, recheck } = await reviewSnapshot();
+  await recheck();
+  return review;
 }
 
 type Approval = { token: string } & (
@@ -339,6 +343,7 @@ export async function reconcile(approval: Approval, actor: string) {
   try {
     const api = await reviewClient();
     const state = await snapshot(api);
+    await state.recheck();
     if (state.review.token !== approval.token) throw stale();
     if (approval.action === 'verify') return await verify(state.review, state.data, actor);
     if (approval.action === 'stage') return await stage(state, approval, actor);
