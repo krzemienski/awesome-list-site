@@ -8,14 +8,13 @@ import { AgentEventEmitter } from "./agentEvents";
 import { defaultEnrichmentModel, resolveModel } from "./agentRuntime";
 import { enrichBatch, prepareBatch, type AgentContext } from "./enrichmentAgent";
 import { currentHaikuResult } from "./enrichmentCoverage";
-import { failedItemsMessage, REASONS, retryRead, safeReason } from "./enrichmentRecovery";
+import { failedItemsMessage, MAX_BATCHES_WITHOUT_SAVES, REASONS, retryRead, safeReason } from "./enrichmentRecovery";
 import { EnrichmentRun } from "./enrichmentRun";
 import { isJobOrphaned, startJobHeartbeat } from "./jobLiveness";
 import { BUDGET_STOPPED_STATUS } from "./runAgentQuery";
 
 const logger = createLogger("enrichment");
 const AGENTS = Array.from({ length: ENRICHMENT_AGENTS }, (_, index) => `agent-${index + 1}`);
-const MAX_BATCHES_WITHOUT_SAVES = 2 * ENRICHMENT_AGENTS;
 const TAKEOVER_CHECK_MS = 30_000;
 
 interface StartOptions {

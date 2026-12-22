@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { eq, sql } from "drizzle-orm";
+import { ENRICHMENT_AGENTS } from "@shared/enrichmentContract";
 import { enrichmentJobs, type EnrichmentJob } from "@shared/schema";
 import { db } from "../db";
 import { databaseErrorCode, isDatabaseUnavailableError, markDatabaseOperationError } from "../db/errors";
@@ -10,10 +11,13 @@ import { currentHaikuResult } from "./enrichmentCoverage";
 const logger = createLogger("enrichment");
 type Executor = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
+/** A run stops after this many batches in a row that saved nothing. */
+export const MAX_BATCHES_WITHOUT_SAVES = 2 * ENRICHMENT_AGENTS;
+
 /** Everything a run can end or retry with, in the words the admin sees. */
 export const REASONS = {
   budget: "The run reached its spending limit. Resume with a new limit to finish the rest.",
-  noSaves: "The AI service saved nothing in 8 batches in a row, so the run stopped. Check the AI service, then resume.",
+  noSaves: `The AI service saved nothing in ${MAX_BATCHES_WITHOUT_SAVES} batches in a row, so the run stopped. Check the AI service, then resume.`,
   notSubmitted: "The agent finished without submitting this resource.",
   noAnswer: "The AI service did not complete the request.",
   changed: "The resource was edited while it was being enriched.",
@@ -46,7 +50,7 @@ export async function retryRead<T>(operation: () => Promise<T>, resourceId?: num
 
 export function safeReason(message: string | null) {
   if (!message) return null;
-  if (knownReasons.has(message) || /^[\d,]+ resources? failed after three tries\.$/.test(message) || message.startsWith("Not processed: ")) return message;
+  if (knownReasons.has(message) || message.startsWith("The AI service saved nothing in ") || /^[\d,]+ resources? failed after three tries\.$/.test(message) || message.startsWith("Not processed: ")) return message;
   if (/^Failed query: select .* from "resources" where "resources"."id"/i.test(message)) {
     return "The database could not read a resource. Review unfinished items before resuming.";
   }
