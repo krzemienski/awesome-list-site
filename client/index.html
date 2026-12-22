@@ -190,11 +190,6 @@
       html[data-home-ssr="true"][data-home-layout-pending="true"] #home-layout-boot-skeleton {
         display: block; min-height: 100vh; background: var(--bg); padding: 40px 20px;
       }
-      html[data-consent-known="true"] #root[data-home-ssr="true"] .system-consent-banner,
-      html[data-consent-known="true"] #ssr-seo-hold .system-consent-banner,
-      html[data-consent-known="true"] #root > .system-consent-banner {
-        display: none !important;
-      }
     </style>
     <script>
       // Browser-only legacy preference bridge. These markers alter paint only;
@@ -216,15 +211,8 @@
               root.removeAttribute('data-home-layout-pending');
             }, 4000);
           }
-          var hasConsentCookie = /(?:^|;\s*)analytics-consent=(?:granted|denied)(?:;|$)/.test(document.cookie);
           var legacyConsent = null;
           try { legacyConsent = localStorage.getItem('analytics-consent'); } catch (_) {}
-          // An Escape dismissal (consent-banner.tsx) lives in sessionStorage for this tab.
-          var dismissedForSession = false;
-          try { dismissedForSession = sessionStorage.getItem('analytics-consent-dismissed') === '1'; } catch (_) {}
-          if (!hasConsentCookie && (legacyConsent === 'granted' || legacyConsent === 'denied' || dismissedForSession)) {
-            root.setAttribute('data-consent-known', 'true');
-          }
           // Declined (localStorage, else the mirror cookie), a host other than the
           // production site, or an automated browser switches off Replit's Umami
           // tracker before its first pageview. The same rules as
@@ -270,7 +258,7 @@
       (function () {
           // The nav tree (~few KB) is needed by chrome on every page. Default
           // taxonomy views prefetch one 24-card listing slice; the full corpus
-          // remains reserved for Advanced browse and taxonomy filter modes.
+          // remains reserved for Advanced browse.
         try {
           // Exact Home SSR already embeds the request-local nav cache. Avoid
           // racing it with the legacy early request; non-SSR routes preserve
@@ -286,11 +274,9 @@
           var taxonomyMatch = pth.match(/^\/(category|subcategory|sub-subcategory)\/([^/]+)$/);
           var tagMatch = pth.match(/^\/tag\/([^/]+)$/);
           var searchParams = new URLSearchParams(location.search);
-          var needsCorpus = pth === '/advanced' || (
-            !!taxonomyMatch &&
-            (!!searchParams.get('search') || !!searchParams.get('tags') || !!searchParams.get('tag') ||
-             !!searchParams.get('sortBy') || !!searchParams.get('sort'))
-          );
+          // Filtered taxonomy routes also consume a scoped listing, never
+          // the full corpus. Match fetchListingPage to avoid a second fetch.
+          var needsCorpus = pth === '/advanced';
           if (needsCorpus) {
             var p = fetch('/api/awesome-list', { credentials: 'same-origin' });
             window.__awesomeListEarlyFetch = p;
@@ -314,7 +300,7 @@
             if (!page || /^[1-9]\d*$/.test(page)) {
               var listingParams = new URLSearchParams({ level: level, slug: decodeURIComponent(taxonomyMatch[2]), page: page || '1' });
               var subcategory = searchParams.get('subcategory');
-              if (subcategory) {
+              if (subcategory && subcategory !== "all" && subcategory !== "__general__" && level !== "sub-subcategory") {
                 if (level === 'category' && subcategory.indexOf(' › ') !== -1) {
                   var pieces = subcategory.split(' › ');
                   listingParams.set('subcategory', pieces[0]);
@@ -323,7 +309,8 @@
                   listingParams.set('subcategory', subcategory);
                 }
               }
-              if (searchParams.get('filter') === 'general' || searchParams.get('view') === 'general') listingParams.set('general', '1');
+              if (subcategory === "__general__" || searchParams.get('filter') === 'general' || searchParams.get('view') === 'general') listingParams.set('general', '1');
+              if (searchParams.get("kind")) listingParams.set("kind", searchParams.get("kind"));
               var listingUrl = '/api/awesome-list/listing?' + listingParams.toString();
               var listingPromise = fetch(listingUrl, { credentials: 'same-origin' });
               window.__awesomeListListingEarlyFetch = { url: listingUrl, promise: listingPromise };

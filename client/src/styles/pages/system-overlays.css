@@ -105,24 +105,7 @@
     margin-inline-start: var(--shell-sidebar-w-tablet, 240px);
   }
 
-  /* The column beside the tablet sidebar is too narrow for the full
-     disclosure without growing the banner, so it reads like a phone: one
-     sentence and Details. */
-  body:has(.app-shell-row[data-browse-sidebar="true"]) .system-consent-banner__short {
-    display: inline;
-  }
-
-  body:has(.app-shell-row[data-browse-sidebar="true"]) .system-consent-banner__full {
-    display: none;
-  }
 }
-
-/* Phones read one sentence and open the settings dialog for the rest; wider
-   screens keep the full disclosure inline. */
-.system-consent-banner__short {
-  display: none;
-}
-
 .system-consent-banner__details {
   display: inline-flex;
   align-items: center;
@@ -157,13 +140,7 @@
     padding-bottom: max(0.5rem, env(safe-area-inset-bottom));
   }
 
-  .system-consent-banner__short {
-    display: inline;
-  }
 
-  .system-consent-banner__full {
-    display: none;
-  }
 }
 
 /* Short windows and native zoom keep the same disclosure, with tighter

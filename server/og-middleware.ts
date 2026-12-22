@@ -109,7 +109,7 @@ import { UNCACHED_CATALOG_CACHE_CONTROL } from "./http-cache-policy";
 import { isDatabaseUnavailableError } from "./db/errors";
 import { ServiceUnavailableError } from "./middleware/errors";
 import { HOME_DEADLINE_PASSED, loadHomeNav, withinHomeDeadline } from "./home-ssr-data";
-import { RESOURCE_DETAIL_MANIFEST_KEY, renderConsentBannerHtml, routeChunkPreloadTags } from "./ssr";
+import { RESOURCE_DETAIL_MANIFEST_KEY, routeChunkPreloadTags } from "./ssr";
 import { createLogger } from "./lib/logger";
 import { CLERK_PROXY_PATH } from "./middleware/clerkProxyMiddleware";
 
@@ -2747,6 +2747,9 @@ export function ogInjectionMiddleware() {
         bodyHtml = resolved.bodyHtml;
         if (resolved.found && bodyHtml && /^\/resource\/\d+$/.test(urlPath)) {
           headPreload = await routeChunkPreloadTags(RESOURCE_DETAIL_MANIFEST_KEY);
+        } else if (resolved.found && bodyHtml && /^\/(category|subcategory|sub-subcategory)\//.test(urlPath)) {
+          const route = urlPath.startsWith("/category/") ? "Category" : urlPath.startsWith("/subcategory/") ? "Subcategory" : "SubSubcategory";
+          headPreload = await routeChunkPreloadTags(`src/pages/${route}.tsx`);
         }
       }
     } catch (e) {
@@ -2807,10 +2810,6 @@ export function ogInjectionMiddleware() {
       });
     }
 
-    // The consent banner rides in the same server HTML as the page copy, so
-    // it paints with the first frame instead of after hydration (it is the
-    // mobile LCP element). Last in the shell so it stays the bottom row.
-    const consentBannerHtml = bodyHtml ? await renderConsentBannerHtml(req) : "";
 
     // Wrap res.end / res.write to capture HTML and rewrite it.
     const origWrite = res.write.bind(res);
@@ -2868,7 +2867,7 @@ export function ogInjectionMiddleware() {
           // mismatch). The function form of replace() avoids `$`
           // special-sequence interpretation in titles/descriptions.
           if (bodyHtml && html.includes("<!--app-html-->")) {
-            html = html.replace("<!--app-html-->", () => bodyHtml! + consentBannerHtml);
+            html = html.replace("<!--app-html-->", () => bodyHtml!);
           }
           // A resource page paints its held server markup in a metric-matched
           // fallback face, so the font preloads only compete with the

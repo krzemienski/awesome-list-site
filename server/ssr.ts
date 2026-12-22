@@ -16,7 +16,6 @@ type HomeRenderer = {
     home: unknown;
     kindCounts: unknown;
   }): { html: string; dehydratedState: unknown };
-  renderConsentBanner(boot: HomeBoot): string;
 };
 
 interface ClientManifestEntry {
@@ -131,11 +130,10 @@ async function importRenderer(): Promise<HomeRenderer> {
   if (
     !loaded ||
     typeof loaded !== "object" ||
-    typeof (loaded as Partial<HomeRenderer>).renderHome !== "function" ||
-    typeof (loaded as Partial<HomeRenderer>).renderConsentBanner !== "function"
+    typeof (loaded as Partial<HomeRenderer>).renderHome !== "function"
   ) {
     throw new Error(
-      `[home-ssr] renderer module at ${rendererPath} does not export renderHome and renderConsentBanner`,
+      `[home-ssr] renderer module at ${rendererPath} does not export renderHome`,
     );
   }
   return loaded as HomeRenderer;
@@ -159,26 +157,6 @@ function renderer(): Promise<HomeRenderer> {
  */
 export async function prewarmSSRRenderer(): Promise<void> {
   await renderer();
-}
-
-let consentBannerWarned = false;
-
-/**
- * The consent banner as server HTML for a crawler-shell route (everything
- * except Home, which renders it inside its own tree). Empty when the visitor
- * already chose, and on any renderer failure: the client banner still appears,
- * just after hydration, as before.
- */
-export async function renderConsentBannerHtml(req: Request): Promise<string> {
-  try {
-    return (await renderer()).renderConsentBanner(homeBoot(req));
-  } catch (error) {
-    if (!consentBannerWarned) {
-      consentBannerWarned = true;
-      logger.warn("[consent-banner] server render unavailable; the banner paints after hydration", error);
-    }
-    return "";
-  }
 }
 
 function clientManifest(): Promise<ClientManifest> {
