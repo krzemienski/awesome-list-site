@@ -180,6 +180,13 @@ resource and provider response, not assistant prose or existing tags.
 
 Enrichment fills in metadata (title/description cleanup, Open Graph / favicon
 data via `urlScraper.ts`, AI tags via `tagging.ts`, and taxonomy hints).
+One run fills blank tags, subcategory, third-level topic, format, provider and
+skill level. Provider comes from the address; format and skill level need a
+quote from the page. A repository-name title or stock description is rewritten
+only when no person wrote it, and the audit entry keeps the old value under
+`replaced`. A subcategory must belong to the resource's current category.
+Every field gets an outcome: `saved`, `kept` or `not_determinable`. A resource
+without outcomes has not been done.
 Enrichment work can also run through the Claude Agent SDK
 (`@anthropic-ai/claude-agent-sdk`) with events streamed to `agentEvents.ts`.
 
