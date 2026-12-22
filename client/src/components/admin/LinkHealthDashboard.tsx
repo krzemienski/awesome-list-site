@@ -63,7 +63,7 @@ interface BrokenLinksResponse {
 function ResourceTitle({ check }: { check: CheckWithResource }) {
   if (!check.resource) return <>{`Resource #${check.resourceId}`}</>;
   return (
-    <a href={`/resource/${check.resource.id}`} className="inline-flex min-h-6 max-lg:min-h-11 items-center hover:underline">
+    <a href={`/resource/${check.resource.id}`} className="inline-flex min-h-6 max-lg:min-h-11 max-lg:min-w-11 items-center hover:underline">
       {check.resource.title}
     </a>
   );

@@ -3072,9 +3072,25 @@ export default function GenericCrudManager<T extends BaseEntityWithCount>({
               headers over nothing. It sits outside the horizontal scroller, where
               a cell spanning the full table width cut it off on narrow screens. */}
           {(!paginatedItems || paginatedItems.length === 0) && (
-            <p className="py-8 text-center text-sm text-muted-foreground" data-testid={`empty-${testIdEntityPlural}`}>
-              No {entityNamePlural.toLowerCase()} match your search.
-            </p>
+            <div className="py-8 text-center space-y-3" data-testid={`empty-${testIdEntityPlural}`}>
+              <p className="text-sm text-muted-foreground">
+                No {entityNamePlural.toLowerCase()} match your search.
+              </p>
+              {searchQuery && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-[44px] sm:min-h-9"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setCurrentPage(1);
+                  }}
+                >
+                  Clear search
+                </Button>
+              )}
+            </div>
           )}
 
           {/* Pagination Controls — Task 275: shared numbered paginator (same

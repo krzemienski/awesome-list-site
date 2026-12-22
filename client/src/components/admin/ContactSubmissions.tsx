@@ -181,6 +181,21 @@ export default function ContactSubmissions() {
       <TableShell
         title="Contact submissions"
         description={data ? `Private inbox · ${total} ${total === 1 ? "message" : "messages"}` : "Private inbox"}
+        actions={
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-[44px]"
+            onClick={() => { if (!isFetching) void refetch(); }}
+            aria-disabled={isFetching}
+            aria-busy={isFetching}
+            data-testid="button-contact-submissions-refresh"
+          >
+            <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
+            Refresh
+          </Button>
+        }
         className="admin-ops-contact-shell"
       >
         {unavailable ? (
@@ -224,6 +239,42 @@ export default function ContactSubmissions() {
               retryTestId="button-contact-submissions-retry"
             />
           )
+        ) : !data?.submissions || data.submissions.length === 0 ? (
+          <div className="admin-ops-status-panel" data-testid="text-contact-submissions-empty">
+            <p className="font-medium mb-1">
+              {total === 0 ? "No contact submissions yet" : "No contact submissions on this page"}
+            </p>
+            <p className="text-sm text-muted-foreground mb-4">
+              {total === 0
+                ? "Messages sent through the public contact form will appear here."
+                : `${total.toLocaleString()} ${total === 1 ? "message" : "messages"} in total.`}
+            </p>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {offset > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  className="min-h-[44px]"
+                  onClick={() => setOffset(0)}
+                >
+                  Back to first page
+                </Button>
+              )}
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-[44px]"
+                onClick={() => { if (!isFetching) void refetch(); }}
+                aria-disabled={isFetching}
+                aria-busy={isFetching}
+              >
+                <RefreshCw className={`h-4 w-4 mr-2 ${isFetching ? "animate-spin" : ""}`} aria-hidden="true" />
+                Refresh
+              </Button>
+            </div>
+          </div>
         ) : (
           <>
             <div className="admin-ops-table-wrap relative">
@@ -237,8 +288,7 @@ export default function ContactSubmissions() {
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {data?.submissions && data.submissions.length > 0 ? (
-                    data.submissions.map((submission) => {
+                  {data.submissions.map((submission) => {
                       const maskedEmail = maskEmail(submission.replyTo);
                       return (
                         <TableRow
@@ -275,14 +325,7 @@ export default function ContactSubmissions() {
                           </TableCell>
                         </TableRow>
                       );
-                    })
-                  ) : (
-                    <TableRow>
-                      <TableCell colSpan={4} className="text-center py-8 text-muted-foreground" data-testid="text-contact-submissions-empty">
-                        No contact submissions found
-                      </TableCell>
-                    </TableRow>
-                  )}
+                    })}
                 </TableBody>
               </Table>
             </div>
