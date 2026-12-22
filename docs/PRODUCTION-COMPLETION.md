@@ -93,7 +93,7 @@ The work is finished when X3 shows current production evidence for every request
 |---|---|---|---|---|
 | V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | done Dec 22; cause found, see the log |
 | V2 (#779) | Separate real visitors from bots | nothing | here | done in development Dec 22, on `wave2`; not live |
-| V3 (#780) | Help Google visitors choose a next resource | nothing | background | not started |
+| V3 (#780) | Help Google visitors choose a next resource | nothing | here | done in development Dec 22, on `wave2`; not live |
 | V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | background | not started |
 | V5 (#782) | Make pages respond faster | nothing | background | not started |
 | V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | not started |
@@ -209,6 +209,24 @@ On branch `wave2` (`31cc74283`). It goes live with Publish 2. The full rule and 
 - Checked in a browser: nine system and screen pairs got the expected group. Page type and the missing-page event went out to GA4, Mixpanel, Amplitude and PostHog.
 - About a dozen test events from `localhost` reached the live GA4, Mixpanel and Amplitude projects on December 22.
 - Unverified: PostHog storing a fixed event (vendor hosts were blocked for that check), and everything on the live site.
+
+### December 22: V3, a next resource for Google visitors
+
+Google landings on resource pages, December 1–22 without 12–18:
+
+| Screen | Visits | Used a top choice | Saw two or more pages |
+|---|---|---|---|
+| Phone | 246 | 9 | 42 |
+| Tablet | 29 | 1 | 2 |
+| Laptop and wider | 655 | 34 | 104 |
+
+- Why it was missed: on phones the choices sat after the description. On laptops more than half of the choice clicks (28 of 50) went to the second and third, so the one-choice version already on `wave2` would have removed them.
+- Now three choices sit directly under the main link at every size. Each says why it is there, and the first also shows a line of its description.
+- Ranking gives extra weight to shared tags, and more to rare ones. Very broad tags such as `video` no longer count. The reason names the shared tags, then the shelf, instead of loose words.
+- Showing and using the choices are separate events: `resource_next_step_shown` and `resource_next_step_clicked` (`docs/ANALYTICS.md`).
+- Checked in a production build against a copy of the 4,229 live resources: ten Google landing pages at 390 and 1366 px, one choice clicked on each. All 20 opened the right page, and the main link stayed visible above the choices.
+- Still weak: SoX, because few audio entries share its tags. Some descriptions copied from GitHub read poorly.
+- Not checked: whether more visitors continue. That needs the live site after Publish 2.
 
 ### December 22: C2, waiting website submissions
 
