@@ -126,6 +126,9 @@ export default function ReviewInbox() {
   });
   const data = status.data;
   const last = data?.runs[0];
+  const automatic = data?.runs.find(
+    (run) => !run.manual && (run.state === "complete" || run.state === "incomplete"),
+  );
   const run = useMutation({
     mutationFn: (): Promise<{ message: string }> =>
       apiRequest(`${path}/run`, {
@@ -177,7 +180,9 @@ export default function ReviewInbox() {
           <>
             <p>
               Next scheduled time: {data.next} New York ·{" "}
-              {data.configured ? "Idle trigger key configured" : "Idle wake-up not configured"}
+              {automatic
+                ? `Last automatic review: ${formatAdminDateTime(automatic.at)}`
+                : "No recent automatic review"}
             </p>
             {data.overdue && !(last?.day === data.day && last.state === "paused" && last.retryAt && Date.parse(last.retryAt) > Date.now()) && (
               <p role="alert">

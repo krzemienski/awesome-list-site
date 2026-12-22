@@ -21,14 +21,14 @@ Finish the four outcomes below on https://awesome.video and leave them working. 
 | Outcome | Observed December 22 (UTC) | Finished when |
 |---|---|---|
 | Contribution preview | Production returns 500: `contribution_checkpoints` is missing. Development is repaired and returns 200 with 170 PRs. | Production returns 200 |
-| Daily review | Last digest covers December 18. The schedule fires, but GitHub skips the job because it was never configured. | A scheduled run saves that day's digest |
+| Daily review | Last digest covers December 18. The schedule fires, but GitHub skips the job because it was never configured. The replacement needs no setup and goes live with Publish 2. | A scheduled run saves that day's digest |
 | Contributions | 72 website submissions, 170 open PRs (10 conflicting), 6 research finds | Every item has a recorded decision |
 | Enrichment | 40 of 4,176 approved resources name Haiku 5.5; 306 are marked enriched by any model | Every approved resource has a current receipt |
 | README | 2,283 entries. December 21 comparison: 2,122 match, 2,054 only on the site, 161 only upstream | A fresh comparison proposes no change |
 
 ## Order and publishes
 
-1. **Publish 1, ready now.** Restores the missing table. The two schemas otherwise match.
+1. **Publish 1, live December 22.** Restores the missing table. The two schemas otherwise match.
 2. **Daily review and contribution decisions**, in parallel. The review change needs **Publish 2**.
 3. **Enrichment**, after Publish 2 and the decisions. No publishes while it runs.
 4. **README and final check**, after enrichment. No publish unless the check finds an app defect; that would be **Publish 3**.

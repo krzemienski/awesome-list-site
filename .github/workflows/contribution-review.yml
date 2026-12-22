@@ -6,25 +6,31 @@ on:
     # Recovery only; successful days are no-ops under the same daily lock.
     - cron: '37 15,18,22 * * *'
   workflow_dispatch:
-permissions: {}
+permissions:
+  id-token: write
 concurrency: contribution-review
 jobs:
   notify:
-    if: vars.REVIEW_FREE_RUNNER_APPROVED == 'true' && github.ref_name == github.event.repository.default_branch
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 18
     steps:
       - name: Request due review only
         env:
-          SITE: ${{ vars.REVIEW_SITE_ORIGIN }}
-          KEY: ${{ secrets.CONTRIBUTION_REVIEW_SECRET }}
+          ENDPOINT: https://awesome.video/api/jobs/contribution-review
         run: |
           set -eo pipefail
-          [[ "$SITE" =~ ^https://[A-Za-z0-9.-]+$ && ${#KEY} -ge 32 ]] || exit 1
           for attempt in {1..8}; do
-            status=$(curl --silent --show-error --max-time 480 \
-              -X POST -H "X-Review-Secret: $KEY" -o /dev/null --write-out '%{http_code}' \
-              "$SITE/api/jobs/contribution-review") || status=000
+            # GitHub's identity token lasts minutes, so each attempt gets a new one.
+            status=000
+            if token=$(curl --silent --show-error --fail --max-time 30 \
+                -H "Authorization: Bearer $ACTIONS_ID_TOKEN_REQUEST_TOKEN" \
+                "$ACTIONS_ID_TOKEN_REQUEST_URL&audience=$ENDPOINT" | jq -er .value); then
+              echo "::add-mask::$token"
+              status=$(curl --silent --show-error --max-time 480 \
+                -X POST -H "X-GitHub-Identity: $token" -o /dev/null --write-out '%{http_code}' \
+                "$ENDPOINT") || status=000
+            fi
             echo "Review delivery: $status"
             case "$status" in
               204) exit 0 ;;

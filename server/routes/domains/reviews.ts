@@ -24,8 +24,8 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
   app.post(
     "/api/jobs/contribution-review",
     asyncHandler(async (req, res) => {
-      if (!authorized(req.get("X-Review-Secret") ?? "")) return res.sendStatus(403);
       try {
+        if (!(await authorized(req.get("X-GitHub-Identity") ?? ""))) return res.sendStatus(403);
         await runDueReview();
         res.sendStatus(204);
       } catch (error) {

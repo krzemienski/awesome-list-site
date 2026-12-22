@@ -1,4 +1,4 @@
-import { timingSafeEqual } from "node:crypto";
+import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { resourceAuditLog as log } from "@shared/schema";
 import type { ReviewRun, ReviewStatus } from "@shared/contribution-review";
@@ -9,12 +9,36 @@ import { runHeavyWork } from "../ops/heavyWork";
 
 const event = "contribution.review";
 const lease = 10 * 60_000;
-const secret = () => process.env.CONTRIBUTION_REVIEW_SECRET ?? "";
-export const configured = () => secret().length >= 32;
-export function authorized(token: string) {
-  const actual = Buffer.from(token),
-    expected = Buffer.from(secret());
-  return configured() && actual.length === expected.length && timingSafeEqual(actual, expected);
+const issuer = "https://token.actions.githubusercontent.com";
+const repository = "krzemienski/awesome-list-site";
+const githubKeys = createRemoteJWKSet(new URL(`${issuer}/.well-known/jwks`));
+
+// Only our review workflow on main may trigger a run. The numeric ID still
+// identifies this repository if its name is ever reused.
+export async function authorized(token: string) {
+  try {
+    const { payload } = await jwtVerify(token, githubKeys, {
+      issuer,
+      audience: "https://awesome.video/api/jobs/contribution-review",
+      algorithms: ["RS256"],
+      requiredClaims: ["exp"],
+    });
+    return (
+      payload.repository === repository &&
+      payload.repository_id === "987926264" &&
+      payload.ref === "refs/heads/main" &&
+      payload.workflow_ref ===
+        `${repository}/.github/workflows/contribution-review.yml@refs/heads/main` &&
+      (payload.event_name === "schedule" || payload.event_name === "workflow_dispatch")
+    );
+  } catch (error) {
+    // Failing to load GitHub's keys is an outage the workflow should retry, not a bad token.
+    const refused =
+      error instanceof errors.JOSEError &&
+      !["ERR_JOSE_GENERIC", "ERR_JWKS_TIMEOUT", "ERR_JWKS_INVALID"].includes(error.code);
+    if (refused) return false;
+    throw error;
+  }
 }
 
 // Subtract nine wall-clock hours before truncating to handle DST and weekends.
@@ -59,10 +83,9 @@ export async function reviewStatus(summaryOnly = false): Promise<ReviewStatus> {
   const covered = latest?.state === "complete" || latest?.state === "incomplete" ||
     (latest?.state === "running" && !expired(latest));
   return {
-    configured: configured(),
     day,
     next,
-    overdue: (configured() || process.env.NODE_ENV === "production") && !covered,
+    overdue: process.env.NODE_ENV === "production" && !covered,
     runs,
     decisions: actions.map((row) => ({
       key: row.changes!.key as string,

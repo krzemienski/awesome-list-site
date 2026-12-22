@@ -69,7 +69,6 @@ export interface ReviewRun {
 }
 export interface ReviewStatus {
   day: string;
-  configured: boolean;
   next: string;
   overdue: boolean;
   runs: ReviewRun[];
