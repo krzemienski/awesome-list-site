@@ -66,6 +66,10 @@ export type TaxonomyMatch = {
   subcategory?: any;
 };
 
+function nodeCount(node: Parameters<typeof corpusTotalCount>[0] & { totalResourceCount?: number }) {
+  return node.totalResourceCount ?? corpusTotalCount(node);
+}
+
 export function findCategory(tree: any, slug: string): TaxonomyMatch | null {
   const category = (tree?.categories ?? []).find((item: any) => item.slug === slug);
   if (!category) return null;
@@ -73,7 +77,7 @@ export function findCategory(tree: any, slug: string): TaxonomyMatch | null {
   return {
     name: category.name,
     path,
-    count: corpusTotalCount(category),
+    count: nodeCount(category),
     crumbs: [{ name: "Home", path: "/" }, { name: category.name, path }],
     node: category,
     category,
@@ -88,7 +92,7 @@ export function findSubcategory(tree: any, slug: string): TaxonomyMatch | null {
     return {
       name: subcategory.name,
       path,
-      count: corpusTotalCount(subcategory),
+      count: nodeCount(subcategory),
       crumbs: [
         { name: "Home", path: "/" },
         { name: category.name, path: `/category/${category.slug}` },
@@ -113,7 +117,7 @@ export function findSubSubcategory(tree: any, slug: string): TaxonomyMatch | nul
       return {
         name: subSubcategory.name,
         path,
-        count: corpusTotalCount(subSubcategory),
+        count: nodeCount(subSubcategory),
         crumbs: [
           { name: "Home", path: "/" },
           { name: category.name, path: `/category/${category.slug}` },

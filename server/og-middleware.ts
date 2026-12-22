@@ -1,3 +1,5 @@
+import { loadListingBranch } from "./services/listingBranch";
+import { pageTiming } from "./ops/requestContext";
 import type { Request, Response, NextFunction } from "express";
 import { storage } from "./storage";
 import { getAboutFaqs } from "@shared/faq";
@@ -304,7 +306,7 @@ async function resolveRouteWithSaturationRetry(
         `— retry ${attempt + 1}/${backoffsMs.length} in ${delayMs}ms:`,
         String((error as any)?.message ?? error),
       );
-      await waitForSaturationBackoff(delayMs, signal);
+      await waitForSaturationBackoff(delayMs, signal).finally(pageTiming()?.start("wait"));
     }
   }
 }
@@ -608,9 +610,6 @@ function webPageSchema(opts: {
   if (opts.mainEntity) wp.mainEntity = opts.mainEntity;
   return wp;
 }
-async function getTreeCached(): Promise<any> {
-  return storage.getAwesomeListFromDatabase();
-}
 
 function safeDecode(segment: string): string {
   try {
@@ -722,7 +721,7 @@ async function resolveRouteUncached(
   url: string,
   signal?: AbortSignal,
 ): Promise<ResolvedRoute> {
-  await acquireUncachedResolveSlot(signal);
+  await acquireUncachedResolveSlot(signal).finally(pageTiming()?.start("wait"));
   try {
     throwIfRouteResolutionAborted(signal);
     const state = { degraded: false };
@@ -1069,13 +1068,13 @@ function homeShellChrome(): string {
       let aboutResourceCount: number | undefined;
       let aboutCategoryCount: number | undefined;
       try {
-        const data = await getTreeCached();
-        aboutResourceCount = data?.resources?.length;
+        const data = await loadHomeNav();
+        aboutResourceCount = data.totalResources;
         aboutCategoryCount = data?.categories?.length;
-        categories = (data?.categories ?? []).slice(0, 12).map((c: CorpusNode) => ({
+        categories = (data?.categories ?? []).slice(0, 12).map((c) => ({
           name: c.name,
           slug: c.slug,
-          count: corpusTotalCount(c),
+          count: c.totalResourceCount,
         }));
       } catch (error) {
         tolerateLookupFailure(error);
@@ -1324,11 +1323,11 @@ function homeShellChrome(): string {
       // BUG-007: overview page listing every top-level category with its count.
       let cats: { name: string; slug: string; count: number }[] = [];
       try {
-        const data = await getTreeCached();
-        cats = (data?.categories ?? []).map((c: CorpusNode) => ({
+        const data = await loadHomeNav();
+        cats = (data?.categories ?? []).map((c) => ({
           name: c.name,
           slug: c.slug,
-          count: corpusTotalCount(c),
+          count: c.totalResourceCount,
         }));
       } catch (error) {
         tolerateLookupFailure(error);
@@ -1378,7 +1377,7 @@ function homeShellChrome(): string {
   if (catMatch) {
     const slug = safeDecode(catMatch[1]);
     try {
-      const found = findCategory(await getTreeCached(), slug);
+      const found = await loadListingBranch("category", slug);
       if (found) {
         const m = defaultMeta(path);
         const titleCore = categorySeoTitleCore(found.name, slug);
@@ -1600,7 +1599,7 @@ function homeShellChrome(): string {
   if (subMatch) {
     const slug = safeDecode(subMatch[1]);
     try {
-      const found = findSubcategory(await getTreeCached(), slug);
+      const found = await loadListingBranch("subcategory", slug);
       if (found) {
         const m = defaultMeta(path);
         const categoryName = found.crumbs[1]?.name ?? "Video Development";
@@ -1684,7 +1683,7 @@ function homeShellChrome(): string {
   if (subSubMatch) {
     const slug = safeDecode(subSubMatch[1]);
     try {
-      const found = findSubSubcategory(await getTreeCached(), slug);
+      const found = await loadListingBranch("sub-subcategory", slug);
       if (found) {
         const m = defaultMeta(path);
         // BUG-010 (run14): same-named sub-subcategories (7× "DASH", 2× "FFmpeg")
@@ -1795,7 +1794,7 @@ function homeShellChrome(): string {
         gone = resource?.status === "archived";
         if (resource && gone) {
           try {
-            const payload = await buildRemovedResourcePayload(resource, await getTreeCached(), (filter) =>
+            const payload = await buildRemovedResourcePayload(resource, await loadHomeNav(), (filter) =>
               resourceRepo.listResources({ status: "approved", ...filter }));
             goneSeo = removedResourceSeo(payload.title);
             goneBodyHtml = renderStaticPageContent({
@@ -1821,7 +1820,7 @@ function homeShellChrome(): string {
           // breadcrumb trail (category → subcategory → sub-subcategory), not
           // just the top-level category.
           try {
-            const tree = await getTreeCached();
+            const tree = await loadHomeNav();
             const cat = (tree?.categories ?? []).find(
               (c: any) => c.name === resource.category,
             );
@@ -2377,7 +2376,7 @@ export function ogInjectionMiddleware() {
     const taxonomyVariant = trimmedPath.match(/^\/(categories|category|subcategory|sub-subcategory)\/([^/]+)$/i);
     if (taxonomyVariant) {
       try {
-        const tree = await getTreeCached();
+        const tree = await loadHomeNav();
         const level = taxonomyVariant[1].toLowerCase();
         const identity = safeDecode(taxonomyVariant[2]).toLowerCase();
         const findAtLevel = (slug: string) =>
@@ -2450,7 +2449,7 @@ export function ogInjectionMiddleware() {
     if (nestedSubMatch) {
       const subSlug = safeDecode(nestedSubMatch[1]).toLowerCase();
       try {
-        const found = findBySlugOrTidied(subSlug, findSubcategory.bind(null, await getTreeCached()));
+        const found = findBySlugOrTidied(subSlug, findSubcategory.bind(null, await loadHomeNav()));
         if (found) {
           return res.redirect(301, aliasTarget(found.path));
         }
@@ -2467,7 +2466,7 @@ export function ogInjectionMiddleware() {
     if (flatCatMatch) {
       const maybeSlug = safeDecode(flatCatMatch[1]);
       try {
-        const tree = await getTreeCached();
+        const tree = await loadHomeNav();
         const isCategory = (tree?.categories ?? []).some(
           (c: any) => c.slug === maybeSlug,
         );
@@ -2492,7 +2491,7 @@ export function ogInjectionMiddleware() {
     if (flatSubMatch) {
       const maybeSlug = safeDecode(flatSubMatch[1]);
       try {
-        const tree = await getTreeCached();
+        const tree = await loadHomeNav();
         if (!findSubcategory(tree, maybeSlug)) {
           if (findSubSubcategory(tree, maybeSlug)) {
             return res.redirect(
@@ -2515,7 +2514,7 @@ export function ogInjectionMiddleware() {
     if (flatSubSubMatch) {
       const maybeSlug = safeDecode(flatSubSubMatch[1]);
       try {
-        const tree = await getTreeCached();
+        const tree = await loadHomeNav();
         if (!findSubSubcategory(tree, maybeSlug)) {
           if (findSubcategory(tree, maybeSlug)) {
             return res.redirect(
@@ -2662,7 +2661,7 @@ export function ogInjectionMiddleware() {
       const bare = rawSlug.match(/^(.+)-sc\d+$/);
       if (bare) {
         try {
-          const tree = await getTreeCached();
+          const tree = await loadHomeNav();
           if (!findSubSubcategory(tree, rawSlug) && findSubSubcategory(tree, bare[1])) {
             return res.redirect(301, aliasTarget(`/sub-subcategory/${encodeURIComponent(bare[1])}`));
           }

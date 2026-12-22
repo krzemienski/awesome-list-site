@@ -1,3 +1,4 @@
+import { loadListingBranch } from "../../services/listingBranch";
 import { registerReviews } from "./reviews";
 import { ReviewPaused, sendPause } from "../../github/reviewLimits";
 import { repository, ReviewConflict } from "../../github/contributions";
@@ -90,9 +91,6 @@ import {
 } from "../../http-cache-policy";
 import {
   LISTING_PAGE_SIZE,
-  findCategory,
-  findSubcategory,
-  findSubSubcategory,
   flattenListingResources,
   scopeTaxonomyResources,
   type ListingLevel,
@@ -1741,13 +1739,7 @@ export function registerAwesomeListDiscoveryRoutes(
         return res.status(400).json({ message: "page must be a positive integer" });
       }
 
-      const tree = await legacyRepo.getAwesomeListFromDatabase();
-      const match =
-        level === "category"
-          ? findCategory(tree, slug)
-          : level === "subcategory"
-            ? findSubcategory(tree, slug)
-            : findSubSubcategory(tree, slug);
+      const match = await loadListingBranch(level, slug);
       if (!match) return res.status(404).json({ message: "Taxonomy node not found" });
 
       // Keep taxonomy listings on the same read-time resolver as

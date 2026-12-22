@@ -115,7 +115,7 @@ pool.on('connect', (client: any) => {
   const originalQuery = client.query.bind(client);
   client.query = (...args: any[]) => {
     const startedAt = Date.now();
-    const requestOperation = startRequestDatabaseOperation();
+    const requestOperation = startRequestDatabaseOperation("db");
     const command = queryCommand(args[0]);
     const callbackIndex =
       typeof args[args.length - 1] === 'function' ? args.length - 1 : -1;
@@ -206,7 +206,7 @@ export function startReadinessAcquisition() {
 // The promise form (Drizzle transactions, pool.connect() in routes) fails before any client
 // exists, so its rejection is noted here like pool.query's.
 (pool as unknown as { connect: typeof originalPoolConnect }).connect = (cb) => {
-  const requestOperation = startRequestDatabaseOperation();
+  const requestOperation = startRequestDatabaseOperation("wait");
   try {
     if (typeof cb === 'function') {
       return originalPoolConnect(AsyncResource.bind((error: unknown, ...callbackArgs: unknown[]) => {

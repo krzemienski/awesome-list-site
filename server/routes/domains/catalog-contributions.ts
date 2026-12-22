@@ -1,3 +1,4 @@
+import { loadHomeNav } from "../../home-ssr-data";
 /**
  * ----------------------------------------------------------------------------
  * DOMAIN ROUTER: catalog-contributions
@@ -718,7 +719,7 @@ export function registerCatalogContributionsRoutes(
           const removed = resource.status === 'archived'
             ? await buildRemovedResourcePayload(
                 resource,
-                await storage.getAwesomeListFromDatabase(),
+                await loadHomeNav(),
                 (filter) => resourceRepo.listResources({ status: 'approved', ...filter }),
               )
             : undefined;

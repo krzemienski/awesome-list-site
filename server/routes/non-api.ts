@@ -1,3 +1,4 @@
+import { loadHomeNav } from "../home-ssr-data";
 /**
  * ----------------------------------------------------------------------------
  * NON-API.TS - Non-/api Public Asset Route Registrar
@@ -595,9 +596,7 @@ ${urls.join('\n')}
         kicker = meta.kicker;
       }
     }
-    let count = '2000+';
-    const data = await legacyRepo.getAwesomeListFromDatabase();
-    count = `${data?.resources?.length ?? 2000}+`;
+    const count = `${(await loadHomeNav()).totalResources}+`;
     return { ok: true, pageTitle, category, kicker, count };
   }
 
