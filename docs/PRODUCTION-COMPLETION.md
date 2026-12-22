@@ -250,7 +250,7 @@ Laptop visits (1,024 px and wider), November 24 to December 22 without December 
 
 ### December 22: V5, faster first responses
 
-The live server logged about 1,500 database queries slower than 0.5 seconds in twelve hours. 1,018 were for tag pages, 248 for share images and 202 for the filtered resource list. Typical time: 1.8 to 2.3 seconds.
+The live log for December 22, 16:00–23:12 UTC gave 1,506 slow database queries. That is a sample: the log tool returns at most 100 per half hour, and every half hour was full. 1,018 were for tag pages, 248 for share images and 202 for the filtered resource list. Typical time: 1.8 to 2.3 seconds.
 
 Both builds ran in production mode on one machine with a copy of the 4,229 live resources. Times are seconds to the first byte:
 
