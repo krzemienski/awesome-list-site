@@ -12,3 +12,4 @@
 - [Background work on Autoscale](autoscale-background-work.md) — jobs freeze between requests; hold a request open and do not clear the public cache per write.
 - [Clean workspace before Publish](publish-workspace-clean.md) — uncommitted notes or files make the publish build refuse; push, sync and run the publish build first.
 - [Browser checks and smooth scrolling](browser-check-smooth-scroll.md) — wait a second after scrolling before clicking, or a working button looks broken.
+- [Link checks](link-checks.md) — archive.org copies always look dead from our servers; split research across helpers while a check runs.

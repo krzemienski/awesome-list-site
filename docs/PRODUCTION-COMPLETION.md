@@ -81,7 +81,7 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | Q1 (#772) | Combine duplicate resources | E8 | here | not started |
-| Q2 (#773) | Resolve broken and suspect resource links | nothing | here | all listed links resolved Dec 22; fresh check (job 126) running |
+| Q2 (#773) | Resolve broken and suspect resource links | nothing | here | done in production Dec 22 |
 | Q3 (#774) | Keep categories and subcategories valid | E3 | background | not started |
 | Q4 (#775) | Make tag pages and tag counts agree | nothing | background | not started |
 | Q5 (#776) | Fix the resource type filters | nothing | background | not started |
@@ -251,6 +251,13 @@ Release checks from the old drafts, all working on the live site: withdrawn reso
 - Two were confirmed working and kept (184843, 185265). One withdrawn resource works again and was restored (185547).
 - The two cut-short titles are now "mpn" and "dl (Node.js DASH and HLS downloader)".
 - Every changed resource page and its new address was opened after the change.
+- Fresh check, job 127, 17:39–18:16 UTC: all 4,276 links checked, 4,236 healthy, 39 broken, 1 suspect. The counts include links changed or retired while it ran.
+- Moved links from the checks of December 22: 102 now have the current address, three of them an archive.org copy because the original is gone (185275, 186257, 189146). Nine were renamed with the product or page.
+- 11 were combined with an existing entry, because the new address was already listed, and lead visitors there: 185391, 185440, 185771, 185858, 186383, 186384, 186415, 186465, 189074, 189347, 189539. Step 6 of journey 9 now uses 185996.
+- Three were retired because the content is gone (answer 410): Azure Media Services (185321), ISE Broadcast AV Summit (189575) and a removed Kahana article (189792).
+- 13 archive.org links are marked as fine for the checker. archive.org refuses connections from our servers, so the check would have hidden them. Each copy was opened another way and shows a saved page.
+- The other flagged links stay as they are: bot challenges and ordinary language or landing redirects. Unverified: the SoX page (184937) and the SlideShare deck (185829) block automated reading. SlideShare redirects to the matching deck.
+- For the owner: UrgiClinic (191408) and SunHost Resorts (191410) are published but have nothing to do with video. They were approved on December 18, so they were left in place.
 
 ### December 22: Q6, learning journeys
 
