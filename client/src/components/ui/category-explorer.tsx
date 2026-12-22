@@ -255,12 +255,12 @@ export default function CategoryExplorer({ categories, resources, className }: C
           <div className="flex flex-col sm:flex-row gap-4 items-start sm:items-center">
             <div className="flex items-center gap-2">
               <Filter className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm text-muted-foreground">Sort:</span>
+              <span id={`sort-label-${searchInputId}`} className="text-sm text-muted-foreground">Sort:</span>
               <Select name="explorer-sort-categories" value={sortBy} onValueChange={handleSortChange}>
                 {/* C5-V2-02: size to the selected label — a fixed w-32 clipped
                     "Resource Count" to "Resource..." in every design system. */}
-                <SelectTrigger id={`explorer-sort-${searchInputId}`} className="w-auto min-w-32" aria-label="Sort categories">
-                  <SelectValue />
+                <SelectTrigger id={`explorer-sort-${searchInputId}`} className="w-auto min-w-32" aria-labelledby={`sort-label-${searchInputId} sort-value-${searchInputId}`}>
+                  <SelectValue id={`sort-value-${searchInputId}`} />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="name">Name</SelectItem>

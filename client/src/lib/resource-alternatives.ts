@@ -5,8 +5,8 @@ export interface RelatedResponse {
   similar: { resource: Resource; score: number; reasons: string[] }[];
 }
 
-export const TOP_RELATED_LIMIT = 3;
-export const LOWER_RELATED_LIMIT = 2;
+export const TOP_RELATED_LIMIT = 1;
+export const LOWER_RELATED_LIMIT = 4;
 
 function destinationKey(url: string) {
   return url.trim().replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
@@ -41,6 +41,11 @@ export function resourceAlternatives(current?: Resource, data?: RelatedResponse)
     return [{ ...resource, reasons, score, categoryOnly, explanation }];
   });
   const matches = unique.filter(item => !item.categoryOnly);
+  // Prefer corroborated matches over a broad collection alone, keeping
+  // the server’s shared-tag order for ties.
+  const strength = (item: typeof matches[number]) => item.score +
+    (item.reasons.some(reason => reason.startsWith("Shared topic terms")) ? 35 : 0);
+  matches.sort((a, b) => strength(b) - strength(a));
   const broader = unique.filter(item => item.categoryOnly);
   const ordered = [...matches, ...broader];
   const top = (matches.length ? matches : broader).slice(0, TOP_RELATED_LIMIT);

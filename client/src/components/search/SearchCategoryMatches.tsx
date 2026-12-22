@@ -9,8 +9,8 @@ import type { SearchCategoryMatch } from "@shared/search-category-matches";
 export default function SearchCategoryMatches({ matches }: { matches: SearchCategoryMatch[] }) {
   if (matches.length === 0) return null;
   return (
-    <nav aria-label="Matching categories" className="mb-4" data-testid="search-category-matches">
-      <p className="text-xs text-muted-foreground">Matching categories</p>
+    <nav aria-label="Related categories" className="mb-4" data-testid="search-category-matches">
+      <p className="text-xs text-muted-foreground">Related categories</p>
       <ul className="mt-2 flex flex-wrap gap-2">
         {matches.map((match) => (
           <li key={match.href}>

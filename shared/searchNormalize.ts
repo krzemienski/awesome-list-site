@@ -122,3 +122,13 @@ export function tokenizeSearchQuery(raw: string | null | undefined): string[] {
 export function normalizeSearchQuery(raw: string | null | undefined): string {
   return tokenizeSearchQuery(raw).join(" ");
 }
+
+/** Expand common spellings only for matching. Keep the visitor's wording in
+ * URLs, search inputs and analytics. */
+export function videoSearchTokens(raw: string | null | undefined): string[] {
+  return tokenizeSearchQuery((raw ?? "")
+    .replace(/\bnetwork[ -]+device[ -]+interface\b/gi, "NDI")
+    .replace(/\breal[ -]?time[ -]+streaming[ -]+protocol\b/gi, "RTSP")
+    .replace(/\bhttp[ -]+live[ -]+streaming\b/gi, "HLS")
+    .replace(/\b(ndi|rtsp|hls|rtmp|webrtc|dash)[ -]?(players?|viewers?)\b/gi, "$1 player"));
+}

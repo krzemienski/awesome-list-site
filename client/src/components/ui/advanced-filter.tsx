@@ -1,4 +1,4 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useId } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -34,6 +34,7 @@ export default function AdvancedFilter({
   showCountSorts = true,
   showTagFilter = true,
 }: AdvancedFilterProps) {
+  const sortId = useId();
   const [isOpen, setIsOpen] = useState(false);
   const [isTagsOpen, setIsTagsOpen] = useState(true);
   // BUG-012 (run19): the popover hard-capped the list at the first 20 tags
@@ -235,8 +236,9 @@ export default function AdvancedFilter({
           if (open) setIsOpen(false);
         }}
       >
-        <SelectTrigger aria-label="Sort resources" className="w-full sm:w-[180px] min-h-[44px] flex-1 sm:flex-none">
-          <SelectValue placeholder="Sort by" />
+        <span className="sr-only" id={`${sortId}-label`}>{showCountSorts ? "Sort categories" : "Sort resources"}</span>
+        <SelectTrigger aria-labelledby={`${sortId}-value ${sortId}-label`} className="w-full sm:w-[180px] min-h-[44px] flex-1 sm:flex-none">
+          <SelectValue id={`${sortId}-value`} placeholder="Sort by" />
         </SelectTrigger>
         <SelectContent>
           <SelectItem value="default">Default</SelectItem>

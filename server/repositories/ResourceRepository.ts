@@ -36,7 +36,7 @@ import {
 } from "@shared/schema";
 import { db, runInTransaction } from "../db";
 import { eq, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from "drizzle-orm";
-import { isLiteralSearchToken, tokenizeSearchQuery } from "@shared/searchNormalize";
+import { isLiteralSearchToken, tokenizeSearchQuery, videoSearchTokens } from "@shared/searchNormalize";
 import { decodeResourceTextFields } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
 import { transitionResourceInTransaction, withResourcePublication } from "./resourcePublication";
@@ -479,7 +479,7 @@ export class ResourceRepository {
 
     // Build an ANDed prefix tsquery once. It maps directly to the search_tsv
     // GIN index and preserves the established order-independent token policy.
-    const searchTokens = tokenizeSearchQuery(search);
+    const searchTokens = videoSearchTokens(search);
     const normalizedSearch = searchTokens.join(" ");
     // C3-V2-03: Postgres indexes dotted names ("hls.js", "video.js") as one
     // host-style lexeme, so the punctuation-stripped prefix alone ("hlsjs:*")

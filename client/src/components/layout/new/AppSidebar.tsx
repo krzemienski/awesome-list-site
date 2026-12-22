@@ -981,6 +981,7 @@ export default function AppSidebar({
       : isLoading || totalResources === 0
         ? "loading"
         : "count";
+  const catalogLive = resourceStatusState === "count" && !navError;
   const resourceStatus = (
     <>
       {resourceStatusState === "error"
@@ -1114,7 +1115,7 @@ export default function AppSidebar({
   ) => (
     <SidebarFooter className={`av-sidebar-compact-footer ${className}`}>
       <div className="av-sidebar-compact-footer-status">
-        <span className="live-dot" aria-hidden="true" />
+        {catalogLive && <span className="live-dot" aria-hidden="true" />}
         <span
           className="av-sidebar-compact-footer-copy"
           data-status={resourceStatusState}
@@ -1125,7 +1126,7 @@ export default function AppSidebar({
           {resourceStatus}
           {/* At the 240px tablet rail the live dot carries "live" visually so
               the count never ellipsizes; the words stay in the accessible name. */}
-          <span className="av-sidebar-compact-footer-live"> · live</span>
+          {catalogLive && <span className="av-sidebar-compact-footer-live"> · live</span>}
         </span>
         <div className="av-sidebar-compact-footer-links">
           {includeDocs && docsHref && (

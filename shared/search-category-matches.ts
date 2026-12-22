@@ -1,6 +1,6 @@
 import type { CatalogNavCategory, CatalogNavNode } from "./catalog-nav";
 import { isRealCategory } from "./catalog-counts";
-import { tokenizeSearchQuery } from "./searchNormalize";
+import { videoSearchTokens } from "./searchNormalize";
 
 export interface SearchCategoryMatch {
   name: string;
@@ -27,11 +27,15 @@ export function searchCategoryMatches(
   categories: readonly CatalogNavCategory[],
   query: string,
 ): SearchCategoryMatch[] {
-  const patterns = tokenizeSearchQuery(query).map(wordPattern);
+  const tokens = videoSearchTokens(query);
+  const patterns = tokens.map(wordPattern);
+  const terms = tokens.join(" ").toLowerCase();
+  const nearby = terms === "ndi" ? ["Transport Protocols"]
+    : /^(ndi|rtsp|hls|rtmp|webrtc|dash) player$/.test(terms) ? ["Players & Clients", "Web Players", "Desktop Players"] : [];
   if (patterns.length === 0) return [];
   const matches: SearchCategoryMatch[] = [];
   const visit = (node: CatalogNavNode, level: "category" | "subcategory" | "sub-subcategory") => {
-    if (node.slug && node.totalResourceCount > 0 && patterns.every((pattern) => pattern.test(node.name))) {
+    if (node.slug && node.totalResourceCount > 0 && (nearby.includes(node.name) || patterns.every((pattern) => pattern.test(node.name)))) {
       matches.push({ name: node.name, href: `/${level}/${node.slug}`, count: node.totalResourceCount });
     }
   };
