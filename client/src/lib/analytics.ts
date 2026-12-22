@@ -613,8 +613,7 @@ export const trackPerformance = (metric: string, value: number, pageType: Perfor
 
 // Track error events.
 export const trackError = (errorType: SiteErrorType, errorMessage: string, source?: SiteErrorSource) => {
-  track('error', { error_type: errorType, error_message: errorMessage }, { product: false });
-  trackSiteError(errorType, source);
+  trackSiteError(errorType, source, errorMessage);
 };
 
 export type SiteErrorType =
@@ -630,11 +629,12 @@ export type SiteErrorType =
 // `detail`, which analytics-dispatch.ts builds from `source` with
 // lib/site-error-detail.ts — never the raw message, which can carry URLs,
 // copied text or query values.
-export const trackSiteError = (errorType: SiteErrorType, source?: SiteErrorSource) => {
+export const trackSiteError = (errorType: SiteErrorType, source?: SiteErrorSource, legacyMessage?: string) => {
   track(
     'site_error',
     { error_type: errorType },
-    { ga: false, product: false, amplitude: true, replit: true, siteErrorSource: source },
+    { ga: legacyMessage === undefined || getAnalyticsConsent() !== "granted" ? false : { name: "error", params: { error_type: errorType, error_message: legacyMessage } },
+      product: false, amplitude: true, replit: true, siteErrorSource: source },
   );
 };
 

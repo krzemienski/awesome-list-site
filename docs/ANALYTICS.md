@@ -295,6 +295,7 @@ exactly as before. The rules live in
   ResizeObserver notices, `AbortError` rejections and cancelled API requests,
   and every error card or route crash seen while the browser reports offline;
   `ErrorPage` reports once per visit, not once per automatic retry.
+  Repeated reports of the same type and allowlisted detail (separate per numeric resource path) are counted once per tab session, keeping the last 128 signatures. Blocked storage limits this to the current document.
 - **Admin marker.** `localStorage['analytics-admin-session'] = '1'` is set
   when `/api/auth/user` reports `role: "admin"` (any sign-in path, in
   `useAuth`) and right after the owner password sign-in succeeds, before its

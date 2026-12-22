@@ -398,7 +398,9 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
         const last = Number(sep === -1 ? raw : raw.slice(0, sep));
         const lastHref = sep === -1 ? "" : raw.slice(sep + 1);
         recentlyReloaded =
-          Date.now() - last < 60_000 && lastHref === window.location.href;
+          lastHref === window.location.href && (Date.now() - last < 60_000 ||
+            // Even a slow reload must not start a second reload of the same document.
+            (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload");
         // Only a real reload attempt consumes the guard. An offline failure
         // never reloads, so stamping it there made the in-place retry after
         // reconnect find the guard already spent and show the "site was

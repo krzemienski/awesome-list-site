@@ -774,11 +774,11 @@ export default function ResourceDetail() {
           <Button asChild className="max-w-full h-auto whitespace-normal [overflow-wrap:anywhere]">
             <a href={resource.url} target="_blank" rel="noopener noreferrer"
               onClick={() => handleVisitResource("header")} data-testid="button-visit">
-              {decision.label} <ExternalLink size={14} aria-hidden="true" />
+              <span>{decision.label}</span> <ExternalLink size={14} aria-hidden="true" />
             </a>
           </Button>
           <div className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground [overflow-wrap:anywhere]">
-            {decision.purpose && <p><strong className="text-foreground">Best for:</strong> {decision.purpose}</p>}
+            {decision.purpose && <p><strong className="text-foreground">Best for:</strong> <span>{decision.purpose}</span></p>}
             {!decision.label.toLowerCase().includes(decision.host) && <span>{decision.host}</span>}
           </div>
         </div>
@@ -888,7 +888,6 @@ export default function ResourceDetail() {
                 buttons at 375px were mystery meat for sighted mobile users. */}
             <Heart className={`h-4 w-4 mr-2 ${isFavorite ? 'fill-current' : ''}`} />
             <span>{isFavorite ? 'Favorited' : 'Favorite'}</span>
-            {!isAuthenticated && " "}
             {!isAuthenticated && <span className="ml-1.5 text-xs font-normal opacity-70">· account</span>}
           </Button>
           <Button
@@ -907,7 +906,6 @@ export default function ResourceDetail() {
           >
             <Bookmark className={`h-4 w-4 mr-2 ${isBookmarked ? 'fill-current' : ''}`} />
             <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
-            {!isAuthenticated && " "}
             {!isAuthenticated && <span className="ml-1.5 text-xs font-normal opacity-70">· this device</span>}
           </Button>
           <Button 
@@ -979,7 +977,7 @@ export default function ResourceDetail() {
             className="resource-detail-description-visit"
             data-testid="link-visit-after-description"
           >
-            {decision.label} <span aria-hidden="true">↗</span>
+            <span>{decision.label}</span> <span aria-hidden="true">↗</span>
           </a>
         )}
       </section>
