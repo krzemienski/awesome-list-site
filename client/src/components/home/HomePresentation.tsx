@@ -1,6 +1,6 @@
 import { listingNavigation } from "@/lib/listing-navigation";
 import { homeHeading } from "@shared/page-headings";
-import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import type { Resource } from "@/types/awesome-list";
 import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
@@ -202,6 +202,13 @@ function KindStrip({
   const pendingState = isError ? "unavailable" : "loading";
   // The tapped chip changes at once; filtering the page follows after a paint.
   const [tapped, setTapped] = useState<ResourceKind | null>();
+  const cancelTapRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    cancelTapRef.current?.();
+    cancelTapRef.current = null;
+    setTapped(undefined);
+  }, [selectedKind]);
+  useEffect(() => () => cancelTapRef.current?.(), []);
   const pressedKind = tapped === undefined ? selectedKind : tapped;
   return (
     <div
@@ -231,8 +238,10 @@ function KindStrip({
               { preventScroll: true },
             );
             const next = pressedKind === kind ? null : kind;
+            cancelTapRef.current?.();
             setTapped(next);
-            afterPaint(() => {
+            cancelTapRef.current = afterPaint(() => {
+              cancelTapRef.current = null;
               setTapped(undefined);
               onKindChange?.(next);
             });
