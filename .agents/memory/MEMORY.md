@@ -6,3 +6,5 @@
 - [Preview routing](preview-routing.md) — the design-system preview can answer catalog requests instead of Express.
 - [Catalog operations](catalog-operations.md) — daily reviews including weekends; verify enrichment and README parity in production.
 - [Canonical contribution sources](contribution-sources.md) — don't assume the default branch or limit proposal review to Markdown.
+- [Autonomy and approvals](autonomy-and-approvals.md) — proceed without repeated approval stops; name external actions once in the plan.
+- [Publish can drop tables](publish-schema-drops.md) — migrate development before Publish, or production loses the table.

@@ -60,8 +60,11 @@ hook or provider refusal is a stop, not a reason to switch tools.
   script, `scripts/publish-build.sh`, states what it refuses and why; read it
   rather than this page for its exact checks.
 - **Schema review, only when it applies.** It applies when `shared/schema.ts` or
-  `migrations/` changed since the live revision. Run `npm run db:push` against
-  the dev database only when `shared/schema.ts` changed, and let the owner
+  `migrations/` changed since the live revision. Run `npx tsx scripts/migrate.ts`
+  against the dev database when either changed, **before** Publish: Publish makes
+  production match dev, so a table missing from dev is dropped from production,
+  and the boot migrator will not recreate a migration already journaled there.
+  Then run `npm run db:push` only when `shared/schema.ts` changed, and let the owner
   publish from the Publishing pane when Replit refuses `publish_app` for the
   schema diff. Judge the actual diff the Publishing pane shows, not only the git
   diff: a git diff that looked safe does not clear a pane diff that drops,
