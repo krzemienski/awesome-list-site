@@ -416,6 +416,10 @@ type JourneyEventInfo = {
 // Fired ONLY on genuinely new enrollment (listing one-click start + detail
 // start button). Resume paths (Continue CTA, useResumeJourney) re-POST the
 // idempotent start endpoint to bump lastAccessedAt but must NOT re-fire this.
+export function trackJourneyMilestone(event: "journey_returned" | "journey_first_step_completed", journeyId: number) {
+  track(event, { journey_id: String(journeyId) });
+}
+
 export const trackJourneyStart = ({ journeyId, journeyTitle, totalSteps }: JourneyEventInfo) => {
   track(
     'journey_started',

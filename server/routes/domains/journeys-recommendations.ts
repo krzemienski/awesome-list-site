@@ -291,6 +291,7 @@ export function registerJourneyRoutes(
       }
       res.json({
         ...result.progress,
+        firstStepBecameComplete: result.firstStepBecameComplete,
         logicalStepBecameComplete: result.logicalStepBecameComplete,
         journeyBecameComplete: result.journeyBecameComplete,
       });

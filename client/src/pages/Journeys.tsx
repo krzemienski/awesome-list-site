@@ -158,7 +158,7 @@ export default function Journeys() {
       void queryClient.invalidateQueries({ queryKey: ['/api/user/continue-learning'] });
       toast({
         title: "Journey Started!",
-        description: "You've successfully enrolled in this learning journey.",
+        description: "Open a resource, then return to mark the step complete.",
       });
       setLocation(journeyNextStepHref(journey));
     },
@@ -351,7 +351,7 @@ export default function Journeys() {
               : enrolled && progressPercent === 100
                 ? { label: "Completed · Review", Icon: Trophy }
                 : enrolled
-                  ? { label: "Continue Journey", Icon: CheckCircle2 }
+                  ? { label: journey.nextStepNumber != null ? `Continue at step ${journey.nextStepNumber}` : "Continue Journey", Icon: CheckCircle2 }
                   : { label: "Start Journey", Icon: Play };
 
             return (

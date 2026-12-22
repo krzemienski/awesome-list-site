@@ -388,6 +388,8 @@ taxonomy further down and are not repeated here.
 | `logged_in` | `login` | all four | `login_method` (GA4: `method`) + acquisition | `trackLogin` ← `AuthConversionTracker` |
 | `content_shared` | `share` | all four | `share_method` (GA4: `method`), `content_type`, `content_id` | `trackShare` |
 | `journey_started` | `journey_start` | all four | `journey_id`, `journey_title`, `total_steps` | `trackJourneyStart` |
+| `journey_first_step_completed` | same | all four | `journey_id` | Server-confirmed transition from zero complete logical steps to at least one. Undoing all and completing again can repeat it. |
+| `journey_returned` | same | all four | `journey_id` | First detail load per mount with existing progress or enrollment older than one minute. Reloads count; very quick returns with no progress are excluded. Not a completion. |
 | `journey_step_completed` | `journey_step_complete` | all four | `journey_id`, `journey_title`, `step_number`, `step_position`, `total_steps`, `step_row_count` (product only) | `trackJourneyStepComplete` |
 | `journey_step_uncompleted` | — | product | `journey_id`, `journey_title`, `step_number`, `step_row_count` | `trackJourneyStepUncomplete` |
 | `journey_completed` | `journey_complete` | all four | `journey_id`, `journey_title`, `total_steps` | `trackJourneyComplete` |
