@@ -1,0 +1,9 @@
+---
+name: Tag growth and database load
+description: Why tag filters must never normalize every stored tag per request, and how to load-test a query fix
+---
+Tag filters compare against stored spellings resolved once in memory. Never fold or regex every tag of every resource inside a per-request query.
+
+**Why:** a catalog-wide enrichment run multiplied the tags, and per-row normalization that had been tolerable then held all database connections under crawler traffic. Tag pages, share images and the readiness check failed together, although CPU and memory looked low.
+
+**How to apply:** after any bulk write that grows tags or metadata, check tag pages and share images with parallel requests, not single ones. When comparing old and new servers by curl, require HTTP 200 on both sides: the read limit (shared by servers on one database) returns 429, and two empty bodies compare as equal.

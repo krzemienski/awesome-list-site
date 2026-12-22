@@ -82,7 +82,7 @@ The work is finished when X3 shows current production evidence for every request
 |---|---|---|---|---|
 | Q1 (#772) | Combine duplicate resources | E8 | here | not started |
 | Q2 (#773) | Resolve broken and suspect resource links | nothing | here | done in production Dec 22 |
-| Q3 (#774) | Keep categories and subcategories valid | E3 | background | not started |
+| Q3 (#774) | Keep categories and subcategories valid | E3 | here | production entries corrected Dec 22; the save rule is checked in development, not live |
 | Q4 (#775) | Make tag pages and tag counts agree | nothing | background | not started |
 | Q5 (#776) | Fix the resource type filters | nothing | background | not started |
 | Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | done in production Dec 22 |
@@ -288,6 +288,19 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 - Exceptions: skill level is unknown for 4,223, format for 485, and 184 have no subcategory. A level or format is saved only when the page supports it.
 - Speed: most pages stayed under 2 seconds during the run, but several uncached resource pages took 4–12 seconds and one took 25. Afterwards the slowest of 25 took 2.5 seconds. Left for V5 and V11.
 - Unverified, left for E8: that edits made by people were kept in production, and link results from run 43, which could record an unconfirmed link as working.
+
+### December 22: Q3, categories and subcategories
+
+- Every way of saving a resource (add, edit, approve, submit, suggested edits, research, enrichment and GitHub import) now goes through one rule: each level must exist in the category tree under the level above it. The rule is on `wave2` and ships with Publish 2. It needs no database change.
+- In the development app, wrong categories, subcategories and sub-subcategories were refused with a message on the field. Valid ones were saved with the tree's own spelling. In the editor, changing the category clears the old subcategory and offers only its real children.
+- In production, one published entry (aomanalyzer) moved to "Comparative Analysis of Codecs". Nine others had a nonexistent or blank level cleared. All 4,594 entries now have a real path, and all nine category counts match their entries.
+- An admin signed in with the owner password got an error from the public submit form. Fixed on `wave2`.
+- A GitHub import was only run as a preview, not as a real import.
+
+### December 22: tag pages overloaded the database
+
+- From about 18:30 UTC, tag pages, tag-filtered lists and share images failed with 5xx. Each tag request rebuilt the spelling of every tag on every resource, several times over. Enrichment had added many more tags, so these requests held every database connection.
+- Tag filters now compare against the stored spellings, looked up once a minute. On the same development database, 212 comparisons of old and new gave identical results, and 24 requests at a time went from a 6.9 s median to 0.69 s.
 
 ## What can run in tandem
 
