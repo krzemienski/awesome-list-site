@@ -290,7 +290,7 @@ export default function CustomSignIn() {
         />
       )}
       <p className="text-center text-sm">
-        <Link href={standardFormHref("/sign-up")} data-testid="link-sign-in-create-account">
+        <Link href={standardFormHref("/sign-up")} className="inline-flex min-h-11 items-center" data-testid="link-sign-in-create-account">
           Create an account
         </Link>
       </p>
