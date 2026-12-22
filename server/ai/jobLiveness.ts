@@ -5,6 +5,7 @@ import path from "path";
 import { and, eq, isNull, type SQL } from "drizzle-orm";
 import type { AnyPgColumn } from "drizzle-orm/pg-core";
 import { createLogger } from "../lib/logger";
+import { holdInstance } from "../ops/requestHold";
 
 const logger = createLogger("ai-jobs");
 
@@ -151,6 +152,7 @@ export function startJobHeartbeat(opts: {
   let stopped = false;
   let inFlight = false;
   let warned = false;
+  const releaseInstance = holdInstance();
   const timer = setInterval(() => {
     if (stopped || inFlight) return;
     inFlight = true;
@@ -161,6 +163,7 @@ export function startJobHeartbeat(opts: {
         if (status !== "pending" && status !== "processing") {
           stopped = true;
           clearInterval(timer);
+          releaseInstance();
           opts.onLost(status);
         }
       })
@@ -178,5 +181,6 @@ export function startJobHeartbeat(opts: {
   return () => {
     stopped = true;
     clearInterval(timer);
+    releaseInstance();
   };
 }

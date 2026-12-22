@@ -12,10 +12,15 @@ type ResourceTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
  * should insert their pending resource and update the discovery inside this
  * callback, then call transitionResourceInTransaction with status approved.
  * Cache invalidation happens ONLY after the enclosing transaction commits.
+ * A job that saves every second or so passes background: its saves reach the
+ * public pages through the 30-second catalog check (cache/catalogStamp.ts), so
+ * visitors are not left rebuilding every page after every save.
  */
-export async function withResourcePublication<T>(work: (tx: ResourceTransaction) => Promise<T>): Promise<T> {
+export async function withResourcePublication<T>(
+  work: (tx: ResourceTransaction) => Promise<T>, options: { background?: boolean } = {},
+): Promise<T> {
   const result = await db.transaction(work);
-  invalidatePublicCache('resource-mutation');
+  if (!options.background) invalidatePublicCache('resource-mutation');
   return result;
 }
 

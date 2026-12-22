@@ -1,6 +1,7 @@
 import { ServiceUnavailableError } from "../middleware/errors";
 import { createLogger } from "../lib/logger";
 import { databaseFailureLevel } from "../db/errors";
+import { holdInstance } from "./requestHold";
 
 const logger = createLogger("heavy-work");
 
@@ -109,6 +110,7 @@ export async function startHeavyWork(
   const stats = metric(label);
   stats.started++;
   logger.info("Background work started", { label });
+  const releaseInstance = holdInstance();
   Promise.resolve()
     .then(work)
     .then(
@@ -127,6 +129,7 @@ export async function startHeavyWork(
       },
     )
     .finally(() => {
+      releaseInstance();
       stats.totalMs += Date.now() - startedAt;
       release();
     });

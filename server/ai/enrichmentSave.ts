@@ -169,7 +169,7 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
       .returning({ id: enrichmentQueue.id });
     if (!receipt) throw new Error(REASONS.notSaved);
     await countSettled(tx, jobId, "successful", 1);
-  }), resource.id);
+  }, { background: true }), resource.id);
   return fields;
 }
 

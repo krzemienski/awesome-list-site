@@ -14,7 +14,8 @@ import { publicRead } from "../db/publicRead";
  * - a write made by another instance clears this process's entries too: a cache
  *   read starts a background catalog-stamp check when the last one is over 30 s
  *   old (no timer, so an idle instance never queries)
- * - an in-flight loader from an older generation is discarded and retried
+ * - a value whose loader was overtaken by an invalidation answers the requests
+ *   that were already waiting for it and is never stored; the next request loads again
  * - loader failures are never replaced with invented success data; a failed
  *   background refresh keeps the real previous value only inside that window
  * - committed entries, approximate bytes, and concurrent rebuilds are bounded
@@ -314,9 +315,10 @@ async function readCache<T>(options: CacheOptions<T>): Promise<T> {
   const key = fullKey(options.namespace, options.key);
   const stats = namespaceMetrics(options.namespace);
 
-  // Retry if a successful mutation changes the generation while a rebuild is
-  // in flight. This prevents an old result from either repopulating the cache
-  // or being returned after the mutation has completed.
+  // The loop only repeats after waiting for a slot. A mutation that lands during
+  // a rebuild does not repeat it: every request sharing that rebuild arrived
+  // before the mutation, and repeating it would keep a visitor waiting for as
+  // long as writes arrive faster than the page can be built.
   let slotDeadline: number | undefined;
   for (;;) {
     const requestGeneration = generation;
@@ -377,7 +379,7 @@ async function readCache<T>(options: CacheOptions<T>): Promise<T> {
       const value = await loader;
       if (generation !== requestGeneration) {
         stats.discardedRebuilds++;
-        continue;
+        return value;
       }
 
       storeEntry(options.namespace, key, value, options.ttlMs, requestGeneration);
