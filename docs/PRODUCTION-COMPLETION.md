@@ -264,6 +264,9 @@ Release checks from the old drafts, all working on the live site: withdrawn reso
 - No step in the five published journeys points to a withdrawn resource.
 - Two poor matches were replaced: the FairPlay step in "DRM & Content Protection" linked a Widevine library and now links Apple's FairPlay overview (188993). The players step in "Video Streaming Fundamentals" links "Demystifying HTML5 Video Player" (185654).
 - Journeys 6, 9 and 10 were opened at 1366 and 390 pixels. No page is wider than the screen.
+- Checked again that evening: all 81 entries in the five journeys point to published resources and show a title and link. Of the 76 different links, 65 answered directly. The other 11 refused or timed out from our server, and their pages opened through a separate page reader.
+- Weakest matches, left in place: the PlayReady lesson lists three vendor product pages rather than an implementation guide, and the edge computing lesson in journey 9 includes a paper on ad insertion.
+- Unverified: how the journeys look to a signed-in learner with saved progress.
 
 ### December 22: P1, first publish
 
