@@ -1,5 +1,9 @@
 import { sql } from "drizzle-orm";
 
+// "Complete" means a run recorded an outcome for every field it covers. A field
+// the page gave no evidence for is recorded as "not_determinable" in the
+// receipt, so it counts as done and stays distinct from work never attempted.
+//
 // All callers alias resources as r. Require a matching committed queue
 // receipt, not merely editable resource metadata or a requested model.
 export const currentHaikuResult = sql`coalesce((
@@ -23,5 +27,6 @@ export const currentHaikuResult = sql`coalesce((
       AND receipt.ai_metadata->'suggestedTags' = r.metadata->'suggestedTags'
       AND receipt.ai_metadata->'suggestedCategory' = r.metadata->'suggestedCategory'
       AND receipt.ai_metadata->'confidence' = r.metadata->'confidence'
+      AND jsonb_typeof(receipt.ai_metadata->'fields') = 'object'
   )
 ), false)`;

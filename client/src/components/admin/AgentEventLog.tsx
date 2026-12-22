@@ -1,10 +1,12 @@
 import { useState } from "react";
-import { useQuery } from "@tanstack/react-query";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Badge } from "@/components/ui/badge";
 import { ChevronRight, ChevronDown } from "lucide-react";
 import type { AgentEvent } from "@shared/schema";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
+import { Button } from "@/components/ui/button";
+import { describeLoadError } from "@/lib/apiError";
+import { useAgentEvents } from "./useAgentEvents";
 import "./queues-agent.css";
 
 /**
@@ -51,15 +53,10 @@ interface AgentEventLogProps {
  */
 export function AgentEventLog({ jobType, jobId, isActive, height = "360px" }: AgentEventLogProps) {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
-  const apiBase = jobType === "research" ? "/api/researcher" : "/api/enrichment";
-  const url = `${apiBase}/jobs/${jobId}/events`;
-
-  const { data, isLoading, isError, error, isFetching, refetch } = useQuery<AgentEvent[]>({
-    queryKey: [url],
-    enabled: !!jobId,
-    refetchInterval: isActive ? 2000 : false,
-  });
+  const { data, isLoading, isError, error, isFetching, refetch, earlier, hasEarlier } = useAgentEvents(jobType, jobId, isActive);
   const events = data ?? [];
+  // An enrichment log holds only part of a long run, so its newest events come first.
+  const shown = jobType === "enrichment" ? [...events].reverse() : events;
 
   const toggle = (id: number) =>
     setExpanded((prev) => ({ ...prev, [id]: !prev[id] }));
@@ -89,10 +86,17 @@ export function AgentEventLog({ jobType, jobId, isActive, height = "360px" }: Ag
       <div className="queues-agent__event-heading">
         <h3 id={`agent-events-heading-${jobType}-${jobId}`}>Agent Events (structured)</h3>
         <span className="text-xs text-muted-foreground" data-testid="text-event-count">
-          {events.length} event{events.length === 1 ? "" : "s"}
+          {hasEarlier ? `latest ${events.length.toLocaleString("en-US")} of ${(events[events.length - 1].seq + 1).toLocaleString("en-US")} events` : `${events.length.toLocaleString("en-US")} event${events.length === 1 ? "" : "s"}`}
         </span>
+        {hasEarlier && (
+          <Button type="button" size="sm" variant="outline" className="min-h-11" disabled={earlier.isPending}
+            onClick={() => earlier.mutate()} data-testid="button-earlier-events">
+            {earlier.isPending ? "Loading…" : "Load earlier events"}
+          </Button>
+        )}
       </div>
 
+      {earlier.isError && <p role="alert" className="text-xs text-destructive">{describeLoadError(earlier.error)}</p>}
       {isError && (
         <AdminLoadError
           subject="agent events"
@@ -124,7 +128,7 @@ export function AgentEventLog({ jobType, jobId, isActive, height = "360px" }: Ag
           tabIndex={0}
         >
           <div className="space-y-1.5 font-mono text-xs" role="list">
-            {events.map((ev) => {
+            {shown.map((ev) => {
               const showDetail = hasDetail(ev.detail);
               const isOpen = !!expanded[ev.id];
               return (

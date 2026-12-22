@@ -2,6 +2,7 @@ import 'dotenv/config';
 import express, { type Request, Response, NextFunction } from "express";
 import compression from "compression";
 import { registerRoutes, runBackgroundInitialization } from "./routes";
+import { enrichmentService } from "./ai/enrichmentService";
 import { serveStatic } from "./vite";
 import { handleSSR, prewarmSSRRenderer } from "./ssr";
 import { errorHandler } from "./middleware/errorHandler";
@@ -765,8 +766,8 @@ void (async () => {
     logger.info(`Serving on port ${port}`, { mode: isProduction ? 'production' : 'development' });
 
     // A second deployment sharing the production database sets
-    // DISABLE_BACKGROUND_JOBS=1 so only the primary runs the schedulers and the
-    // startup watchdog, which fails every pending/processing enrichment job.
+    // DISABLE_BACKGROUND_JOBS=1 so only the primary runs the schedulers, the
+    // startup watchdog and the takeover of interrupted enrichment runs.
     if (process.env.DISABLE_BACKGROUND_JOBS === '1') {
       logger.info('Background jobs disabled (DISABLE_BACKGROUND_JOBS=1)');
       return;
@@ -777,6 +778,8 @@ void (async () => {
     runBackgroundInitialization().catch((error) => {
       logger.error('Background initialization failed (non-fatal)', error);
     });
+
+    enrichmentService.startTakeovers();
 
     // Initialize link health monitoring cron job
     initializeLinkHealthScheduler();

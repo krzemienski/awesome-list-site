@@ -378,8 +378,8 @@ The same GET/POST/PATCH/DELETE pattern applies to
 
 | Method | Path |
 |--------|------|
-| POST | `/api/enrichment/start` |
-| GET | `/api/enrichment/jobs`, `/api/enrichment/jobs/:id` |
+| POST | `/api/enrichment/start`, `/api/enrichment/jobs/:id/resume` |
+| GET | `/api/enrichment/jobs`, `/api/enrichment/jobs/:id`, and its `/progress`, `/graph` and `/events` |
 | DELETE | `/api/enrichment/jobs/:id` |
 | POST | `/api/researcher/start`, `/api/researcher/discoveries/approve-all` |
 | GET | `/api/researcher/brief` |

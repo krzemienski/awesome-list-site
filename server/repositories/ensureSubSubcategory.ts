@@ -41,7 +41,7 @@ export type SubSubcategoryTaxonomyAccess = Pick<
   | 'createSubSubcategory'
 >;
 
-function generateSlug(name: string): string {
+export function generateSlug(name: string): string {
   // BUG-055 (run25): transliterate diacritics instead of deleting them so
   // "Vídeo" slugs to "video", matching the client-side slugify.
   return name

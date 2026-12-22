@@ -1,6 +1,6 @@
 import { db } from "../db";
 import { agentEvents, type AgentEvent } from "@shared/schema";
-import { and, asc, eq, gt } from "drizzle-orm";
+import { and, desc, asc, eq, gt, lt, sql } from "drizzle-orm";
 import { createLogger } from "../lib/logger";
 import { logDatabaseError } from "../db/errors";
 
@@ -70,17 +70,46 @@ function withEmitTimeout<T>(p: PromiseLike<T>): Promise<T> {
 }
 
 export class AgentEventEmitter {
-  private seq = 0;
   private afterEmitHook: ((e: EmitInput) => void) | null = null;
 
+  /** `counter` is shared by the emitters of one run, so seq stays monotonic across its agents. */
   constructor(
-    private readonly jobType: JobType,
-    private readonly jobId: number,
+    protected readonly jobType: JobType,
+    protected readonly jobId: number,
+    protected readonly counter: { next: number } = { next: 0 },
   ) {}
 
   /** Next sequence number that will be assigned (for diagnostics). */
   get currentSeq(): number {
-    return this.seq;
+    return this.counter.next;
+  }
+
+  /** An emitter for a run that may already have events (taken over after a restart). */
+  static async continuing(jobType: JobType, jobId: number): Promise<AgentEventEmitter> {
+    const [row] = await db.select({ last: sql<number | null>`max(${agentEvents.seq})` }).from(agentEvents)
+      .where(and(eq(agentEvents.jobType, jobType), eq(agentEvents.jobId, jobId)));
+    return new AgentEventEmitter(jobType, jobId, { next: (row?.last ?? -1) + 1 });
+  }
+
+  /**
+   * An emitter for one named agent of this run. runAgentQuery names its own
+   * loop "orchestrator"; events sent through the returned emitter carry the
+   * agent's name instead. `onMessage` sees each assistant turn before it is
+   * stored, so a failed insert cannot hide the model that answered.
+   */
+  forAgent(name: string, onMessage?: (model: string | null) => void): AgentEventEmitter {
+    const { jobType, jobId, counter } = this;
+    return new class extends AgentEventEmitter {
+      override emit(e: EmitInput) {
+        if (e.eventType === "message") onMessage?.(e.model ?? null);
+        return super.emit({
+          ...e,
+          ...(e.actor === "orchestrator"
+            ? { actor: name, actorType: e.actorType === "orchestrator" ? "subagent" as const : e.actorType } : {}),
+          ...(e.targetActor === "orchestrator" ? { targetActor: name } : {}),
+        });
+      }
+    }(jobType, jobId, counter);
   }
 
   /**
@@ -97,7 +126,7 @@ export class AgentEventEmitter {
    * time so ordering follows call order even though the insert is async.
    */
   async emit(e: EmitInput): Promise<void> {
-    const seq = this.seq++;
+    const seq = this.counter.next++;
     try {
       await withEmitTimeout(db.insert(agentEvents).values({
         jobType: this.jobType,
@@ -147,4 +176,35 @@ export async function getAgentEvents(
     .from(agentEvents)
     .where(and(...conds))
     .orderBy(asc(agentEvents.seq));
+}
+
+/** One page of a run's events in seq order: the newest `limit`, or those just before/after a seq. */
+export async function getAgentEventPage(
+  jobType: JobType,
+  jobId: number,
+  page: { limit: number; beforeSeq?: number; afterSeq?: number },
+): Promise<AgentEvent[]> {
+  const conds = [eq(agentEvents.jobType, jobType), eq(agentEvents.jobId, jobId)];
+  if (page.beforeSeq !== undefined) conds.push(lt(agentEvents.seq, page.beforeSeq));
+  if (page.afterSeq !== undefined) {
+    conds.push(gt(agentEvents.seq, page.afterSeq));
+    return db.select().from(agentEvents).where(and(...conds)).orderBy(asc(agentEvents.seq)).limit(page.limit);
+  }
+  const rows = await db.select().from(agentEvents).where(and(...conds)).orderBy(desc(agentEvents.seq)).limit(page.limit);
+  return rows.reverse();
+}
+
+/** Who called whom across a whole run, counted in the database. */
+export async function getAgentGraph(jobType: JobType, jobId: number) {
+  const rows = await db.select({
+    actor: agentEvents.actor,
+    actorType: agentEvents.actorType,
+    eventType: agentEvents.eventType,
+    targetActor: agentEvents.targetActor,
+    model: sql<string | null>`max(${agentEvents.model})`,
+    count: sql<number>`count(*)::int`,
+  }).from(agentEvents)
+    .where(and(eq(agentEvents.jobType, jobType), eq(agentEvents.jobId, jobId)))
+    .groupBy(agentEvents.actor, agentEvents.actorType, agentEvents.eventType, agentEvents.targetActor);
+  return rows;
 }

@@ -29,11 +29,11 @@ import {
 } from "@shared/schema";
 import { db } from "../db";
 import { eq, and, desc, asc, inArray, sql } from "drizzle-orm";
-import { isJobOrphaned, livenessUnchangedSince, ORPHANED_BY_RESTART_MESSAGE, WORKER_ID } from "../ai/jobLiveness";
-import { createLogger } from "../lib/logger";
+import { livenessUnchangedSince, ORPHANED_BY_RESTART_MESSAGE, WORKER_ID, type LivenessRow } from "../ai/jobLiveness";
 import { recoveryConflict, recoveryPlan } from "../ai/enrichmentRecovery";
 
-const logger = createLogger("enrichment");
+/** Times one resource is attempted in a run before it is reported as failed. */
+export const MAX_ITEM_TRIES = 3;
 
 type DbOrTx = typeof db | Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -67,7 +67,7 @@ export async function closeOutEnrichmentQueue(executor: DbOrTx, jobId: number, r
 /** The 409 admission refusal the start route maps by its `code`. */
 function enrichmentJobActiveError(id: number, status: string): Error & { code: string } {
   return Object.assign(
-    new Error(`Enrichment job #${id} is already ${status}. Wait for it to finish or cancel it before starting a new one.`),
+    new Error(`Enrichment run #${id} is already ${status}. Wait for it to finish or cancel it before starting a new one.`),
     { code: "ENRICHMENT_JOB_ACTIVE" },
   );
 }
@@ -87,92 +87,80 @@ export class EnrichmentRepository {
   }
 
   /**
-   * BUG-047 (run25): admit at most ONE active enrichment job, atomically.
-   * Concurrent start requests serialize on a transaction-scoped advisory
-   * lock, so the second request sees the first's committed row and gets a
-   * distinctive ENRICHMENT_JOB_ACTIVE error. The active-status query is
-   * unbounded (no recency window) — an old stuck pending/processing row
-   * must still block new admissions until it is cancelled/failed — UNLESS
-   * its worker is provably gone (server/ai/jobLiveness.ts: dead owner pid in
-   * this container, or a stale heartbeat). Such a restart-orphaned row is
-   * reclaimed (failed + queue closed out) inside the same locked transaction,
-   * so a restart never leaves a window where new starts 409 on a dead job.
-   *
-   * @param isLocallyOwned - whether a live worker in THIS process owns a job id
+   * Admit at most ONE active run and create it whole: job row, credentials and
+   * queue commit together, so a failure can never leave a half-filled run.
+   * Concurrent starts serialize on a transaction-scoped advisory lock. An
+   * active run always blocks a new one, even when its worker died in a restart:
+   * a live server takes that run over and continues it.
    */
   async createEnrichmentJobExclusive(
-    data: InsertEnrichmentJob,
+    data: Partial<typeof enrichmentJobs.$inferInsert>,
     budgetUsd: number,
-    isLocallyOwned: (jobId: number) => boolean = () => false,
-    resume?: { id: number; fingerprint: string },
+    work: { resourceIds: number[] } | { resume: { id: number; fingerprint: string } },
   ): Promise<EnrichmentJob> {
     return await db.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('enrichment_job_admission'))`);
-      const activeRows = await tx
-        .select({
-          id: enrichmentJobs.id,
-          status: enrichmentJobs.status,
-          workerId: enrichmentJobs.workerId,
-          heartbeatAt: enrichmentJobs.heartbeatAt,
-          startedAt: enrichmentJobs.startedAt,
-          createdAt: enrichmentJobs.createdAt,
-        })
-        .from(enrichmentJobs)
-        .where(inArray(enrichmentJobs.status, ["pending", "processing"]));
-      const now = Date.now();
-      const live = activeRows.find((row) => !isJobOrphaned(row, isLocallyOwned(row.id), now));
-      if (live) {
-        throw enrichmentJobActiveError(live.id, live.status);
-      }
-      for (const orphan of activeRows) {
-        const [reclaimed] = await tx
-          .update(enrichmentJobs)
-          .set({
-            status: 'failed',
-            errorMessage: ORPHANED_BY_RESTART_MESSAGE,
-            completedAt: new Date(),
-            updatedAt: new Date(),
-          })
-          .where(and(
-            eq(enrichmentJobs.id, orphan.id),
-            inArray(enrichmentJobs.status, ['pending', 'processing']),
-            livenessUnchangedSince(enrichmentJobs, orphan),
-          ))
-          .returning({ id: enrichmentJobs.id });
-        if (reclaimed) {
-          await closeOutEnrichmentQueue(tx, orphan.id, 'Not processed: the job was orphaned by a server restart');
-          logger.info(`🧹 Enrichment admission reclaimed orphaned job #${orphan.id} (worker gone)`);
-          continue;
-        }
-        // No match: either it finished meanwhile (fine) or its worker just
-        // heartbeated, which proves it alive — then it still blocks admission.
-        const [still] = await tx
-          .select({ status: enrichmentJobs.status })
-          .from(enrichmentJobs)
-          .where(and(eq(enrichmentJobs.id, orphan.id), inArray(enrichmentJobs.status, ['pending', 'processing'])));
-        if (still) {
-          throw enrichmentJobActiveError(orphan.id, still.status);
-        }
-      }
+      const [active] = await tx.select({ id: enrichmentJobs.id, status: enrichmentJobs.status }).from(enrichmentJobs)
+        .where(inArray(enrichmentJobs.status, ["pending", "processing"])).limit(1);
+      if (active) throw enrichmentJobActiveError(active.id, active.status);
+
       let source: EnrichmentJob | undefined;
-      let resourceIds: number[] = [];
-      if (resume) {
-        [source] = await tx.select().from(enrichmentJobs).where(eq(enrichmentJobs.id, resume.id)).for('update');
+      let resourceIds: number[];
+      if ("resume" in work) {
+        [source] = await tx.select().from(enrichmentJobs).where(eq(enrichmentJobs.id, work.resume.id)).for('update');
         const plan = source && await recoveryPlan(source, tx);
-        if (!plan?.resourceIds.length || plan.preview.fingerprint !== resume.fingerprint) throw recoveryConflict();
+        if (!plan?.resourceIds.length || plan.preview.fingerprint !== work.resume.fingerprint) throw recoveryConflict();
         resourceIds = plan.resourceIds;
-        data = { ...data, filter: source.filter, batchSize: source.batchSize, model: plan.preview.model, baseUrl: source.baseUrl };
+        data = { ...data, filter: source.filter, batchSize: source.batchSize, model: plan.preview.model, baseUrl: source.baseUrl,
+          authTokenEncrypted: source.authTokenEncrypted, authTokenLast4: source.authTokenLast4 };
+      } else {
+        resourceIds = work.resourceIds;
       }
       const [job] = await tx
         .insert(enrichmentJobs)
         .values({ ...data, workerId: WORKER_ID, heartbeatAt: new Date(),
-          metadata: { dispatchTracking: true, continuedFrom: source?.id, budgetUsd },
-          totalResources: resourceIds.length,
-          authTokenEncrypted: source?.authTokenEncrypted, authTokenLast4: source?.authTokenLast4 })
+          metadata: { continuedFrom: source?.id, budgetUsd },
+          totalResources: resourceIds.length })
         .returning();
       for (let i = 0; i < resourceIds.length; i += 500) {
         await tx.insert(enrichmentQueue).values(resourceIds.slice(i, i + 500).map(resourceId => ({ jobId: job.id, resourceId })));
       }
+      return job;
+    });
+  }
+
+  /** Runs that should have a live worker, for the takeover check. */
+  async listActiveJobs(): Promise<EnrichmentJob[]> {
+    return db.select().from(enrichmentJobs).where(inArray(enrichmentJobs.status, ['pending', 'processing']));
+  }
+
+  /**
+   * Take over a run whose worker is gone. Only one server can win: the update
+   * matches the exact owner and heartbeat the orphan verdict was based on.
+   * Requests that were in flight are counted as spent at their full reserved
+   * amount, and their resources go back in the queue without losing a try.
+   * Returns the run to continue, or null when it was not (or cannot be) taken.
+   */
+  async takeOverJob(orphan: EnrichmentJob & LivenessRow): Promise<EnrichmentJob | null> {
+    return db.transaction(async tx => {
+      const owned = and(eq(enrichmentJobs.id, orphan.id), inArray(enrichmentJobs.status, ['pending', 'processing']),
+        livenessUnchangedSince(enrichmentJobs, orphan));
+      // Runs from before spending limits were recorded have nothing safe to continue with.
+      if (typeof orphan.metadata?.budgetUsd !== 'number') {
+        const [closed] = await tx.update(enrichmentJobs)
+          .set({ status: 'failed', errorMessage: ORPHANED_BY_RESTART_MESSAGE, completedAt: new Date(), updatedAt: new Date() })
+          .where(owned).returning({ id: enrichmentJobs.id });
+        if (closed) await closeOutEnrichmentQueue(tx, orphan.id, 'Not processed: the server restarted');
+        return null;
+      }
+      const [job] = await tx.update(enrichmentJobs)
+        .set({ workerId: WORKER_ID, heartbeatAt: new Date(), updatedAt: new Date() })
+        .where(owned).returning();
+      if (!job) return null;
+      await tx.update(enrichmentQueue).set({
+        status: 'pending', updatedAt: new Date(),
+        retryCount: sql`greatest(coalesce(${enrichmentQueue.retryCount}, 0) - 1, 0)`,
+      }).where(and(eq(enrichmentQueue.jobId, job.id), eq(enrichmentQueue.status, 'processing')));
       return job;
     });
   }
@@ -261,27 +249,16 @@ export class EnrichmentRepository {
   }
 
   /**
-   * BUG-047 (run25): initialize an admitted job (totals/token fields) and
-   * enqueue its resources in ONE transaction, so a mid-initialization failure
-   * can never leave a half-enqueued job. Queue rows are batch-inserted in
-   * chunks instead of one round trip per resource.
+   * Merge progress and spend into the run's metadata. Written by the owning
+   * worker even after a cancel, so money already spent is never lost. Returns
+   * the run's status, or null when another server owns it now.
    */
-  async initializeEnrichmentJob(
-    jobId: number,
-    data: Partial<EnrichmentJob>,
-    queueItems: InsertEnrichmentQueue[]
-  ): Promise<void> {
-    await db.transaction(async (tx) => {
-      const [initialized] = await tx
-        .update(enrichmentJobs)
-        .set({ ...data, updatedAt: new Date() })
-        .where(and(eq(enrichmentJobs.id, jobId), eq(enrichmentJobs.status, 'pending')))
-        .returning({ id: enrichmentJobs.id });
-      if (!initialized) throw new Error('Enrichment job is no longer pending');
-      for (let i = 0; i < queueItems.length; i += 500) {
-        await tx.insert(enrichmentQueue).values(queueItems.slice(i, i + 500));
-      }
-    });
+  async mergeJobMetadata(id: number, patch: Record<string, unknown>): Promise<string | null> {
+    const [row] = await db.update(enrichmentJobs).set({
+      metadata: sql`coalesce(${enrichmentJobs.metadata}, '{}'::jsonb) || ${JSON.stringify(patch)}::jsonb`,
+      updatedAt: new Date(),
+    }).where(and(eq(enrichmentJobs.id, id), eq(enrichmentJobs.workerId, WORKER_ID))).returning({ status: enrichmentJobs.status });
+    return row?.status ?? null;
   }
 
   /**
@@ -359,19 +336,48 @@ export class EnrichmentRepository {
     return items;
   }
 
-  /** Fence against cancellation/reclaim before the first potentially billable operation. */
-  async claimBatch(jobId: number, ids: number[]) {
+  /**
+   * Hand the next resources to one agent. Untried resources come first, so one
+   * that keeps failing cannot hold up the rest. The job lock refuses the claim
+   * once the run was cancelled or taken over.
+   */
+  async claimNext(jobId: number, limit: number): Promise<EnrichmentQueueItem[]> {
+    return db.transaction(async tx => {
+      await lockOwnedJob(tx, jobId);
+      const next = await tx.select({ id: enrichmentQueue.id }).from(enrichmentQueue)
+        .where(and(eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.status, 'pending')))
+        .orderBy(asc(enrichmentQueue.retryCount), asc(enrichmentQueue.id)).limit(limit).for('update', { skipLocked: true });
+      if (!next.length) return [];
+      return tx.update(enrichmentQueue)
+        .set({ status: 'processing', retryCount: sql`coalesce(${enrichmentQueue.retryCount}, 0) + 1`, updatedAt: new Date() })
+        .where(inArray(enrichmentQueue.id, next.map(row => row.id))).returning();
+    });
+  }
+
+  /** Put unsaved resources back in the queue, or report them as failed after the last try. */
+  async returnToQueue(jobId: number, ids: number[], reason: string): Promise<void> {
+    if (!ids.length) return;
     await db.transaction(async tx => {
       await lockOwnedJob(tx, jobId);
-      const claimed = await tx.update(enrichmentQueue)
-        .set({ status: 'processing', retryCount: 1, updatedAt: new Date() })
-        .where(and(eq(enrichmentQueue.jobId, jobId), inArray(enrichmentQueue.id, ids),
-          eq(enrichmentQueue.status, 'pending'), eq(enrichmentQueue.retryCount, 0)))
+      const rows = await tx.update(enrichmentQueue).set({
+        status: sql`CASE WHEN ${enrichmentQueue.retryCount} >= ${MAX_ITEM_TRIES} THEN 'failed' ELSE 'pending' END`,
+        processedAt: sql`CASE WHEN ${enrichmentQueue.retryCount} >= ${MAX_ITEM_TRIES} THEN now() END`,
+        errorMessage: reason, updatedAt: new Date(),
+      }).where(and(eq(enrichmentQueue.jobId, jobId), inArray(enrichmentQueue.id, ids), eq(enrichmentQueue.status, 'processing')))
+        .returning({ status: enrichmentQueue.status });
+      await countSettled(tx, jobId, 'failed', rows.filter(row => row.status === 'failed').length);
+    });
+  }
+
+  /** Settle a claimed resource that needs no AI work. */
+  async skipItem(jobId: number, id: number, reason: string): Promise<void> {
+    await db.transaction(async tx => {
+      await lockOwnedJob(tx, jobId);
+      const rows = await tx.update(enrichmentQueue)
+        .set({ status: 'skipped', errorMessage: reason, processedAt: new Date(), updatedAt: new Date() })
+        .where(and(eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.id, id), eq(enrichmentQueue.status, 'processing')))
         .returning({ id: enrichmentQueue.id });
-      if (claimed.length !== ids.length) throw recoveryConflict();
-      await tx.update(enrichmentJobs).set({
-        metadata: sql`coalesce(${enrichmentJobs.metadata}, '{}'::jsonb) || '{"inFlight":true}'::jsonb`,
-      }).where(eq(enrichmentJobs.id, jobId));
+      await countSettled(tx, jobId, 'skipped', rows.length);
     });
   }
 
@@ -396,4 +402,14 @@ export async function lockOwnedJob(tx: DbOrTx, jobId: number) {
     .where(and(eq(enrichmentJobs.id, jobId), eq(enrichmentJobs.status, 'processing'),
       eq(enrichmentJobs.workerId, WORKER_ID))).for('update');
   if (!owned) throw recoveryConflict();
+}
+
+/** Advance the run's counters in SQL: several agents settle resources at the same time. */
+export async function countSettled(tx: DbOrTx, jobId: number, outcome: 'successful' | 'failed' | 'skipped', count: number) {
+  if (!count) return;
+  const column = `${outcome}Resources` as const;
+  await tx.update(enrichmentJobs).set({
+    processedResources: sql`coalesce(${enrichmentJobs.processedResources}, 0) + ${count}`,
+    [column]: sql`coalesce(${enrichmentJobs[column]}, 0) + ${count}`,
+  }).where(eq(enrichmentJobs.id, jobId));
 }

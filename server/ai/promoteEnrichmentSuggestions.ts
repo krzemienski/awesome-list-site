@@ -69,6 +69,7 @@ export async function promoteEnrichmentSuggestions(
   categoryRepo: CategoryRepository,
   resource: PromotableResource,
   suggestions: PromotableSuggestions,
+  options: { createSubSubcategories?: boolean } = {},
 ): Promise<PromotionResult> {
   const updates: PromotionResult = {};
 
@@ -107,6 +108,17 @@ export async function promoteEnrichmentSuggestions(
     }
   }
   const finalSubcategory = existingSubcategory ?? promotedSubcategory;
+
+  // Batch enrichment reuses the taxonomy as it stands: thousands of model
+  // guesses must not each be able to add a page.
+  if (options.createSubSubcategories === false && !existingSubSubcategory) {
+    const category = finalCategory && suggestedSubSubcategory ? await categoryRepo.getCategoryByName(finalCategory) : undefined;
+    const parent = category && finalSubcategory ? await categoryRepo.getSubcategoryByName(finalSubcategory, category.id) : undefined;
+    if (parent && suggestedSubSubcategory && await categoryRepo.getSubSubcategoryByName(suggestedSubSubcategory, parent.id)) {
+      updates.subSubcategory = suggestedSubSubcategory;
+    }
+    return updates;
+  }
 
   const finalSubSubcategory = existingSubSubcategory ?? suggestedSubSubcategory;
   const contained = await ensureSubSubcategoryExists(

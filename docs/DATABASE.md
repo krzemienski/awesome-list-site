@@ -493,7 +493,7 @@ endpoint, and encrypted auth token).
 |--------|------|-------------|-------|
 | id | serial | PK | |
 | status | text | default `'pending'`, NOT NULL | `pending`, `processing`, `completed`, `failed`, `cancelled` |
-| filter | text | default `'all'` | `all`, `unenriched` |
+| filter | text | default `'all'` | `all`, `unenriched`, `selected` |
 | batch_size | integer | default 10 | |
 | total_resources / processed_resources / successful_resources / failed_resources / skipped_resources | integer | default 0 | |
 | processed_resource_ids / failed_resource_ids | jsonb (`number[]`) | default `[]` | |

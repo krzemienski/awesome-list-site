@@ -5,7 +5,9 @@
  * and other read-only UI surfaces do not pull Zod into their route graph.
  *
  * `unknown` is a real, filterable value. It means "not yet curated" and must
- * never be replaced by a guess derived from a URL, title, taxonomy, or tags.
+ * never be replaced by a guess. Enrichment fills it only from evidence: the host
+ * the resource is served from (provider), or words quoted from its page
+ * (format, skill level).
  */
 export const RESOURCE_FORMAT_VALUES = [
   "unknown",

@@ -21,7 +21,7 @@ import UsersTab from "@/components/admin/UsersTab";
 import AuditTab from "@/components/admin/AuditTab";
 import PendingResources from "@/components/admin/PendingResources";
 import PendingEdits from "@/components/admin/PendingEdits";
-import BatchEnrichmentPanel from "@/components/admin/BatchEnrichmentPanel";
+import EnrichmentPanel from "@/components/admin/enrichment/EnrichmentPanel";
 import "@/components/admin/queues-agent-enrichment.css";
 import GitHubSyncPanel from "@/components/admin/GitHubSyncPanel";
 import LinkHealthDashboard from "@/components/admin/LinkHealthDashboard";
@@ -550,7 +550,7 @@ export default function AdminDashboard() {
         </TabsContent>
 
         <TabsContent value="enrichment" data-testid="content-enrichment">
-          <ErrorBoundary label="Enrichment tab"><BatchEnrichmentPanel /></ErrorBoundary>
+          <ErrorBoundary label="Enrichment tab"><EnrichmentPanel /></ErrorBoundary>
         </TabsContent>
 
         <TabsContent value="researcher">

@@ -7,7 +7,7 @@
  * the admin-only AI job surfaces that were previously registered inline inside
  * registerRoutes():
  *
- *   - Enrichment API routes    (/api/enrichment/*, /api/admin/enrichment/*)
+ *   - Enrichment API routes    (/api/enrichment/* in enrichment.ts, /api/admin/enrichment/*)
  *   - AI Researcher routes      (/api/researcher/*)
  *
  * Behavior is copied verbatim from the original inline handlers (former
@@ -21,9 +21,7 @@
 import type { Express, RequestHandler } from "express";
 import { sql } from "drizzle-orm";
 import { db } from "../../db";
-import { enrichmentService } from "../../ai/enrichmentService";
-import { reconcileCounts, recoveryPlan, safeReason } from "../../ai/enrichmentRecovery";
-import type { EnrichmentJob } from "@shared/schema";
+import { registerEnrichmentRoutes } from "./enrichment";
 import {
   parseAgentConfigFromRequest,
   stripJobAuthSecret,
@@ -47,16 +45,6 @@ import { createLogger } from "../../lib/logger";
 import { resourceAuditLog } from "@shared/schema";
 
 const logger = createLogger("ai-jobs");
-
-function validBudget(value: unknown): value is number {
-  return typeof value === 'number' && Number.isFinite(value) && value >= 0.01;
-}
-
-function enrichmentView(job: EnrichmentJob) {
-  const metadata = { ...job.metadata };
-  delete metadata.agentLog;
-  return { ...stripJobAuthSecret(job), metadata, errorMessage: safeReason(job.errorMessage) };
-}
 
 /**
  * Dependencies the AI job handlers need from the composing module. These mirror
@@ -82,212 +70,7 @@ export function registerAiJobsRoutes(
   const { isAuthenticated, isAdmin, enrichmentRepo, categoryRepo, resourceRepo } =
     context;
 
-  // --- Enrichment API Routes ---
-
-  // POST /api/enrichment/start - Start batch enrichment job
-  app.post('/api/enrichment/start', isAuthenticated, isAdmin, asyncHandler(async (req: any, res) => {
-    try {
-      const { filter = 'unenriched', batchSize = 10, allowInsecureHttp, pilot, budgetUsd } = req.body as Record<string, unknown>;
-      const userId = req.dbUser?.id;
-      if (!validBudget(budgetUsd)) return res.status(400).json({ message: 'Enter a USD job budget of at least $0.01.' });
-      if (pilot !== undefined && typeof pilot !== 'boolean') {
-        return res.status(400).json({ message: 'Invalid pilot setting' });
-      }
-      if (filter !== 'all' && filter !== 'unenriched') {
-        return res.status(400).json({ success: false, message: 'Invalid enrichment filter' });
-      }
-
-      // Run15 BUG-019 companion: the client guard alone is bypassable —
-      // reject out-of-range batch sizes at the API too.
-      const parsedBatchSize = Number(batchSize);
-      if (!Number.isInteger(parsedBatchSize) || parsedBatchSize < 1 || parsedBatchSize > 50) {
-        return res.status(400).json({
-          success: false,
-          message: 'Batch size must be an integer between 1 and 50.'
-        });
-      }
-
-      let agentConfig;
-      try {
-        agentConfig = await parseAgentConfigFromRequest(req.body);
-      } catch (cfgErr: any) {
-        return res.status(400).json({ success: false, message: cfgErr.message || 'Invalid agent configuration' });
-      }
-      const insecureHttp = insecureHttpRefusal(agentConfig.baseUrl, allowInsecureHttp === true);
-      if (insecureHttp) {
-        return res.status(400).json({ success: false, code: 'insecure_http_unconfirmed', message: insecureHttp });
-      }
-
-      const jobId = await enrichmentService.queueBatchEnrichment({
-        filter,
-        batchSize: parsedBatchSize,
-        pilot: pilot === true,
-        budgetUsd,
-        startedBy: userId,
-        model: agentConfig.model,
-        baseUrl: agentConfig.baseUrl,
-        authTokenEncrypted: agentConfig.authTokenEncrypted,
-        authTokenLast4: agentConfig.authTokenLast4,
-      });
-      
-      res.json({
-        success: true,
-        jobId,
-        message: 'Batch enrichment job started successfully'
-      });
-    } catch (error: any) {
-      // BUG-047 (run25): a second concurrent run is a client conflict, not a
-      // server failure — surface it as 409 with the explanatory message.
-      if (error?.code === 'ENRICHMENT_JOB_ACTIVE') {
-        return res.status(409).json({ success: false, message: error.message });
-      }
-      logger.error('Error starting enrichment job:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Failed to start enrichment job',
-      });
-    }
-  }));
-  
-  // GET /api/enrichment/jobs - List all enrichment jobs
-  app.get('/api/enrichment/jobs', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
-    try {
-      const rawLimit = String(req.query.limit ?? '');
-      const limit = rawLimit === ''
-        ? 50
-        : Number(rawLimit);
-      if (!Number.isInteger(limit) || limit < 1 || limit > 100) {
-        return res.status(400).json({
-          success: false,
-          message: 'limit must be a positive integer between 1 and 100',
-        });
-      }
-      const jobs = await enrichmentRepo.listEnrichmentJobs(limit);
-      
-      res.json({
-        success: true,
-        jobs: (await reconcileCounts(jobs)).map(enrichmentView)
-      });
-    } catch (error: any) {
-      logger.error('Error listing enrichment jobs:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Failed to list enrichment jobs',
-      });
-    }
-  }));
-  
-  // GET /api/enrichment/jobs/:id - Get job status with progress
-  app.get('/api/enrichment/jobs/:id', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
-    try {
-      const jobId = parseInt(req.params.id);
-      
-      if (isNaN(jobId)) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid job ID'
-        });
-      }
-      
-      const job = await enrichmentRepo.getEnrichmentJob(jobId);
-      
-      if (!job) {
-        return res.status(404).json({
-          success: false,
-          message: 'Job not found'
-        });
-      }
-
-      res.json({
-        success: true,
-        job: enrichmentView((await reconcileCounts([job]))[0]),
-        recovery: (await recoveryPlan(job))?.preview ?? null,
-      });
-    } catch (error: any) {
-      logger.error('Error getting job status:', error);
-      res.status(500).json({
-        success: false,
-        message: 'Failed to get job status',
-      });
-    }
-  }));
-
-  app.post('/api/enrichment/jobs/:id/resume', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
-    const id = Number(req.params.id);
-    const body = req.body as { fingerprint?: unknown; allowInsecureHttp?: boolean; budgetUsd?: unknown } | undefined;
-    if (!validBudget(body?.budgetUsd)) return res.status(400).json({ message: 'Enter a USD recovery budget of at least $0.01.' });
-    if (!Number.isSafeInteger(id) || id <= 0 || id > 2147483647 || typeof body?.fingerprint !== 'string') {
-      return res.status(400).json({ message: 'Preview recovery before resuming.' });
-    }
-    try {
-      const source = await enrichmentRepo.getEnrichmentJob(id);
-      if (!source) return res.status(404).json({ message: 'Job not found' });
-      if (source.baseUrl) {
-        if (!source.authTokenEncrypted || insecureHttpRefusal(source.baseUrl, body.allowInsecureHttp === true)) {
-          return res.status(400).json({ message: 'Confirm the saved endpoint and credentials first.' });
-        }
-        await validateBaseUrl(source.baseUrl);
-      }
-      const jobId = await enrichmentService.resume(id, body.fingerprint, body.budgetUsd, req.dbUser?.id);
-      res.json({ success: true, jobId });
-    } catch (error) {
-      const code = (error as { code?: string }).code;
-      if (error instanceof Error && (code === 'RECOVERY_CONFLICT' || code === 'ENRICHMENT_JOB_ACTIVE')) {
-        return res.status(409).json({ message: error.message });
-      }
-      logger.error('Recovery admission failed', error);
-      res.status(500).json({ message: 'Could not confirm recovery. Refresh job history before retrying.' });
-    }
-  }));
-
-  app.get('/api/enrichment/jobs/:id/events', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
-    try {
-      const jobId = parseInt(req.params.id);
-      if (Number.isNaN(jobId)) return res.status(400).json({ message: 'Invalid job ID' });
-      if (!(await enrichmentRepo.getEnrichmentJob(jobId))) {
-        return res.status(404).json({ message: 'Job not found' });
-      }
-      const { getAgentEvents } = await import('../../ai/agentEvents');
-      const afterSeq = req.query.afterSeq !== undefined ? parseInt(req.query.afterSeq as string) : undefined;
-      const events = await getAgentEvents('enrichment', jobId, afterSeq);
-      res.json(events.map(event => /failed query:|params:|(?:select|insert into|update) ".*"/i.test(JSON.stringify(event))
-        ? { ...event, summary: 'Database operation failed. Review job progress.', detail: {} } : event));
-    } catch {
-      res.status(500).json({ message: 'Failed to get agent events' });
-    }
-  }));
-  
-  // DELETE /api/enrichment/jobs/:id - Cancel a job
-  app.delete('/api/enrichment/jobs/:id', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
-    try {
-      const jobId = Number(req.params.id);
-      
-      // int4 job ids: anything else can never exist and would surface as a
-      // Postgres range error (500) instead of a client error.
-      if (!Number.isInteger(jobId) || jobId <= 0 || jobId > 2147483647) {
-        return res.status(400).json({
-          success: false,
-          message: 'Invalid job ID'
-        });
-      }
-      
-      await enrichmentService.cancelJob(jobId);
-      
-      res.json({
-        success: true,
-        message: `Enrichment job ${jobId} cancelled successfully`
-      });
-    } catch (error: any) {
-      logger.error('Error cancelling job:', error);
-      if (error?.name === 'JobNotFoundError' || error?.name === 'JobConflictError') {
-        return res.status(error.name === 'JobNotFoundError' ? 404 : 409).json({ success: false, message: error.message });
-      }
-      res.status(500).json({
-        success: false,
-        message: 'Failed to cancel job',
-      });
-    }
-  }));
+  registerEnrichmentRoutes(app, { isAuthenticated, isAdmin, enrichmentRepo });
 
   // POST /api/admin/enrichment/backfill-suggestions
   // One-shot backfill: take resources that were enriched BEFORE task #59

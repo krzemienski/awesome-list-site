@@ -273,31 +273,39 @@ rerun it to continue a scan that reaches its time budget.
 
 Automatically enrich resources with metadata using Claude AI.
 
-### Starting Enrichment Job
+### Starting a run
 1. Admin → Enrichment
-2. Select filter:
-   - **Unenriched**: Only resources without metadata
-   - **All**: Re-enrich everything
-3. Set batch size (10-50 recommended)
-4. Click "Start Enrichment"
+2. Choose what to enrich:
+   - **Everything** (default): every published resource, including finished ones
+   - **Only unfinished**: resources without a complete result
+   - **Choose resources**: search and pick up to 500
+3. Check the spending limit. It is filled in for the number of resources chosen.
+4. Click **Start enrichment**
 
-### Monitoring Jobs
-- View active/completed jobs
-- Progress percentage
-- Processed/failed counts
-- Error logs
+The run continues on the server if you leave the page, and after a server restart.
+The model, endpoint and batch size are optional settings.
 
-### Cancelling Jobs
-- Click "Cancel" on active job
-- Partial progress is preserved
+### Watching a run
+- Phases, what each of the four agents is doing, progress, speed and time left
+- Spend against the limit, and how much is held for running requests
+- Latest saves with the fields that were saved or not shown by the page
+- Failed resources with the reason
+- The communication graph and every agent event, newest first
 
-### What Gets Enriched
-- Page title and description
-- Open Graph images
-- Twitter Card data
-- Favicon
-- AI-generated tags
-- Content categorization
+### Cancelling and resuming
+- **Cancel run** stops the run. Saved resources keep their details.
+- A run that was cancelled, failed or stopped at its limit offers **Resume** for the
+  resources it did not save, with a new spending limit.
+- Open any earlier run from **Run history**.
+
+### What gets enriched
+- Title, description and tags
+- Subcategory and third-level topic, chosen from the existing ones
+- Kind, provider, format and skill level
+- Page image and a link check
+
+Titles and descriptions a person wrote are kept. A detail the page does not show
+stays empty.
 
 See [AI-SERVICES.md](./AI-SERVICES.md) for the enrichment pipeline internals.
 
@@ -480,9 +488,9 @@ directly in the database.
 - Check branch name
 
 ### Enrichment Stuck
-- Check Claude API key
-- Monitor rate limits
-- Cancel and restart with smaller batch
+- Open the run and read each agent's last problem and the event log
+- After a server restart, wait 30 seconds for the run to continue
+- Cancel it, then resume the remaining resources
 
 ### Validation Errors
 - awesome-contributing: Need CONTRIBUTING.md file

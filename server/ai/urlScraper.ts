@@ -16,6 +16,8 @@ export interface UrlMetadata {
   author?: string;
   publishedDate?: string;
   keywords?: string[];
+  /** Opening text of the page's main content, for the enrichment agent only. Never stored. */
+  excerpt?: string;
   error?: string;
 }
 
@@ -95,6 +97,20 @@ async function generateBlurhash(imageUrl: string): Promise<string | undefined> {
   }
 }
 
+const EXCERPT_LENGTH = 1500;
+
+function readExcerpt($: cheerio.CheerioAPI): string | undefined {
+  const main = ['article.markdown-body', 'article', 'main', '[role="main"]', 'body']
+    .map(selector => $(selector).first()).find(node => node.length > 0);
+  if (!main) return undefined;
+  const content = main.clone();
+  content.find('script, style, noscript, svg, nav, header, footer, form, button, template').remove();
+  // Block text would otherwise run together ("InstallUsage").
+  content.find('p, li, h1, h2, h3, h4, tr, div, br').append(' ');
+  const text = content.text().replace(/\s+/g, ' ').trim();
+  return text ? text.slice(0, EXCERPT_LENGTH) : undefined;
+}
+
 async function parseHtmlMetadata(html: string, baseUrl: string): Promise<UrlMetadata> {
   const $ = cheerio.load(html);
   const metadata: UrlMetadata = {};
@@ -131,6 +147,8 @@ async function parseHtmlMetadata(html: string, baseUrl: string): Promise<UrlMeta
   if (metadata.twitterImage && !metadata.twitterImage.startsWith('http')) {
     metadata.twitterImage = new URL(metadata.twitterImage, baseUrl).href;
   }
+
+  metadata.excerpt = readExcerpt($);
 
   // Generate blurhash for OG image (prefer ogImage, fallback to twitterImage)
   const imageUrl = metadata.ogImage || metadata.twitterImage;

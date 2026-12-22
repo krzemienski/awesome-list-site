@@ -1,6 +1,6 @@
 # awesome.video master plan
 
-Written December 22, 2026. Replaces every earlier plan, including tasks #760–#763. Nothing here has started. All 49 tasks are drafts. Each task holds its evidence, result, checks and steps.
+Written December 22, 2026. Replaces every earlier plan, including tasks #760–#763. Work started the same day; each row shows its state and the log holds the evidence. Each task holds its evidence, result, checks and steps.
 
 ## Prompt
 
@@ -55,12 +55,12 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| E1 (#764) | Enrich everything by default and run to the end | nothing | background | not started |
-| E2 (#765) | Continue enrichment after a server restart | E1 | background | not started |
-| E3 (#766) | Fill every missing field in one pass | E2 | background | not started |
-| E4 (#767) | Record what each enrichment agent is doing | E1 | background | not started |
-| E5 (#768) | Rebuild the enrichment screen like the Researcher | E4 | background | not started |
-| E6 (#769) | Prove the new enrichment before publishing | E3, E5 | here | not started |
+| E1 (#764) | Enrich everything by default and run to the end | nothing | background | built Dec 22, checked in development, not live |
+| E2 (#765) | Continue enrichment after a server restart | E1 | background | built Dec 22, checked in development, not live |
+| E3 (#766) | Fill every missing field in one pass | E2 | background | built Dec 22, checked in development, not live |
+| E4 (#767) | Record what each enrichment agent is doing | E1 | background | built Dec 22, checked in development, not live |
+| E5 (#768) | Rebuild the enrichment screen like the Researcher | E4 | background | built Dec 22, checked in development, not live |
+| E6 (#769) | Prove the new enrichment before publishing | E3, E5 | here | done in development Dec 22; see the log |
 | E7 (#771) | Enrich the whole production catalog from the admin panel | P1 | here | not started |
 | E8 (#805) | Check every enriched resource independently | E7, C2, C3, Q2 | here | not started |
 
@@ -139,6 +139,29 @@ The work is finished when X3 shows current production evidence for every request
 | P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | not started |
 | P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | not started |
 | P4 (#802) | Publish 4: fixes from the full check | X2 | here | not started |
+
+## Log
+
+### December 22: start of work
+
+- Live version `7e6193ea`, ready. 4,176 approved, 73 pending. Research job 127 had completed.
+
+### December 22: E1 to E6, in development only
+
+All checks were done in the real admin screen or against the running API, with Claude Haiku 5.5.
+
+| Run | What was done | What was seen |
+|---|---|---|
+| 44 | 16 chosen resources, $0.10 limit, server restarted during the first requests | Taken over after the restart. Interrupted requests counted at their full hold, which reached the limit. 0 saved |
+| 45 | Resumed run 44 with $0.50 | 16 of 16 saved in 33 seconds for $0.0174. Includes one website that no longer exists; its link was recorded as broken |
+| 46 | 26 chosen resources, restarted after 16 saves, then cancelled | Continued after the restart, 16 saves kept, 10 offered for resume |
+| 47 | Resumed run 46 from a phone-sized screen | 10 of 10 saved for $0.0102 |
+| 48 | Two resources with the same poor text, one of them edited by a person | The person's text was kept, the other was improved |
+
+- Defects found and fixed: the event log asked for a negative position, total spent included held money, small runs had a limit too low to survive a restart, the cost after a cancel was out of date, and the newest events were out of sight.
+- Measured cost is about $0.0011 per resource, so about $4.50 for the whole catalog.
+- Development spend counted against the $10: $0.3730, of which $0.3320 is interrupted requests counted at their full hold.
+- Unverified: a run that fails completely, a run of thousands of resources, and everything on the live site.
 
 ## What can run in tandem
 

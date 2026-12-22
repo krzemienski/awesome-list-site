@@ -827,8 +827,10 @@ function registerDocumentedHandlerQueries(): void {
     ["get", "/api/enrichment/jobs", "EnrichmentJobsQuery", {
       limit: digits("Number of jobs (default 50, 1–100)"),
     }],
-    ["get", "/api/enrichment/jobs/:id/events", "AgentEventsQuery", {
-      afterSeq: digits("Only events after this sequence number"),
+    ["get", "/api/enrichment/jobs/:id/events", "EnrichmentEventsQuery", {
+      limit: digits("Number of events (default 200, 1–500); the newest ones unless afterSeq is given"),
+      afterSeq: digits("Only events after this sequence number, oldest first"),
+      beforeSeq: digits("Only events before this sequence number"),
     }],
     ["get", "/api/researcher/config", "ResearcherConfigQuery", {
       model: text("Preview an orchestrator model override"),

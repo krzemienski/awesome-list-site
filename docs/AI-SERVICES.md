@@ -81,7 +81,7 @@ round-trip.
 | File | Responsibility |
 |------|----------------|
 | `claudeService.ts` | Singleton Claude client: caching, rate limiting, SSRF-safe URL analysis, cost tracking |
-| `enrichmentService.ts` | Batch enrichment job queue + processing (singleton `enrichmentService`) |
+| `enrichment*.ts` | Batch enrichment runs (see "EnrichmentService" below) |
 | `tagging.ts` | `generateResourceTags()` — Claude-based tag generation |
 | `urlScraper.ts` | `fetchUrlMetadata()` — fetch page title/description/OG/favicon |
 | `embeddingService.ts` | OpenAI embeddings + cache (singleton `embeddingService`) |
@@ -118,13 +118,28 @@ fetching. Cost is accumulated per model in `getCostStats()`.
 
 ## EnrichmentService — batch enrichment
 
-`server/ai/enrichmentService.ts` (singleton `enrichmentService`) runs enrichment
-as background jobs backed by the `enrichment_jobs` / `enrichment_queue` tables.
+A run is a background job in `enrichment_jobs`, with one `enrichment_queue` row
+per resource. Four agents work through the queue in batches (default 10) until
+every resource is saved, skipped or has failed three times.
 
-- `queueBatchEnrichment(options)` — create a job and start processing.
-- `getJobStatus(jobId)` / `getActiveJobIds()` — progress + processed/failed
-  counts.
-- `cancelJob(jobId)` — stop a running job (partial progress is preserved).
+| File in `server/ai/` | Responsibility |
+|---|---|
+| `enrichmentService.ts` | Start, take over, cancel and end runs |
+| `enrichmentRun.ts` | Live state of one run: phase, agents, money held and spent |
+| `enrichmentAgent.ts` | Read the pages of a batch and make one Agent SDK request |
+| `enrichmentFields.ts`, `enrichmentSave.ts` | Rules for each field, and the save |
+| `enrichmentProgress.ts` | Numbers for the run view and total spend |
+| `enrichmentRecovery.ts`, `enrichmentCoverage.ts` | Resume preview, and which resources have a complete result |
+
+- **Fields.** Every save records an outcome per field: `saved`, `kept` or
+  `not_determinable`. Titles and descriptions a person wrote are never replaced.
+  Subcategories must already exist. Format and skill level need a quote from the page.
+- **Spending limit.** Money is held in the database before each request is sent.
+  A request whose cost is never reported counts at its full hold.
+- **Restart.** The next server takes over within about 30 seconds. Interrupted
+  requests count at their full hold and their unsaved resources go back in the queue.
+- **Stop rules.** A run ends early at its limit, when cancelled, or after eight
+  batches in a row that save nothing.
 
 ### Recovery and usage
 
@@ -136,15 +151,11 @@ response tool and validate the result. Do not send sampling parameters.
 above 100,000 input tokens **per request**, including cache hits and writes.
 Do not reprice historical 4.5 jobs or treat an SDK estimate as an invoice.
 
-Open a failed or capped job's logs for the recovery preview. The admin-only
-resume POST takes its `fingerprint` from the current GET detail response.
-Under the normal admission lock, the server rechecks the scope and creates
-one continuation with `metadata.continuedFrom`; repeat or stale confirmations
-conflict. Review the continuation if interrupted again. Never reopen a cancelled
-job. In-flight or possibly charged items require independent reconciliation;
-**Run job** starts a new selection, not a recovery. Each submission commits the
-resource, audit, counters and queue result together. Only transient reads
-and conditional, idempotent item checkpoints receive backoff, not AI calls.
+An ended run shows a resume form. The POST takes `fingerprint` from the current
+GET detail response and a new `budgetUsd`. The server rechecks the scope and
+creates one new run over what is not yet saved, with `metadata.continuedFrom`.
+A stale confirmation gets a 409. Each submission commits the resource, audit,
+counters and queue result together.
 
 **Incident evidence (2026-12-18 UTC):** Job 38 ran 22:17:08–23:32:07.
 Queue IDs 20902–21121 had 220 matching resource timestamps and distinct audits.
@@ -479,7 +490,9 @@ All routes are admin-only (`isAuthenticated` + `isAdmin`) unless noted.
 - `GET /api/enrichment/jobs`
 - `GET /api/enrichment/jobs/:id`
 - `POST /api/enrichment/jobs/:id/resume`
-- `GET /api/enrichment/jobs/:id/events`
+- `GET /api/enrichment/jobs/:id/progress` — phases, queue, agents, spend, latest saves, failures
+- `GET /api/enrichment/jobs/:id/graph` — events counted per actor and target
+- `GET /api/enrichment/jobs/:id/events?limit&afterSeq&beforeSeq`
 - `DELETE /api/enrichment/jobs/:id`
 - `GET /api/admin/enrichment/coverage`
 - `POST /api/admin/enrichment/backfill-suggestions`

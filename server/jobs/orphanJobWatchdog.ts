@@ -1,8 +1,7 @@
 import { db } from "../db";
-import { enrichmentJobs, githubSyncQueue, researchJobs } from "@shared/schema";
+import { githubSyncQueue, researchJobs } from "@shared/schema";
 import { and, eq, inArray, notInArray, lt, sql } from "drizzle-orm";
 import { isJobOrphaned, livenessUnchangedSince, ORPHANED_BY_RESTART_MESSAGE } from "../ai/jobLiveness";
-import { closeOutEnrichmentQueue } from "../repositories/EnrichmentRepository";
 import { createLogger } from "../lib/logger";
 import { retryOnDatabaseDrop } from "../db/retryOnDatabaseDrop";
 import { runWithJobContext } from "../ops/requestContext";
@@ -11,8 +10,9 @@ const logger = createLogger("job-watchdog");
 
 // GitHub sync queue rows have no worker liveness columns; they keep the
 // fixed age threshold, measured from their last metadata heartbeat (see
-// runStartupSweep). AI jobs (enrichment/research) use worker liveness
-// (server/ai/jobLiveness.ts) instead — see sweepOrphanedJobs.
+// runStartupSweep). Research jobs use worker liveness (server/ai/jobLiveness.ts)
+// instead. Enrichment runs are not swept: a live server takes them over and
+// continues them (enrichmentService.takeOverOrphans).
 const ORPHAN_THRESHOLD_MS = 5 * 60 * 1000;
 // Run15 BUG-011 prod follow-up: 'pending' queue rows are legitimate short-term
 // backlog (never age-swept at 5 min), but rows pending for over a week were
@@ -22,7 +22,6 @@ const ORPHAN_THRESHOLD_MS = 5 * 60 * 1000;
 const STALE_PENDING_THRESHOLD_MS = 7 * 24 * 60 * 60 * 1000;
 
 export interface OrphanSweepResult {
-  enrichmentJobsFailed: number;
   githubSyncQueueFailed: number;
   researchJobsFailed: number;
   cutoff: Date;
@@ -35,7 +34,6 @@ export interface OrphanSweepResult {
 // ids are excluded; truly orphaned rows (worker died, registry empty) still
 // match.
 export interface OrphanSweepExclusions {
-  enrichmentJobIds?: number[];
   syncQueueIds?: number[];
   researchJobIds?: number[];
 }
@@ -62,46 +60,8 @@ export async function sweepOrphanedJobs(
   exclude: OrphanSweepExclusions = {},
 ): Promise<OrphanSweepResult> {
   const cutoff = new Date(Date.now() - thresholdMs);
-  const liveEnrichmentIds = new Set(exclude.enrichmentJobIds ?? []);
   const liveSyncIds = exclude.syncQueueIds ?? [];
   const now = Date.now();
-
-  // AI jobs: decided by worker liveness, not age. A row whose owner process
-  // is provably dead (same container, pid gone — i.e. a restart) is reclaimed
-  // on the very next sweep, including the boot sweep; a row owned by a live
-  // sibling instance is kept as long as its heartbeat is fresh. Rows written
-  // before liveness tracking keep the old 5-minute age rule. Ids owned by a
-  // live in-process worker are never touched. Each flip is a guarded
-  // per-row UPDATE so a row that finished meanwhile is left alone.
-  const enrichmentActive = await db
-    .select({
-      id: enrichmentJobs.id,
-      workerId: enrichmentJobs.workerId,
-      heartbeatAt: enrichmentJobs.heartbeatAt,
-      startedAt: enrichmentJobs.startedAt,
-      createdAt: enrichmentJobs.createdAt,
-    })
-    .from(enrichmentJobs)
-    .where(inArray(enrichmentJobs.status, ['pending', 'processing']));
-  let enrichmentFailed = 0;
-  for (const row of enrichmentActive) {
-    if (!isJobOrphaned(row, liveEnrichmentIds.has(row.id), now)) continue;
-    const flipped = await db.transaction(async (tx) => {
-      const [hit] = await tx
-        .update(enrichmentJobs)
-        .set({ status: 'failed', errorMessage: ORPHANED_BY_RESTART_MESSAGE, completedAt: new Date(), updatedAt: new Date() })
-        .where(and(
-          eq(enrichmentJobs.id, row.id),
-          inArray(enrichmentJobs.status, ['pending', 'processing']),
-          livenessUnchangedSince(enrichmentJobs, row),
-        ))
-        .returning({ id: enrichmentJobs.id });
-      // Its never-processed queue rows must not keep reading as queued work.
-      if (hit) await closeOutEnrichmentQueue(tx, row.id, 'Not processed: the job was orphaned by a server restart');
-      return !!hit;
-    });
-    if (flipped) enrichmentFailed++;
-  }
 
   // Queue rows: only flip 'processing' rows that have shown no sign of life
   // since the cutoff — those are the genuine orphans whose worker died.
@@ -178,7 +138,10 @@ export async function sweepOrphanedJobs(
 
   // Research jobs: a server restart mid-run would otherwise strand a job in
   // 'processing' forever (the SDK subprocess dies with the server, so no cost
-  // accrues, but the row never resolves). Same liveness rules as enrichment;
+  // accrues, but the row never resolves). Decided by worker liveness
+  // (server/ai/jobLiveness.ts): a dead owner is reclaimed on the next sweep, a
+  // sibling with a fresh heartbeat never is. Each flip is a guarded per-row
+  // UPDATE, so a job that finished meanwhile is left alone;
   // unlimited runs legitimately run for hours, so age alone never decides.
   const liveResearchIds = new Set(exclude.researchJobIds ?? []);
   const researchActive = await db
@@ -207,7 +170,6 @@ export async function sweepOrphanedJobs(
   }
 
   return {
-    enrichmentJobsFailed: enrichmentFailed,
     githubSyncQueueFailed: syncFailed,
     researchJobsFailed: researchFailed,
     cutoff,
@@ -229,9 +191,9 @@ export const runOrphanWatchdogStartup = (): Promise<void> =>
 async function runStartupSweep(): Promise<void> {
   try {
     const r = await retryOnDatabaseDrop(logger, "Orphan watchdog", sweepOrphanedJobs);
-    if (r.enrichmentJobsFailed > 0 || r.githubSyncQueueFailed > 0 || r.researchJobsFailed > 0) {
+    if (r.githubSyncQueueFailed > 0 || r.researchJobsFailed > 0) {
       logger.info(
-        `🧹 Orphan watchdog: flipped ${r.enrichmentJobsFailed} enrichment_jobs + ${r.githubSyncQueueFailed} github_sync_queue + ${r.researchJobsFailed} research_jobs rows to failed (AI jobs: owner worker gone; sync queue: older than ${r.cutoff.toISOString()})`,
+        `🧹 Orphan watchdog: flipped ${r.githubSyncQueueFailed} github_sync_queue + ${r.researchJobsFailed} research_jobs rows to failed (research jobs: owner worker gone; sync queue: older than ${r.cutoff.toISOString()})`,
       );
     } else {
       logger.info('✅ Orphan watchdog: no stuck jobs found');

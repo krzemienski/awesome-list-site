@@ -64,7 +64,10 @@ const TOP = 34;
 const ROW_GAP = 128;
 const SLOT_MIN = 184;
 
-function buildGraph(events: AgentEvent[]): { nodes: GNode[]; edges: GEdge[]; width: number; height: number } {
+/** One event, or a group of equal ones already counted by the server. */
+type GraphEvent = Pick<AgentEvent, "actor" | "actorType" | "eventType" | "targetActor" | "model"> & { count?: number };
+
+function buildGraph(events: GraphEvent[]): { nodes: GNode[]; edges: GEdge[]; width: number; height: number } {
   const typeCandidates = new Map<string, NodeType>();
   const models = new Map<string, string>();
   const edgeMap = new Map<string, GEdge>();
@@ -83,13 +86,13 @@ function buildGraph(events: AgentEvent[]): { nodes: GNode[]; edges: GEdge[]; wid
         consider(ev.targetActor, "subagent");
         const k = `${ev.actor}->${ev.targetActor}:delegation`;
         const e = edgeMap.get(k) || { source: ev.actor, target: ev.targetActor, kind: "delegation" as const, count: 0 };
-        e.count++;
+        e.count += ev.count ?? 1;
         edgeMap.set(k, e);
       } else if (ev.eventType === "tool_call") {
         consider(ev.targetActor, "tool");
         const k = `${ev.actor}->${ev.targetActor}:tool`;
         const e = edgeMap.get(k) || { source: ev.actor, target: ev.targetActor, kind: "tool" as const, count: 0 };
-        e.count++;
+        e.count += ev.count ?? 1;
         edgeMap.set(k, e);
       }
     }
@@ -148,22 +151,22 @@ interface AgentCommsGraphProps {
 
 /**
  * Directed acyclic communication graph for a single Agent SDK run, derived from
- * the same persisted agent_events stream as AgentEventLog (shared react-query
- * cache key). Orchestrator → subagent (delegation) and orchestrator/subagent →
+ * the same persisted agent_events stream as AgentEventLog. Orchestrator → subagent (delegation) and orchestrator/subagent →
  * tool (tool_call) edges are aggregated from real events; each node is labeled
  * with its model. Layered top-down: orchestrator, subagents, tools.
  */
 export function AgentCommsGraph({ jobType, jobId, isActive }: AgentCommsGraphProps) {
   const apiBase = jobType === "research" ? "/api/researcher" : "/api/enrichment";
-  const url = `${apiBase}/jobs/${jobId}/events`;
+  // An enrichment run has too many events to load whole, so the server counts them.
+  const url = `${apiBase}/jobs/${jobId}/${jobType === "research" ? "events" : "graph"}`;
 
   // Same query key as AgentEventLog, which renders directly below and owns
   // the load-error banner + Retry for this request; the graph only says why
   // it is empty so one failed request never shows two retry alerts.
-  const { data, isError } = useQuery<AgentEvent[]>({
+  const { data, isError } = useQuery<GraphEvent[]>({
     queryKey: [url],
     enabled: !!jobId,
-    refetchInterval: isActive ? 2000 : false,
+    refetchInterval: isActive ? (jobType === "research" ? 2000 : 5000) : false,
   });
   const loadFailed = isError && !data;
 
@@ -191,7 +194,7 @@ export function AgentCommsGraph({ jobType, jobId, isActive }: AgentCommsGraphPro
       {graph.nodes.length === 0 ? (
         <div className="h-[100px] border rounded p-4 flex items-center justify-center text-xs text-muted-foreground">
           {loadFailed
-            ? "Couldn't load agent activity, so there is no graph to show. Retry from Agent Events below."
+            ? `Couldn't load agent activity, so there is no graph to show. ${jobType === "research" ? "Retry from Agent Events below." : "Reload the page to try again."}`
             : isActive ? "Waiting for agent activity…" : "No agent activity recorded."}
         </div>
       ) : (
@@ -211,7 +214,7 @@ export function AgentCommsGraph({ jobType, jobId, isActive }: AgentCommsGraphPro
           >
             <title>{summary}</title>
               <desc>
-                Directed communication paths between the orchestrator, research
+                Directed communication paths between the orchestrator, its
                 subagents, and tools used by this {jobType} run.
               </desc>
             <defs>

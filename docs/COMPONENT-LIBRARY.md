@@ -46,7 +46,7 @@ Components live under `client/src/components/`:
 | `ui/` | shadcn/ui primitives + a few app-specific composite widgets (see below). |
 | `resource/` | Resource-facing widgets: `ResourceCard`, `FavoriteButton`, `BookmarkButton`, `BookmarkNotesDialog`, `ShareButton`, `resource-view-modes`. |
 | `layout/` | `Footer`, `SEOHead`, and `layout/new/` (`MainLayout`, `AppHeader`, `AppSidebar`). |
-| `admin/` | Admin dashboard tabs & managers (`AdminStats`, `ResourceManager`, `CategoryManager`, `UsersTab`, `GitHubSyncPanel`, `ResearcherTab`, `LinkHealthDashboard`, `BatchEnrichmentPanel`, `DigestQueueHealth`, `GenericCrudManager`, …) — see `admin/README.md`. |
+| `admin/` | Admin dashboard tabs & managers (`AdminStats`, `ResourceManager`, `CategoryManager`, `UsersTab`, `GitHubSyncPanel`, `ResearcherTab`, `LinkHealthDashboard`, `EnrichmentPanel`, `DigestQueueHealth`, `GenericCrudManager`, …) — see `admin/README.md`. |
 | `ai/` | AI feature cards: `LearningPathCard`, `RecommendationCard`, `MobileBottomSheet`. |
 | `auth/` | Route guards + auth helpers: `AuthGuard`, `AdminGuard`, `GuestBookmarkMerge`. |
 | `profile/` | `AccountSecurityCard` (replaced `ChangePasswordForm` after Clerk migration). |

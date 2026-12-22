@@ -1809,6 +1809,9 @@ export const enrichmentQueue = pgTable(
       suggestedSubSubcategory?: string;
       confidence?: number;
       keyTopics?: string[];
+      /** Which agent saved it, and what happened to each field. */
+      agent?: string;
+      fields?: Record<string, "saved" | "kept" | "not_determinable">;
     }>(),
     processedAt: timestamp("processed_at"),
     createdAt: timestamp("created_at").defaultNow(),
