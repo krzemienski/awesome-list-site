@@ -61,7 +61,7 @@ The work is finished when X3 shows current production evidence for every request
 | E4 (#767) | Record what each enrichment agent is doing | E1 | background | built Dec 22, checked in development, not live |
 | E5 (#768) | Rebuild the enrichment screen like the Researcher | E4 | background | built Dec 22, checked in development, not live |
 | E6 (#769) | Prove the new enrichment before publishing | E3, E5 | here | done in development Dec 22; see the log |
-| E7 (#771) | Enrich the whole production catalog from the admin panel | P1 | here | not started |
+| E7 (#771) | Enrich the whole production catalog from the admin panel | P1 | here | done Dec 22 on `36d4cdc66`: 4,243 of 4,243 saved |
 | E8 (#805) | Check every enriched resource independently | E7, C2, C3, Q2 | here | not started |
 
 ### Contributions, GitHub and Researcher
@@ -265,6 +265,22 @@ Release checks from the old drafts, all working on the live site: withdrawn reso
 - The admin code served by the live site contains the new run view and starts with "Everything" selected.
 - Coverage: 3,009 of 4,243 complete, 1,234 left. Run 43 can be resumed.
 - Signed in to the production admin panel at 1366 and 390 pixels: the new screen opens with "Everything" selected, 4,243 resources and Start enabled. No page is wider than the screen. Nothing was started.
+
+### December 22: E7, the whole production catalog
+
+Started from the production admin screen on version `36d4cdc66`, with Claude Haiku 5.5.
+
+| Run | Scope | Result | Cost |
+|---|---|---|---|
+| 43 (older version) | Everything, 4,243 | 3,009 saved, then stopped by us because it slowed the live pages | $2.58 |
+| 44 | Resumed run 43, 1,234 left, $1.50 limit, 17:20–17:35 UTC | 1,234 saved, 0 failed, 0 skipped; ran to the end by itself | $0.99 |
+
+- Coverage: 4,243 of 4,243 complete. All have a description, tags and a provider.
+- Haiku 5.5 spend: about $9.39 of the $10 (production $3.59, development $5.80). This leaves out $1.19 from the failed run 38 on December 18. About $0.61 is left.
+- Public pages: ten answered 200 during the run; five of them were opened in a browser at 1366 or 390 pixels.
+- Exceptions: skill level is unknown for 4,223, format for 485, and 184 have no subcategory. A level or format is saved only when the page supports it.
+- Speed: most pages stayed under 2 seconds during the run, but several uncached resource pages took 4–12 seconds and one took 25. Afterwards the slowest of 25 took 2.5 seconds. Left for V5 and V11.
+- Unverified, left for E8: that edits made by people were kept in production, and link results from run 43, which could record an unconfirmed link as working.
 
 ## What can run in tandem
 

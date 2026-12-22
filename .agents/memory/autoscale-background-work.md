@@ -10,3 +10,4 @@ Autoscale gives the server CPU only while a request is open. A long job on an ot
 - Every new long-running job must take an instance hold while it runs (`server/ops/requestHold.ts`). Each hold shows up in platform latency as one 4-minute request; below about 60 requests per 10 minutes that alone can raise p95.
 - A job that writes many times a minute must not clear the public cache on each write; let the 30-second catalog check publish its changes.
 - Low CPU plus slow trivial queries means a frozen server, not a small pool or slow database.
+- Even with the hold, a 12-agent run made isolated uncached resource pages take 4–25 s (home stayed fast). Run catalog-wide jobs when traffic is low.
