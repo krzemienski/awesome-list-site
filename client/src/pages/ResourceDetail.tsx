@@ -38,6 +38,7 @@ import ResourceOnwardPaths from "@/components/resource/ResourceOnwardPaths";
 import ResourceTopNextSteps, { TOP_SURFACE } from "@/components/resource/ResourceTopNextSteps";
 import { resourceAlternatives, LOWER_RELATED_LIMIT, type RelatedResponse } from "@/lib/resource-alternatives";
 import { useAuth } from "@/hooks/useAuth";
+import { hasClerkSessionHint } from "@/lib/clerk-bridge";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { useFavoriteToggle, useBookmarkToggle } from "@/hooks/useResourceToggle";
@@ -153,6 +154,9 @@ function parseRemovedResource(body: string): RemovedResource | undefined {
 export default function ResourceDetail() {
   const { id } = useParams<{ id: string }>();
   const { user, isAuthenticated, isAuthPending } = useAuth();
+  // A returning member gets the short labels from the first paint, so the
+  // buttons do not shrink and slide away from an early click.
+  const showGuestNotes = !isAuthenticated && !(isAuthPending && hasClerkSessionHint());
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
@@ -880,15 +884,15 @@ export default function ResourceDetail() {
             className="min-h-[44px] px-4"
             aria-pressed={isFavorite}
             aria-label={labeledToggleName(
-              `${isFavorite ? "Favorited" : "Favorite"}${isAuthenticated ? "" : " · account"}`,
-              isAuthenticated ? undefined : "sign in required",
+              `${isFavorite ? "Favorited" : "Favorite"}${showGuestNotes ? " · account" : ""}`,
+              showGuestNotes ? "sign in required" : undefined,
             )}
           >
             {/* BUG-050 (run19): labels stay visible at every width — icon-only
                 buttons at 375px were mystery meat for sighted mobile users. */}
             <Heart className={`h-4 w-4 mr-2 ${isFavorite ? 'fill-current' : ''}`} />
             <span>{isFavorite ? 'Favorited' : 'Favorite'}</span>
-            {!isAuthenticated && <span className="ml-1.5 text-xs font-normal opacity-70">· account</span>}
+            {showGuestNotes && <span className="ml-1.5 text-xs font-normal opacity-70">· account</span>}
           </Button>
           <Button
             variant="outline"
@@ -900,13 +904,13 @@ export default function ResourceDetail() {
             className="min-h-[44px] px-4"
             aria-pressed={isBookmarked}
             aria-label={labeledToggleName(
-              `${isBookmarked ? "Bookmarked" : "Bookmark"}${isAuthenticated ? "" : " · this device"}`,
-              isAuthenticated ? undefined : "no sign-in required",
+              `${isBookmarked ? "Bookmarked" : "Bookmark"}${showGuestNotes ? " · this device" : ""}`,
+              showGuestNotes ? "no sign-in required" : undefined,
             )}
           >
             <Bookmark className={`h-4 w-4 mr-2 ${isBookmarked ? 'fill-current' : ''}`} />
             <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
-            {!isAuthenticated && <span className="ml-1.5 text-xs font-normal opacity-70">· this device</span>}
+            {showGuestNotes && <span className="ml-1.5 text-xs font-normal opacity-70">· this device</span>}
           </Button>
           <Button 
             variant="outline" 
