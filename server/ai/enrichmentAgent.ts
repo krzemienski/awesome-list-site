@@ -73,15 +73,15 @@ export async function prepareBatch(ctx: AgentContext, claimed: EnrichmentQueueIt
       const known = factsById.get(item.resourceId);
       const metadata = (resource?.metadata ?? {}) as Record<string, unknown>;
       if (!resource || !known || resource.status !== "approved" || metadata.manuallyEnriched) {
-        await repo.skipItem(run.jobId, item.id, "No longer eligible");
+        await retryRead(() => repo.skipItem(run.jobId, item.id, "No longer eligible"));
         continue;
       }
       if (!isWebUrl(resource.url)) {
-        await repo.skipItem(run.jobId, item.id, "The address is not a web page");
+        await retryRead(() => repo.skipItem(run.jobId, item.id, "The address is not a web page"));
         continue;
       }
       if (ctx.scope === "unenriched" && known.complete) {
-        await repo.skipItem(run.jobId, item.id, "Already enriched");
+        await retryRead(() => repo.skipItem(run.jobId, item.id, "Already enriched"));
         continue;
       }
       const [page, linkCheck] = await Promise.all([
@@ -105,7 +105,7 @@ export async function prepareBatch(ctx: AgentContext, claimed: EnrichmentQueueIt
       });
     }
   }));
-  await repo.returnToQueue(run.jobId, later, REASONS.page);
+  await retryRead(() => repo.returnToQueue(run.jobId, later, REASONS.page, ctx.agent));
   return ready;
 }
 

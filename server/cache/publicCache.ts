@@ -1,3 +1,4 @@
+import { publicRead } from "../db/publicRead";
 /**
  * The process-local public cache has one policy for every public catalog
  * representation. It never stores moderation/admin/session data.
@@ -368,7 +369,7 @@ async function readCache<T>(options: CacheOptions<T>): Promise<T> {
         continue;
       }
       stats.rebuilds++;
-      loader = options.load();
+      loader = publicRead(options.load);
       inFlight.set(flightKey, loader);
     }
 

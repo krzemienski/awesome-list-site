@@ -240,12 +240,15 @@ export class EnrichmentRepository {
    * the updated row, or undefined when the write did not land.
    */
   async updateEnrichmentJobIfActive(id: number, data: Partial<EnrichmentJob>): Promise<EnrichmentJob | undefined> {
-    const [job] = await db
-      .update(enrichmentJobs)
-      .set({ ...data, updatedAt: new Date() })
-      .where(and(eq(enrichmentJobs.id, id), eq(enrichmentJobs.workerId, WORKER_ID), inArray(enrichmentJobs.status, ['pending', 'processing'])))
-      .returning();
-    return job;
+    return db.transaction(async tx => {
+      const [job] = await tx
+        .update(enrichmentJobs)
+        .set({ ...data, updatedAt: new Date() })
+        .where(and(eq(enrichmentJobs.id, id), eq(enrichmentJobs.workerId, WORKER_ID), inArray(enrichmentJobs.status, ['pending', 'processing'])))
+        .returning();
+      if (job && data.completedAt) await closeOutEnrichmentQueue(tx, id, "Not processed: the run ended first");
+      return job;
+    });
   }
 
   /**
@@ -341,21 +344,28 @@ export class EnrichmentRepository {
    * that keeps failing cannot hold up the rest. The job lock refuses the claim
    * once the run was cancelled or taken over.
    */
-  async claimNext(jobId: number, limit: number): Promise<EnrichmentQueueItem[]> {
+  async claimNext(jobId: number, limit: number, agent: string): Promise<EnrichmentQueueItem[]> {
     return db.transaction(async tx => {
       await lockOwnedJob(tx, jobId);
+      // A connection can drop after COMMIT but before receiving the IDs.
+      // Recover that exact claim before consuming another attempt.
+      const owned = await tx.select().from(enrichmentQueue).where(and(
+        eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.status, "processing"),
+        eq(sql<string>`${enrichmentQueue.aiMetadata}->>'agent'`, agent),
+      ));
+      if (owned.length) return owned;
       const next = await tx.select({ id: enrichmentQueue.id }).from(enrichmentQueue)
         .where(and(eq(enrichmentQueue.jobId, jobId), eq(enrichmentQueue.status, 'pending')))
         .orderBy(asc(enrichmentQueue.retryCount), asc(enrichmentQueue.id)).limit(limit).for('update', { skipLocked: true });
       if (!next.length) return [];
       return tx.update(enrichmentQueue)
-        .set({ status: 'processing', retryCount: sql`coalesce(${enrichmentQueue.retryCount}, 0) + 1`, updatedAt: new Date() })
+        .set({ status: 'processing', aiMetadata: { agent }, retryCount: sql`coalesce(${enrichmentQueue.retryCount}, 0) + 1`, updatedAt: new Date() })
         .where(inArray(enrichmentQueue.id, next.map(row => row.id))).returning();
     });
   }
 
   /** Put unsaved resources back in the queue, or report them as failed after the last try. */
-  async returnToQueue(jobId: number, ids: number[], reason: string): Promise<void> {
+  async returnToQueue(jobId: number, ids: number[], reason: string, agent: string): Promise<void> {
     if (!ids.length) return;
     await db.transaction(async tx => {
       await lockOwnedJob(tx, jobId);
@@ -363,7 +373,8 @@ export class EnrichmentRepository {
         status: sql`CASE WHEN ${enrichmentQueue.retryCount} >= ${MAX_ITEM_TRIES} THEN 'failed' ELSE 'pending' END`,
         processedAt: sql`CASE WHEN ${enrichmentQueue.retryCount} >= ${MAX_ITEM_TRIES} THEN now() END`,
         errorMessage: reason, updatedAt: new Date(),
-      }).where(and(eq(enrichmentQueue.jobId, jobId), inArray(enrichmentQueue.id, ids), eq(enrichmentQueue.status, 'processing')))
+      }).where(and(eq(enrichmentQueue.jobId, jobId), inArray(enrichmentQueue.id, ids), eq(enrichmentQueue.status, 'processing'),
+        eq(sql<string>`${enrichmentQueue.aiMetadata}->>'agent'`, agent)))
         .returning({ status: enrichmentQueue.status });
       await countSettled(tx, jobId, 'failed', rows.filter(row => row.status === 'failed').length);
     });
