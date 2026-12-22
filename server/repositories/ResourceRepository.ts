@@ -64,7 +64,7 @@ import {
 } from "../lib/resourceKinds";
 import { compareTitles, titleOrderAsc, titleOrderDesc } from "../lib/titleOrder";
 import { createLogger } from "../lib/logger";
-import type { RelatedCandidate } from "../services/relatedResources";
+import type { RelatedCandidate, RelatedPoolRow } from "../services/relatedResources";
 import { REJECTION_REASON_MESSAGE, REJECTION_REASON_MIN_LENGTH } from '../validation/rejection';
 
 const logger = createLogger("resources");
@@ -847,19 +847,32 @@ export class ResourceRepository {
     return resource;
   }
 
-  /**
-   * Every approved resource in a category, newest edit first, without the
-   * generated `searchTsv` column. Ranks related resources against the whole
-   * category instead of one page of it.
-   */
-  async listApprovedInCategory(category: string): Promise<RelatedCandidate[]> {
+  /** What related ranking reads of every approved resource in a category, most recently updated first. */
+  async listRelatedPool(category: string): Promise<RelatedPoolRow[]> {
+    return db
+      .select({
+        id: resources.id,
+        title: resources.title,
+        description: resources.description,
+        category: resources.category,
+        subcategory: resources.subcategory,
+        subSubcategory: resources.subSubcategory,
+        tags: sql<unknown>`${resources.metadata}->'tags'`,
+      })
+      .from(resources)
+      .where(and(eq(resources.status, 'approved'), eq(resources.category, category)))
+      .orderBy(sql`${resources.updatedAt} desc nulls last`, desc(resources.id));
+  }
+
+  /** Approved resources by id, in no particular order. */
+  async listApprovedByIds(ids: number[]): Promise<RelatedCandidate[]> {
+    if (ids.length === 0) return [];
     const { searchTsv, ...columns } = getTableColumns(resources);
     void searchTsv;
     return db
       .select(columns)
       .from(resources)
-      .where(and(eq(resources.status, 'approved'), eq(resources.category, category)))
-      .orderBy(sql`${resources.updatedAt} desc nulls last`, desc(resources.id));
+      .where(and(eq(resources.status, 'approved'), inArray(resources.id, ids)));
   }
 
   /**

@@ -1,11 +1,12 @@
 import type { Resource } from "@shared/schema";
+import { getPublicCacheValue } from "../cache/publicCache";
 import { normalizeTagFilter, uniqueTags } from "@shared/tagNormalize";
 import { stripInternalResourceFields } from "../lib/publicResource";
 
 /**
  * Related Resources service
  *
- * Pure, dependency-free scoring used by GET /api/resources/:id/related.
+ * Scoring used by GET /api/resources/:id/related and the resource page.
  * Given the current resource and a candidate pool (approved resources in the
  * same category), it produces three buckets the UI renders as tabs:
  *
@@ -27,8 +28,14 @@ import { stripInternalResourceFields } from "../lib/publicResource";
 /** A resource row without the generated search column, which ranking never reads. */
 export type RelatedCandidate = Omit<Resource, "searchTsv">;
 
-export interface RelatedItem {
-  resource: RelatedCandidate;
+/** The fields ranking reads. */
+export type RelatedPoolRow = Pick<
+  Resource,
+  "id" | "title" | "description" | "category" | "subcategory" | "subSubcategory"
+> & { tags: unknown };
+
+export interface RelatedItem<T = RelatedCandidate> {
+  resource: T;
   /** 1-100 relevance score */
   score: number;
   /** 1-100 confidence (mirrors score) */
@@ -38,10 +45,10 @@ export interface RelatedItem {
   relationshipType: "similar" | "prerequisite" | "next-step";
 }
 
-export interface RelatedResourcesResult {
-  similar: RelatedItem[];
-  prerequisites: RelatedItem[];
-  nextSteps: RelatedItem[];
+export interface RelatedResourcesResult<T = RelatedCandidate> {
+  similar: RelatedItem<T>[];
+  prerequisites: RelatedItem<T>[];
+  nextSteps: RelatedItem<T>[];
   totalFound: number;
 }
 
@@ -81,8 +88,8 @@ const GENERIC_TAGS = new Set(["audio", "video", "open-source", "standard"]);
 const CATEGORY_FILL_SCORE = 0.1;
 
 /** Canonical tag -> the spelling stored on the resource. */
-const tagMap = (r: RelatedCandidate): Map<string, string> =>
-  new Map(uniqueTags((r.metadata as { tags?: unknown } | null)?.tags).map((tag) => [normalizeTagFilter(tag), tag]));
+const tagMap = (tags: unknown): Map<string, string> =>
+  new Map(uniqueTags(tags).map((tag) => [normalizeTagFilter(tag), tag]));
 
 const stem = (w: string): string => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 
@@ -96,20 +103,52 @@ function tokenize(text: string): Map<string, string> {
   return terms;
 }
 
+type PoolDoc = Omit<RelatedPoolRow, "tags"> & { terms: string[]; titleTerms: string[]; tags: string[] };
+
+/** A category prepared for ranking: the word and tag work that is the same for each of its resources. */
+export interface RelatedPool {
+  docs: PoolDoc[];
+  termFrequency: Map<string, number>;
+  tagFrequency: Map<string, number>;
+}
+
+/** @param rows - Approved resources of one category, most recently updated first. */
+export function prepareRelatedPool(rows: RelatedPoolRow[]): RelatedPool {
+  // One string object per distinct term: a category repeats the same few
+  // thousand words tens of thousands of times.
+  const shared = new Map<string, string>();
+  const keysOf = (terms: Map<string, string>) =>
+    Array.from(terms.keys(), (term) => {
+      const known = shared.get(term);
+      if (known !== undefined) return known;
+      shared.set(term, term);
+      return term;
+    });
+  const docs = rows.map(({ tags, ...row }) => ({
+    ...row,
+    terms: keysOf(tokenize(`${row.title} ${row.description}`)),
+    titleTerms: keysOf(tokenize(row.title)),
+    tags: keysOf(tagMap(tags)),
+  }));
+  const frequency = (field: "terms" | "tags") => {
+    const counts = new Map<string, number>();
+    for (const doc of docs) for (const term of doc[field]) counts.set(term, (counts.get(term) ?? 0) + 1);
+    return counts;
+  };
+  return { docs, termFrequency: frequency("terms"), tagFrequency: frequency("tags") };
+}
+
 /** 0 for terms common across the pool, up to 1 for a term only a few resources use. */
-function rarityWeights(docs: Map<string, string>[]): (term: string) => number {
-  const docFreq = new Map<string, number>();
-  for (const doc of docs) for (const t of doc.keys()) docFreq.set(t, (docFreq.get(t) ?? 0) + 1);
-  const total = docs.length;
+function rarityWeights(frequency: Map<string, number>, total: number, extra?: Map<string, string>): (term: string) => number {
   return (term) => {
-    const df = docFreq.get(term) ?? 0;
+    const df = (frequency.get(term) ?? 0) + (extra?.has(term) ? 1 : 0);
     if (df === 0 || df / total > COMMON_TERM_SHARE) return 0;
     return Math.log((total + 1) / (df + 1)) / Math.log(total + 1);
   };
 }
 
 interface Scored {
-  resource: RelatedCandidate;
+  resource: PoolDoc;
   rawScore: number;
   reasons: string[];
 }
@@ -118,7 +157,7 @@ function toItem(
   scored: Scored,
   relationshipType: RelatedItem["relationshipType"],
   extraReason?: string,
-): RelatedItem {
+): RelatedItem<PoolDoc> {
   const score = Math.max(1, Math.min(100, Math.round(scored.rawScore * 100)));
   const reasons = extraReason
     ? [extraReason, ...scored.reasons].slice(0, 3)
@@ -135,25 +174,27 @@ function toItem(
 /**
  * Build the three related-resource buckets for a resource.
  * @param current - The resource being viewed.
- * @param pool - Approved resources of the same category, most recently updated first.
+ * @param pool - The prepared category of the resource.
  * @param limit - Max items per bucket (default 5).
  */
 export function buildRelatedResources(
   current: RelatedCandidate,
-  pool: RelatedCandidate[],
+  pool: RelatedPool,
   limit = 5,
-): RelatedResourcesResult {
-  const candidates = pool.filter((r) => r.id !== current.id);
+): RelatedResourcesResult<PoolDoc> {
+  const candidates = pool.docs.filter((r) => r.id !== current.id);
   const currentTokens = tokenize(`${current.title} ${current.description}`);
   const currentTitleTokens = tokenize(current.title);
-  const candidateTokens = candidates.map((r) => tokenize(`${r.title} ${r.description}`));
-  const weightOf = rarityWeights([currentTokens, ...candidateTokens]);
-  const currentTags = tagMap(current);
-  const candidateTags = candidates.map(tagMap);
-  const tagWeightOf = rarityWeights([currentTags, ...candidateTags]);
+  const currentTags = tagMap((current.metadata as { tags?: unknown } | null)?.tags);
+  // The current resource counts towards rarity. An unapproved one, which an
+  // admin can open, is not in the pool and is added here.
+  const missing = candidates.length === pool.docs.length;
+  const total = candidates.length + 1;
+  const weightOf = rarityWeights(pool.termFrequency, total, missing ? currentTokens : undefined);
+  const tagWeightOf = rarityWeights(pool.tagFrequency, total, missing ? currentTags : undefined);
 
   const scored: Scored[] = [];
-  candidates.forEach((r, i) => {
+  candidates.forEach((r) => {
     const reasons: string[] = [];
     let rawScore = 0;
     let related = false;
@@ -169,7 +210,7 @@ export function buildRelatedResources(
       reasons.push(`Same subcategory: ${r.subcategory}`);
     }
 
-    const sharedTags = [...candidateTags[i].keys()]
+    const sharedTags = r.tags
       .filter((tag) => currentTags.has(tag) && !GENERIC_TAGS.has(tag))
       .map((tag) => ({ tag, weight: tagWeightOf(tag) }))
       .filter((t) => t.weight > 0)
@@ -180,12 +221,11 @@ export function buildRelatedResources(
       reasons.push(`Shared tags: ${sharedTags.slice(0, MAX_TAG_REASONS).map((t) => currentTags.get(t.tag)).join(", ")}`);
     }
 
-    const titleTokens = tokenize(r.title);
-    const shared = [...candidateTokens[i].keys()]
+    const shared = r.terms
       .filter((t) => currentTokens.has(t))
       .map((t) => ({
         term: t,
-        weight: weightOf(t) * (currentTitleTokens.has(t) && titleTokens.has(t) ? SHARED_TITLE_BOOST : 1),
+        weight: weightOf(t) * (currentTitleTokens.has(t) && r.titleTerms.includes(t) ? SHARED_TITLE_BOOST : 1),
       }))
       .filter((t) => t.weight > 0)
       .sort((a, b) => b.weight - a.weight);
@@ -256,10 +296,14 @@ export function buildRelatedResources(
   };
 }
 
-/** The one repository read the related payload needs. */
+/** The repository reads the related payload needs. */
 export interface RelatedPoolSource {
-  listApprovedInCategory(category: string): Promise<RelatedCandidate[]>;
+  listRelatedPool(category: string): Promise<RelatedPoolRow[]>;
+  listApprovedByIds(ids: number[]): Promise<RelatedCandidate[]>;
 }
+
+/** Any catalog write clears the cache, so this only bounds how long an unused category stays in memory. */
+const RELATED_POOL_TTL_MS = 6 * 60 * 60 * 1000;
 
 /**
  * The public related payload for a resource: ranked against its whole
@@ -272,14 +316,27 @@ export async function loadRelatedResources(
   resource: RelatedCandidate,
   limit = 5,
 ): Promise<RelatedResourcesResult> {
-  const pool = resource.category != null ? await source.listApprovedInCategory(resource.category) : [];
+  const pool = await getPublicCacheValue({
+    namespace: "catalog-taxonomy",
+    key: `related-pool:${resource.category}`,
+    ttlMs: RELATED_POOL_TTL_MS,
+    load: async () => prepareRelatedPool(await source.listRelatedPool(resource.category)),
+  });
   const related = buildRelatedResources(resource, pool, limit);
-  const sanitize = (items: RelatedItem[]): RelatedItem[] =>
-    items.map((item) => ({ ...item, resource: stripInternalResourceFields(item.resource) }));
+  const buckets = [related.similar, related.prerequisites, related.nextSteps];
+  const rows = await source.listApprovedByIds(buckets.flat().map((item) => item.resource.id));
+  const publicRows = new Map(rows.map((row) => [row.id, stripInternalResourceFields(row)]));
+  // An item unpublished since the pool was read has no row and is left out.
+  const [similar, prerequisites, nextSteps] = buckets.map((items) =>
+    items.flatMap((item) => {
+      const row = publicRows.get(item.resource.id);
+      return row ? [{ ...item, resource: row }] : [];
+    }),
+  );
   return {
-    ...related,
-    similar: sanitize(related.similar),
-    prerequisites: sanitize(related.prerequisites),
-    nextSteps: sanitize(related.nextSteps),
+    similar,
+    prerequisites,
+    nextSteps,
+    totalFound: similar.length + prerequisites.length + nextSteps.length,
   };
 }
