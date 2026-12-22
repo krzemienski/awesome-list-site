@@ -83,6 +83,7 @@ import { resourceKindSchema } from "@shared/resourceKinds";
 import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds-core";
 import { RESOURCE_FACET_KINDS } from "@shared/resourceFacets-core";
 import { parseBoundedInt, PG_INT_MAX } from "../../validation/inputs";
+import { REJECTION_REASON_MESSAGE, resourceRejectionSchema } from "../../validation/rejection";
 import { trackServerEvent } from "../../lib/mixpanelServer";
 import { CATALOG_CACHE_CONTROL, SESSION_CACHE_CONTROL, UNCACHED_CATALOG_CACHE_CONTROL } from "../../http-cache-policy";
 import { resolveDuplicateTarget } from "../../lib/duplicateTarget";
@@ -1021,10 +1022,15 @@ export function registerCatalogContributionsRoutes(
       if (!existing) {
         return res.status(404).json({ message: 'Resource not found' });
       }
+
+      const rejection = resourceRejectionSchema.safeParse(req.body ?? {});
+      if (!rejection.success) {
+        return res.status(400).json(buildValidationEnvelope(rejection.error, REJECTION_REASON_MESSAGE));
+      }
       
-      const resource = await resourceRepo.updateResourceStatus(id, 'rejected', userId);
+      await resourceRepo.rejectResource(id, userId, rejection.data.reason);
       logger.info('Resource rejected', { resourceId: id, admin: userId });
-      res.json(resource);
+      res.json(await resourceRepo.getResource(id));
     } catch (error: any) {
       logger.error('Error rejecting resource:', error);
       if (error?.message?.includes('not pending approval')) {

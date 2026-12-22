@@ -40,6 +40,8 @@ import {
   visibleLength,
 } from "@shared/validation";
 import { asyncHandler } from "../../middleware/asyncHandler";
+import { buildValidationEnvelope } from "../../contracts/envelope";
+import { REJECTION_REASON_MESSAGE, resourceRejectionSchema } from "../../validation/rejection";
 import { isUniqueViolation } from "../../errors/pgErrors";
 import { createLogger } from "../../lib/logger";
 import { resourceAuditLog } from "@shared/schema";
@@ -539,8 +541,11 @@ export function registerAiJobsRoutes(
   app.post('/api/researcher/discoveries/:id/reject', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
     try {
       const { researchService } = await import('../../ai/researchService');
-      const { reason } = req.body;
-      const discovery = await researchService.rejectDiscovery(parseInt(req.params.id), reason);
+      const rejection = resourceRejectionSchema.safeParse(req.body ?? {});
+      if (!rejection.success) {
+        return res.status(400).json(buildValidationEnvelope(rejection.error, REJECTION_REASON_MESSAGE));
+      }
+      const discovery = await researchService.rejectDiscovery(parseInt(req.params.id), rejection.data.reason);
       res.json({ success: true, discovery });
     } catch (error: any) {
       if (error?.name === 'DiscoveryNotFoundError') {

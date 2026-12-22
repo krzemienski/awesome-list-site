@@ -2282,7 +2282,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
                   <SelectContent>
-                    {STATUS_OPTIONS.map(status => (
+                    {STATUS_OPTIONS.filter(status => status.value !== "rejected").map(status => (
                       <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
                     ))}
                   </SelectContent>

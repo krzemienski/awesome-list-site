@@ -42,6 +42,9 @@ export async function transitionResourceInTransaction(
   if (options.expectedStatus && before.status !== options.expectedStatus) {
     throw new Error(options.expectedStatus === 'pending' ? 'Resource is not pending approval' : 'Resource is not approved');
   }
+  if (patch.status === 'rejected' && before.status !== 'rejected' && !options.rejectionReason?.trim()) {
+    throw new Error('A rejected resource needs a reason');
+  }
   const now = new Date();
   const status = patch.status ?? before.status ?? 'pending';
   const changed = status !== before.status;

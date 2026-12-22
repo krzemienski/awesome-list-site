@@ -78,6 +78,7 @@ import { claudeService } from "../../ai/claudeService";
 import { send429 } from "../../middleware/rateLimit";
 import { ConflictError } from "../../middleware/errors";
 import { buildValidationEnvelope } from "../../contracts/envelope";
+import { REJECTION_REASON_MESSAGE, resourceRejectionSchema } from "../../validation/rejection";
 import { deleteClerkIdentity } from "../../lib/clerkAccountDeletion";
 import { linkClerkUserToRow } from "../../lib/clerkAccountLink";
 import type {
@@ -97,10 +98,6 @@ const ADMIN_RESOURCE_STATUSES = ['approved', 'pending', 'rejected', 'withdrawn',
 
 const RECENT_RESOLVED_EDITS_LIMIT = 10;
 
-const REJECTION_REASON_MESSAGE = 'Rejection reason is required (minimum 10 characters)';
-const resourceRejectionSchema = z.object({
-  reason: z.string({ error: REJECTION_REASON_MESSAGE }).trim().min(10, REJECTION_REASON_MESSAGE).max(5000),
-});
 const bulkResourceIdsSchema = z.object({
   ids: z.array(z.number().int().positive().max(PG_INT_MAX)).min(1).max(1000)
     .refine(ids => new Set(ids).size === ids.length, 'Resource IDs must be unique'),
@@ -1145,6 +1142,12 @@ export function registerAdminContentRoutes(
       // Task #248: entity-escaped text must never be stored (shared decode
       // step with submit/admin-edit/AI imports).
       const validatedData = decodeResourceTextFields(validationResult.data);
+
+      // A rejection needs a reason, and a resource nobody submitted has no one to tell.
+      if (validatedData.status === 'rejected') {
+        const message = 'A new resource cannot start as rejected';
+        return res.status(400).json({ error: 'validation_failed', message, fieldErrors: { status: message }, errors: [] });
+      }
 
       // Audit cycle-01 F022 (slice of task #216): resources.url is UNIQUE —
       // an admin-created duplicate used to die as an unhandled 23505 → opaque

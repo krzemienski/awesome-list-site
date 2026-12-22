@@ -362,7 +362,7 @@ function ContributionCard({
             <AlertTitle>Review outcome</AlertTitle>
             <AlertDescription>
               {item.rejectionReason ??
-                "A contributor-facing reason was not provided for this decision."}
+                "No reason was recorded for this decision."}
             </AlertDescription>
           </Alert>
         )}

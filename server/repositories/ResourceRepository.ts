@@ -64,6 +64,7 @@ import {
 import { compareTitles, titleOrderAsc, titleOrderDesc } from "../lib/titleOrder";
 import { createLogger } from "../lib/logger";
 import type { RelatedCandidate } from "../services/relatedResources";
+import { REJECTION_REASON_MESSAGE, REJECTION_REASON_MIN_LENGTH } from '../validation/rejection';
 
 const logger = createLogger("resources");
 
@@ -1203,7 +1204,7 @@ export class ResourceRepository {
   }
 
   /**
-   * Update resource status (pending/approved/rejected)
+   * Update resource status (pending/approved). Rejecting needs a reason: use rejectResource.
    * When approving, sets approvedBy and approvedAt fields
    * @param id - Resource ID to update
    * @param status - New status value
@@ -1212,7 +1213,7 @@ export class ResourceRepository {
    */
   async updateResourceStatus(id: number, status: string, approvedBy?: string): Promise<Resource> {
     const expectedCurrentStatus =
-      status === 'approved' || status === 'rejected'
+      status === 'approved'
         ? 'pending'
         : status === 'pending'
           ? 'approved'
@@ -1358,8 +1359,8 @@ export class ResourceRepository {
    * @throws Error if resource not found, not pending, or reason too short
    */
   async rejectResource(id: number, adminId: string, reason: string): Promise<void> {
-    if (typeof reason !== 'string' || reason.trim().length < 10) {
-      throw new Error('Rejection reason must be at least 10 characters');
+    if (typeof reason !== 'string' || reason.trim().length < REJECTION_REASON_MIN_LENGTH) {
+      throw new Error(REJECTION_REASON_MESSAGE);
     }
 
     await withResourcePublication(tx => transitionResourceInTransaction(

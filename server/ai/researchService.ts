@@ -1774,7 +1774,7 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
     return { approved, skippedDuplicates, failed };
   }
 
-  async rejectDiscovery(discoveryId: number, reason?: string): Promise<ResearchDiscovery> {
+  async rejectDiscovery(discoveryId: number, reason: string): Promise<ResearchDiscovery> {
     return db.transaction(async (tx) => {
     const [discovery] = await tx.select().from(researchDiscoveries).where(eq(researchDiscoveries.id, discoveryId)).for('update');
     if (!discovery) throw new DiscoveryNotFoundError();
@@ -1783,7 +1783,7 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
     const [updated] = await tx.update(researchDiscoveries).set({
       status: 'rejected',
       rejectedAt: new Date(),
-      rejectionReason: reason || null,
+      rejectionReason: reason,
     }).where(and(eq(researchDiscoveries.id, discoveryId), eq(researchDiscoveries.status, 'pending_review'))).returning();
 
     if (!updated) throw new DiscoveryNotFoundError();
