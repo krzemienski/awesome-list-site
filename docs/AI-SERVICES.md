@@ -2,7 +2,8 @@
 
 Reference for the AI features in the Awesome Video Resource Viewer. All AI code
 lives under `server/ai/`; HTTP handlers are registered in domain files:
-enrichment + researcher routes in `server/routes/domains/ai-jobs.ts`,
+enrichment routes in `server/routes/domains/enrichment.ts`, researcher routes in
+`server/routes/domains/ai-jobs.ts`,
 single-URL Claude analysis in `server/routes/domains/admin-content.ts`, and
 recommendation routes in `server/routes/domains/journeys-recommendations.ts`
 (all composed by `registerRoutes` in `server/routes.ts`).
@@ -134,6 +135,12 @@ every resource is saved, skipped or has failed three times.
 - **Fields.** Every save records an outcome per field: `saved`, `kept` or
   `not_determinable`. Titles and descriptions a person wrote are never replaced.
   Subcategories must already exist. Format and skill level need a quote from the page.
+- **Link check.** `metadata.linkCheck.state` is `ok`, `moved`, `suspect`, `broken` or
+  `unknown`. A timeout, block or server error that a browser-like recheck cannot settle
+  is `unknown`, and its field outcome is `not_determinable`. Link Health scans keep their
+  own rule and pass such links.
+- **Unreadable page.** After three tries the request uses the stored title, description
+  and tags. A new description is not saved.
 - **Spending limit.** Money is held in the database before each request is sent.
   A request whose cost is never reported counts at its full hold.
 - **Restart.** The next server takes over within about 30 seconds. Interrupted
@@ -178,17 +185,10 @@ spend between calls, so allow headroom for an in-flight call; this is not a
 hard billing limit. Count only committed receipts matching the current
 resource and provider response, not assistant prose or existing tags.
 
-Enrichment fills in metadata (title/description cleanup, Open Graph / favicon
-data via `urlScraper.ts`, AI tags via `tagging.ts`, and taxonomy hints).
-One run fills blank tags, subcategory, third-level topic, format, provider and
-skill level. Provider comes from the address; format and skill level need a
-quote from the page. A repository-name title or stock description is rewritten
-only when no person wrote it, and the audit entry keeps the old value under
-`replaced`. A subcategory must belong to the resource's current category.
-Every field gets an outcome: `saved`, `kept` or `not_determinable`. A resource
-without outcomes has not been done.
-Enrichment work can also run through the Claude Agent SDK
-(`@anthropic-ai/claude-agent-sdk`) with events streamed to `agentEvents.ts`.
+Provider comes from the address. A repository-name title or stock description is
+rewritten only when no person wrote it, and the audit entry keeps the old value under
+`replaced`. A subcategory must belong to the resource's current category. A resource
+without field outcomes counts as unfinished.
 
 ## Embeddings (OpenAI)
 

@@ -129,7 +129,7 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
   fields.tags = item.tags.length ? "kept" : "saved";
   const scraped = buildScrapedFields(page, metadata);
   fields.image = scraped.ogImage ? "saved" : metadata.ogImage ? "kept" : "not_determinable";
-  fields.link = item.linkCheck ? "saved" : metadata.linkCheck ? "kept" : "not_determinable";
+  fields.link = item.linkCheck?.state === "unknown" ? "not_determinable" : item.linkCheck ? "saved" : metadata.linkCheck ? "kept" : "not_determinable";
   const confidence = Math.max(0.01, Math.min(1, answer.confidence / 100));
   const savedAt = new Date().toISOString();
   const suggestions = { suggestedTags, suggestedCategory: category, suggestedSubcategory, suggestedSubSubcategory, confidence };

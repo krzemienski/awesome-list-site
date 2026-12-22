@@ -99,7 +99,7 @@ export function RecentSaves({ saves }: { saves: EnrichmentProgress["recentSaves"
                 {[save.agent?.replace("agent-", "Agent "), clock(save.savedAt)].filter(Boolean).join(" · ")}
               </p>
               {having("saved") && <p className="mt-1 text-xs">Saved: {having("saved")}</p>}
-              {missing && <p className="mt-1 text-xs text-muted-foreground">Not shown by the page: {missing}</p>}
+              {missing && <p className="mt-1 text-xs text-muted-foreground">Could not be determined: {missing}</p>}
             </li>
           );
         })}

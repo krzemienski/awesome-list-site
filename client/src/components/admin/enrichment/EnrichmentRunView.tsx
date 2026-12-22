@@ -28,8 +28,8 @@ const SETTLE_MS = 10_000;
 
 function duration(seconds: number): string {
   const minutes = Math.round(seconds / 60);
-  if (minutes < 1) return "under a minute";
-  return minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
+  if (minutes < 1) return "Under a minute";
+  return minutes < 60 ? `About ${minutes} min` : `About ${Math.floor(minutes / 60)} h ${minutes % 60} min`;
 }
 
 interface Props {
@@ -167,7 +167,7 @@ export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onC
             <div>
               <dt className="text-xs text-muted-foreground">{active ? "Time left" : "Tokens"}</dt>
               {active ? <>
-                <dd className="text-sm font-medium">{progress.etaSeconds === null ? "Working it out" : `About ${duration(progress.etaSeconds)}`}</dd>
+                <dd className="text-sm font-medium">{progress.etaSeconds === null ? "Working it out" : duration(progress.etaSeconds)}</dd>
                 <dd className="mt-1 text-xs text-muted-foreground">{progress.ratePerMinute.toFixed(1)} resources a minute</dd>
               </> : <>
                 <dd className="text-sm font-medium">{count(spend.tokensIn)} in · {count(spend.tokensOut)} out</dd>

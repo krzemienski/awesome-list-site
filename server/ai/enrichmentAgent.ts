@@ -115,7 +115,7 @@ export async function prepareBatch(ctx: AgentContext, claimed: EnrichmentQueueIt
         continue;
       }
       const { page, linkCheck } = await readPage(resource);
-      if (page.error && PASSING_PAGE_FAULT.test(page.error) && linkCheck?.state === "ok" && (item.retryCount ?? 0) < MAX_ITEM_TRIES) {
+      if (page.error && PASSING_PAGE_FAULT.test(page.error) && (linkCheck?.state === "ok" || linkCheck?.state === "unknown") && (item.retryCount ?? 0) < MAX_ITEM_TRIES) {
         later.push(item.id);
         continue;
       }

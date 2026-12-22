@@ -387,6 +387,18 @@ The same GET/POST/PATCH/DELETE pattern applies to
 | DELETE | `/api/researcher/jobs/:id` |
 | POST | `/api/researcher/discoveries/:id/approve` \| `/reject` |
 
+Enrichment request bodies:
+
+- `POST /api/enrichment/start`: `budgetUsd` (required, at least 0.01), `scope`
+  (`all` by default, `unenriched` or `selected`), `resourceIds` (1 to 500, required for
+  `selected`), `batchSize` (1 to 50, default 10), and optional `model`, `baseUrl`,
+  `authToken` and `allowInsecureHttp`.
+- `POST /api/enrichment/jobs/:id/resume`: `budgetUsd` and the `fingerprint` from
+  `recovery` in the current `GET /api/enrichment/jobs/:id` response. An outdated
+  fingerprint gets `409`. The response is a new run over what was not saved.
+- `GET /api/enrichment/jobs/:id/events` takes `limit` (1 to 500, default 200),
+  `afterSeq` and `beforeSeq`.
+
 See [RESEARCH_FEATURE.md](../RESEARCH_FEATURE.md) and
 [AI-SERVICES.md](./AI-SERVICES.md) for the researcher/enrichment workflows.
 
