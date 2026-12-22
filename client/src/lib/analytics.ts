@@ -924,6 +924,13 @@ export type ResourceNextStep =
 export type NextStepPlacement = 'top' | 'after_description';
 
 /** A visitor followed a next-step link on a resource page. */
+export const trackResourceNextStepShown = (fromId: string | number, targetId: number) => {
+  track("resource_next_step_shown", {
+    surface: "resource_top", placement: "top", kind: "related",
+    from_resource_id: String(fromId), target_id: String(targetId), position: 1,
+  });
+};
+
 export const trackResourceNextStepClicked = (
   surface: 'resource_top',
   fromResourceId: string | number,

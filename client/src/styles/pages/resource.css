@@ -250,24 +250,9 @@
   font-size: 11px;
   line-height: var(--body-leading);
 }
-/* More like this: three short rows under the title, above the fold. */
+/* Single recommendation immediately after the outbound link. */
 .resource-detail-top-next { display: grid; gap: 4px; min-width: 0; margin-bottom: 16px; }
 .resource-detail-top-next h2 { margin-bottom: 0; }
-.resource-detail-top-next ul {
-  display: grid;
-  align-content: start;
-  gap: 4px;
-  min-width: 0;
-  min-height: calc(3 * 44px + 2 * 4px);
-}
-.resource-detail-top-next li { min-width: 0; }
-/* Two copies, one visible per width: phone visitors land scrolled to the
-   matched text, past the actions, so the strip follows the description there. */
-.resource-detail-top-next--after-description { display: none; }
-@media (max-width: 639px) {
-  .resource-detail-top-next--top { display: none; }
-  .resource-detail-top-next--after-description { display: grid; }
-}
 .resource-detail-top-next-empty {
   padding: 12px;
   color: var(--text-3);
@@ -278,11 +263,12 @@
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 44px;
-  padding: 0 12px;
+  min-height: 84px;
+  border: 1px solid var(--border);
+  padding: 8px 12px;
   border-radius: var(--radius-sm);
   color: var(--text);
-  font-size: 13px;
+  font-size: 15px;
   transition: background var(--motion-fast) var(--motion-ease);
 }
 .resource-detail-top-next-item > span { min-width: 0; }

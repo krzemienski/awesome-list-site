@@ -782,6 +782,8 @@ export default function ResourceDetail() {
             {!decision.label.toLowerCase().includes(decision.host) && <span>{decision.host}</span>}
           </div>
         </div>
+        <ResourceTopNextSteps key={id} fromId={id} related={topRelated} loading={relatedQuery.isLoading}
+          failed={relatedQuery.isError} onRelatedClick={handleTopRelatedClick} />
         <div className="resource-detail-chips">
           {resource.category && (
             <span className="resource-detail-chip-wrap">
@@ -963,14 +965,6 @@ export default function ResourceDetail() {
         </div>
       )}
 
-      <ResourceTopNextSteps
-        placement="top"
-        related={topRelated}
-        loading={relatedQuery.isLoading}
-        failed={relatedQuery.isError}
-        onRelatedClick={handleTopRelatedClick}
-      />
-
       <section className="resource-detail-description">
         <h2 className="eyebrow">DESCRIPTION</h2>
         <p data-testid="text-description">
@@ -989,14 +983,6 @@ export default function ResourceDetail() {
           </a>
         )}
       </section>
-
-      <ResourceTopNextSteps
-        placement="after_description"
-        related={topRelated}
-        loading={relatedQuery.isLoading}
-        failed={relatedQuery.isError}
-        onRelatedClick={handleTopRelatedClick}
-      />
 
       <BookmarkNotesDialog
         open={notesDialogOpen}
