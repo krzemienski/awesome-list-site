@@ -95,7 +95,7 @@ The work is finished when X3 shows current production evidence for every request
 | V2 (#779) | Separate real visitors from bots | nothing | here | done in development Dec 22, on `wave2`; not live |
 | V3 (#780) | Help Google visitors choose a next resource | nothing | here | done in development Dec 22, on `wave2`; not live |
 | V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | here | done in development Dec 22, on `wave2`; not live |
-| V5 (#782) | Make pages respond faster | nothing | background | not started |
+| V5 (#782) | Make pages respond faster | nothing | here | done in development Dec 22, on `wave2`; not live |
 | V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | not started |
 | V7 (#784) | Help searches that currently return nothing useful | Q4 | background | not started |
 | V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | not started |
@@ -248,6 +248,29 @@ Laptop visits (1,024 px and wider), November 24 to December 22 without December 
 - Checked in a production build with a copy of the 4,229 live resources: five browsing tasks with mouse and keyboard at 1366 px, then by click at 390 px. Every page-to-page return landed on the same pixel with filters and page number kept.
 - Not checked: a touch screen, and whether more visitors continue. The second needs the live site after Publish 2.
 
+### December 22: V5, faster first responses
+
+The live server logged about 1,500 database queries slower than 0.5 seconds in twelve hours. 1,018 were for tag pages, 248 for share images and 202 for the filtered resource list. Typical time: 1.8 to 2.3 seconds.
+
+Both builds ran in production mode on one machine with a copy of the 4,229 live resources. Times are seconds to the first byte:
+
+| First requests, nothing cached | Live build | `wave2` |
+|---|---|---|
+| 20 tag pages, 14 at once (median) | 6.35 | 0.21 |
+| 20 tag share images, 14 at once (median) | 6.22 | 0.28 |
+| 28 resource pages, 14 at once (median) | 0.27 | 0.10 |
+| 120 resource pages, 100 at once (median) | 1.86 | 1.04 |
+| Media Tools, first request after a start | 0.77 | 0.16 |
+
+- Repeated requests take 0.02 seconds or less on both builds. Share images are the exception, at about 0.08, because the picture is drawn each time.
+- Public pages on `wave2` send a `Server-Timing` header that divides the delay into server, database, cache and waiting. Media Tools on its first request: server 38 ms, database 67, cache 36, waiting 17.
+- Main cause: every tag request cleaned up every tag of every resource inside the database. The fix is already on `main` (`e7220e56e`) but not live.
+- Second cause: category pages waited for the whole catalog. On `wave2` they read only their own branch. Only admin exports, checks and the full-catalog API still read everything.
+- Third cause, found by the new header: each resource page read and ranked its whole category again. The category is now prepared once and shared (`c7565b471`). Before this change `wave2` was slower than the live build here (0.34 against 0.27).
+- The share image takes its count from the shared catalog total. The picture is identical on both builds and shows 4229.
+- Unchanged: related lists for 40 resources, and the order of resources on a tag, a category and two subcategory pages.
+- Not checked: the live site, where the database is farther away and the server pauses when idle. Real visitor times need Publish 2.
+
 ### December 22: C2, waiting website submissions
 
 - All 73 waiting submissions were decided in production. The live queue now returns 0.
@@ -265,9 +288,9 @@ Checked on live version `7e6193ea`, signed out in a browser at 390 and 1366 pixe
 | G02 search filter moves results on phones | working | First result stays at 724 px after choosing a filter | none |
 | G03 search window shows no matching categories | broken | "hls", "ffmpeg" and "encoding" list resources only | V7 |
 | G04 contact window buttons out of reach | working | Opened with a real click; every button is inside the screen at both sizes | none |
-| G05 sharing image reads the whole catalog | broken in code | Answers in 0.1–0.9 s, but still loads every resource to print a count | V5 |
+| G05 sharing image reads the whole catalog | broken in code | Answers in 0.1–0.9 s, but still loads every resource to print a count | fixed on `wave2` Dec 22 (V5); not live |
 | G06 database connections drop | not measurable yet | None in the log window that could be read (89 entries) | V11 |
-| G07 resource pages hang | not seen | 21 of 21 pages answered, first byte in 0.05–0.45 s; no server timing header exists | V5 |
+| G07 resource pages hang | not seen | 21 of 21 pages answered, first byte in 0.05–0.45 s; no server timing header exists | header added and pages made faster on `wave2` Dec 22 (V5); not live |
 | G08 sign-in autofill | working | Email and current-password hints are set | none |
 | G09 links to `/resource/null` and `/tag/video.j` | not measurable yet | Both answer 404; what creates the links is unknown | V8 |
 | G10 slow category pages | working on a fast connection | Main content in 0.2–0.4 s; slow phone connection not measured | V6 |
