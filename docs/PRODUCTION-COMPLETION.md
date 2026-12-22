@@ -91,7 +91,7 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | cause found Dec 22; see the log |
+| V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | done Dec 22; cause found, see the log |
 | V2 (#779) | Separate real visitors from bots | nothing | background | not started |
 | V3 (#780) | Help Google visitors choose a next resource | nothing | background | not started |
 | V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | background | not started |
@@ -179,8 +179,14 @@ All checks were done in the real admin screen or against the running API, with C
 - Tracking failure: ruled out. Two independent counters agree.
 - Release: ruled out. The nearest publishes were December 7 and December 18.
 - Bots: search and AI crawlers stopped too. The fall was not a change in bot filtering.
-- Google: visits came back at 8, 12, 39 and 48 a day on December 18–21, against 67–92 on most days before. The 15 most used Google landing pages all return 200, allow indexing and name themselves as the main address.
-- Unknown: whether Google lowered any ranking because of the gap. Google Search Console access is needed to tell.
+- Checked again that evening against platform counts: total requests fell from 1,001 in the hour ending 15:00 on December 12 to 131 in the next, and rose from 45 to 2,473 in the hour after midnight on December 18. Reported availability was 100% throughout.
+- Google: visits came back at 8, 12, 39 and 48 a day on December 18–21, against 70–92 on December 5–11. The 22nd had 46 by 22:00 UTC.
+- The recovery is uneven. From December 8–11 to 18–21, visits a day from Google fell from 11.5 to 3.2 in the US and from 9.2 to 2.2 in India, but only from 2.8 to 2.2 in Germany. Python Video Converter (189825) and Video Media Samples (189761) brought about 40 visitors each on December 1–12 and none since.
+- The pages are not the reason. Of 254 public pages with a Google visit on December 5–12, 251 return 200, allow indexing and are in the sitemap. Two were withdrawn on purpose (185037, 188700), one was combined with another entry (185440), and search pages are never indexed by design. 50 of the 255 pages, counting one private page, have had a Google visit since.
+- Likely, medium confidence: Google dropped or lowered pages while the address did not work, and is adding them back gradually.
+- Unknown: whether Google lowered any ranking because of the gap. Google Search Console access is needed to tell. The domain carries a Google verification record, so a property probably exists. Look at indexed pages, crawl errors for December 12–18, and impressions and position for 189825 and 189761.
+- Unverified: what visitors saw during the gap. No saved copy or registrar notice was found, so the expiry is inferred from matching times and the domain record.
+- The registry still marks the domain "auto renew period", a normal 45-day window. The owner should confirm at the registrar that the renewal is paid.
 - Prevention: automatic renewal and a valid payment method at the registrar (Squarespace Domains). Only the owner can check this. No code change is needed.
 - The comparison of December 5–11 with December 18–22 includes the recovery days, so it does not measure the website's own quality.
 
