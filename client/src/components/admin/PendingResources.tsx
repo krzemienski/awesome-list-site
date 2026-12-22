@@ -669,6 +669,7 @@ export default function PendingResources() {
                       checked={allResourcesSelected ? true : selectedPendingResourceIds.length > 0 ? "indeterminate" : false}
                       onCheckedChange={(checked) => toggleAllResources(checked === true)}
                       aria-label="Select all pending resources"
+                      className="max-lg:h-11 max-lg:w-11"
                       data-testid="checkbox-select-all-pending-resources"
                     />
                   </th>
@@ -691,6 +692,7 @@ export default function PendingResources() {
                         checked={selectedResourceIds.has(resource.id)}
                         onCheckedChange={(checked) => toggleResourceSelection(resource.id, checked === true)}
                         aria-label={`Select ${resource.title}`}
+                        className="max-lg:h-11 max-lg:w-11"
                         data-testid={`checkbox-pending-resource-${resource.id}`}
                       />
                     </td>

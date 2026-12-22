@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
+import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { formatAdminDateTime, maskEmail } from "@/lib/utils";
 import { describeWriteError, NOTHING_CHANGED_OUTCOME } from "@/lib/apiError";
@@ -45,6 +46,7 @@ function reporterLabel(report: AdminLinkReport): string {
 
 /** Member dead-link reports, triaged next to the scan results. */
 export default function LinkReportsPanel() {
+  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<ReportStatus>("open");
   const [actionError, setActionError] = useState<string | null>(null);
@@ -60,7 +62,13 @@ export default function LinkReportsPanel() {
         { method: "PATCH", body: JSON.stringify({ status: args.status }) },
       ),
     onMutate: () => setActionError(null),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] }),
+    onSuccess: (_data, vars) => {
+      void queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] });
+      toast({
+        title: vars.status === "resolved" ? "Link report resolved" : "Link report dismissed",
+        description: `"${vars.report.resourceTitle}" was marked ${vars.status}.`,
+      });
+    },
     onError: (error) =>
       setActionError(describeWriteError(error, { fallback: "The report could not be updated.", outcome: NOTHING_CHANGED_OUTCOME })),
   });
