@@ -70,7 +70,7 @@ import {
 } from "@shared/validation";
 import { sanitizeUser, parseBoundedInt, PG_INT_MAX, validateBody } from "../../validation/inputs";
 import { decodeResourceTextFields } from "../../github/importHygiene";
-import { ensureSubSubcategoryExists } from "../../repositories/ensureSubSubcategory";
+import { sendCategoryPathError } from "../../repositories/categoryPath";
 import { isDatabaseUnavailableError } from "../../db/errors";
 import { runInTransaction } from "../../db";
 import { isUniqueViolation } from "../../errors/pgErrors";
@@ -557,6 +557,7 @@ export function registerAdminContentRoutes(
       logger.info('Resource approved', { resourceId, admin: userId });
       res.json(updatedResource);
     } catch (error: any) {
+      if (sendCategoryPathError(res, error)) return;
       logger.error('Error approving resource:', error);
       if (error?.message?.includes('not pending approval')) {
         return res.status(409).json({ message: error.message });
@@ -775,28 +776,10 @@ export function registerAdminContentRoutes(
         });
       }
 
-      // Auto-create the implied sub_subcategories row so the resource never
-      // disappears from the category drilldown (task #57). Uses the post-update
-      // hierarchy values: prefer the incoming value, fall back to the resource's
-      // existing value. Run21 R4-037: when the label can't be contained under
-      // the effective category > subcategory chain, persist null instead of
-      // leaving an orphan label on the row.
-      // An auto-created node rolls back with a failed resource write.
-      const updatedResource = await runInTransaction(async () => {
-        const updateContained = await ensureSubSubcategoryExists(
-          categoryRepo,
-          updateData.category ?? resource.category,
-          updateData.subcategory ?? resource.subcategory,
-          updateData.subSubcategory ?? resource.subSubcategory,
-        );
-        if (!updateContained && (updateData.subSubcategory ?? resource.subSubcategory)) {
-          updateData.subSubcategory = null;
-        }
-        return resourceRepo.updateResource(resourceId, updateData, {
-          performedBy: userId,
-          notes: editorRejectionReason ? 'Resource rejected by admin from the resource editor' : 'Resource updated by admin',
-          rejectionReason: editorRejectionReason,
-        });
+      const updatedResource = await resourceRepo.updateResource(resourceId, updateData, {
+        performedBy: userId,
+        notes: editorRejectionReason ? 'Resource rejected by admin from the resource editor' : 'Resource updated by admin',
+        rejectionReason: editorRejectionReason,
       });
       
       res.json(updatedResource);
@@ -808,6 +791,7 @@ export function registerAdminContentRoutes(
           message: 'Another resource already uses this URL. URLs must be unique.',
         });
       }
+      if (sendCategoryPathError(res, error)) return;
       logger.error('Error updating resource:', error);
       res.status(500).json({ message: 'Failed to update resource' });
     }
@@ -1163,41 +1147,28 @@ export function registerAdminContentRoutes(
 
       const resolvedCategory = validatedData.category || 'General Tools';
       const resolvedSubcategory = validatedData.subcategory || null;
-      let resolvedSubSubcategory = validatedData.subSubcategory || null;
+      const resolvedSubSubcategory = validatedData.subSubcategory || null;
 
-      // Run21 R4-037: null out labels that can't be contained under the
-      // resolved category > subcategory chain instead of storing orphans.
-      // An auto-created node rolls back with a failed resource write.
-      const newResource = await runInTransaction(async () => {
-        const createContained = await ensureSubSubcategoryExists(
-          categoryRepo,
-          resolvedCategory,
-          resolvedSubcategory,
-          resolvedSubSubcategory,
-        );
-        if (!createContained) resolvedSubSubcategory = null;
-
-        return resourceRepo.createResource({
-          title: validatedData.title,
-          url: validatedData.url,
-          description: validatedData.description || '',
-          category: resolvedCategory,
-          subcategory: resolvedSubcategory,
-          subSubcategory: resolvedSubSubcategory,
-          resourceFormat: validatedData.resourceFormat,
-          provider: validatedData.provider,
-          skillLevel: validatedData.skillLevel,
-          status: validatedData.status || 'approved',
-          submittedBy: userId,
-          kind: validatedData.kind ?? null,
-           // The admin editor submits metadata.featured on create. Preserve the
-           // validated metadata payload just like the admin update path does;
-           // omitting it here silently discarded the featured toggle.
-           metadata: validatedData.metadata,
-        }, {
-          changes: { title: validatedData.title, url: validatedData.url },
-          notes: 'Resource created by admin',
-        });
+      const newResource = await resourceRepo.createResource({
+        title: validatedData.title,
+        url: validatedData.url,
+        description: validatedData.description || '',
+        category: resolvedCategory,
+        subcategory: resolvedSubcategory,
+        subSubcategory: resolvedSubSubcategory,
+        resourceFormat: validatedData.resourceFormat,
+        provider: validatedData.provider,
+        skillLevel: validatedData.skillLevel,
+        status: validatedData.status || 'approved',
+        submittedBy: userId,
+        kind: validatedData.kind ?? null,
+         // The admin editor submits metadata.featured on create. Preserve the
+         // validated metadata payload just like the admin update path does;
+         // omitting it here silently discarded the featured toggle.
+         metadata: validatedData.metadata,
+      }, {
+        changes: { title: validatedData.title, url: validatedData.url },
+        notes: 'Resource created by admin',
       });
       
       res.status(201).json(newResource);
@@ -1207,6 +1178,7 @@ export function registerAdminContentRoutes(
       if (isUniqueViolation(error, 'url')) {
         return res.status(409).json({ message: 'Another resource already uses this URL. URLs must be unique.' });
       }
+      if (sendCategoryPathError(res, error)) return;
       logger.error('Error creating resource:', error);
       res.status(500).json({ message: 'Failed to create resource' });
     }
@@ -1303,6 +1275,7 @@ export function registerAdminContentRoutes(
         });
       }
       
+      if (sendCategoryPathError(res, error)) return;
       res.status(500).json({ message: 'Failed to approve edit' });
     }
   }));

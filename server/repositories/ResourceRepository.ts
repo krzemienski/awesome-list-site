@@ -42,6 +42,7 @@ import { isLiteralSearchToken, tokenizeSearchQuery } from "@shared/searchNormali
 import { decodeResourceTextFields } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
 import { transitionResourceInTransaction, withResourcePublication } from "./resourcePublication";
+import { resolveCategoryPath } from "./categoryPath";
 import { LearningJourneyRepository } from "./LearningJourneyRepository";
 import { ConflictError } from "../middleware/errors";
 import { resourceFormatSchema, resourceProviderSchema, resourceSkillLevelSchema } from "@shared/resourceFacets";
@@ -943,6 +944,7 @@ export class ResourceRepository {
     // title/description/hierarchy fields (never the URL) so "&amp;" text can
     // never be persisted, whatever the caller (routes, GitHub sync, AI).
     resource = this.normalizeResourceFacets(decodeResourceTextFields({ ...resource }), true);
+    resource = { ...resource, ...await resolveCategoryPath(db, resource) };
     // Task #661: every new row is stored with a kind. An explicit kind (admin
     // override) wins; otherwise the deterministic classifier decides.
     if (!resource.kind) resource = { ...resource, kind: classifyKindForStorage(resource) };

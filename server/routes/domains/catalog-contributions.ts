@@ -87,7 +87,7 @@ import { REJECTION_REASON_MESSAGE, resourceRejectionSchema } from "../../validat
 import { trackServerEvent } from "../../lib/mixpanelServer";
 import { CATALOG_CACHE_CONTROL, SESSION_CACHE_CONTROL, UNCACHED_CATALOG_CACHE_CONTROL } from "../../http-cache-policy";
 import { resolveDuplicateTarget } from "../../lib/duplicateTarget";
-import { ensureSubSubcategoryExists } from "../../repositories/ensureSubSubcategory";
+import { resolveCategoryPath, sendCategoryPathError } from "../../repositories/categoryPath";
 import { ensureMinDescription, decodeResourceTextFields } from "../../github/importHygiene";
 import { loadRelatedResources } from "../../services/relatedResources";
 import { buildRemovedResourcePayload } from "../../services/removedResource";
@@ -827,14 +827,7 @@ export function registerCatalogContributionsRoutes(
         });
       }
 
-      // BUG-008: validate category against known category slugs or names
-      const knownCategories = await categoryRepo.listCategories();
-      const validCategorySlugs = new Set(knownCategories.map(c => c.slug));
-      const validCategoryNames = new Set(knownCategories.map(c => c.name));
-      const submittedCategory = submitValidation.data.category;
-      if (!validCategorySlugs.has(submittedCategory) && !validCategoryNames.has(submittedCategory)) {
-        return res.status(400).json({ error: 'invalid_category', message: `Unknown category: ${submittedCategory}` });
-      }
+      const filedUnder = await resolveCategoryPath(db, decodeResourceTextFields(insertResourceSchema.parse(req.body)));
 
       // BUG-012: pre-check for duplicate URL → 409
       // R5-016 (run24): httpsUrlSchema now normalizes (tracking params
@@ -889,20 +882,11 @@ export function registerCatalogContributionsRoutes(
         metadata: submitValidation.data.metadata,
       });
 
-      // Run21 R4-037: if the label can't be contained under the resource's
-      // own category > subcategory chain, store null instead of an orphan.
-      const submitContained = await ensureSubSubcategoryExists(
-        categoryRepo,
-        resourceData.category,
-        resourceData.subcategory,
-        resourceData.subSubcategory,
-      );
-      if (!submitContained) resourceData.subSubcategory = null;
-
       // BUG-012: unique-constraint safety net (Postgres error code 23505)
       try {
         const resource = await resourceRepo.createResource({
           ...resourceData,
+          ...filedUnder,
           submittedBy: userId,
           status: 'pending',
           // Contributors never choose a kind; createResource stores the
@@ -930,6 +914,7 @@ export function registerCatalogContributionsRoutes(
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: 'Invalid resource data', errors: error.issues });
       }
+      if (sendCategoryPathError(res, error)) return;
       logger.error('Error creating resource:', error);
       sendOperationalFailure(res, error, 'Failed to create resource');
     }
@@ -1209,6 +1194,12 @@ export function registerCatalogContributionsRoutes(
       // decode HTML entities here (shared step with every other write path)
       // or "&amp;" pasted into a suggestion resurfaces site-wide on approval.
       decodeResourceTextFields(sanitizedProposedData);
+
+      const levels = (['category', 'subcategory', 'subSubcategory'] as const).filter(level => level in sanitizedProposedData);
+      if (levels.length) {
+        const path = await resolveCategoryPath(db, { ...resource, ...sanitizedProposedData });
+        for (const level of levels) sanitizedProposedData[level] = path[level];
+      }
       
       // The stored values are authoritative; never trust a separately supplied diff.
       for (const field of Object.keys(sanitizedProposedData)) {
@@ -1302,6 +1293,7 @@ export function registerCatalogContributionsRoutes(
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: 'Invalid edit data', errors: error.issues });
       }
+      if (sendCategoryPathError(res, error)) return;
       logger.error('Error creating edit suggestion:', error);
       res.status(500).json({ message: 'Failed to create edit suggestion' });
     }

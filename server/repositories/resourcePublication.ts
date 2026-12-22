@@ -3,6 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "../db";
 import { ensureMinDescription } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
+import { resolveCategoryPath } from "./categoryPath";
 
 type ResourceTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -49,6 +50,13 @@ export async function transitionResourceInTransaction(
   const status = patch.status ?? before.status ?? 'pending';
   const changed = status !== before.status;
   const data: Partial<typeof resources.$inferInsert> = { ...patch, updatedAt: now };
+  // Checked when the path changes or the row is published, so an unrelated edit
+  // or an archive never fails because of an older row's path.
+  const moved = (["category", "subcategory", "subSubcategory"] as const)
+    .some(level => patch[level] !== undefined && patch[level] !== before[level]);
+  if (moved || (changed && status === 'approved')) {
+    Object.assign(data, await resolveCategoryPath(tx, { ...before, ...patch }));
+  }
   if (changed) {
     data.statusChangedAt = now;
     data.approvedAt = status === 'approved' ? now : null;
@@ -91,7 +99,7 @@ export async function transitionResourceInTransaction(
       originalResourceId: id,
       action: changed ? status : 'updated',
       performedBy: actor,
-      changes: { ...patch, previousStatus: before.status, newStatus: status,
+      changes: { ...patch, ...(moved ? { category: updated.category, subcategory: updated.subcategory, subSubcategory: updated.subSubcategory } : {}), previousStatus: before.status, newStatus: status,
         ...(options.rejectionReason ? { reason: options.rejectionReason } : {}) },
       notes: options.notes,
     });

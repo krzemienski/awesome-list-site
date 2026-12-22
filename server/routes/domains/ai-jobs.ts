@@ -18,6 +18,7 @@
  * ----------------------------------------------------------------------------
  */
 
+import { sendCategoryPathError } from "../../repositories/categoryPath";
 import type { Express, RequestHandler } from "express";
 import { sql } from "drizzle-orm";
 import { db } from "../../db";
@@ -534,6 +535,7 @@ export function registerAiJobsRoutes(
           message: 'Another resource with this URL was just added. Nothing was approved — reject this discovery as a duplicate.',
         });
       }
+      if (sendCategoryPathError(res, error)) return;
       res.status(500).json({ message: 'Failed to approve discovery', error: error.message });
     }
   }));

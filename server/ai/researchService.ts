@@ -2,6 +2,7 @@ import { db } from '../db';
 import { resources, researchJobs, researchDiscoveries, agentEvents, categories, subcategories, subSubcategories, resourceAuditLog } from '@shared/schema';
 import { and, eq, inArray, ne, or, sql, getTableColumns } from 'drizzle-orm';
 import type { ResearchJob, ResearchDiscovery, DiscoveryVerification } from '@shared/schema';
+import { deepestCategoryPath } from '../repositories/categoryPath';
 import { ensureSubSubcategoryExists, type SubSubcategoryTaxonomyAccess } from '../repositories/ensureSubSubcategory';
 import { transitionResourceInTransaction, withResourcePublication } from '../repositories/resourcePublication';
 import { tool, createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk';
@@ -1658,9 +1659,10 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
     });
 
     // Tx-backed taxonomy access: an auto-created node commits or rolls back
-    // with the approval. Run21 R4-037: an uncontainable label is stored null.
+    // with the approval. An AI-suggested level that the tree
+    // does not have is dropped, keeping the levels above it.
     const taxonomyAccess = transactionalTaxonomyAccess(tx, () => { createdTaxonomyNode = true; });
-    const contained = await ensureSubSubcategoryExists(
+    await ensureSubSubcategoryExists(
       taxonomyAccess,
       taxonomy.category,
       taxonomy.subcategory,
@@ -1673,9 +1675,7 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
       title: decodeHtmlEntities(discovery.title),
       url: discovery.url,
       description: decodeHtmlEntities(discovery.description || ''),
-      category: taxonomy.category || 'Uncategorized',
-      subcategory: taxonomy.subcategory || null,
-      subSubcategory: contained ? taxonomy.subSubcategory || null : null,
+      ...await deepestCategoryPath(tx, taxonomy),
     };
     const [pendingResource] = await tx.insert(resources).values({
       ...approvedFields,

@@ -36,6 +36,7 @@ import {
   type InsertResourceEdit,
   type ResolvedResourceEdit,
 } from "@shared/schema";
+import { resolveCategoryPath } from "./categoryPath";
 import { db } from "../db";
 import {
   resourceFormatSchema,
@@ -791,6 +792,10 @@ export class AuditRepository {
           // Decoding again here could apply a different value than that diff.
           updates[field] = values[field];
         }
+      }
+
+      if (['category', 'subcategory', 'subSubcategory'].some(level => level in values)) {
+        Object.assign(updates, await resolveCategoryPath(tx, { ...currentResource, ...updates }));
       }
 
       await tx
