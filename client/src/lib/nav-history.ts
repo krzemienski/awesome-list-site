@@ -148,10 +148,11 @@ export function useScrollRestoration(location: string, search: string): void {
     let rafPending = false;
     const onScroll = () => {
       if (rafPending) return;
+      const entry = currentScrollKey();
       rafPending = true;
       requestAnimationFrame(() => {
         rafPending = false;
-        saveScroll();
+        if (!pendingPop && !restoringScroll && currentScrollKey() === entry) saveScroll();
       });
     };
 

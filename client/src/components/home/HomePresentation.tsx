@@ -1,3 +1,4 @@
+import { listingNavigation } from "@/lib/listing-navigation";
 import { homeHeading } from "@shared/page-headings";
 import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
@@ -663,7 +664,7 @@ function IndexLayout({
         <span className="sr-only">{homeHeading}</span>
       </h1>
       <HomeSearch />
-      {selectedTags.length === 0 && !selectedKind ? <HomeTopCategories categories={categories} /> : null}
+      <HomeTopCategories categories={categories} selectedTags={selectedTags} selectedKind={selectedKind} />
       <StatStrip stats={stats} layout="index" />
       {shownFeatured.length > 0 ? (
         <section className="home-index-featured" aria-labelledby="home-index-featured-title" data-testid="home-featured-index">
@@ -864,7 +865,7 @@ export default function HomePresentation({
   accountFeatures,
 }: HomePresentationProps) {
   return (
-    <div className="home-page" data-testid={`home-layout-${layout}`}>
+    <div onClickCapture={listingNavigation("home")} className="home-page" data-testid={`home-layout-${layout}`}>
       <PageMeta
         layout={layout}
         stats={stats}

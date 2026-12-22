@@ -1,3 +1,4 @@
+import { listingNavigation } from "@/lib/listing-navigation";
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -274,7 +275,7 @@ export default function TagLanding() {
     nextPage > 1 ? `${canonicalPath}?page=${nextPage}` : canonicalPath;
 
   return (
-    <div className="taxonomy-page taxonomy-page--tag">
+    <div className="taxonomy-page taxonomy-page--tag" onClickCapture={listingNavigation("tag")}>
       <SEOHead
         title={pagedSeoTitleCore(titleCore, page)}
         description={pagedSeoDescription(description, page, totalPages)}
@@ -308,15 +309,15 @@ export default function TagLanding() {
               Related:{" "}
               {[
                 ...relatedTags.slice(0, 3).map(([related]) => ({ href: tagLandingPath(related), label: `#${tagDisplayName(related)}` })),
-                ...categories.slice(0, 1).map((category) => ({ href: `/category/${slugify(category.value)}`, label: category.value })),
+                ...categories.slice(0, 1).map((category) => ({ href: `/category/${slugify(category.value)}?tags=${encodeURIComponent(slug)}`, label: `Narrow to ${category.value}` })),
               ].map((item, index) => (
                 <span key={item.href}>
                   {index > 0 && ", "}
-                  <Link href={item.href} className="py-1 text-foreground underline underline-offset-4 hover:opacity-80">{item.label}</Link>
+                  <Link href={item.href} className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:opacity-80">{item.label}</Link>
                 </span>
               ))}
               {" · "}
-              <a href="#related-topics-heading" className="py-1 text-foreground underline underline-offset-4 hover:opacity-80">All related topics</a>
+              <a href="#related-topics-heading" className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:opacity-80">All related topics</a>
             </p>
           )}
         </section>
@@ -383,7 +384,7 @@ export default function TagLanding() {
           )}
           <div className="taxonomy-child-grid">
             {categories.map((category) => (
-              <Link key={category.value} href={`/category/${slugify(category.value)}`} className="taxonomy-child card hoverable" aria-label={tileLabel(category.value, category.count)}>
+              <Link key={category.value} href={`/category/${slugify(category.value)}?tags=${encodeURIComponent(slug)}`} className="taxonomy-child card hoverable" aria-label={tileLabel(category.value, category.count)}>
                 <span>{category.value}</span>{" "}<span className="chip mono">{formatTileCount(category.count)}</span>
               </Link>
             ))}
