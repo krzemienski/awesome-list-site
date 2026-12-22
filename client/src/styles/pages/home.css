@@ -44,21 +44,21 @@
 
 /* The search field gives up its bottom gap to this row, so the two read as
    one first-screen block above the stat strip. */
-.home-index-search:has(+ .home-top-categories) {
+.home-index-search:has(+ .home-top-topics) {
   margin-bottom: 0.75rem;
 }
 
-.home-top-categories {
+.home-top-topics {
   margin-bottom: 2.25rem;
 }
 
-.home-top-categories ul {
+.home-top-topics ul {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
 }
 
-.home-top-category {
+.home-top-topic {
   min-height: var(--profile-control-height);
 }
 

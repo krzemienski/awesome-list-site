@@ -150,6 +150,20 @@
   margin-bottom: 16px;
 }
 
+.taxonomy-narrow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  column-gap: 14px;
+  margin-top: 8px;
+}
+
+@media (max-width: 767px) {
+  .taxonomy-narrow a:nth-of-type(n + 4) {
+    display: none;
+  }
+}
+
 .taxonomy-child-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));

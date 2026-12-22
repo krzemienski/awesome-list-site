@@ -32,6 +32,7 @@ import "@/styles/shell/sidebar.css";
 import "@/styles/shell/drawer.css";
 import { useHomeBoot } from "@/lib/home-boot";
 import { docsUrl, shellRepo } from "@/lib/docs-url";
+import { listingNavigation } from "@/lib/listing-navigation";
 import { BROWSE_ROUTE_PREFIXES } from "./AppHeader";
 import { visibleNavCategories } from "@/lib/static-data";
 import { countedName, resourceCountLabel } from "@/lib/a11y-labels";
@@ -1265,7 +1266,7 @@ export default function AppSidebar({
           static tablet copy is hidden by sidebar.css. */}
       {(isMobile || isDrawer) && brandHeader}
 
-      <SidebarContent className="gap-0">
+      <SidebarContent className="gap-0" data-nav-area="sidebar" onClickCapture={listingNavigation}>
         {isRailCompact && (
           <div
             className="av-sidebar-icon-rail flex flex-col items-center gap-1.5 py-3"

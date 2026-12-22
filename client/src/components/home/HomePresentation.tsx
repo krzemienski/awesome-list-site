@@ -9,7 +9,7 @@ import { STRIP_KINDS,type ResourceKindCounts } from "@/lib/static-data";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryGlyph } from "@/components/layout/new/category-glyphs";
 import { ChipButton } from "@/components/ui/chip-button";
-import HomeTopCategories from "@/components/home/HomeTopCategories";
+import HomeTopTopics from "@/components/home/HomeTopTopics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { tagDisplayName, tagLandingPath, uniqueTags } from "@shared/tagNormalize";
@@ -500,7 +500,7 @@ function CategoryIndex({ categories, selectedTags, selectedKind, onClearFilters 
   })();
 
   return (
-    <div className="home-category-grid" data-testid="list-categories" data-kind-scroll-target>
+    <div className="home-category-grid" data-nav-area="category_index" data-testid="list-categories" data-kind-scroll-target>
       {/* Outline level for the per-category h3s (h1 → h2 → h3); the frozen
           index paints no visible section title here. */}
       <h2 className="sr-only">Categories</h2>
@@ -569,9 +569,9 @@ function RecentRail({ recent, featured }: { recent: Resource[]; featured: Resour
     return () => observer.disconnect();
   }, []);
   return (
-    <aside ref={railRef} className="home-index-rail" aria-label="Highlights and activity">
+    <aside ref={railRef} className="home-index-rail" data-nav-area="recent" aria-label="Highlights and activity">
       {featured.length > 0 ? (
-        <div data-testid="home-featured-rail">
+        <div data-nav-area="featured" data-testid="home-featured-rail">
           <h2 className="eyebrow home-rail-eyebrow"><span aria-hidden="true">── </span>FEATURED</h2>
           <div className="home-recent-list">
             {featured.map((resource) => (
@@ -677,10 +677,10 @@ function IndexLayout({
         <span className="sr-only">{homeHeading}</span>
       </h1>
       <HomeSearch />
-      <HomeTopCategories categories={categories} selectedTags={selectedTags} selectedKind={selectedKind} />
+      <HomeTopTopics categories={categories} selectedTags={selectedTags} selectedKind={selectedKind} />
       <StatStrip stats={stats} layout="index" />
       {shownFeatured.length > 0 ? (
-        <section className="home-index-featured" aria-labelledby="home-index-featured-title" data-testid="home-featured-index">
+        <section className="home-index-featured" data-nav-area="featured" aria-labelledby="home-index-featured-title" data-testid="home-featured-index">
           <div className="home-section-header home-index-featured-header">
             <div>
               <div className="eyebrow home-section-eyebrow">── FEATURED</div>
@@ -756,7 +756,7 @@ function CuratedLayout({
       </div>
       <StatStrip stats={stats} layout="curated" />
       {shownFeatured.length > 0 ? (
-        <div className="home-curated-section home-curated-featured">
+        <div className="home-curated-section home-curated-featured" data-nav-area="featured">
           <SectionHeader
             eyebrow="── FEATURED RESOURCES"
             title={
@@ -783,7 +783,7 @@ function CuratedLayout({
         </div>
       ) : null}
 
-      <div className="home-curated-section home-curated-categories">
+      <div className="home-curated-section home-curated-categories" data-nav-area="category_index">
         <SectionHeader
           eyebrow="── ALL CATEGORIES"
           title={
@@ -822,7 +822,7 @@ function CuratedLayout({
       </div>
 
       {recent.length > 0 ? (
-        <div className="home-curated-section home-curated-recent">
+        <div className="home-curated-section home-curated-recent" data-nav-area="recent">
           <SectionHeader
             eyebrow="── RECENTLY UPDATED"
             title={
@@ -878,7 +878,7 @@ export default function HomePresentation({
   accountFeatures,
 }: HomePresentationProps) {
   return (
-    <div onClickCapture={listingNavigation("home")} className="home-page" data-testid={`home-layout-${layout}`}>
+    <div onClickCapture={listingNavigation} className="home-page" data-testid={`home-layout-${layout}`}>
       <PageMeta
         layout={layout}
         stats={stats}

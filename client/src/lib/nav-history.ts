@@ -338,6 +338,49 @@ function isTabInMain(element: Element | null): boolean {
   );
 }
 
+// The link in <main> a keyboard (or screen reader) user left each history entry
+// by, so Back returns focus to it and Tab goes on from their place, not from the
+// page heading. Mouse clicks clear it: they have a detail count, keys have none.
+const LEFT_BY_KEY_PREFIX = "leftby:";
+
+function linksWithHref(main: HTMLElement | null, href: string): HTMLAnchorElement[] {
+  return Array.from(main?.querySelectorAll("a") ?? []).filter((link) => link.getAttribute("href") === href);
+}
+
+if (typeof window !== "undefined") {
+  document.addEventListener("click", (event) => {
+    const key = currentScrollKey();
+    const main = document.getElementById("main");
+    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
+    if (!key || !(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin) return;
+    try {
+      if (event.detail !== 0 || !main?.contains(link)) {
+        sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
+        return;
+      }
+      // A card links to its resource more than once, so the position counts too.
+      const href = link.getAttribute("href") ?? "";
+      sessionStorage.setItem(LEFT_BY_KEY_PREFIX + key, JSON.stringify([href, linksWithHref(main, href).indexOf(link)]));
+    } catch {
+      // Storage full/unavailable: Back falls back to the heading.
+    }
+  }, true);
+}
+
+function linkLeftBy(main: HTMLElement | null): HTMLElement | null {
+  const key = currentScrollKey();
+  if (!key) return null;
+  try {
+    const raw = sessionStorage.getItem(LEFT_BY_KEY_PREFIX + key);
+    if (!raw) return null;
+    const [href, index] = JSON.parse(raw) as [string, number];
+    const link = linksWithHref(main, href)[index];
+    return link && inViewport(link) ? link : null;
+  } catch {
+    return null;
+  }
+}
+
 interface Handoff {
   outgoing: OutgoingHeading;
   fragment: string;
@@ -381,6 +424,12 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
     // against the final scroll position, not the one on the way there.
     const next = restoringScroll ? null : routeTarget(main, loading);
     const active = document.activeElement;
+    const leftBy = isPop && !busy ? linkLeftBy(main) : null;
+    if (leftBy) {
+      // Unmarked focus, so its ring shows; onFocusIn ends the hand-off.
+      leftBy.focus({ preventScroll: true });
+      if (document.activeElement === leftBy) return;
+    }
     if (next && next !== active && (!placed || active === placed || !main?.contains(active)) && focusForRoute(next)) {
       // A fragment link or first load scrolls to its target, which may only
       // exist once async data has rendered; scroll and focus must agree.

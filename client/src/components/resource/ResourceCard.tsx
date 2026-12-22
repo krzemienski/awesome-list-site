@@ -58,6 +58,11 @@ interface ResourceCardProps {
 
 import { categoryGlyph as resourceCategoryMark } from "@/lib/category-glyph";
 
+// Previews that failed in this visit. A card drops a failed preview and gets
+// shorter; without this, Back would render it tall again and restore the
+// visitor's scroll position against the wrong page height.
+const failedImages = new Set<string>();
+
 function ResourceCard({
   resource,
   fullResource,
@@ -370,7 +375,7 @@ function ResourceCard({
       <CardContent className="resource-card__content">
         {fullResource?.metadata?.urlScraped && (
           <div className="resource-card__scraped">
-            {fullResource.metadata.ogImage && failedImage !== fullResource.metadata.ogImage && (
+            {fullResource.metadata.ogImage && failedImage !== fullResource.metadata.ogImage && !failedImages.has(String(fullResource.metadata.ogImage)) && (
               <div className="resource-card__image-frame">
                 {fullResource.metadata.ogImageBlurhash && loadedImage !== fullResource.metadata.ogImage && (
                   <div className="resource-card__blurhash">
@@ -390,7 +395,11 @@ function ResourceCard({
                   className="resource-card__image"
                   loading="lazy"
                   onLoad={(e) => setLoadedImage(e.currentTarget.getAttribute("src"))}
-                  onError={(e) => setFailedImage(e.currentTarget.getAttribute("src"))}
+                  onError={(e) => {
+                    const src = e.currentTarget.getAttribute("src");
+                    if (src) failedImages.add(src);
+                    setFailedImage(src);
+                  }}
                 />
               </div>
             )}
