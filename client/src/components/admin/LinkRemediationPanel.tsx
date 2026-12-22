@@ -182,7 +182,7 @@ export default function LinkRemediationPanel() {
                   {actions.map((a) => (
                     <TableRow key={`${a.resourceId}-${a.kind}`} data-testid={`remediation-row-${a.resourceId}`}>
                       <TableCell>
-                        <a href={`/resource/${a.resourceId}`} className="inline-flex min-h-6 max-lg:min-h-11 items-center hover:underline">{a.title}</a>
+                        <a href={`/resource/${a.resourceId}`} className="inline-flex min-h-6 max-lg:min-h-11 max-lg:min-w-11 items-center hover:underline">{a.title}</a>
                         <div className="break-all text-xs text-[color:var(--text-2)]">{a.url}{a.to ? ` → ${a.to}` : ""}</div>
                       </TableCell>
                       <TableCell><Badge variant={a.kind === "archive" ? "destructive" : "outline"}>{KIND_LABEL[a.kind]}</Badge></TableCell>

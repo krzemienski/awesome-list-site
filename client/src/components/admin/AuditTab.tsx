@@ -267,48 +267,53 @@ export default function AuditTab() {
               </p>
             )}
           </div>}
-          {/* Run16 BUG-040: apply the row limit immediately on change — it
-              previously only took effect after also pressing Search. */}
-          <Select
-            value={limit}
-            onValueChange={(v) => { setLimit(v); setAppliedLimit(v); setOffset(0); }}
-          >
-            <SelectTrigger className="w-32" aria-label="Rows to show">
-              <SelectValue placeholder="Limit" />
-            </SelectTrigger>
-            <SelectContent>
-              {LIMIT_OPTIONS.map(opt => (
-                <SelectItem key={opt} value={opt}>{opt} rows</SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-          <Button type="submit" variant="outline" size="icon" aria-label="Search" disabled={resourceIdInvalid}>
-            <Search className="h-4 w-4" />
-          </Button>
-          {(appliedFilter || appliedSearch) && (
-            <Button type="button" variant="ghost" size="sm" onClick={clearFilter}>
-              Clear
+          <div className="flex flex-wrap items-center gap-2">
+            {/* Run16 BUG-040: apply the row limit immediately on change — it
+                previously only took effect after also pressing Search. */}
+            <Select
+              value={limit}
+              onValueChange={(v) => { setLimit(v); setAppliedLimit(v); setOffset(0); }}
+            >
+              <SelectTrigger className="w-32" aria-label="Rows to show">
+                <SelectValue placeholder="Limit" />
+              </SelectTrigger>
+              <SelectContent>
+                {LIMIT_OPTIONS.map(opt => (
+                  <SelectItem key={opt} value={opt}>{opt} rows</SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+            <Button type="submit" variant="outline" size="sm" className="min-h-[44px] sm:min-h-10" aria-label="Search" disabled={resourceIdInvalid}>
+              <Search className="h-4 w-4 sm:mr-0 mr-1.5" aria-hidden="true" />
+              <span className="sm:sr-only">Search</span>
             </Button>
-          )}
-          {/* C3-V5B-09: aria-disabled (not disabled) so a keyboard user keeps
-              focus on the button while the refetch runs. */}
-          <Button
-            type="button"
-            variant="outline"
-            size="icon"
-            onClick={() => { if (!isFetching) void refetch(); }}
-            aria-disabled={isFetching}
-            aria-busy={isFetching}
-            aria-label="Refresh"
-            data-testid="button-audit-refresh"
-          >
-            <RefreshCw className={`h-4 w-4 ${isFetching ? 'animate-spin' : ''}`} />
-          </Button>
-          {/* Refresh feedback: the log rarely changes between clicks, so name
-              when it was last read instead of leaving the click silent. */}
-          <p className="self-center text-xs text-muted-foreground" role="status" data-testid="text-audit-updated">
-            {isFetching ? "Refreshing…" : dataUpdatedAt ? `Updated ${new Date(dataUpdatedAt).toLocaleTimeString()}` : null}
-          </p>
+            {(appliedFilter || appliedSearch) && (
+              <Button type="button" variant="ghost" size="sm" className="min-h-[44px] sm:min-h-10" onClick={clearFilter}>
+                Clear
+              </Button>
+            )}
+            {/* C3-V5B-09: aria-disabled (not disabled) so a keyboard user keeps
+                focus on the button while the refetch runs. */}
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-[44px] sm:min-h-10"
+              onClick={() => { if (!isFetching) void refetch(); }}
+              aria-disabled={isFetching}
+              aria-busy={isFetching}
+              aria-label="Refresh"
+              data-testid="button-audit-refresh"
+            >
+              <RefreshCw className={`h-4 w-4 sm:mr-0 mr-1.5 ${isFetching ? 'animate-spin' : ''}`} aria-hidden="true" />
+              <span className="sm:sr-only">Refresh</span>
+            </Button>
+            {/* Refresh feedback: the log rarely changes between clicks, so name
+                when it was last read instead of leaving the click silent. */}
+            <p className="text-xs text-muted-foreground" role="status" data-testid="text-audit-updated">
+              {isFetching ? "Refreshing…" : dataUpdatedAt ? `Updated ${new Date(dataUpdatedAt).toLocaleTimeString()}` : null}
+            </p>
+          </div>
         </form>
 
         {/* Run23 NB-041: fetch failures render a distinct, retryable error
@@ -397,7 +402,35 @@ export default function AuditTab() {
               ) : (
                 <TableRow>
                   <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                    {appliedSearch || appliedFilter ? "No audit log entries match. Try fewer words or clear the search." : "No audit log entries found"}
+                    <div className="flex flex-col items-center gap-3">
+                      <p>
+                        {appliedSearch || appliedFilter
+                          ? "No audit log entries match. Try fewer words or clear the search."
+                          : "No audit log entries found"}
+                      </p>
+                      {appliedSearch || appliedFilter ? (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-[44px] sm:min-h-9"
+                          onClick={clearFilter}
+                        >
+                          Clear search
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          className="min-h-[44px] sm:min-h-9"
+                          onClick={() => { if (!isFetching) void refetch(); }}
+                          aria-disabled={isFetching}
+                        >
+                          Refresh
+                        </Button>
+                      )}
+                    </div>
                   </TableCell>
                 </TableRow>
               )}
