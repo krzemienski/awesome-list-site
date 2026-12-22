@@ -8,7 +8,10 @@ export const TOP_SURFACE = "resource_top";
 export interface TopRelated {
   id: number;
   title: string;
+  /** Why this one is suggested, then format and level when known. */
   explanation: string;
+  /** Opening words of its description. */
+  excerpt: string;
   categoryOnly: boolean;
 }
 
@@ -21,8 +24,9 @@ interface ResourceTopNextStepsProps {
 }
 
 export default function ResourceTopNextSteps({ fromId, related, loading, failed, onRelatedClick }: ResourceTopNextStepsProps) {
-  const item = related[0];
-  const targetId = item?.id;
+  const first = related[0];
+  const targetId = first?.id;
+  const choiceCount = related.length;
   const link = useRef<HTMLAnchorElement>(null);
   const shown = useRef(false);
   useEffect(() => {
@@ -31,7 +35,7 @@ export default function ResourceTopNextSteps({ fromId, related, loading, failed,
     const record = () => {
       if (shown.current || !visible || document.hidden || getAnalyticsConsent() !== "granted") return;
       shown.current = true;
-      trackResourceNextStepShown(fromId, targetId);
+      trackResourceNextStepShown(fromId, targetId, choiceCount);
     };
     const observer = new IntersectionObserver(([entry]) => {
       visible = entry.intersectionRatio >= 0.5;
@@ -45,22 +49,29 @@ export default function ResourceTopNextSteps({ fromId, related, loading, failed,
       window.removeEventListener("analytics-consent-changed", record);
       document.removeEventListener("visibilitychange", record);
     };
-  }, [fromId, targetId]);
+  }, [fromId, targetId, choiceCount]);
 
   return (
     <nav className="resource-detail-top-next" aria-labelledby="resource-top-next-heading" data-testid="resource-top-next">
-      <h2 id="resource-top-next-heading" className="eyebrow">{item?.categoryOnly ? "In the same category" : "Explore next"}</h2>
-      {item ? (
-        <a ref={link} href={`/resource/${item.id}`} className="resource-detail-top-next-item"
-          onClick={(event) => onRelatedClick(event, item, 1, "top")}
-          data-testid={`top-next-related-${item.id}`}>
-          <span className="grid gap-1 leading-5 [overflow-wrap:anywhere]">
-            <span className="font-medium text-primary">{item.title}</span>
-            <span className="text-sm text-muted-foreground">{item.explanation}</span>
-          </span>
-          <ChevronRight aria-hidden="true" />
-        </a>
-      ) : loading ? <Skeleton className="h-[84px]" /> : (
+      <h2 id="resource-top-next-heading" className="eyebrow">{first?.categoryOnly ? "In the same category" : "Explore next"}</h2>
+      {first ? (
+        <ul>
+          {related.map((item, index) => (
+            <li key={item.id}>
+              <a ref={index === 0 ? link : undefined} href={`/resource/${item.id}`} className="resource-detail-top-next-item"
+                onClick={(event) => onRelatedClick(event, item, index + 1, "top")}
+                data-testid={`top-next-related-${item.id}`}>
+                <span className="grid leading-5 [overflow-wrap:anywhere]">
+                  <span className="font-medium text-primary">{item.title}</span>
+                  <span className="text-sm text-muted-foreground">{item.explanation}</span>
+                  {index === 0 && item.excerpt && <span className="mt-1 text-sm line-clamp-2">{item.excerpt}</span>}
+                </span>
+                <ChevronRight aria-hidden="true" />
+              </a>
+            </li>
+          ))}
+        </ul>
+      ) : loading ? <Skeleton className="h-[218px]" /> : (
         <p className="resource-detail-top-next-empty">{failed ? "Related resources are temporarily unavailable." : "No close matches yet."}</p>
       )}
     </nav>

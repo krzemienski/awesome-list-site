@@ -5,8 +5,8 @@ export interface RelatedResponse {
   similar: { resource: Resource; score: number; reasons: string[] }[];
 }
 
-export const TOP_RELATED_LIMIT = 1;
-export const LOWER_RELATED_LIMIT = 4;
+export const TOP_RELATED_LIMIT = 3;
+export const LOWER_RELATED_LIMIT = 2;
 
 function destinationKey(url: string) {
   return url.trim().replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
@@ -21,31 +21,31 @@ export function resourceAlternatives(current?: Resource, data?: RelatedResponse)
     ids.add(resource.id);
     urls.add(key);
     const categoryOnly = reasons.every(reason => reason.startsWith("Same category"));
-    const topic = reasons.find(reason => reason.startsWith("Shared topic terms")) ?? reasons[0];
+    const reason = (prefix: string) => reasons.find(text => text.startsWith(prefix))?.slice(prefix.length);
+    // Tags name what the two share. The shelf is the next clearest reason;
+    // loose words from the descriptions only speak when nothing else does.
+    const common = reason("Shared tags: ");
+    const shelf = reason("Same topic: ") ?? reason("Same subcategory: ");
+    const words = reason("Shared topic terms: ");
+    const why = common ? `Also about ${common.replace(", ", " and ")}`
+      : shelf ? `Also in ${shelf}`
+      : words ? `Shared keywords: ${words}`
+      : `Same category: ${resource.category}`;
     const format = resource.resourceFormat;
     const level = resource.skillLevel;
-    const context = categoryOnly ? `Same category: ${resource.category}`
-      : topic.replace(/^Shared topic terms: /, "Shared keywords: ").replace(/^Same subcategory: /, "Also in: ");
     const detail = [
+      why,
       format && format !== "unknown" && format !== "other" && RESOURCE_FORMAT_LABELS[format],
       level && level !== "unknown" && RESOURCE_SKILL_LEVEL_LABELS[level],
-      context,
     ].filter(Boolean).join(" · ");
-    // Most older entries lack curated facets. A short extract distinguishes
-    // two tools in the same topic without making comparative claims.
+    // A short extract tells two tools in the same topic apart without making
+    // comparative claims.
     const text = resource.description?.trim();
-    const excerpt = text && text !== resource.title && !categoryOnly && !topic.startsWith("Shared topic terms")
-      ? text.length > 85 ? `${text.slice(0, 85).replace(/\s+\S*$/, "")}…` : text
-      : "";
-    const explanation = excerpt ? `${detail} · ${excerpt}` : detail;
-    return [{ ...resource, reasons, score, categoryOnly, explanation }];
+    const excerpt = !text || text === resource.title ? ""
+      : text.length > 85 ? `${text.slice(0, 85).replace(/\s+\S*$/, "")}…` : text;
+    return [{ ...resource, reasons, score, categoryOnly, explanation: detail, excerpt }];
   });
   const matches = unique.filter(item => !item.categoryOnly);
-  // Prefer corroborated matches over a broad collection alone, keeping
-  // the server’s shared-tag order for ties.
-  const strength = (item: typeof matches[number]) => item.score +
-    (item.reasons.some(reason => reason.startsWith("Shared topic terms")) ? 35 : 0);
-  matches.sort((a, b) => strength(b) - strength(a));
   const broader = unique.filter(item => item.categoryOnly);
   const ordered = [...matches, ...broader];
   const top = (matches.length ? matches : broader).slice(0, TOP_RELATED_LIMIT);

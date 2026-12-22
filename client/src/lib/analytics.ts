@@ -928,17 +928,18 @@ export type ResourceNextStep =
   | { kind: 'category'; categorySlug: string }
   | { kind: 'related'; targetId: string | number; position: number };
 
-/** Where on the page the next-step link sat: under the title, or (phones) after the description. */
-export type NextStepPlacement = 'top' | 'after_description';
+/** Where on the page the next-step link sat. Phones used `after_description` until the choices moved beside the main link. */
+export type NextStepPlacement = 'top';
 
-/** A visitor followed a next-step link on a resource page. */
-export const trackResourceNextStepShown = (fromId: string | number, targetId: number) => {
+/** The next-step choices came into view on a resource page: once per view, naming the first choice. */
+export const trackResourceNextStepShown = (fromId: string | number, targetId: number, choiceCount: number) => {
   track("resource_next_step_shown", {
     surface: "resource_top", placement: "top", kind: "related",
-    from_resource_id: String(fromId), target_id: String(targetId), position: 1,
+    from_resource_id: String(fromId), target_id: String(targetId), position: 1, choice_count: choiceCount,
   });
 };
 
+/** A visitor followed a next-step link on a resource page. */
 export const trackResourceNextStepClicked = (
   surface: 'resource_top',
   fromResourceId: string | number,

@@ -1,4 +1,5 @@
 import type { Resource } from "@shared/schema";
+import { normalizeTagFilter, uniqueTags } from "@shared/tagNormalize";
 import { stripInternalResourceFields } from "../lib/publicResource";
 
 /**
@@ -8,13 +9,14 @@ import { stripInternalResourceFields } from "../lib/publicResource";
  * Given the current resource and a candidate pool (approved resources in the
  * same category), it produces three buckets the UI renders as tabs:
  *
- * - similar:       closest matches by sub-subcategory / subcategory / keyword overlap
+ * - similar:       closest matches by sub-subcategory / subcategory / tag / keyword overlap
  * - prerequisites: introductory material in the same area (keyword heuristic)
  * - nextSteps:     advanced material in the same area (keyword heuristic)
  *
  * Ranked candidates need a real relevance signal (same sub-subcategory, same
- * subcategory, or enough rare shared terms). Shared terms are weighted by how
- * rare they are across the pool, so "hevc" counts and "guide" does not. When
+ * subcategory, a shared tag, or enough rare shared terms). Shared tags and terms
+ * are weighted by how rare they are across the pool, so "hevc" counts and
+ * "guide" does not. When
  * fewer than `limit` candidates qualify, `similar` is padded with the
  * category's other resources; the other buckets may hold fewer than `limit`
  * items, or none.
@@ -66,18 +68,21 @@ const SHARED_TITLE_BOOST = 2;
  */
 const KEYWORD_FLOOR = 1.2;
 /** Rarity weight a shared term adds to the score, capped. */
-const KEYWORD_SCORE_PER_WEIGHT = 0.12;
+const KEYWORD_SCORE_PER_WEIGHT = 0.2;
 const KEYWORD_SCORE_CAP = 0.35;
 const MAX_TERM_REASONS = 3;
+/** Rarity weight a shared tag adds to the score, capped. Tags are curated, so they count for more than words. */
+const TAG_SCORE_PER_WEIGHT = 0.3;
+const TAG_SCORE_CAP = 0.5;
+const MAX_TAG_REASONS = 2;
+/** Tags too broad to say two resources belong together, however few resources carry them. */
+const GENERIC_TAGS = new Set(["audio", "video", "open-source", "standard"]);
 /** Score of a same-category filler: below every ranked match (which all score at least 0.15 + a signal). */
 const CATEGORY_FILL_SCORE = 0.1;
 
-const tagSet = (r: RelatedCandidate): Set<string> => {
-  const tags = (r.metadata as { tags?: unknown } | null)?.tags;
-  return new Set(Array.isArray(tags)
-    ? tags.filter((tag): tag is string => typeof tag === "string").map((tag) => tag.toLowerCase())
-    : []);
-};
+/** Canonical tag -> the spelling stored on the resource. */
+const tagMap = (r: RelatedCandidate): Map<string, string> =>
+  new Map(uniqueTags((r.metadata as { tags?: unknown } | null)?.tags).map((tag) => [normalizeTagFilter(tag), tag]));
 
 const stem = (w: string): string => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 
@@ -143,6 +148,9 @@ export function buildRelatedResources(
   const currentTitleTokens = tokenize(current.title);
   const candidateTokens = candidates.map((r) => tokenize(`${r.title} ${r.description}`));
   const weightOf = rarityWeights([currentTokens, ...candidateTokens]);
+  const currentTags = tagMap(current);
+  const candidateTags = candidates.map(tagMap);
+  const tagWeightOf = rarityWeights([currentTags, ...candidateTags]);
 
   const scored: Scored[] = [];
   candidates.forEach((r, i) => {
@@ -159,6 +167,17 @@ export function buildRelatedResources(
       rawScore += 0.3;
       related = true;
       reasons.push(`Same subcategory: ${r.subcategory}`);
+    }
+
+    const sharedTags = [...candidateTags[i].keys()]
+      .filter((tag) => currentTags.has(tag) && !GENERIC_TAGS.has(tag))
+      .map((tag) => ({ tag, weight: tagWeightOf(tag) }))
+      .filter((t) => t.weight > 0)
+      .sort((a, b) => b.weight - a.weight);
+    if (sharedTags.length > 0) {
+      related = true;
+      rawScore += Math.min(TAG_SCORE_CAP, sharedTags.reduce((sum, t) => sum + t.weight, 0) * TAG_SCORE_PER_WEIGHT);
+      reasons.push(`Shared tags: ${sharedTags.slice(0, MAX_TAG_REASONS).map((t) => currentTags.get(t.tag)).join(", ")}`);
     }
 
     const titleTokens = tokenize(r.title);
@@ -196,12 +215,8 @@ export function buildRelatedResources(
       similar.push(toItem({ resource: r, rawScore: CATEGORY_FILL_SCORE, reasons: [`Same category: ${r.category}`] }, "similar"));
     }
   }
-  // Final order of the list visitors see: shared tags first, then score. The
-  // page renders this order as is (and the crawler pass reads the same list),
-  // so this is the only ranking; a stable sort keeps ties in score order.
-  const currentTags = tagSet(current);
-  const sharedTags = (item: RelatedItem) => [...tagSet(item.resource)].filter((tag) => currentTags.has(tag)).length;
-  similar.sort((a, b) => sharedTags(b) - sharedTags(a) || b.score - a.score);
+  // The page renders this order as is, and the crawler pass reads the same
+  // list, so this is the only ranking.
   const similarIds = new Set(similar.map((s) => s.resource.id));
 
   const rest = bySimilarity.filter((s) => !similarIds.has(s.resource.id));
