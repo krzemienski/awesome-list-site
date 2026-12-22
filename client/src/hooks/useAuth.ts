@@ -186,8 +186,6 @@ export function useAuth() {
     if (authedUser?.id && !syncAdminAnalytics(authedUser.role)) {
       const identity = {
         id: authedUser.id,
-        name: authedUser.name,
-        email: authedUser.email,
         role: authedUser.role,
         createdAt: authedUser.createdAt,
       };

@@ -1,3 +1,4 @@
+import { useAuthAction } from "@/hooks/useAuthAction";
 import { memo, useEffect, useState } from "react";
 import { useLocation } from "wouter";
 import {
@@ -159,7 +160,7 @@ function RecommendationFeedback({
     }
   };
 
-  const choose = (next: RecommendationFeedbackValue) => {
+  const choose = useAuthAction((next: RecommendationFeedbackValue) => {
     if (isLoading) return; // aria-disabled (not disabled) so focus stays put while saving
     if (!isAuthenticated) {
       toast({
@@ -182,7 +183,7 @@ function RecommendationFeedback({
     }
     const selected = feedback === next ? null : next;
     void save(selected, feedback);
-  };
+  });
 
   const selectedLabel = FEEDBACK_OPTIONS.find(
     (option) => option.value === feedback,

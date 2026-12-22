@@ -1,3 +1,4 @@
+import { useAuthAction } from "@/hooks/useAuthAction";
 import { useRef } from "react";
 import { useLocation } from "wouter";
 import { createElement, type ReactElement } from "react";
@@ -304,7 +305,7 @@ function useResourceToggle(
   };
 
   return {
-    toggle,
+    toggle: useAuthAction(toggle),
     mutate: mutation.mutate,
     isPending: mutation.isPending,
     showToast,

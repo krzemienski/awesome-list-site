@@ -21,7 +21,7 @@
 import { safeSessionGetItem, safeSessionSetItem } from '@/lib/safeStorage';
 import { captureAcquisition, getAcquisition } from './acquisition';
 import type { AnalyticsDispatchRequest, SubmitAnalyticsFlow } from './analytics-dispatch';
-import { isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
+import { hasDeclinedAnalytics, isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
 import type { PerformancePageType } from '@shared/doc-template';
 import type { SiteErrorSource } from './site-error-detail';
 
@@ -58,8 +58,10 @@ const CONSENT_KEY = 'analytics-consent';
 let submissionConsentVersion = 0;
 let submissionConsentListening = false;
 export type AnalyticsConsent = 'granted' | 'denied' | null;
+let deniedInMemory = false;
 
 export const getAnalyticsConsent = (): AnalyticsConsent => {
+  if (deniedInMemory || hasDeclinedAnalytics()) return "denied";
   try {
     const v = localStorage.getItem(CONSENT_KEY);
     return v === 'granted' || v === 'denied' ? v : null;
@@ -93,8 +95,10 @@ export const setAnalyticsConsent = (value: 'granted' | 'denied') => {
   if (value === 'denied') submissionConsentVersion++;
   try {
     localStorage.setItem(CONSENT_KEY, value);
+    deniedInMemory = false;
   } catch {
-    // Storage unavailable (private mode) — treat as session-only choice.
+    // Fail closed: never turn on vendors without a persisted grant.
+    deniedInMemory = true;
   }
   if (typeof window !== 'undefined') {
     // Keep a tiny, non-identifying mirror for the server-rendered Home shell.
@@ -367,7 +371,7 @@ export const trackPageNotFound = (pathname: string, reason: NotFoundReason) => {
     { page_path: path, reason },
     {
       ga: { name: 'page_not_found', params: { event_category: 'navigation', event_label: path, reason } },
-      product: false,
+      product: true,
       replit: true,
     },
   );
@@ -416,6 +420,10 @@ type JourneyEventInfo = {
 // Fired ONLY on genuinely new enrollment (listing one-click start + detail
 // start button). Resume paths (Continue CTA, useResumeJourney) re-POST the
 // idempotent start endpoint to bump lastAccessedAt but must NOT re-fire this.
+export function trackJourneyMilestone(event: "journey_returned" | "journey_first_step_completed", journeyId: number) {
+  track(event, { journey_id: String(journeyId) });
+}
+
 export const trackJourneyStart = ({ journeyId, journeyTitle, totalSteps }: JourneyEventInfo) => {
   track(
     'journey_started',
@@ -948,7 +956,7 @@ export const trackResourceNextStepClicked = (
   });
 };
 
-export type SubmitFormStep = 'sign_in_required' | 'details' | 'category' | 'review';
+export type SubmitFormStep = 'link_saved' | 'link_restored' | 'sign_in_required' | 'details' | 'category' | 'review';
 
 export const trackSubmitFormStarted = (signedIn: boolean, target: 'all' | 'amplitude' | 'legacy' = 'all'): SubmitAnalyticsFlow | undefined => {
   let flow: SubmitAnalyticsFlow | undefined;

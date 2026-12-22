@@ -4,9 +4,7 @@
 //    after the visitor accepts the analytics consent banner (the shared
 //    localStorage gate in getAnalyticsConsent). Belt-and-braces: init passes
 //    opt_out_capturing_by_default:true and only opts in post-consent.
-//  - "All features" enabled: autocapture, SPA pageview/pageleave tracking,
-//    session replay (with all inputs masked), exception capture, feature
-//    flags, surveys, heatmaps, web vitals.
+//  - Explicit app events, SPA page views and redacted session replay.
 //  - Revocation: optOutPosthog() opts out at the SDK level AND hard-disables
 //    the app-side dispatcher; in-session re-grant re-enables + re-identifies.
 //  - Privacy: session replay masks ALL text inputs; no query strings are sent
@@ -71,7 +69,7 @@ export const initPosthog = () => {
   // SDK options (incl. the URL scrubber) ship in a post-consent chunk too.
   Promise.all([import('posthog-js'), import('./analytics-sdk-options')])
     .then(([{ default: posthog }, options]) => {
-      if (disabled) {
+      if (disabled || !vendorSdksAllowed()) {
         // Consent revoked while the SDK was loading — abort WITHOUT leaving
         // initStarted latched, so a later re-grant can re-run init from
         // scratch (otherwise ph stays null forever until reload).
@@ -143,7 +141,7 @@ const safePath = (): string | undefined =>
 // caller; props arrive already cleaned). Autocapture/pageviews are handled by
 // the SDK itself.
 export const phCapture = (name: string, props: Record<string, unknown> = {}) => {
-  if (disabled) return;
+  if (disabled || !vendorSdksAllowed()) return;
   // Page context is read now, so a buffered event keeps the page it fired on.
   const merged: Record<string, unknown> = {
     platform: 'web',
@@ -174,7 +172,7 @@ let identifiedUserId: string | null = null;
 let lastIdentity: IdentityUser | null = null;
 
 const applyIdentity = (user: IdentityUser) => {
-  if (!ph || disabled) return;
+  if (!ph || disabled || !vendorSdksAllowed()) return;
   if (identifiedUserId === user.id) return;
   identifiedUserId = user.id;
   try {

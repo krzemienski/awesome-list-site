@@ -1,3 +1,4 @@
+import { documentTemplate } from "@shared/doc-template";
 // Shared custom-event fan-out (tracking plan: docs/ANALYTICS.md → "Tracking
 // plan"). Every custom event the app emits arrives here exactly once via the
 // module-private `track()` in analytics.ts, gets its properties cleaned ONCE
@@ -103,21 +104,26 @@ export const dispatchAnalyticsEvent = (request: AnalyticsDispatchRequest) => {
     console.warn(`[analytics] event "${request.name}" is not snake_case — see docs/ANALYTICS.md`);
   }
 
-  const props = sanitizeEventProps(
-    request.siteErrorSource
-      ? { ...request.props, detail: siteErrorDetail(request.siteErrorSource) }
-      : request.props,
-  );
+  const path = new URL(request.pageUrl).pathname;
+  const audience = /bot|crawl|spider|headless|lighthouse/i.test(navigator.userAgent) ? "likely_automation"
+    : /Windows NT|X11|Macintosh/.test(navigator.userAgent) && window.screen.width < 500 ? "uncertain"
+    : "likely_person";
+  const dimensions = { page_type: documentTemplate(path), audience };
+
+  const props = sanitizeEventProps({
+    ...dimensions, ...request.props,
+    ...(request.siteErrorSource ? { detail: siteErrorDetail(request.siteErrorSource) } : {}),
+  });
   if (request.name === "site_error" && repeatedReport(request, props.detail)) return;
   if (request.replit) safely(() => replitTrack(request.name, props, request.pageUrl));
   if (!granted) return;
 
   if (request.ga) {
     const gaParams =
-      request.ga.params === request.props ? props : sanitizeEventProps(request.ga.params);
+      request.ga.params === request.props ? props : sanitizeEventProps({ ...dimensions, ...request.ga.params });
     const gaName = request.ga.name;
     const context = gaPageContext({
-      href: window.location.href,
+      href: request.pageUrl,
       referrer: document.referrer,
       title: document.title,
     });

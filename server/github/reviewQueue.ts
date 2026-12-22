@@ -1,3 +1,4 @@
+import { groupPendingSubmissions } from "../lib/submissionGroups";
 import { createHash } from "node:crypto";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import type { Decision, QueueItem } from "@shared/contribution-review";
@@ -274,6 +275,7 @@ export async function reviewQueue(target?: string) {
         revision: review.token,
       });
     }
+    await groupPendingSubmissions(items);
     await recheck();
   }
   return { items, versions, previous, all, data, recheck, warnings: review.warnings };

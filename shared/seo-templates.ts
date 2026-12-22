@@ -60,7 +60,7 @@ export const continueLearningPageSeo = {
   description: "Sign in to resume your learning activity on Awesome Video.",
 };
 export const publicCollectionSeo = {
-  titleCore: (name: string) => `${name} — Shared collection`,
+  title: "Shared collection",
   description: (count: number) =>
     `A read-only collection of ${count} curated video development ${
       count === 1 ? "resource" : "resources"

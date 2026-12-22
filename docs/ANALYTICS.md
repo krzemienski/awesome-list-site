@@ -168,7 +168,7 @@ the naming rules).
 | 2 | **Retention** — do activated visitors come back and get value again? | weekly cohort retention on the same value events; returning-learner path `journey_resumed` → `journey_step_completed` | value events (live) + `journey_resumed` (live) | live — continue-learning area |
 | 3 | **Collection usage** — are collections created, filled and shared? | `collection_created` → `collection_resource_added` / `collection_items_moved` → `collection_published` → `collection_shared` → `public_collection_viewed` → `public_collection_resource_opened` (owner and public events join on `collection_share_id`) | the collection rows in the catalog below | live |
 | 4 | **Notification engagement** — do notifications and digests bring people back? | `notification_opened` → value event; opt-ins / opt-outs via `notification_preference_changed`, `notifications_paused` / `notifications_resumed`, `notifications_unsubscribed_all`; preview interest via `digest_preview_item_opened` | `notification_opened`, `notification_marked_read`, `notifications_marked_all_read`, `notification_preference_changed`, `notifications_paused`, `notifications_resumed`, `notifications_unsubscribed_all`, `digest_preview_item_opened`, `learning_preferences_saved`, `learning_preferences_reset` | live (in-app + Settings); email opens/clicks not tracked |
-| 5 | **Contribution funnel** — how many visitors who start a submission or edit finish it, and how many get approved? | `submit_form_started` → `submit_step_completed` (`sign_in_required` / `details` / `category` / `review`) → `submit_form_submitted` → `resource_submitted` (server) → approval (server status) ; `resource_edit_started` (`entry_point`) → optional `resource_edit_ai_analysis_requested` → `resource_edit_ai_suggestions_applied` → `resource_edit_submitted`, exits via `resource_edit_cancelled`; follow-up on `/contributions` (`contribution_withdrawn`, `contribution_public_resource_opened`) | `submit_form_started`, `submit_step_completed`, `submit_validation_failed`, `submit_form_submitted`, `resource_submitted` (server, live), `resource_edit_*` (live), `contribution_*` (live) | edit funnel + contributions page live; `submit_*` form funnel live (`resource_submit_started` is superseded by `submit_form_started`) |
+| 5 | **Contribution funnel** — how many visitors who start a submission or edit finish it, and how many get approved? | `submit_form_started` → `submit_step_completed` (`link_saved`, `link_restored`, `sign_in_required` / `details` / `category` / `review`) → `submit_form_submitted` → `resource_submitted` (server) → approval (server status) ; `resource_edit_started` (`entry_point`) → optional `resource_edit_ai_analysis_requested` → `resource_edit_ai_suggestions_applied` → `resource_edit_submitted`, exits via `resource_edit_cancelled`; follow-up on `/contributions` (`contribution_withdrawn`, `contribution_public_resource_opened`) | `submit_form_started`, `submit_step_completed`, `submit_validation_failed`, `submit_form_submitted`, `resource_submitted` (server, live), `resource_edit_*` (live), `contribution_*` (live) | edit funnel + contributions page live; `submit_*` form funnel live (`resource_submit_started` is superseded by `submit_form_started`) |
 | 6 | **Recommendation quality** — are recommendations opened, and from which position? Is feedback positive? | `recommendations_viewed` (`recommendation_count`, `signed_in`, `source`) → `recommendation_opened` (`position`, `resource_id`, `recommendation_type`) → value event on that resource; quality via `recommendation_feedback_saved` (`feedback`) and `recommendation_restored`; guest upgrade via `recommendation_sign_in_clicked` | `recommendations_viewed`, `recommendations_refreshed`, `recommendations_retried`, `recommendation_opened`, `recommendation_feedback_saved`, `recommendation_restored`, `recommendation_sign_in_clicked` | live |
 | 7 | **Onboarding drop-off** — where do new accounts abandon onboarding? | `onboarding_step_viewed` (`step_number`, `step_name`) → `onboarding_step_completed` → … → `onboarding_completed` (`answer_count` + choice values); exits via `onboarding_skipped` (`step_number` it was left on); hesitation via `onboarding_navigated_back` | `onboarding_step_viewed`, `onboarding_step_completed`, `onboarding_navigated_back`, `onboarding_skipped`, `onboarding_completed` | live |
 | — | **Learning journeys** (existing funnel) | `journey_started` → `journey_step_completed` → `journey_completed` | listed | live |
@@ -308,8 +308,8 @@ exactly as before. The rules live in
 - **One check in the shared sender.** `track()` returns when
   `isAnalyticsSuppressed()` is true; the dispatcher re-checks the admin marker
   for events queued while its chunk loaded.
-- **SDK self-sends.** PostHog (`$pageview`, autocapture, replay), Amplitude
-  (autocapture, `Viewed Home Page`, replay) and Mixpanel (`$opt_in`, people
+- **SDK self-sends.** PostHog (`$pageview`, replay), Amplitude
+  (`Viewed Home Page`, replay) and Mixpanel (`$opt_in`, people
   `engage` on identify) send without going through `track()`. The choke point
   for them is SDK start-up: `initGA` / `initMixpanel` / `initPosthog` /
   `initAmplitude` all gate on `vendorSdksAllowed()` (a grant **and** not
@@ -352,7 +352,7 @@ exactly as before. The rules live in
   - Clerk sign-in on a device without the marker: `logged_in` (fired by
     `AuthConversionTracker` when the Clerk session appears) and the landing
     page view can go out before `/api/auth/user` reports the role; SDK
-    autocapture on the sign-in page itself is also sent. The owner password
+    page views may also be sent. The owner password
     path has no gap (the marker is set before its reload, and
     `/sign-in?admin` is a suppressed path). Every sign-out clears the marker,
     so this boundary recurs on each Clerk sign-in.
@@ -374,7 +374,7 @@ taxonomy further down and are not repeated here.
 
 | Catalog event (product name) | GA4 name | Tools | Properties | Helper / source |
 |---|---|---|---|---|
-| `page_viewed` | `page_view` | all four | `page_title`, `referrer_origin` (GA4: page context only) | `trackPageView` ← `use-analytics` |
+| `page_viewed` | `page_view` | all four | `page_type`, `audience`, `page_title`, `referrer_origin` (GA4: page context only) | `trackPageView` ← `use-analytics` |
 | `resource_viewed` | `select_content` | all four | `resource_id` + caller extras (GA4: `content_type`, `content_id`, extras) | `trackSelectContent('resource', …)` |
 | `resource_link_opened` | `resource_click` (+ GA4-only `outbound_link`) | all four | `resource_title`, `link_url` (origin+path), `link_domain`, `category`, `surface` (`resource_detail` \| `resource_card` \| `taxonomy_card` \| `home_card` \| `home_recent_rail` \| `home_recent_list`), `placement` (detail page only: `header` \| `after_description` \| `canonical_url`) | `trackResourceClick` ← detail page, `ResourceCard`, home cards |
 | `search_performed` | `search` | all four | `search_term`, `result_count`, `surface` | `trackSearch` |
@@ -389,6 +389,8 @@ taxonomy further down and are not repeated here.
 | `logged_in` | `login` | all four | `login_method` (GA4: `method`) + acquisition | `trackLogin` ← `AuthConversionTracker` |
 | `content_shared` | `share` | all four | `share_method` (GA4: `method`), `content_type`, `content_id` | `trackShare` |
 | `journey_started` | `journey_start` | all four | `journey_id`, `journey_title`, `total_steps` | `trackJourneyStart` |
+| `journey_first_step_completed` | same | all four | `journey_id` | Server-confirmed transition from zero complete logical steps to at least one. Undoing all and completing again can repeat it. |
+| `journey_returned` | same | all four | `journey_id` | First detail load per mount with existing progress or enrollment older than one minute. Reloads count; very quick returns with no progress are excluded. Not a completion. |
 | `journey_step_completed` | `journey_step_complete` | all four | `journey_id`, `journey_title`, `step_number`, `step_position`, `total_steps`, `step_row_count` (product only) | `trackJourneyStepComplete` |
 | `journey_step_uncompleted` | — | product | `journey_id`, `journey_title`, `step_number`, `step_row_count` | `trackJourneyStepUncomplete` |
 | `journey_completed` | `journey_complete` | all four | `journey_id`, `journey_title`, `total_steps` | `trackJourneyComplete` |
@@ -419,7 +421,7 @@ taxonomy further down and are not repeated here.
 | `resource_next_step_shown` | same | all four | `surface` (`resource_top`), `placement` (`top`), `kind` (`related`), `from_resource_id`, `target_id`, `position` (1) | `trackResourceNextStepShown` once per resource view when at least half the suggestion is visible with consent |
 | `resource_next_step_clicked` | same | all four | Same as shown for related links; the category chip has `kind` (`category`) and `target_slug` instead of target ID and position | `trackResourceNextStepClicked` ← `ResourceDetail` category chip and next choice beside the original link at all widths |
 | `submit_form_started` | same | all four | `signed_in`; Amplitude only: optional `submission_flow_id` | First focus/change inside the form. Other vendors keep once-per-visit field-interaction semantics. Amplitude also starts on a submit attempt (including an invalid restored draft with no field interaction), after an accepted reset, or on the next interaction after consent is granted. Later field focus preserves the existing flow and does not duplicate its Amplitude start. Signed-out fields are disabled. |
-| `submit_step_completed` | same | all four | `step` (`sign_in_required` \| `details` \| `category` \| `review`) | `trackSubmitStepCompleted` ← `SubmitResource`: `sign_in_required` when the login wall renders for a signed-out visitor; `details` when title, URL and description pass validation; `category` when one is chosen; `review` when the submit click passes client validation (each once per visit) |
+| `submit_step_completed` | same | all four | `step` (`link_saved`, `link_restored`, `sign_in_required` \| `details` \| `category` \| `review`) | `trackSubmitStepCompleted` ← `SubmitResource`: `sign_in_required` when the link entry renders for a signed-out visitor; `details` when title, URL and description pass validation; `category` when one is chosen; `review` when the submit click passes client validation (each once per visit) |
 | `submit_validation_failed` | same | all four | `field` (form field NAME: `title`, `url`, `description`, `category`, `subcategory`, `subSubcategory`, `tags`), `source` (`client` \| `server`) — never the value or message | `trackSubmitValidationFailed` ← `SubmitResource` invalid submit (one per failing field) and server field errors |
 | `submit_form_result` | — | PostHog, Amplitude | `outcome` (`accepted`, `client_invalid`, `server_invalid`, `duplicate`, `access_denied`, `rate_limited`, `server_error`, `unconfirmed`); Amplitude only: optional `submission_flow_id` | One result per submit attempt. Amplitude correlates eligible starts/results by a random in-memory flow ID generated only after consent. Retries retain the flow; accepted reset/new page starts a new flow. Revocation invalidates the ID, including queued/in-flight outcomes; outcomes without an eligible start have no ID. Never persisted or added to other vendors. Acceptance requires a successful create response with a resource ID. A lost response leaves the outcome unconfirmed. |
 | `submit_form_submitted` | same | all four | `tag_count`, `has_subcategory` | `trackSubmitFormSubmitted` ← `SubmitResource` submit handler once validation passes and the visitor is signed in (before the server answers; the server-confirmed outcome stays `resource_submitted`) |
@@ -455,7 +457,7 @@ taxonomy further down and are not repeated here.
 | `learning_preferences_saved` / `learning_preferences_reset` | same | all four | `surface: 'settings'`; saved adds `first_save` — preference values are never sent | `trackLearningPreferencesSaved` / `Reset` ← `Settings` (after the server confirms) |
 | `sign_up_completed` | `sign_up` | GA4 + Replit (client); Mixpanel (**server**) | client: `signup_method` + acquisition (GA4: `method` + acquisition); server: see `MIXPANEL.md` | `trackSignUp` ← `AuthConversionTracker`; server — Clerk JIT provisioning |
 | `resource_submitted` | `generate_lead` | GA4 + Replit (client); Mixpanel (**server**) | client: `content_type: "resource_submission"`, `category` (taxonomy name) + acquisition — never title, URL or description; server: see `MIXPANEL.md` | `trackGenerateLead` ← `SubmitResource` (server-confirmed); server — resource-submit handler |
-| `page_not_found` | same (legacy `event_category: "navigation"`, `event_label`: path only, no query, ≤200 chars, plus `reason`) | GA4 + Replit | `page_path` (path only, no query, ≤200 chars); `reason`: `resource_removed` (a settled 410 for an archived resource), `resource_missing` (a settled 404 or an invalid resource id), `tag_unknown` (`/tag/:slug` with no tag or no resources), `route_unknown` (every other missing path, taxonomy slug, journey or collection). Sent once per missing path (a second missing page reached by in-app navigation reports too); `NotFound` renders only after the request has settled, so a resource still loading never reports. | `trackPageNotFound` ← `NotFound` (every 404 surface; callers pass `reason`) |
+| `page_not_found` | same (legacy `event_category: "navigation"`, `event_label`: path only, no query, ≤200 chars, plus `reason`) | all four + Replit | `page_type`, `audience`, `page_path` (path only, no query, ≤200 chars); `reason`: `resource_removed` (a settled 410 for an archived resource), `resource_missing` (a settled 404 or an invalid resource id), `tag_unknown` (`/tag/:slug` with no tag or no resources), `route_unknown` (every other missing path, taxonomy slug, journey or collection). Sent once per missing path (a second missing page reached by in-app navigation reports too); `NotFound` renders only after the request has settled, so a resource still loading never reports. | `trackPageNotFound` ← `NotFound` (every 404 surface; callers pass `reason`) |
 | `site_error` | — (GA4 keeps its legacy `error` event) | Replit, Amplitude | `error_type` (`javascript_error` \| `unhandled_promise_rejection` \| `api_error` \| `component_crash` \| `route_crash` \| `chunk_load_failed` \| `page_load_failed`) and `detail` (≤200 chars), built only from allowlisted parts in `lib/site-error-detail.ts`: a known error name plus the file and line of the first frame in this site's own hashed bundle (`TypeError at index-AbCd1234.js:3`); a failed chunk's hashed file name (`chunk Category-AbCd1234.js`); an API route template and status (`/api/resources/:id/related 503`, `network` when no response arrived); for `page_load_failed`, `api <status>` or `network`. Origins, queries, fragments, ids and slugs never appear; anything else becomes `unrecognized`. Never the message. | `trackSiteError` ← `trackError`, `ErrorBoundary`, `RouteErrorBoundary`, `ErrorPage` |
 | `contact_message_sent` | same | all four | none — never the name, address, subject or message (the reply address is required, so no reply flag is sent) | `trackContactMessageSent` ← contact dialog (server-confirmed) |
 | `tool_tab_opened` | same | all four | `page: "advanced"`, `tab` (`explorer` \| `metrics` \| `export` \| `recommendations`) | `trackToolTabOpened` ← `Advanced` |
@@ -485,9 +487,7 @@ edit text, contribution search text or URLs beyond a hostname are sent.
 | `journey_resumed` | same | all four | `journey_id`, `surface` (`continue_learning_page` \| `home_preview`), `has_next_step`, `progress_percent` | `trackJourneyResumed` ← `useResumeJourney` `onSuccess` (never `journey_started`) |
 | `continue_learning_cta_clicked` | same | all four | `cta` (`recent_resource` \| `review_journey` \| `find_another_journey` \| `browse_available_journeys` \| `suggested_journey` \| `start_journey` \| `browse_resources`), `journey_id` / `resource_id` when the CTA has one | `trackContinueLearningCtaClicked` ← `ContinueLearning` |
 
-Amplitude sends its legacy `Viewed Home Page` marker when initialization finishes on the root path. It also sends
-autocaptured `[Amplitude] …` events; PostHog sends autocapture, `$pageview` and
-`$pageleave`. Those are SDK events, not catalog events.
+Amplitude sends its legacy `Viewed Home Page` marker when initialization finishes on the root path. PostHog sends `$pageview` and `$pageleave`. These are SDK events, not catalog events. Automatic element/click capture is disabled.
 
 ### Cutover: `/tag/:slug` cards report `taxonomy_card` (2026-10)
 
@@ -699,3 +699,43 @@ the same measurement gap.
 Tracking is verified by hand in a consented real browser (see [Adding an event](#adding-an-event-area-tasks), step 4). There is no validation script: the `vg2-*` harness was removed in `b4040bfe`.
 
 Manual-check tip: gtag batches events and flushes on `visibilitychange → hidden`, so a freshly loaded page can need several seconds before its `/g/collect` request appears. Switch tabs to force a flush rather than waiting.
+
+### Audience estimates and comparisons
+
+Admin Overview compares the two most recent **complete 14-day UTC periods**
+with the same rule in both. Both traffic and usage APIs expose `comparison`
+with an exclusive `end` date. Documents and 4xx/5xx errors use the existing
+server classification (`human` vs all recorded crawler, tool and QA classes).
+Sign-ups and submitted rows use the usage report's QA names, test domains,
+audit email patterns and configured QA IDs plus the observed bulk senders
+thereisnomoat.fyi and 546899.xyz. `real` and `test` are historical API keys,
+not proof of identity. No joining anonymous requests to accounts. Missing days,
+deleted accounts, shared domains and unmarked bots limit interpretation.
+
+Custom browser events include `page_type` from the event's route (performance
+retains its landing template) and `audience`: `likely_automation` for crawler
+or headless UA markers, `uncertain` for desktop UA with screen width under
+500px, otherwise `likely_person`. No UA or width is added to event properties.
+Keep uncertain cases separate in vendor traffic, errors and funnel comparisons;
+never compare periods using different rules or infer historical signals that
+were not collected. `page_not_found` is the common missing-page event;
+`navigation_not_found` remains a separate discovery diagnostic, not additive.
+
+### Private text and withdrawal
+
+- PostHog and Amplitude replay mask text, exclude account pages (including
+  bookmarks, API keys and notes), public collections, menus, dialogs, input
+  fields and the account chip. Mask attributes too, since labels and tooltips
+  may contain names even when visible text is hidden. Automatic DOM click
+  capture is off; the app uses explicit events instead. PostHog exception
+  capture, heatmaps and console recording are off. Amplitude replay uses
+  memory storage and does not capture document titles or interaction details.
+- Shared collection page titles are generic in both the server HTML and SPA,
+  including for GA4 and Replit. New Mixpanel and PostHog profile updates
+  omit names and email addresses. This does not erase historical records.
+- Withdrawal clears queues and stops SDKs in open tabs, not just the tab that
+  changed the setting. Replit's own page-view opt-out requires browser storage.
+  The anonymous, aggregate consent counter is separate from those tools.
+- Deployment verification: inspect actual vendor requests and replay payloads
+  with the development member account and consent before and after withdrawal.
+  Check GA4 Enhanced Measurement and remote replay settings for overrides.

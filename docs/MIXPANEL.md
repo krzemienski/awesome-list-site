@@ -33,7 +33,7 @@ below.
   (connect-src) and `cdn.mxpnl.com` (script-src).
 - **Identity**: `mpIdentify()` fires from `useAuth` on login *and* session
   restore (identified by immutable DB user id, never email); `mpReset()` on
-  logout. People properties set deliberately: `$name`, `$email`, `role`,
+  logout. People properties set deliberately: `role`,
   `$created`, first-touch acquisition.
 
 ## Naming convention

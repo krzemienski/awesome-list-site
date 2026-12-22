@@ -1,5 +1,8 @@
 import { publicRead } from "../../db/publicRead";
 import { loadHomeNav } from "../../home-ssr-data";
+import { getSessionIdentity } from "../../clerkAuth";
+import { clerkUserHasVerifiedEmail } from "../../lib/clerkAccountLink";
+import { submitWithinLimit } from "../../lib/submissionGroups";
 /**
  * ----------------------------------------------------------------------------
  * DOMAIN ROUTER: catalog-contributions
@@ -45,7 +48,7 @@ import { loadHomeNav } from "../../home-ssr-data";
  * ----------------------------------------------------------------------------
  */
 
-import type { Express, Response, RequestHandler } from "express";
+import type { Express, Request, Response, RequestHandler } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { buildValidationEnvelope } from "../../contracts/envelope";
@@ -88,7 +91,7 @@ import { parseBoundedInt, PG_INT_MAX } from "../../validation/inputs";
 import { REJECTION_REASON_MESSAGE, resourceRejectionSchema } from "../../validation/rejection";
 import { trackServerEvent } from "../../lib/mixpanelServer";
 import { CATALOG_CACHE_CONTROL, SESSION_CACHE_CONTROL, UNCACHED_CATALOG_CACHE_CONTROL } from "../../http-cache-policy";
-import { resolveDuplicateTarget } from "../../lib/duplicateTarget";
+import { resolveDuplicateTarget, publicDuplicate } from "../../lib/duplicateTarget";
 import { resolveCategoryPath, sendCategoryPathError } from "../../repositories/categoryPath";
 import { ensureMinDescription, decodeResourceTextFields } from "../../github/importHygiene";
 import { loadRelatedResources } from "../../services/relatedResources";
@@ -669,12 +672,9 @@ export function registerCatalogContributionsRoutes(
         }
       }
 
-      // R5-045 (run24): answer is now {exists} ONLY. The old payload returned
-      // id/title/category for ANY row — including pending and rejected
-      // submissions, which are admin-only detail (BUG-025 stripped `status`
-      // but the row's existence + title still leaked moderation-queue
-      // contents to anonymous probes).
-      res.json({ exists: !!existingResource });
+      res.json(existingResource
+        ? { exists: true, ...await publicDuplicate(existingResource, id => resourceRepo.getResource(id)) }
+        : { exists: false });
     } catch (error) {
       logger.error('Error checking URL:', error);
       sendOperationalFailure(res, error, 'Failed to check URL');
@@ -772,8 +772,9 @@ export function registerCatalogContributionsRoutes(
   // POST /api/resources - Submit new resource (authenticated)
   // Mounted on both the canonical path and the /api/submit alias (BUG-019) via a
   // shared handler so both inherit the identical auth + validation chain.
-  const createResourceHandler = async (req: any, res: any) => {
+  const createResourceHandler = async (req: Request, res: Response) => {
     try {
+      if (!req.dbUser) return res.status(401).json({ message: "Sign in to submit." });
       const userId = req.dbUser.id;
 
       // BUG-008: explicit server-side validation before DB insert
@@ -844,14 +845,7 @@ export function registerCatalogContributionsRoutes(
           ? await resourceRepo.getResourceByUrl(rawSubmittedUrl)
           : null);
       if (existingResource) {
-        // BUG-v3-M11 (run12): no internal identifiers in the duplicate
-        // response — the client only needs to know the URL already exists
-        // (and never consumed existingId).
-        return res.status(409).json({
-          error: 'duplicate_url',
-          message: 'This URL is already in the catalog',
-          fieldErrors: { url: 'This URL is already in the catalog.' },
-        });
+        return res.status(409).json(await publicDuplicate(existingResource, id => resourceRepo.getResource(id)));
       }
 
       // Run19 BUG-013: exact duplicate titles pollute the catalog (the audit
@@ -884,9 +878,19 @@ export function registerCatalogContributionsRoutes(
         metadata: submitValidation.data.metadata,
       });
 
+      const identity = getSessionIdentity(req);
+      const email: string | null = req.dbUser.email;
+      try {
+        if (!identity || !email || !(await clerkUserHasVerifiedEmail(identity.clerkUserId, email))) {
+          return res.status(403).json({ message: "Confirm your account email in Profile → Manage account security before submitting. Your draft is saved on this device." });
+        }
+      } catch {
+        return res.status(503).json({ message: "We could not check your email. Please try again later." });
+      }
+
       // BUG-012: unique-constraint safety net (Postgres error code 23505)
       try {
-        const resource = await resourceRepo.createResource({
+        const resource = await submitWithinLimit(email, resourceData.url, () => resourceRepo.createResource({
           ...resourceData,
           ...filedUnder,
           submittedBy: userId,
@@ -894,7 +898,10 @@ export function registerCatalogContributionsRoutes(
           // Contributors never choose a kind; createResource stores the
           // classifier's answer and an admin can override it on review.
           kind: null,
-        });
+        }));
+        if (!resource) {
+          return res.status(429).json({ message: "We accept three submissions per sender, organization or website in seven days. Try again later or contact the maintainers through About for a larger contribution." });
+        }
 
         // Task #233: server-side conversion event — survives ad blockers.
         // Consent-gated inside trackServerEvent; props mirror the client's
@@ -908,7 +915,8 @@ export function registerCatalogContributionsRoutes(
         res.status(201).json(resource);
       } catch (createError: any) {
         if (isUniqueViolation(createError)) {
-          return res.status(409).json({ error: 'duplicate_url', message: 'This URL is already in the catalog' });
+          const owner = await resourceRepo.getResourceByUrl(submitValidation.data.url);
+          return res.status(409).json(await publicDuplicate(owner, id => resourceRepo.getResource(id)));
         }
         throw createError;
       }
@@ -1241,17 +1249,7 @@ export function registerCatalogContributionsRoutes(
       if (sanitizedProposedData.url) {
         const conflict = await resourceRepo.getResourceByUrl(sanitizedProposedData.url);
         if (conflict && conflict.id !== resourceId) {
-          // Only a public (approved) resource is named; an unpublished one
-          // belonging to someone else must not leak its title to submitters.
-          const isPublic = conflict.status === 'approved';
-          return res.status(409).json({
-            message: isPublic
-              ? `That URL already belongs to another resource (#${conflict.id}: "${conflict.title}"). Suggest a different URL, or suggest edits on that resource instead.`
-              : 'That URL already belongs to another resource that is not yet published. Suggest a different URL.',
-            field: 'url',
-            conflictingResourceId: isPublic ? conflict.id : null,
-            title: isPublic ? conflict.title : null,
-          });
+          return res.status(409).json(await publicDuplicate(conflict, id => resourceRepo.getResource(id)));
         }
       }
       

@@ -813,7 +813,7 @@ function homeShellChrome(): string {
       return { meta: notFoundMeta(path), found: false };
     }
     const m = defaultMeta(path);
-    m.title = clampSeoTitle(`${publicCollectionSeo.titleCore(collection.name)} — ${SITE_NAME}`);
+    m.title = clampSeoTitle(`${publicCollectionSeo.title} — ${SITE_NAME}`);
     m.description = clampSeoDescription(
       publicCollectionSeo.description(collection.resources.length),
     );

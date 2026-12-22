@@ -22,7 +22,7 @@ import { initMixpanel, optOutMixpanel } from "@/lib/mixpanel";
 import { initPosthog, optOutPosthog } from "@/lib/posthog";
 import { initAmplitude, optOutAmplitude } from "@/lib/amplitude";
 import { clearAcquisition } from "@/lib/acquisition";
-import { isAnalyticsSuppressed } from "@/lib/analytics-suppression";
+import { isAnalyticsSuppressed, syncReplitPageviewOptOut } from "@/lib/analytics-suppression";
 import { documentTemplate } from "@shared/doc-template";
 import { viewportClass, type ConsentOutcome } from "@shared/consent-telemetry";
 import "@/styles/pages/system-overlays.css";
@@ -31,6 +31,15 @@ import { useHomeBoot } from "@/lib/home-boot";
 // R5-025 (run24): custom event that re-opens the consent banner. Dispatched
 // by the "Cookie settings" links in Footer and /privacy via
 // openCookieSettings() so users can change a persisted consent choice.
+function stopAnalytics() {
+  optOutGA();
+  optOutMixpanel();
+  optOutPosthog();
+  optOutAmplitude();
+  clearAcquisition();
+  syncReplitPageviewOptOut();
+}
+
 const OPEN_COOKIE_SETTINGS_EVENT = "open-cookie-settings";
 export function openCookieSettings() {
   window.dispatchEvent(new CustomEvent(OPEN_COOKIE_SETTINGS_EVENT));
@@ -238,8 +247,7 @@ export default function ConsentBanner() {
     return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
   }, [openSettings]);
 
-  // Cross-tab reconciliation (UI only): another tab saved a decision to the
-  // canonical localStorage key. Re-read it, never write or start/stop vendors.
+  // Cross-tab withdrawal must tear down this tab’s SDKs as well as its UI.
   // A visible first-visit banner is dismissed through closeBanner (which keeps
   // focus handling); an open, untouched settings draft follows the stored
   // choice, while a draft the visitor edited is left for them to Save/Cancel.
@@ -251,7 +259,11 @@ export default function ConsentBanner() {
       if (settingsOpen && !draftEditedRef.current) setDraft(stored);
     };
     const onStorage = (e: StorageEvent) => {
-      if (e.key !== "analytics-consent" || e.storageArea !== window.localStorage) return;
+      if (e.key !== "analytics-consent" && e.key !== null) return;
+      if (getAnalyticsConsent() !== "granted") {
+        stopAnalytics();
+        window.dispatchEvent(new Event("analytics-consent-changed"));
+      }
       apply();
     };
     window.addEventListener("storage", onStorage);
@@ -283,12 +295,7 @@ export default function ConsentBanner() {
     } else {
       // Consent revoked (possibly after a prior grant via Cookie settings):
       // stop every vendor immediately and clear any app-side pending events.
-      optOutGA();
-      optOutMixpanel();
-      optOutPosthog();
-      optOutAmplitude();
-      // First-touch UTM/referrer record is analytics-only: withdrawn with consent.
-      clearAcquisition();
+      stopAnalytics();
     }
   };
 
@@ -302,7 +309,7 @@ export default function ConsentBanner() {
             it. Decline and none of them load. Unless you decline, our host Replit counts page views
             without cookies; Decline stops that on this browser.
             {ANALYTICS_VENDORS.includes("Mixpanel")
-              ? " Allow and, if you are signed in, your name and email are attached to your analytics profile."
+              ? " Allow and, if you are signed in, analytics can use your account ID, but not your name or email."
               : ""}{" "}
             Your current choice is selected; Cancel keeps it unchanged. See our{" "}
             <Link href="/privacy" onClick={() => setSettingsOpen(false)} className="system-consent-banner__privacy-link" data-testid="cookie-settings-privacy-link">

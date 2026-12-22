@@ -10,8 +10,6 @@ import { getAnalyticsConsent } from './analytics';
 
 export interface IdentityUser {
   id: string;
-  name?: string | null;
-  email?: string | null;
   role?: string | null;
   createdAt?: string | Date | null;
 }
@@ -22,8 +20,6 @@ export const mixpanelPeopleProps = (
   acquisition: Record<string, string>,
 ): Record<string, unknown> => {
   const people: Record<string, unknown> = { role: user.role ?? 'user', ...acquisition };
-  if (user.name) people.$name = user.name;
-  if (user.email) people.$email = user.email;
   if (user.createdAt) people.$created = new Date(user.createdAt).toISOString();
   return people;
 };
@@ -58,11 +54,23 @@ export const mixpanelInitOptions: Partial<MixpanelConfig> = {
   // Page views are fired manually from use-analytics (single source shared
   // with GA4) so SPA route changes are counted exactly once.
   track_pageview: false,
+  autocapture: false,
+  record_sessions_percent: 0,
+  batch_requests: false,
   persistence: 'localStorage',
   // The SDK persists the first full referrer URL (query included) as a super
   // property; $initial_referring_domain already carries the host.
   property_blacklist: ['$initial_referrer'],
 };
+
+// Text masking alone does not cover aria-label, title or image attributes.
+// Exclude private subtrees and portalled controls before replay serialization.
+const privateAreas = [
+  ".account-page", ".header-account-menu", ".user-pill", "[data-private-analytics]",
+  "[data-testid=card-api-keys]", "[role=dialog]", "[role=alertdialog]", "[role=menu]",
+  "[role=listbox]", "[role=tooltip]", "[role=status]", "[role=alert]", "[data-radix-popper-content-wrapper]",
+  "input", "textarea", "[contenteditable]", "[data-clerk-component]", "#ssr-seo-hold",
+].join(", ");
 
 /** posthog.init() options (everything except the project key). */
 export const posthogInitOptions = (apiHost: string): Partial<PostHogConfig> => ({
@@ -79,18 +87,23 @@ export const posthogInitOptions = (apiHost: string): Partial<PostHogConfig> => (
   // persistence still works there. SameSite already defaults to Lax.
   secure_cookie: window.location.protocol === 'https:',
   // Full feature set:
-  autocapture: true,
+  autocapture: false,
   capture_pageview: 'history_change',
   capture_pageleave: true,
-  capture_exceptions: true, // Error tracking
+  capture_exceptions: false, // Use only the app’s allowlisted error shapes.
   capture_performance: true, // Web vitals / network timing
-  enable_heatmaps: true,
+  enable_heatmaps: false,
+  enable_recording_console_log: false,
   disable_session_recording: false, // Session replay ON post-consent
   session_recording: {
     // Privacy: never record what people type OR read. Replays show layout +
     // interactions with all text redacted — loosen deliberately (per-selector)
     // if readable replays are ever needed.
     maskAllInputs: true,
+    recordHeaders: false,
+    recordBody: false,
+    blockSelector: privateAreas,
+    maskAllElementAttributes: true,
     maskTextSelector: '*',
   },
   // Privacy: automatic events ($pageview, web vitals, ...) carry full URLs,
@@ -102,7 +115,7 @@ export const posthogInitOptions = (apiHost: string): Partial<PostHogConfig> => (
     eventName === '$snapshot' ? props : scrubSdkUrlFields(props),
   // A running SDK drops its own events ($pageview, autocapture, ...) on a
   // QA path or once an admin session starts (analytics-suppression.ts).
-  before_send: (event) => (isAnalyticsSuppressed() ? null : event),
+  before_send: (event) => (isAnalyticsSuppressed() || getAnalyticsConsent() !== "granted" ? null : event),
   // opt_out_capturing() stops new captures but not the batch queue: events
   // queued in the last flush interval still upload after the visitor declines
   // (request-queue.js never checks consent). Sending each event when it is
@@ -113,7 +126,8 @@ export const posthogInitOptions = (apiHost: string): Partial<PostHogConfig> => (
 
 /** amplitude.init() options (everything except the API key). */
 export const amplitudeInitOptions = () => ({
-  autocapture: true,
+  remoteConfig: { fetchRemoteConfig: false },
+  autocapture: false,
   // Audit 2 BUG-039: AMP_* / AMP_MKTG_* cookies previously shipped with
   // secure:false on an HTTPS-only site. SameSite is pinned to the Lax the SDK
   // already defaults to; Secure is set whenever the page is https (prod +
@@ -253,6 +267,15 @@ export const addAmplitudeProducts = async (
     const guardedFetch = consentGuardedFetch(isBlocked, controller);
     const plugin = sessionReplayPlugin({
       sampleRate: 1,
+      storeType: "memory",
+      captureDocumentTitle: false,
+      interactionConfig: { enabled: false, batch: false },
+      privacyConfig: {
+        defaultMaskLevel: "conservative",
+        blockSelector: privateAreas,
+        maskSelector: ["*"],
+        maskAttributes: ["title", "aria-label", "alt", "value", "placeholder", "aria-description"],
+      },
       handleSendEvents: (request) => guardedFetch({ ...request, signal: undefined }),
       handleFetchConfig: (request) =>
         guardedFetch({ url: request.url, method: request.method, headers: request.headers, signal: request.signal }),

@@ -1,3 +1,4 @@
+import { reportEnd, conversionComparison } from "../../lib/audienceReport";
 /**
  * DOMAIN ROUTER: Member-feature usage, real vs test (#287)
  *
@@ -26,7 +27,7 @@ const WEEKLY_SERIES_WEEKS = 13;
 
 const TEST_NAME_RE = String.raw`^\s*\[(audit|qa)`;
 const TEST_DOMAIN_RE =
-  String.raw`^(mail\.tm|mailinator\.com|fldubai\.com|vqa.*|test\.com.*|example\.invalid)$|(^|\.)example\.(com|org|net)$`;
+  String.raw`^(mail\.tm|mailinator\.com|thereisnomoat\.fyi|546899\.xyz|fldubai\.com|vqa.*|test\.com.*|example\.invalid)$|(^|\.)example\.(com|org|net)$`;
 const TEST_LOCAL_PART_RE = String.raw`(^|[^a-z])(audit|qa)[-_.+0-9]`;
 
 const WINDOWS = { w28: "28 days", w90: "90 days", all: null } as const;
@@ -170,14 +171,16 @@ async function buildUsageReport() {
   const byTable = new Map<string, Metric[]>();
   for (const metric of METRICS) byTable.set(metric.table, [...(byTable.get(metric.table) ?? []), metric]);
 
-  const [signupsByMonth, weekly, ...tables] = await Promise.all([
+  const [comparison, signupsByMonth, weekly, ...tables] = await Promise.all([
+    conversionComparison(reportEnd(), test),
     querySignups(test),
     queryWeekly(test),
     ...[...byTable].map(([table, metrics]) => queryMetricTable(table, metrics, test)),
   ]);
   return {
+    comparison,
     generatedAt: new Date().toISOString(),
-    testDefinition: "heuristic",
+    testDefinition: "QA markers, test domains and observed bulk senders (thereisnomoat.fyi and 546899.xyz). Estimates only.",
     metrics: Object.assign({}, ...tables) as Record<string, MetricCounts>,
     signupsByMonth,
     weekly,
