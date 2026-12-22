@@ -1621,7 +1621,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                       onCheckedChange={toggleSelectAll}
                       disabled={!data?.resources.length}
                       aria-label="Select all resources on this page"
-                      className="admin-catalog-resources__row-select h-8 w-8"
+                      className="admin-catalog-resources__row-select h-8 w-8 max-lg:h-11 max-lg:w-11"
                       data-testid="checkbox-select-all-resources"
                     />
                   </th>
@@ -1646,7 +1646,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                         checked={selectedResourceIds.includes(resource.id)}
                         onCheckedChange={() => toggleResourceSelection(resource.id)}
                         aria-label={`Select ${resource.title || `resource #${resource.id}`}`}
-                        className="admin-catalog-resources__row-select h-8 w-8"
+                        className="admin-catalog-resources__row-select h-8 w-8 max-lg:h-11 max-lg:w-11"
                       />
                     </td>
                     <td>
