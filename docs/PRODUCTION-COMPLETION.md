@@ -135,7 +135,7 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| P1 (#770) | Publish 1: put the new enrichment live | E6 | here | not started |
+| P1 (#770) | Publish 1: put the new enrichment live | E6 | here | live Dec 22 as `36d4cdc66`; signed-in screen not yet looked at |
 | P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | not started |
 | P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | not started |
 | P4 (#802) | Publish 4: fixes from the full check | X2 | here | not started |
@@ -257,6 +257,14 @@ Release checks from the old drafts, all working on the live site: withdrawn reso
 - No step in the five published journeys points to a withdrawn resource.
 - Two poor matches were replaced: the FairPlay step in "DRM & Content Protection" linked a Widevine library and now links Apple's FairPlay overview (188993). The players step in "Video Streaming Fundamentals" links "Demystifying HTML5 Video Player" (185654).
 - Journeys 6, 9 and 10 were opened at 1366 and 390 pixels. No page is wider than the screen.
+
+### December 22: P1, first publish
+
+- Before: every table in the December 21 production backup exists in development, which has one more (`contribution_checkpoints`). Table names and totals were compared, not each column. No enrichment, research or link job was running.
+- After, at 15:59 UTC: the live version is `36d4cdc66`, readiness answers 200, and the run, progress, graph and coverage requests answer 200.
+- The admin code served by the live site contains the new run view and starts with "Everything" selected.
+- Coverage: 3,009 of 4,243 complete, 1,234 left. Run 43 can be resumed.
+- Unverified: the signed-in screen in a browser. The audit admin login is not in this workspace.
 
 ## What can run in tandem
 
