@@ -84,7 +84,7 @@ The work is finished when X3 shows current production evidence for every request
 | Q2 (#773) | Resolve broken and suspect resource links | nothing | here | done in production Dec 22 |
 | Q3 (#774) | Keep categories and subcategories valid | E3 | here | production entries corrected Dec 22; the save rule is checked in development, not live |
 | Q4 (#775) | Make tag pages and tag counts agree | nothing | here | done in development Dec 22 on `wave2`, not live |
-| Q5 (#776) | Fix the resource type filters | nothing | background | not started |
+| Q5 (#776) | Fix the resource type filters | nothing | background | done in development Dec 22 on `wave2`, not live |
 | Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | done in production Dec 22 |
 
 ### Visitors, search and speed
@@ -310,6 +310,15 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 - The database version of the rule and the shared version agreed on all 7,753 tag spellings, including every one in production.
 - 193 production resources store one tag in two spellings. They now show it once and count once. The stored lists are unchanged.
 - Older links redirect once to the right page. Exceptions: `/tag/vcm`, `/tag/nat`, `/tag/wma`, `/tag/vca`, `/tag/ace` and `/tag/fom` are terms of their own, so they no longer lead to VCMS, NATS, WMAS, VCAS, ACES and FOMS.
+- Unverified until Publish 2: the live site.
+
+### December 22: Q5, resource type filters
+
+- The code is on `wave2` and ships with Publish 2. Home shows seven types with live counts, including the new Guides and a visible Other. Events holds only events; forums moved to Other and recordings to Guides.
+- The start-up refresh that corrects existing types ran past the 8-second database limit and changed nothing, because it searched the whole edit history once per resource. It now searches it once and finishes in milliseconds.
+- In the real app on a copy of the development database, all seven filters matched their counts and added up to 1,816. A type chosen in the admin screen survived a restart while about 480 automatic types were corrected. No resource's updated date changed.
+- For the live catalog of 4,229, the rules give Tools 2,132, Libraries 846, Standards 219, Events 63, Protocols 35, Guides 866 and Other 68. Every Events, Other and Protocols title was read, plus 20 from each other type. A few misfiled entries remain, such as "How Do I Become an ANSI Member" under Standards.
+- Migration 0064 must be applied with Publish 2, before the new code starts. After publishing, look for "Resource kinds refreshed" in the logs.
 - Unverified until Publish 2: the live site.
 
 ## What can run in tandem
