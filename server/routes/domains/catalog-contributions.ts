@@ -878,19 +878,22 @@ export function registerCatalogContributionsRoutes(
         metadata: submitValidation.data.metadata,
       });
 
-      const identity = getSessionIdentity(req);
       const email: string | null = req.dbUser.email;
-      try {
-        if (!identity || !email || !(await clerkUserHasVerifiedEmail(identity.clerkUserId, email))) {
-          return res.status(403).json({ message: "Confirm your email under Profile → Security → Manage account security, then try again." });
+      // Admins can publish directly, and an owner-password session has no Clerk identity to check.
+      if (req.dbUser.role !== "admin") {
+        const identity = getSessionIdentity(req);
+        try {
+          if (!identity || !email || !(await clerkUserHasVerifiedEmail(identity.clerkUserId, email))) {
+            return res.status(403).json({ message: "Confirm your email under Profile → Security → Manage account security, then try again." });
+          }
+        } catch {
+          return res.status(503).json({ message: "We could not check your email. Please try again later." });
         }
-      } catch {
-        return res.status(503).json({ message: "We could not check your email. Please try again later." });
       }
 
       // BUG-012: unique-constraint safety net (Postgres error code 23505)
       try {
-        const resource = await submitWithinLimit(email, resourceData.url, () => resourceRepo.createResource({
+        const resource = await submitWithinLimit(email ?? "", resourceData.url, () => resourceRepo.createResource({
           ...resourceData,
           ...filedUnder,
           submittedBy: userId,
