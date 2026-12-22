@@ -17,3 +17,4 @@
 - [Tag identity](tag-identity.md) — add aliases carefully: some shortened names are real terms; check against production tags.
 - [Start-up data refreshes](startup-refresh.md) — failures are only logged; run against a full database copy and compare rows.
 - [Domain expiry and traffic gaps](domain-expiry.md) — zero traffic with 100% availability means check the domain record; exclude Dec 12–18, 2026 from comparisons.
+- [Bot signatures](bot-signatures.md) — exact system and screen pairs reveal bots; block vendor hosts at DNS before local analytics checks.
