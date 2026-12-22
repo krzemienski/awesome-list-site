@@ -92,7 +92,7 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | done Dec 22; cause found, see the log |
-| V2 (#779) | Separate real visitors from bots | nothing | background | not started |
+| V2 (#779) | Separate real visitors from bots | nothing | here | done in development Dec 22, on `wave2`; not live |
 | V3 (#780) | Help Google visitors choose a next resource | nothing | background | not started |
 | V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | background | not started |
 | V5 (#782) | Make pages respond faster | nothing | background | not started |
@@ -189,6 +189,26 @@ All checks were done in the real admin screen or against the running API, with C
 - The registry still marks the domain "auto renew period", a normal 45-day window. The owner should confirm at the registrar that the renewal is paid.
 - Prevention: automatic renewal and a valid payment method at the registrar (Squarespace Domains). Only the owner can check this. No code change is needed.
 - The comparison of December 5–11 with December 18–22 includes the recovery days, so it does not measure the website's own quality.
+
+### December 22: V2, separating visitors from bots
+
+On branch `wave2` (`31cc74283`). It goes live with Publish 2. The full rule and query are in `docs/ANALYTICS.md` on that branch.
+
+- The first rule counted most bots as people. The new rule also uses exact desktop screen sizes. December 1–22:
+
+| Group | Visitors | From another site | Acted on a page |
+|---|---|---|---|
+| Likely automation | 8,094 | 0 | 0 |
+| Uncertain | 947 | 36 | 9 |
+| Likely people | 3,675 | 1,069 | 432 |
+
+- Same weekdays, December 5–7 against 19–21: likely people 782 to 427, uncertain 186 to 166, likely automation 197 to 587. From Google, likely people fell from 233 to 100.
+- "Likely people" is an upper limit. On December 18–21, 230 of its 587 visitors were in China or Singapore, and about 2 of those came from another site.
+- The admin Overview shows two equal 14-day periods with the rule. The server cannot see screen size, so its first group is named "Likely people, plus unmarked bots".
+- Defect found and fixed: the new privacy filter on `wave2` removed the PostHog project key, so PostHog would have rejected every event after Publish 2. The live site does not have this filter.
+- Checked in a browser: nine system and screen pairs got the expected group. Page type and the missing-page event went out to GA4, Mixpanel, Amplitude and PostHog.
+- About a dozen test events from `localhost` reached the live GA4, Mixpanel and Amplitude projects on December 22.
+- Unverified: PostHog storing a fixed event (vendor hosts were blocked for that check), and everything on the live site.
 
 ### December 22: C2, waiting website submissions
 
