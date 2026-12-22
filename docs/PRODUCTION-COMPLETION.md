@@ -94,7 +94,7 @@ The work is finished when X3 shows current production evidence for every request
 | V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | done Dec 22; cause found, see the log |
 | V2 (#779) | Separate real visitors from bots | nothing | here | done in development Dec 22, on `wave2`; not live |
 | V3 (#780) | Help Google visitors choose a next resource | nothing | here | done in development Dec 22, on `wave2`; not live |
-| V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | background | not started |
+| V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | here | done in development Dec 22, on `wave2`; not live |
 | V5 (#782) | Make pages respond faster | nothing | background | not started |
 | V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | not started |
 | V7 (#784) | Help searches that currently return nothing useful | Q4 | background | not started |
@@ -227,6 +227,26 @@ Google landings on resource pages, December 1–22 without 12–18:
 - Checked in a production build against a copy of the 4,229 live resources: ten Google landing pages at 390 and 1366 px, one choice clicked on each. All 20 opened the right page, and the main link stayed visible above the choices.
 - Still weak: SoX, because few audio entries share its tags. Some descriptions copied from GitHub read poorly.
 - Not checked: whether more visitors continue. That needs the live site after Publish 2.
+
+### December 22: V4, a next step for laptop visitors
+
+Laptop visits (1,024 px and wider), November 24 to December 22 without December 12–18, known bots removed:
+
+| Visits | Number | Saw two or more pages |
+|---|---|---|
+| All | 3,875 | 307 (8%) |
+| China and Singapore, landing on a resource | 1,160 | 1 |
+| Other countries, from another site, landing on a resource | 1,022 | 152 (15%) |
+| Other countries, from another site, landing on home | 72 | 34 (47%) |
+
+- Much of the one-page figure is silent traffic that looks automated, so page changes alone cannot remove it.
+- People who go on from home open a subcategory (56) more often than a category (21), and the laptop sidebar already lists every category. Home now offers the four largest topics and a link to all categories, in the space the category buttons used.
+- Subcategory pages with more than one page of results offer up to five tags to narrow by (three on phones), until a filter is on.
+- Category pages now end with the other categories. A topic with no neighbours, such as FFmpeg, offers its parent's neighbours.
+- Back, two defects fixed: broken preview images moved the restored position (20 px on a normal page, 255 px with every image failing), and keyboard users were sent to the page title instead of the link they had used.
+- `listing_link_clicked` now also records where the link sits, and covers the sidebar. `home_category_link_clicked` is retired (`docs/ANALYTICS.md`).
+- Checked in a production build with a copy of the 4,229 live resources: five browsing tasks with mouse and keyboard at 1366 px, then by click at 390 px. Every page-to-page return landed on the same pixel with filters and page number kept.
+- Not checked: a touch screen, and whether more visitors continue. The second needs the live site after Publish 2.
 
 ### December 22: C2, waiting website submissions
 

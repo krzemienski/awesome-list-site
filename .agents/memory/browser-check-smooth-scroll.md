@@ -7,3 +7,5 @@ Scroll a below-fold control into view, wait about a second, then click. Keep the
 **Why:** the site scrolls smoothly, so a click sent straight away lands where the control used to be and still reports success. This looks like a broken button. The browser also closes between shell calls.
 
 **How to apply:** if a click "succeeds" but nothing changes, repeat it after the wait before calling it a bug. A full-page capture also briefly changes the layout, so it can show scroll hints that real visitors do not see.
+
+**Blocked hosts change the layout:** blocking outside hosts (used for analytics checks) makes every card preview image fail, and the cards get shorter. Judge layout and scroll position with normal network access and analytics declined.
