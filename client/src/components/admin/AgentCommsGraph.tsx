@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { AgentEvent } from "@shared/schema";
 import "./queues-agent.css";
@@ -115,7 +115,7 @@ function buildGraph(events: GraphEvent[]): { nodes: GNode[]; edges: GEdge[]; wid
     if (!byRow.has(r)) byRow.set(r, []);
     byRow.get(r)!.push(n);
   }
-  for (const arr of byRow.values()) arr.sort((a, b) => a.id.localeCompare(b.id));
+  for (const arr of byRow.values()) arr.sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
 
   const maxCount = Math.max(1, ...Array.from(byRow.values()).map((a) => a.length));
   const width = Math.max(680, MARGIN * 2 + maxCount * SLOT_MIN);
@@ -172,6 +172,13 @@ export function AgentCommsGraph({ jobType, jobId, isActive }: AgentCommsGraphPro
 
   const graph = useMemo(() => buildGraph(data ?? []), [data]);
 
+  // The orchestrator sits in the middle, so a graph wider than its box starts there.
+  const scroller = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const box = scroller.current;
+    if (box) box.scrollLeft = (box.scrollWidth - box.clientWidth) / 2;
+  }, [graph.width]);
+
   const summary = useMemo(() => {
     const subs = graph.nodes.filter((n) => n.type === "subagent").length;
     const tools = graph.nodes.filter((n) => n.type === "tool").length;
@@ -199,6 +206,7 @@ export function AgentCommsGraph({ jobType, jobId, isActive }: AgentCommsGraphPro
         </div>
       ) : (
         <div
+          ref={scroller}
           className="border rounded bg-black/40 overflow-x-auto"
           data-testid="agent-comms-graph"
           role="region"

@@ -194,7 +194,7 @@ class EnrichmentService {
             else unreturned.set(item.queueItemId, item.problem ?? REASONS.notSubmitted);
           }
           saved = batch.filter(item => item.saved).length;
-          problem = saved < batch.length && sent ? [...unreturned.values()][0] ?? null : null;
+          problem = saved < batch.length && sent && !run.abort.signal.aborted ? [...unreturned.values()][0] ?? null : null;
           await tell("delegation_result", sent ? `${agent} saved ${saved} of ${batch.length}` : `${agent} did not start: no money left under the limit`);
         }
         if (!run.halted) await giveBack();

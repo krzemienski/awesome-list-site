@@ -48,7 +48,7 @@ export default function EnrichmentPanel() {
           <Stat className="queues-agent__stat" label="Unfinished" value={coverage ? count(coverage.remaining) : "—"} sub="have no complete result yet" />
           <Stat className="queues-agent__stat" label="Total spent" value={totalSpentUsd === undefined ? "—" : usd(totalSpentUsd)} sub="on all enrichment runs" />
         </div>
-        <TableShell title={open ? "Current view" : "Start a run"}
+        <TableShell title={open ? "Run details" : "Start a run"}
           sub={open ? undefined : "Agents read each page and fill in missing or poor details. Anything a person wrote is kept."}>
           <div className="p-4">
             {coverageQuery.isError && !open && (

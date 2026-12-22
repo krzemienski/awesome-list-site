@@ -89,10 +89,14 @@ export function EnrichmentLauncher({ coverage, totalSpentUsd, blocked, onStarted
       <div className="research-guide__step"><EndpointFields value={endpoint} onChange={setEndpoint} /></div>
 
       <div className="research-guide__step space-y-3">
-        <p className="text-sm" data-testid="text-enrich-summary">
-          {size === undefined ? "The number of resources is not loaded yet." : <>{ENRICHMENT_AGENTS} agents will work through <strong>{count(size)}</strong> {size === 1 ? "resource" : "resources"}</>}
-          {size !== undefined && ` with ${model ?? "the default model"}${host ? ` on ${host}` : ""}. The run continues on the server if you leave this page.`}
-        </p>
+        {size !== 0 && (
+          <p className="text-sm" data-testid="text-enrich-summary">
+            {size === undefined ? "The number of resources is not loaded yet." : <>
+              {size > ENRICHMENT_AGENTS ? `${ENRICHMENT_AGENTS} agents` : "Agents"} will work through <strong>{count(size)}</strong> {size === 1 ? "resource" : "resources"} with{" "}
+              {model ?? "the default model"}{host ? ` on ${host}` : ""}. The run continues on the server if you leave this page.
+            </>}
+          </p>
+        )}
         {start.isError && (
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />

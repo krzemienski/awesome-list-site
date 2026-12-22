@@ -55,21 +55,24 @@ export function EnrichmentAgents({ agents, active }: { agents: EnrichmentProgres
       <h4 id="enrichment-agents-heading" className="text-sm font-semibold">Agents</h4>
       <ul className="research-run__scout-list">
         {list.map(([name, agent]) => {
+          const idle = !active && agent.batches === 0;
           const busy = active && (agent.status === "reading" || agent.status === "enriching");
           return (
             <li key={name} className={`research-run__scout${busy ? " research-run__scout--running" : ""}`} data-testid={`enrichment-${name}`}>
               <div className="flex items-start justify-between gap-2">
                 <span className="text-xs font-medium">{name.replace("agent-", "Agent ")}</span>
-                <Badge variant="outline" className="shrink-0 text-xs">{active ? AGENT_LABEL[agent.status] : "Finished"}</Badge>
+                <Badge variant="outline" className="shrink-0 text-xs">{active ? AGENT_LABEL[agent.status] : idle ? "Not needed" : "Finished"}</Badge>
               </div>
               {active && agent.working.length > 0 && (
                 <p className="mt-1 line-clamp-2 text-xs text-muted-foreground" title={agent.working.map(item => item.title).join(", ")}>
                   {agent.working.map(item => item.title).join(", ")}
                 </p>
               )}
-              <p className="mt-1 text-xs text-muted-foreground">
-                {count(agent.saved)} saved in {count(agent.batches)} {agent.batches === 1 ? "batch" : "batches"}
-              </p>
+              {!idle && (
+                <p className="mt-1 text-xs text-muted-foreground">
+                  {count(agent.saved)} saved in {count(agent.batches)} {agent.batches === 1 ? "batch" : "batches"}
+                </p>
+              )}
               {agent.lastProblem && <p className="mt-1 text-xs text-[var(--status-warn)]">Last batch: {agent.lastProblem}</p>}
               {busy && <span className="research-run__scout-bar" aria-hidden="true" />}
             </li>
