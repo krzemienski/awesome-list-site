@@ -74,7 +74,7 @@ import {
   type ResourceProvider,
   type ResourceSkillLevel,
 } from "@shared/resourceFacets-core";
-import { tagLandingPath } from "@shared/tagNormalize";
+import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 import type { ResourceKind } from "@shared/resourceKinds-core";
 import { findCachedResource } from "@/lib/cached-resource";
 import "@/styles/pages/resource.css";
@@ -1314,7 +1314,7 @@ export default function ResourceDetail() {
                               className="chip mono"
                               data-testid={`tag-link-${index}`}
                             >
-                              <span className="resource-detail-chip-label">#{tag}</span>
+                              <span className="resource-detail-chip-label">#{tagDisplayName(tag)}</span>
                             </span>
                           </Link>
                         </span>

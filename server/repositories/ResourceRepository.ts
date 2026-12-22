@@ -27,8 +27,6 @@
 
 import {
   resources,
-  resourceTags,
-  tags as tagTable,
   resourceAuditLog,
   resourceEdits,
   researchDiscoveries,
@@ -53,7 +51,8 @@ import {
   type ResourceSearchFacets,
   type ResourceSkillLevel,
 } from "@shared/resourceFacets-core";
-import { normalizeTagFilter, TAG_PLURAL_KEEP } from "@shared/tagNormalize";
+import { normalizeTagFilter } from "@shared/tagNormalize";
+import { canonicalTagSql } from "../lib/tagSql";
 import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds-core";
 import {
   classifyKindForStorage,
@@ -533,45 +532,15 @@ export class ResourceRepository {
       THEN ${resources.metadata}->'tags'
       ELSE '[]'::jsonb
     END`;
-    // Both stores are supported write paths in the existing application:
-    // submissions/admin resource edits persist metadata.tags, while TagRepository
-    // persists resource_tags. Search must not make either path invisible.
-    const resourceTagSource = sql`
-      SELECT ${tagTable.name} AS value
-      FROM ${resourceTags}
-      INNER JOIN ${tagTable} ON ${tagTable.id} = ${resourceTags.tagId}
-      WHERE ${resourceTags.resourceId} = ${resources.id}
-      UNION
-      SELECT metadata_tag.value
-      FROM jsonb_array_elements_text(${safeMetadataTags}) AS metadata_tag(value)
-    `;
+    // metadata.tags is what pages show and /api/tags counts, so filters and
+    // facets read it too; resource_tags is a copy for the developer API.
+    const resourceTagSource = sql`jsonb_array_elements_text(${safeMetadataTags})`;
     const tagExists = (predicate: ReturnType<typeof sql>) => sql`EXISTS (
       SELECT 1
-      FROM (${resourceTagSource}) AS resource_tag(value)
+      FROM ${resourceTagSource} AS resource_tag(value)
       WHERE ${predicate}
     )`;
-    const foldTagSql = sql`lower(regexp_replace(trim(resource_tag.value), '[ _]+', '-', 'g'))`;
-    // This CASE is the SQL replica of shared/tagNormalize.ts#normalizeTagFilter
-    // and MUST stay in lockstep with it (both sides changed together for audit
-    // cycle-01 F008: the keep-list also applies to the FINAL word of compound
-    // tags, so stored "Video Analysis" canonicalizes to "video-analysis", not
-    // "video-analysi"). regexp_replace('.*-') strips through the last hyphen;
-    // hyphen-less values pass through unchanged, matching the TS lastToken.
-    const keepListSql = sql.join(Array.from(TAG_PLURAL_KEEP).map((v) => sql`${v}`), sql`, `);
-    const canonicalTagSql = sql`CASE
-      WHEN ${foldTagSql} IN (${keepListSql})
-        THEN ${foldTagSql}
-      WHEN regexp_replace(${foldTagSql}, '.*-', '') IN (${keepListSql})
-        THEN ${foldTagSql}
-      WHEN ${foldTagSql} ~ '[.][^-]*$'
-        THEN ${foldTagSql}
-      WHEN length(${foldTagSql}) > 4 AND right(${foldTagSql}, 3) = 'ies'
-        THEN left(${foldTagSql}, length(${foldTagSql}) - 3) || 'y'
-      WHEN length(${foldTagSql}) > 3 AND right(${foldTagSql}, 1) = 's'
-        AND right(${foldTagSql}, 2) <> 'ss'
-        THEN left(${foldTagSql}, length(${foldTagSql}) - 1)
-      ELSE ${foldTagSql}
-    END`;
+    const canonicalTag = canonicalTagSql(sql`resource_tag.value`);
 
     const buildConditions = (
       omit?: "category" | "subcategory" | "subSubcategory" | "tags" | "provider" | "resourceFormat" | "skillLevel",
@@ -596,7 +565,7 @@ export class ResourceRepository {
       if (featuredOnly) conditions.push(sql`${resources.metadata}->'featured' = 'true'::jsonb`);
       if (tags.length > 0 && omit !== "tags") {
         const canonicalTags = Array.from(new Set(tags.map(normalizeTagFilter)));
-        conditions.push(tagExists(sql`${canonicalTagSql} IN (${sql.join(canonicalTags.map((v) => sql`${v}`), sql`, `)})`));
+        conditions.push(tagExists(sql`${canonicalTag} IN (${sql.join(canonicalTags.map((v) => sql`${v}`), sql`, `)})`));
       }
       if (searchCondition) conditions.push(searchCondition);
       return conditions;
@@ -677,11 +646,11 @@ export class ResourceRepository {
         has("formats") && plainBranch("resourceFormat", sql`${resources.resourceFormat}`, "resourceFormat"),
         has("skillLevels") && plainBranch("skillLevel", sql`${resources.skillLevel}`, "skillLevel"),
         has("tags") && sql`
-            SELECT 'tag'::text AS facet, ${canonicalTagSql} AS value, count(DISTINCT ${resources.id})::int AS count
+            SELECT 'tag'::text AS facet, ${canonicalTag} AS value, count(DISTINCT ${resources.id})::int AS count
             FROM ${resources}
-            CROSS JOIN LATERAL (${resourceTagSource}) AS resource_tag(value)
+            CROSS JOIN LATERAL ${resourceTagSource} AS resource_tag(value)
             WHERE ${whereSql("tags")} AND trim(resource_tag.value) <> ''
-            -- Group by the selected value instead of repeating canonicalTagSql.
+            -- Group by the selected value instead of repeating canonicalTag.
             -- Drizzle assigns fresh parameter positions to repeated SQL
             -- fragments, so PostgreSQL does not consider the two rendered CASE
             -- expressions structurally identical (42803).

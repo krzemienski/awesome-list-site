@@ -10,7 +10,7 @@ import { cn } from "@/lib/utils";
 import { Blurhash } from "react-blurhash";
 import type { Resource } from "@shared/schema";
 import type { ResourceKind } from "@shared/resourceKinds-core";
-import { tagLandingPath } from "@shared/tagNormalize";
+import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 import { trackResourceCardOpened, trackResourceClick, trackTagInteraction } from "@/lib/analytics";
 import "@/styles/components/resource-card.css";
 
@@ -435,10 +435,10 @@ function ResourceCard({
                     onTagClick(tag);
                   } : () => trackTagInteraction(tag, "card_click", analyticsSurface)}
                   data-testid={`tag-pill-${resource.id}-${tag}`}
-                  aria-label={onTagClick ? `Filter by tag ${tag}` : `Browse resources tagged ${tag}`}
+                  aria-label={onTagClick ? `Filter by tag ${tagDisplayName(tag)}` : `Browse resources tagged ${tagDisplayName(tag)}`}
                 >
                   <Badge variant="chip" className="resource-card__tag">
-                    #{tag}
+                    #{tagDisplayName(tag)}
                   </Badge>
                 </Link>
               ))}

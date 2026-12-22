@@ -11,7 +11,7 @@ import { ChipButton } from "@/components/ui/chip-button";
 import HomeTopCategories from "@/components/home/HomeTopCategories";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { tagLandingPath } from "@shared/tagNormalize";
+import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import { countedName } from "@/lib/a11y-labels";
 import { trackResourceCardOpened, trackResourceClick, trackTagInteraction } from "@/lib/analytics";
@@ -399,7 +399,7 @@ function ResourceCard({
             className="home-resource-tag chip mono"
             onClick={() => trackTagInteraction(tag, "card_click", "home_card")}
           >
-            #{tag}
+            #{tagDisplayName(tag)}
           </Link>
         ))}
       </div>

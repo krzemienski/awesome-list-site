@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { SearchEntryButton } from "@/components/search/SearchEntryButton";
 import { trackRelatedCategoryOpened, trackTagInteraction } from "@/lib/analytics";
-import { tagLandingPath } from "@shared/tagNormalize";
+import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 
 /** Analytics `surface` of every link in this panel. */
 export const ONWARD_SURFACE = "resource_onward";
@@ -90,7 +90,7 @@ export default function ResourceOnwardPaths({
                   onClick={() => trackTagInteraction(tag, "link_click", ONWARD_SURFACE)}
                   data-testid="onward-tag-link"
                 >
-                  <span className="chip mono">#{tag}</span>
+                  <span className="chip mono">#{tagDisplayName(tag)}</span>
                 </Link>
               </li>
             ))}
