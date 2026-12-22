@@ -276,7 +276,7 @@ export async function reviewQueue(target?: string) {
     }
     await recheck();
   }
-  return { items, versions, previous, all, data, recheck, warnings: review.warnings };
+  return { items, versions, previous, all, data, warnings: review.warnings };
 }
 
 export async function decide(
@@ -288,9 +288,10 @@ export async function decide(
   const item = state.items[0];
   if (state.warnings.length)
     throw new ReviewConflict("Incomplete comparison. Inspect GitHub sync warnings and refresh before deciding.");
+  // The revision covers the whole comparison, so matching it proves GitHub still
+  // looks as it did in the rechecked preview. The catalog is compared again below, under the lock.
   if (item?.revision !== revision || (action === "approve" && item.blocked)) throw conflict();
   const version = state.versions.get(key)!;
-  await state.recheck();
   return runInTransaction(async () => {
     await db.execute(sql`LOCK TABLE resources, resource_edits IN SHARE ROW EXCLUSIVE MODE`);
     const latest = await db
