@@ -296,8 +296,8 @@ export default function CustomSignIn() {
       </p>
       <p className="text-center text-sm text-muted-foreground">
         Forgot your password?{" "}
-        <Link href={standardFormHref("/sign-in")} data-testid="link-sign-in-standard-form">
-          Continue with Clerk to reset it or use another method
+        <Link href={standardFormHref("/sign-in")} className="inline-flex min-h-11 items-center" data-testid="link-sign-in-standard-form">
+          Reset it or use another method
         </Link>
       </p>
     </div>

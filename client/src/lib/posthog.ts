@@ -45,7 +45,8 @@ export const initPosthog = () => {
       disabled = false;
       if (ph) {
         try {
-          // Undo the teardown's persistence/flags kill switches first.
+          // Undo the teardown's kill switches first.
+          ph.__loaded = true;
           ph.set_config(ENABLED_CONFIG);
           if (ph.has_opted_out_capturing()) ph.opt_in_capturing();
           ph.startSessionRecording();
@@ -126,6 +127,9 @@ export const optOutPosthog = () => {
       ph.sessionRecording?.dispose({ discardBufferedEvents: true });
       ph.opt_out_capturing();
       ph.reset(true);
+      // Uploads that failed earlier wait in a retry queue that ignores opt-out
+      // and is also flushed on page close. An unloaded instance drops them.
+      ph.__loaded = false;
     } catch {
       // Never let analytics teardown break the UI.
     }
