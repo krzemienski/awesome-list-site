@@ -796,6 +796,7 @@ export function registerAdminContentRoutes(
         performedBy: userId,
         notes: editorRejectionReason ? 'Resource rejected by admin from the resource editor' : 'Resource updated by admin',
         rejectionReason: editorRejectionReason,
+        automaticKind: validatedData.kind === null,
       });
       
       res.json(updatedResource);

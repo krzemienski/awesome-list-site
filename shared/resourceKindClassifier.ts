@@ -50,6 +50,7 @@ import {
   RECORDED_BRANCHES,
   RECORDED_HOSTS,
   RECORDED_WORDS,
+  SPEC_DOCUMENT_PATTERN,
   SPEC_HOSTS,
   SPEC_TITLE_PATTERN,
   STANDARDS_BRANCHES,
@@ -277,7 +278,7 @@ export function classifyResourceKind(input: ResourceKindClassifierInput): Resour
 
   // 3. Specifications. A standards body also hosts reference software
   // ("libaom is the reference implementation…") — that is software.
-  if (isSpecHost && (head === "library" || head === "tool" || LIBRARY_TITLE_SHAPE.test(title.trim()))) {
+  if (isSpecHost && !SPEC_DOCUMENT_PATTERN.test(url.path) && (head === "library" || head === "tool" || LIBRARY_TITLE_SHAPE.test(title.trim()))) {
     return softwareKind(s);
   }
   if (isSpecHost || SPEC_TITLE_PATTERN.test(title)) {
@@ -307,6 +308,8 @@ export function classifyResourceKind(input: ResourceKindClassifierInput): Resour
   }
 
   // 5. Taxonomy branch defaults.
+  // "Inkscape is an open-source vector graphics editor" is a program, wherever it is filed.
+  if (inStandardsBranch && head === "tool" && /\bis an? open[- ]source\b/.test(description)) return softwareKind(s);
   if (inStandardsBranch) return { kind: "standards", rule: "branch:standards" };
   if (inProtocolBranch) {
     const toolish =

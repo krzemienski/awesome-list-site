@@ -6,16 +6,22 @@ import { classifyKindForStorage } from "../lib/resourceKinds";
 import { invalidatePublicCache } from "../cache/publicCache";
 
 /**
- * True when an administrator chose the row's current kind: its newest audit
+ * True unless an administrator chose the row's current kind: its newest audit
  * entry that names a kind names this one, and was not a reset to automatic.
+ * The newest entries are collected once, because the audit log has no index on
+ * resource_id and a lookup per resource runs past the statement timeout.
  */
-const chosenByAdminSql = sql<boolean>`COALESCE((
-  SELECT audit.changes->>'kind' = ${resources.kind} AND audit.changes->>'automatic' IS DISTINCT FROM 'true'
-  FROM resource_audit_log audit
-  WHERE audit.resource_id = ${resources.id} AND audit.changes ? 'kind'
-  ORDER BY audit.id DESC
-  LIMIT 1
-), false)`;
+const automaticKindSql = sql`NOT EXISTS (
+  SELECT 1 FROM (
+    SELECT DISTINCT ON (resource_id) resource_id, changes
+    FROM resource_audit_log
+    WHERE resource_id IS NOT NULL AND changes ? 'kind'
+    ORDER BY resource_id, id DESC
+  ) latest
+  WHERE latest.resource_id = ${resources.id}
+    AND latest.changes->>'kind' = ${resources.kind}
+    AND latest.changes->>'automatic' IS DISTINCT FROM 'true'
+)`;
 
 /**
  * Bring every automatic kind in line with the current classifier: rows with no
@@ -38,7 +44,7 @@ export async function refreshAutomaticResourceKinds(): Promise<{ moved: Record<s
       kind: resources.kind,
     })
     .from(resources)
-    .where(sql`NOT ${chosenByAdminSql}`);
+    .where(automaticKindSql);
 
   const groups = new Map<string, { from: ResourceKind | null; to: ResourceKind; ids: number[] }>();
   for (const row of rows) {

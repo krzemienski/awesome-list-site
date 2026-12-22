@@ -194,7 +194,7 @@ export const RECORDED_WORDS =
   /\b(podcasts?|webinars?|proceedings|recordings?|video archive|talk archive|conference talks|talks archive|session notes|recap|technical papers|paper index|transcript)\b/;
 
 /** An event's own programme or invitation stays an event wherever it is filed. */
-export const PROGRAMME_WORDS = /\b(schedule|agenda|call for (papers|speakers))\b/;
+export const PROGRAMME_WORDS = /\b(schedule|agenda|calendar|events|call for (papers|speakers))\b/;
 
 export const RECORDED_HOSTS = [
   "youtube.com",
@@ -208,7 +208,9 @@ export const RECORDED_HOSTS = [
 ];
 
 /** One talk on an event site ("/2025/schedule/event/…"), as opposed to its programme. */
-export const TALK_PAGE_PATTERN = /\/schedule\/event\//;
+export const TALK_PAGE_PATTERN = /\/schedule\/event\/|\/videos\/play\//;
+/** The page of one published standard on a standards body's site. */
+export const SPEC_DOCUMENT_PATTERN = /^\/(rec|standard)\//;
 
 /** Places where people talk: forums, chat, mailing lists. No kind of their own. */
 export const COMMUNITY_WORDS =

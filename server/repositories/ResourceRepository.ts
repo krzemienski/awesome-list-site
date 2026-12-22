@@ -1055,7 +1055,7 @@ export class ResourceRepository {
   async updateResource(
     id: number,
     resource: Partial<InsertResource>,
-    audit: { performedBy?: string; notes?: string; rejectionReason?: string } | false = {},
+    audit: { performedBy?: string; notes?: string; rejectionReason?: string; automaticKind?: boolean } | false = {},
     options: { mergeMetadata?: Record<string, unknown> } = {},
   ): Promise<Resource> {
     // Task #248: same universal decode boundary as createResource.
@@ -1066,6 +1066,7 @@ export class ResourceRepository {
         audit: audit !== false,
         notes: audit ? audit.notes : undefined,
         rejectionReason: audit ? audit.rejectionReason : undefined,
+        automaticKind: audit ? audit.automaticKind : undefined,
         mergeMetadata: options.mergeMetadata,
       },
     ));

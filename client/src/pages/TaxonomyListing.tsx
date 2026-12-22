@@ -776,7 +776,7 @@ export default function TaxonomyListing({ level }: Props) {
   // Keep the chosen filters when drilling down or moving between topics.
   const topicQuery = listingQuery({ searchTerm, selection: "all", general: false, tags, provider, format, skillLevel, sort, kind, page: 1, view });
   const withFilters = (href: string) => topicQuery.size ? `${href}?${topicQuery}` : href;
-  const kindLabel = kind ? kind.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) : "";
+  const kindLabel = kind ? RESOURCE_KIND_LABELS[kind] : "";
 
   return <div className={`taxonomy-page taxonomy-page--${level}`} onClickCapture={listingNavigation(level)}>
     {/* LOCKSTEP: og-middleware marks a taxonomy page with nothing approved in it noindex, follow. */}

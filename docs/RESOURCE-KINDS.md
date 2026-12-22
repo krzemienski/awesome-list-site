@@ -22,7 +22,8 @@ description and tags. The first rule that matches wins:
    plugin or it sits under a library branch. Otherwise it is a **tool**.
 3. **Specifications.** Spec hosts (IETF, ITU, ISO, W3C, SMPTE, …) and spec
    identifiers (RFC 1234, ISO/IEC 23009, SMPTE ST 2110, …) are **protocols**
-   when filed under a protocols branch, and **standards** otherwise.
+   when filed under a protocols branch, and **standards** otherwise. The page
+   of one published standard (iso.org/standard, itu.int/rec) is never software.
 4. **Guides.** Blog posts, papers, recorded talks, webinars, podcasts, courses
    and tutorials are `guides`, whatever branch they are filed under.
 5. **Taxonomy defaults.** Standards and protocols branches give their kind.
@@ -32,7 +33,8 @@ description and tags. The first rule that matches wins:
 
 Expected misses: a few articles on unusual hosts end up as tools, a few
 standards bodies' tools end up as standards, and taxonomy misfilings carry
-through (for example CinePaint filed under Standards & Industry). Admins can
+through (for example CinePaint filed under Standards & Industry). Programs described
+as open source, such as GIMP, are recognised there as tools. Admins can
 correct these one at a time.
 
 ## Where it is set
@@ -71,5 +73,5 @@ counts update once the catalog cache refreshes.
 
 | | tools | libraries | standards | events | protocols | guides | other |
 |---|---|---|---|---|---|---|---|
-| Development (1,816 approved) | 920 | 335 | 108 | 42 | 20 | 358 | 33 |
-| Production preview (4,243 approved, read-only export) | 2,152 | 836 | 218 | 66 | 39 | 864 | 68 |
+| Development (1,816 approved) | 910 | 343 | 109 | 36 | 18 | 367 | 33 |
+| Production preview (4,229 approved, read from the public API) | 2,132 | 846 | 219 | 63 | 35 | 866 | 68 |

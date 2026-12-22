@@ -36,6 +36,8 @@ export async function transitionResourceInTransaction(
   actor?: string,
   options: {
     expectedStatus?: string; notes?: string; audit?: boolean; rejectionReason?: string;
+    /** The patch's kind came from the classifier, so the audit entry is not an admin choice. */
+    automaticKind?: boolean;
     /**
      * Keys merged into the stored metadata inside the UPDATE, so a writer that
      * read the row earlier cannot drop keys another writer (enrichment) set since.
@@ -105,6 +107,7 @@ export async function transitionResourceInTransaction(
       action: changed ? status : 'updated',
       performedBy: actor,
       changes: { ...patch, ...(moved ? { category: updated.category, subcategory: updated.subcategory, subSubcategory: updated.subSubcategory } : {}), previousStatus: before.status, newStatus: status,
+        ...(options.automaticKind ? { automatic: true } : {}),
         ...(options.rejectionReason ? { reason: options.rejectionReason } : {}) },
       notes: options.notes,
     });
