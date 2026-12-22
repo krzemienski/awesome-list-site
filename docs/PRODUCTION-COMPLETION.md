@@ -83,7 +83,7 @@ The work is finished when X3 shows current production evidence for every request
 | Q1 (#772) | Combine duplicate resources | E8 | here | not started |
 | Q2 (#773) | Resolve broken and suspect resource links | nothing | here | done in production Dec 22 |
 | Q3 (#774) | Keep categories and subcategories valid | E3 | here | production entries corrected Dec 22; the save rule is checked in development, not live |
-| Q4 (#775) | Make tag pages and tag counts agree | nothing | background | not started |
+| Q4 (#775) | Make tag pages and tag counts agree | nothing | here | done in development Dec 22 on `wave2`, not live |
 | Q5 (#776) | Fix the resource type filters | nothing | background | not started |
 | Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | done in production Dec 22 |
 
@@ -301,6 +301,16 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 
 - From about 18:30 UTC, tag pages, tag-filtered lists and share images failed with 5xx. Each tag request rebuilt the spelling of every tag on every resource, several times over. Enrichment had added many more tags, so these requests held every database connection.
 - Tag filters now compare against the stored spellings, looked up once a minute. On the same development database, 212 comparisons of old and new gave identical results, and 24 requests at a time went from a 6.9 s median to 0.69 s.
+
+### December 22: Q4, tag pages and tag counts
+
+- The rule is on `wave2` and ships with Publish 2. It changes how tags are read. It changes no stored data and needs no database change.
+- About 50 tags in the production catalog were split over two spellings, such as "live streaming" (134) and "livestreaming" (3). Each now has one page and one count. Names ending in "s", such as AES, Keras and CocoaPods, are no longer cut short.
+- In the development app, all 2,066 tag counts matched the filter panel, and 157 tags opened as filters returned the same number. "Codec", "codecs" and "Codecs" all showed 30 on the tag page, in search and on Home.
+- The database version of the rule and the shared version agreed on all 7,753 tag spellings, including every one in production.
+- 193 production resources store one tag in two spellings. They now show it once and count once. The stored lists are unchanged.
+- Older links redirect once to the right page. Exceptions: `/tag/vcm`, `/tag/nat`, `/tag/wma`, `/tag/vca`, `/tag/ace` and `/tag/fom` are terms of their own, so they no longer lead to VCMS, NATS, WMAS, VCAS, ACES and FOMS.
+- Unverified until Publish 2: the live site.
 
 ## What can run in tandem
 
