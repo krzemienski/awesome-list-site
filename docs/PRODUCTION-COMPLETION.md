@@ -69,8 +69,8 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | C1 (#806) | Confirm the 9:00 AM contribution review runs itself | nothing | here | not started |
-| C2 (#807) | Decide every waiting website submission | nothing | here | not started |
-| C3 (#808) | Decide every GitHub proposal and research find | nothing | here | not started |
+| C2 (#807) | Decide every waiting website submission | nothing | here | done in production Dec 22 |
+| C3 (#808) | Decide every GitHub proposal and research find | nothing | here | done in production Dec 22 |
 | C4 (#809) | Always give contributors a reason for rejection | nothing | background | not started |
 | C5 (#810) | Fix GitHub sync and separate old failures | nothing | background | not started |
 | C6 (#811) | Make the GitHub list match the site | E8, C3, C5, Q1, P3 | here | not started |
@@ -81,17 +81,17 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | Q1 (#772) | Combine duplicate resources | E8 | here | not started |
-| Q2 (#773) | Resolve broken and suspect resource links | nothing | here | not started |
+| Q2 (#773) | Resolve broken and suspect resource links | nothing | here | all listed links resolved Dec 22; fresh check (job 126) running |
 | Q3 (#774) | Keep categories and subcategories valid | E3 | background | not started |
 | Q4 (#775) | Make tag pages and tag counts agree | nothing | background | not started |
 | Q5 (#776) | Fix the resource type filters | nothing | background | not started |
-| Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | not started |
+| Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | done in production Dec 22 |
 
 ### Visitors, search and speed
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | not started |
+| V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | cause found Dec 22; see the log |
 | V2 (#779) | Separate real visitors from bots | nothing | background | not started |
 | V3 (#780) | Help Google visitors choose a next resource | nothing | background | not started |
 | V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | background | not started |
@@ -126,7 +126,7 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| X1 (#798) | Check what was really delivered last week | nothing | here | not started |
+| X1 (#798) | Check what was really delivered last week | nothing | here | done Dec 22; signed-in screens left to X2 |
 | X2 (#801) | Complete the full website check | P3, X1 | here | not started |
 | X3 (#803) | Accept the complete result on one live version | P4, C1, C6 | here | not started |
 | X4 (#804) | Measure the visitor results after 14 days | X3 | here | not started |
@@ -162,6 +162,101 @@ All checks were done in the real admin screen or against the running API, with C
 - Measured cost is about $0.0011 per resource, so about $4.50 for the whole catalog.
 - Development spend counted against the $10: $0.3730, of which $0.3320 is interrupted requests counted at their full hold.
 - Unverified: a run that fails completely, a run of thousands of resources, and everything on the live site.
+
+### December 22: V1, why traffic fell on December 13–17
+
+**Cause: the registration of `awesome.video` ran out, so most people could not reach the site.** Confidence: high.
+
+| When (UTC) | Evidence |
+|---|---|
+| Dec 12, 14:14 | The public domain record gives December 12, 14:14 as the yearly expiry moment (registered 2019-12-12 14:14:10) |
+| Dec 12, 14:00–15:00 | Page requests from people fell from 361 an hour to 228, then 23, then 3 |
+| Dec 13–17 | No Google visits. The visitor counter and the server's own counter fell together. The server still answered about 36 automatic requests an hour |
+| Dec 17, 23:57 | The domain record was changed. It now expires on December 12, 2027 |
+| Dec 18, 00:00 | Requests returned within minutes: 206, then 1,729 an hour |
+
+- Website failure: ruled out as the cause. The server kept running and recorded no server errors in the period.
+- Tracking failure: ruled out. Two independent counters agree.
+- Release: ruled out. The nearest publishes were December 7 and December 18.
+- Bots: search and AI crawlers stopped too. The fall was not a change in bot filtering.
+- Google: visits came back at 8, 12, 39 and 48 a day on December 18–21, against 67–92 on most days before. The 15 most used Google landing pages all return 200, allow indexing and name themselves as the main address.
+- Unknown: whether Google lowered any ranking because of the gap. Google Search Console access is needed to tell.
+- Prevention: automatic renewal and a valid payment method at the registrar (Squarespace Domains). Only the owner can check this. No code change is needed.
+- The comparison of December 5–11 with December 18–22 includes the recovery days, so it does not measure the website's own quality.
+
+### December 22: C2, waiting website submissions
+
+- All 73 waiting submissions were decided in production. The live queue now returns 0.
+- Approved: Lalea Subtitle Tools (191503) and photo-walkthrough (191540). Both public pages return 200.
+- Rejected with a reason the contributor can see: 71. They are clinics, trades, agencies, general software and commercial AI generators.
+- Two sources could not be read: favoriteindia.com blocks automated visits and payedly.com returned only a redirect page. Both were decided from the sender's own description (a restaurant, and printing software).
+
+### December 22: X1, what was really delivered
+
+Checked on live version `7e6193ea`, signed out in a browser at 390 and 1366 pixels, and through the live API.
+
+| Item | Result | Evidence | Task for what is left |
+|---|---|---|---|
+| G01 missing releases | working | Live version is newer than both changes | none |
+| G02 search filter moves results on phones | working | First result stays at 724 px after choosing a filter | none |
+| G03 search window shows no matching categories | broken | "hls", "ffmpeg" and "encoding" list resources only | V7 |
+| G04 contact window buttons out of reach | working | Opened with a real click; every button is inside the screen at both sizes | none |
+| G05 sharing image reads the whole catalog | broken in code | Answers in 0.1–0.9 s, but still loads every resource to print a count | V5 |
+| G06 database connections drop | not measurable yet | None in the log window that could be read (89 entries) | V11 |
+| G07 resource pages hang | not seen | 21 of 21 pages answered, first byte in 0.05–0.45 s; no server timing header exists | V5 |
+| G08 sign-in autofill | working | Email and current-password hints are set | none |
+| G09 links to `/resource/null` and `/tag/video.j` | not measurable yet | Both answer 404; what creates the links is unknown | V8 |
+| G10 slow category pages | working on a fast connection | Main content in 0.2–0.4 s; slow phone connection not measured | V6 |
+| G11 spoken names differ from visible labels | broken | "+2 more" is read as "Show 2 more tags"; the sort control has the same problem | V10 |
+| G12 analytics gaps | not measurable yet | The code sends the page type; receipt was not checked | V2 |
+| G13 research runs over their limit | broken | Jobs 108, 110 and 115 show 5 of 3, 4 of 3 and 3 of 2 turns | C7 |
+| G14 GitHub list out of date | broken | Last sync July 20; 38 of 49 jobs failed | C5, C6 |
+| G15 unknown format, provider and level | broken | Still "unknown" on most resources | E7 |
+| G16 cut-short and duplicate titles | broken | "Mp" (185629) and "Dl" (185582) are the two cut-short titles | titles corrected Dec 22; duplicates in Q1 |
+| G17 old waiting submissions | working | The queue is empty | none |
+| G18 broken links | resolved | See Q2 below | Q2 |
+| G19 accounts without email confirmation | not checked | It is an account-service setting | A2 |
+| G20 signed-in and admin screens never audited | not checked | | X2 |
+| G21 visitor results | not measurable yet | Needs a full period after the outage | X4 |
+| G22 old branches | still there | 96 branches | no visitor effect; left alone |
+| G23 unused style rule | still there | | no visitor effect; left alone |
+
+Last week's six workstreams:
+
+| Workstream | Result |
+|---|---|
+| Measurement | Live. Receipt by the analytics services not checked (V2) |
+| Category page speed | Held last week, no change was needed |
+| Related resources | Working: crawler order and page order come from one list. Placement on phones was held (V3) |
+| Home category links | Working: the four largest categories are on the first phone screen |
+| Error recovery | Held last week. Removed pages answer 410 and offer a category, a subcategory and three resources. Wrong addresses answer 404 |
+| Search | Working: title matches first, matching categories above the results |
+
+Release checks from the old drafts, all working on the live site: withdrawn resources do not appear in journeys 6, 9 and 10; a repeated recommendation setting answers 400; a missing journey answers 404; a reserved test address is refused with a message on the address field; the five latest exports show the right state.
+
+### December 22: C3, GitHub proposals and research finds
+
+- All 171 open proposals have a recorded decision in production: 64 approved, 107 rejected with a reason that names the contributor. The admin list and GitHub hold the same 171 open proposals. Nothing was merged, closed or commented on; that is C6.
+- The approved proposals added 64 resources. Each public page answered 200 with the right title.
+- 58 was rejected because it would break the documentation build. 118 was rejected because no public source was found for its "open source" claim.
+- For C6: take only the new entry from 246, because the file also rewrites unrelated text. Check the effect of 159 on the generated list before merging. 160 is a correction to two addresses.
+- Research finds: 11 approved (191642–191652), 2 rejected with a reason.
+- Unverified: the decisions were read back through the live API, not looked at in the admin screen.
+
+### December 22: Q2, broken and suspect links
+
+- 56 listed: 29 were already withdrawn, 27 were published. Four more published links led to a "not found" page that answers 200, which the check does not notice.
+- 19 now have the current official address. Four of them were renamed because the product or page changed: VaporCut, Liivo Cloud, Dolby Vision for Content Creators, and EU AVMSD General Principles and Accessibility.
+- 11 were retired. Five lead visitors to the resource that replaces them (186243, 188413, 189829, 190686, 190688). Six had no replacement and answer 410 (184853, 185037, 185279, 185637, 189236, 190800).
+- Two were confirmed working and kept (184843, 185265). One withdrawn resource works again and was restored (185547).
+- The two cut-short titles are now "mpn" and "dl (Node.js DASH and HLS downloader)".
+- Every changed resource page and its new address was opened after the change.
+
+### December 22: Q6, learning journeys
+
+- No step in the five published journeys points to a withdrawn resource.
+- Two poor matches were replaced: the FairPlay step in "DRM & Content Protection" linked a Widevine library and now links Apple's FairPlay overview (188993). The players step in "Video Streaming Fundamentals" links "Demystifying HTML5 Video Player" (185654).
+- Journeys 6, 9 and 10 were opened at 1366 and 390 pixels. No page is wider than the screen.
 
 ## What can run in tandem
 
