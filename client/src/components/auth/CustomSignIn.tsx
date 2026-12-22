@@ -25,12 +25,11 @@ interface Problem {
 
 const NO_PROBLEM: Problem = { email: null, password: null, code: null, global: null };
 const UNSUPPORTED_STEP =
-  "This account needs a sign-in step this form does not support yet. Use the standard sign-in form below.";
+  "This account needs a sign-in step this form does not support yet. Continue with Clerk to reset it or use another method below.";
 
 /**
  * App-owned sign-in on Clerk's useSignIn: email + password, email code,
- * device trust, invitation tickets and the OAuth providers. Served at
- * /sign-in?form=custom; the prebuilt <SignIn> stays the default.
+ * device trust, invitation tickets and OAuth. Clerk handles recovery.
  */
 export default function CustomSignIn() {
   const { signIn } = useSignIn();
@@ -148,24 +147,27 @@ export default function CustomSignIn() {
   const submitPassword = (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    const trimmed = email.trim();
-    if (!trimmed || !password) {
+    const trimmed = (emailRef.current?.value ?? email).trim();
+    setEmail(trimmed);
+    const secret = passwordRef.current?.value ?? password;
+    if (!trimmed || !secret) {
       setProblem({
         ...NO_PROBLEM,
         email: trimmed ? null : "Enter your email address.",
-        password: password ? null : "Enter your password.",
+        password: secret ? null : "Enter your password.",
       });
       return;
     }
     void run(async () => {
-      const { error } = await signIn.password({ identifier: trimmed, password });
+      const { error } = await signIn.password({ identifier: trimmed, password: secret });
       if (error) return fail(error);
       await advance();
     });
   };
 
   const startEmailCode = () => {
-    const trimmed = email.trim();
+    const trimmed = (emailRef.current?.value ?? email).trim();
+    setEmail(trimmed);
     if (!trimmed) {
       setProblem({ ...NO_PROBLEM, email: "Enter your email address." });
       return;
@@ -243,6 +245,7 @@ export default function CustomSignIn() {
               error={problem.email}
               testId="input-sign-in-email"
               type="email"
+              name="username"
               autoComplete="username"
               required
               value={email}
@@ -253,6 +256,7 @@ export default function CustomSignIn() {
               label="Password"
               error={problem.password}
               testId="input-sign-in-password"
+              name="password"
               autoComplete="current-password"
               required
               value={password}
@@ -291,9 +295,9 @@ export default function CustomSignIn() {
         </Link>
       </p>
       <p className="text-center text-sm text-muted-foreground">
-        Having trouble?{" "}
+        Forgot your password?{" "}
         <Link href={standardFormHref("/sign-in")} data-testid="link-sign-in-standard-form">
-          Use the standard sign-in form
+          Continue with Clerk to reset it or use another method
         </Link>
       </p>
     </div>

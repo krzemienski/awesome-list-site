@@ -1,3 +1,4 @@
+import { useAuthAction } from "@/hooks/useAuthAction";
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { useEffect, useRef } from "react";
 import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
@@ -102,7 +103,7 @@ export default function JourneyDetail() {
   const isValidId = parseRouteId(id) !== null;
   const [location, setLocation] = useLocation();
   const search = useSearch();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAuthPending } = useAuth();
   const returnPath = search ? `${location}?${search}` : location;
   const loginHref = /^\/(?![/\\])/.test(returnPath)
     ? `/sign-in?redirect_url=${encodeURIComponent(returnPath)}`
@@ -196,6 +197,14 @@ export default function JourneyDetail() {
         variant: "destructive",
       });
     },
+  });
+
+  const startJourney = useAuthAction((button: HTMLButtonElement) => {
+    if (!isAuthenticated) return setLocation(loginHref);
+    if (startJourneyMutation.isPending || journey?.progress) return;
+    handoffFocusOnUnmount(button, () =>
+      document.querySelector<HTMLElement>('[data-testid^="button-complete-step-"]'));
+    startJourneyMutation.mutate();
   });
 
   // Mark step as complete mutation.
@@ -573,7 +582,7 @@ export default function JourneyDetail() {
           )}
 
           {/* Enroll Button */}
-          {!isAuthenticated ? (
+          {!isAuthenticated && !isAuthPending ? (
             <Alert live="off" className="journey-enroll-note mt-6">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription className="leading-7">
@@ -594,14 +603,7 @@ export default function JourneyDetail() {
           ) : !isEnrolled && (
             <Button
               className="journey-detail-card__start mt-6"
-              onClick={(e) => {
-                if (startJourneyMutation.isPending) return;
-                // C6-SWEEP-01: Start Journey is replaced by the progress UI;
-                // focus the first step's "Mark as Complete" once it renders.
-                handoffFocusOnUnmount(e.currentTarget, () =>
-                  document.querySelector<HTMLElement>('[data-testid^="button-complete-step-"]'));
-                startJourneyMutation.mutate();
-              }}
+              onClick={(event) => startJourney(event.currentTarget)}
               aria-disabled={startJourneyMutation.isPending}
               aria-busy={startJourneyMutation.isPending}
               data-testid="button-start-journey"

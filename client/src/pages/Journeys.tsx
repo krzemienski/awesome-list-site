@@ -1,3 +1,4 @@
+import { useAuthAction } from "@/hooks/useAuthAction";
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { JourneyCardSkeleton } from "@/components/ui/skeletons";
 import { lazy, Suspense, useRef, useState } from "react";
@@ -170,7 +171,7 @@ export default function Journeys() {
     },
   });
 
-  const handleJourneyCta = (journey: Journey, enrolled: boolean, progressPercent: number) => {
+  const handleJourneyCta = useAuthAction((journey: Journey, enrolled: boolean, progressPercent: number) => {
     // Anonymous visitors keep the read-only detail view with its sign-in
     // explainer — enrollment requires an account.
     if (!isAuthenticated) {
@@ -188,7 +189,7 @@ export default function Journeys() {
     }
     if (startJourneyMutation.isPending) return;
     startJourneyMutation.mutate(journey);
-  };
+  });
 
   // Get unique categories from journeys. Filter out empty/nullish values:
   // Radix <SelectItem> throws at render time on an empty-string value, and with

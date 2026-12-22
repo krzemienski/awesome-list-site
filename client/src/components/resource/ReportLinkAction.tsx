@@ -1,3 +1,4 @@
+import { useAuthAction } from "@/hooks/useAuthAction";
 import { useRef, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag } from "lucide-react";
@@ -95,7 +96,7 @@ export default function ReportLinkAction({
     },
   });
 
-  const handleClick = () => {
+  const handleClick = useAuthAction(() => {
     if (!isAuthenticated) {
       toast({
         title: "Sign in to report a broken link",
@@ -115,7 +116,7 @@ export default function ReportLinkAction({
     submit.reset();
     setNote("");
     setOpen(true);
-  };
+  });
 
   return (
     <>

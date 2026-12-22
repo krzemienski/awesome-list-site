@@ -24,7 +24,6 @@ import { humanizeApiError, OFFLINE_MESSAGE } from "@/lib/apiError";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
-// The app-owned form is opt-in (?form=custom); keep it out of the default chunk.
 const CustomSignIn = lazy(() => import("@/components/auth/CustomSignIn"));
 const SsoCallback = lazy(() => import("@/components/auth/SsoCallback"));
 
@@ -64,11 +63,10 @@ export function SignInPage() {
   const adminPasswordMode =
     typeof window !== "undefined" &&
     new URLSearchParams(window.location.search).has("admin");
-  // /sign-in?form=custom opts into the app-owned form; plain /sign-in keeps
-  // Clerk's prebuilt one. Its OAuth return lands on /sign-in/sso-callback.
-  const customForm =
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("form") === "custom";
+  // Clerk owns recovery, session tasks and its own nested callback routes.
+  const form = new URLSearchParams(search).get("form");
+  const customForm = (/^\/sign-in\/?$/.test(location) && form !== "clerk") ||
+    (location.endsWith("/sso-callback") && form === "custom");
   const customStep = location.endsWith("/sso-callback") ? <SsoCallback /> : <CustomSignIn />;
   return (
     <div
