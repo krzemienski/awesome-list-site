@@ -21,7 +21,7 @@
 import { safeSessionGetItem, safeSessionSetItem } from '@/lib/safeStorage';
 import { captureAcquisition, getAcquisition } from './acquisition';
 import type { AnalyticsDispatchRequest, SubmitAnalyticsFlow } from './analytics-dispatch';
-import { isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
+import { hasDeclinedAnalytics, isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
 import type { PerformancePageType } from '@shared/doc-template';
 import type { SiteErrorSource } from './site-error-detail';
 
@@ -58,8 +58,10 @@ const CONSENT_KEY = 'analytics-consent';
 let submissionConsentVersion = 0;
 let submissionConsentListening = false;
 export type AnalyticsConsent = 'granted' | 'denied' | null;
+let deniedInMemory = false;
 
 export const getAnalyticsConsent = (): AnalyticsConsent => {
+  if (deniedInMemory || hasDeclinedAnalytics()) return "denied";
   try {
     const v = localStorage.getItem(CONSENT_KEY);
     return v === 'granted' || v === 'denied' ? v : null;
@@ -93,8 +95,10 @@ export const setAnalyticsConsent = (value: 'granted' | 'denied') => {
   if (value === 'denied') submissionConsentVersion++;
   try {
     localStorage.setItem(CONSENT_KEY, value);
+    deniedInMemory = false;
   } catch {
-    // Storage unavailable (private mode) — treat as session-only choice.
+    // Fail closed: never turn on vendors without a persisted grant.
+    deniedInMemory = true;
   }
   if (typeof window !== 'undefined') {
     // Keep a tiny, non-identifying mirror for the server-rendered Home shell.

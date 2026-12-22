@@ -25,7 +25,8 @@ const MAX_ARRAY_ITEMS = 50;
 /** Inputs are pre-trimmed to this before any regex runs (bounded work). */
 const MAX_SCAN_LENGTH = 2000;
 
-const SENSITIVE_KEY = /(^|_)(e_?mail|password|passwd|token|secret|phone)(_|$)/i;
+const SENSITIVE_KEY = /(^|_)(e_?mail|password|passwd|token|secret|phone|notes?|collection_?name|api_?key_?(name|label)|display_?name|first_?name|last_?name|user_?name)(_|$)/i;
+const PRIVATE_TEXT = /^(\$?name|full_?name|key_?label|key_?name|bookmark_?notes?)$/i;
 const ID_KEY = /(^|_)id$/i;
 const EMAIL_SHAPED = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
 const ABSOLUTE_URL = /\bhttps?:\/\/[^\s"'<>]+/gi;
@@ -71,7 +72,7 @@ const cleanPrimitive = (value: unknown): Primitive | undefined => {
 export const sanitizeEventProps = (props: EventProps): EventProps => {
   const clean: EventProps = {};
   for (const [key, value] of Object.entries(props)) {
-    if (SENSITIVE_KEY.test(key)) continue;
+    if (SENSITIVE_KEY.test(key) || PRIVATE_TEXT.test(key)) continue;
     if (Array.isArray(value)) {
       const items = value
         .slice(0, MAX_ARRAY_ITEMS)
@@ -174,6 +175,10 @@ const MAX_SCRUB_DEPTH = 3;
 export const scrubSdkUrlFields = <T extends Record<string, unknown>>(target: T, depth = 0): T => {
   const bag = target as Record<string, unknown>;
   for (const key of Object.keys(bag)) {
+    if (SENSITIVE_KEY.test(key) || PRIVATE_TEXT.test(key)) {
+      delete bag[key];
+      continue;
+    }
     const value = bag[key];
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       if (depth < MAX_SCRUB_DEPTH) scrubSdkUrlFields(value as Record<string, unknown>, depth + 1);

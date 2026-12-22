@@ -1,3 +1,4 @@
+import { getAnalyticsConsent } from "./analytics";
 // Replit Analytics half of the shared dispatcher (analytics-dispatch.ts is its
 // only caller). The platform injects the Umami tracker
 // (https://i.replit.com/script.js, async) into the published site's HTML and
@@ -48,13 +49,7 @@ interface QueuedEvent {
 const queue: QueuedEvent[] = [];
 let waitingForTracker = false;
 
-const isDeclined = () => {
-  try {
-    return localStorage.getItem('analytics-consent') === 'denied';
-  } catch {
-    return false;
-  }
-};
+const isDeclined = () => getAnalyticsConsent() === "denied";
 
 const toUmamiData = (props: Record<string, unknown>): UmamiData => {
   const data: UmamiData = {};

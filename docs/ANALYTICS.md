@@ -307,8 +307,8 @@ exactly as before. The rules live in
 - **One check in the shared sender.** `track()` returns when
   `isAnalyticsSuppressed()` is true; the dispatcher re-checks the admin marker
   for events queued while its chunk loaded.
-- **SDK self-sends.** PostHog (`$pageview`, autocapture, replay), Amplitude
-  (autocapture, `Viewed Home Page`, replay) and Mixpanel (`$opt_in`, people
+- **SDK self-sends.** PostHog (`$pageview`, replay), Amplitude
+  (`Viewed Home Page`, replay) and Mixpanel (`$opt_in`, people
   `engage` on identify) send without going through `track()`. The choke point
   for them is SDK start-up: `initGA` / `initMixpanel` / `initPosthog` /
   `initAmplitude` all gate on `vendorSdksAllowed()` (a grant **and** not
@@ -351,7 +351,7 @@ exactly as before. The rules live in
   - Clerk sign-in on a device without the marker: `logged_in` (fired by
     `AuthConversionTracker` when the Clerk session appears) and the landing
     page view can go out before `/api/auth/user` reports the role; SDK
-    autocapture on the sign-in page itself is also sent. The owner password
+    page views may also be sent. The owner password
     path has no gap (the marker is set before its reload, and
     `/sign-in?admin` is a suppressed path). Every sign-out clears the marker,
     so this boundary recurs on each Clerk sign-in.
@@ -484,9 +484,7 @@ edit text, contribution search text or URLs beyond a hostname are sent.
 | `journey_resumed` | same | all four | `journey_id`, `surface` (`continue_learning_page` \| `home_preview`), `has_next_step`, `progress_percent` | `trackJourneyResumed` ← `useResumeJourney` `onSuccess` (never `journey_started`) |
 | `continue_learning_cta_clicked` | same | all four | `cta` (`recent_resource` \| `review_journey` \| `find_another_journey` \| `browse_available_journeys` \| `suggested_journey` \| `start_journey` \| `browse_resources`), `journey_id` / `resource_id` when the CTA has one | `trackContinueLearningCtaClicked` ← `ContinueLearning` |
 
-Amplitude sends its legacy `Viewed Home Page` marker when initialization finishes on the root path. It also sends
-autocaptured `[Amplitude] …` events; PostHog sends autocapture, `$pageview` and
-`$pageleave`. Those are SDK events, not catalog events.
+Amplitude sends its legacy `Viewed Home Page` marker when initialization finishes on the root path. PostHog sends `$pageview` and `$pageleave`. These are SDK events, not catalog events. Automatic element/click capture is disabled.
 
 ### Cutover: `/tag/:slug` cards report `taxonomy_card` (2026-10)
 
@@ -719,3 +717,22 @@ Keep uncertain cases separate in vendor traffic, errors and funnel comparisons;
 never compare periods using different rules or infer historical signals that
 were not collected. `page_not_found` is the common missing-page event;
 `navigation_not_found` remains a separate discovery diagnostic, not additive.
+
+### Private text and withdrawal
+
+- PostHog and Amplitude replay mask text, exclude account pages (including
+  bookmarks, API keys and notes), public collections, menus, dialogs, input
+  fields and the account chip. Mask attributes too, since labels and tooltips
+  may contain names even when visible text is hidden. Automatic DOM click
+  capture is off; the app uses explicit events instead. PostHog exception
+  capture, heatmaps and console recording are off. Amplitude replay uses
+  memory storage and does not capture document titles or interaction details.
+- Shared collection page titles are generic in both the server HTML and SPA,
+  including for GA4 and Replit. New Mixpanel and PostHog profile updates
+  omit names and email addresses. This does not erase historical records.
+- Withdrawal clears queues and stops SDKs in open tabs, not just the tab that
+  changed the setting. Replit's own page-view opt-out requires browser storage.
+  The anonymous, aggregate consent counter is separate from those tools.
+- Deployment verification: inspect actual vendor requests and replay payloads
+  with the development member account and consent before and after withdrawal.
+  Check GA4 Enhanced Measurement and remote replay settings for overrides.

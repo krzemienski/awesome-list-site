@@ -13,7 +13,7 @@
 //  - Privacy: page_path is sent WITHOUT the query string (URLs can carry
 //    sensitive tokens, e.g. /reset-password?token=...); referrer is reduced
 //    to its origin. No PII in event properties (no emails/passwords/tokens/
-//    raw copied text). People properties ($name/$email/role) are set
+//    raw copied text). People properties (role and join date) are set
 //    deliberately on identify.
 //  - Naming convention: snake_case object_action (resource_viewed,
 //    search_performed). Tracking plan + shared catalog: docs/ANALYTICS.md.
@@ -84,7 +84,7 @@ export const initMixpanel = () => {
   // SDK options ship in a post-consent chunk with the SDK.
   Promise.all([import('mixpanel-browser'), import('./analytics-sdk-options')])
     .then(([{ default: mixpanel }, options]) => {
-      if (disabled) {
+      if (disabled || !vendorSdksAllowed()) {
         // Consent revoked while the SDK was loading — abort without latching
         // initStarted, so a later re-grant re-runs init (ph/mp otherwise stay
         // null until reload).
@@ -119,7 +119,7 @@ export const optOutMixpanel = () => {
   identifiedUserId = null;
   if (!mp) return;
   try {
-    mp.opt_out_tracking(); // also clears the SDK's persisted state
+    mp.opt_out_tracking({ delete_user: false }); // also clears the SDK's persisted state
   } catch {
     // Never let analytics teardown break the UI.
   }
@@ -149,7 +149,7 @@ const autoUrlOverrides = (): Record<string, unknown> => {
 // caller; props arrive already cleaned). PostHog and Amplitude receive the
 // same event from the dispatcher, each behind its own consent gate.
 export const mpTrack = (name: string, props: Record<string, unknown> = {}) => {
-  if (disabled) return;
+  if (disabled || !vendorSdksAllowed()) return;
   // Page context is read now, so a buffered event keeps the page it fired on.
   const merged: Record<string, unknown> = {
     platform: 'web',
@@ -185,7 +185,7 @@ let identifiedUserId: string | null = null;
 let lastIdentity: IdentityUser | null = null;
 
 const applyIdentity = (user: IdentityUser) => {
-  if (!mp || disabled) return;
+  if (!mp || disabled || !vendorSdksAllowed()) return;
   if (identifiedUserId === user.id) return; // avoid re-identify churn per render
   identifiedUserId = user.id;
   try {
