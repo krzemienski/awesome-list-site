@@ -605,7 +605,7 @@ export function registerExportLinkHealthRoutes(
             errorMessage: q.status === 'failed' && q.action === 'export' && md.commitSha
               ? null
               : q.status === 'failed'
-              ? (q.errorMessage || 'Sync failed')
+              ? (q.errorMessage || 'No reason was recorded for this failure.')
               : md.outcome === 'partial'
                 ? (Array.isArray(md.errorMessages) ? md.errorMessages.join('; ') : (q.errorMessage || null))
                 : null,
