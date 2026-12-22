@@ -25,7 +25,7 @@ interface Problem {
 
 const NO_PROBLEM: Problem = { email: null, password: null, code: null, global: null };
 const UNSUPPORTED_STEP =
-  "This account needs a sign-in step this form does not support yet. Continue with Clerk to reset it or use another method below.";
+  "This account needs another sign-in step. Use the Clerk link below to continue.";
 
 /**
  * App-owned sign-in on Clerk's useSignIn: email + password, email code,
@@ -238,7 +238,7 @@ export default function CustomSignIn() {
           <p className="text-center text-sm text-muted-foreground" aria-hidden="true">
             or
           </p>
-          <form onSubmit={submitPassword} noValidate className="flex flex-col gap-4" aria-busy={busy}>
+          <form method="post" onSubmit={submitPassword} noValidate className="flex flex-col gap-4" aria-busy={busy}>
             <AuthField
               ref={emailRef}
               label="Email address"

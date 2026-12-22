@@ -37,7 +37,7 @@ import {
   trackJourneyComplete,
 } from "@/lib/analytics";
 import SEOHead from "@/components/layout/SEOHead";
-import { isLogicalJourneyStepComplete } from "@shared/journeyProgress";
+import { isLogicalJourneyStepComplete, summarizeLogicalJourneySteps } from "@shared/journeyProgress";
 import { journeySeoDescription } from "@shared/seo-templates";
 import { parseRouteId } from "@shared/route-id";
 import NotFound from "@/pages/not-found";
@@ -289,6 +289,14 @@ export default function JourneyDetail() {
       };
       if (Array.isArray(transition.completedSteps)) {
         confirmedStepsRef.current = transition.completedSteps.map(Number);
+        // A listing or resume link still points at the old step after a save.
+        // Keep reload and Back on the next unfinished step without scrolling now.
+        if (journey && window.location.pathname === `/journey/${id}` && /^#step-\d+$/.test(window.location.hash)) {
+          const { nextStep } = summarizeLogicalJourneySteps(journey.steps, new Set(confirmedStepsRef.current));
+          const url = new URL(window.location.href);
+          url.hash = nextStep ? `step-${nextStep.stepNumber}` : "";
+          window.history.replaceState(window.history.state, "", url);
+        }
       } else if (confirmedStepsRef.current) {
         confirmedStepsRef.current = toggleStepIds(confirmedStepsRef.current, vars.stepIds, vars.completed);
       }

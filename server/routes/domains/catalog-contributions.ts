@@ -882,7 +882,7 @@ export function registerCatalogContributionsRoutes(
       const email: string | null = req.dbUser.email;
       try {
         if (!identity || !email || !(await clerkUserHasVerifiedEmail(identity.clerkUserId, email))) {
-          return res.status(403).json({ message: "Confirm your account email in Profile → Manage account security before submitting. Your draft is saved on this device." });
+          return res.status(403).json({ message: "Confirm your email under Profile → Security → Manage account security, then try again." });
         }
       } catch {
         return res.status(503).json({ message: "We could not check your email. Please try again later." });
