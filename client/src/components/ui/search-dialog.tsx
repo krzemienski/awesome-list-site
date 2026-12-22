@@ -11,7 +11,8 @@ import { queryUnavailableReason } from "@/lib/query-availability";
 import { trackSearch, trackResourceCardOpened } from "@/lib/analytics";
 import { useDebounce } from "@/hooks/useDebounce";
 import { isSearchableQuery, normalizeSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@shared/searchNormalize";
-import type { Category } from "@shared/schema";
+import { searchCategoryMatches } from "@shared/search-category-matches";
+import { fetchAwesomeListNav, visibleNavCategories } from "@/lib/static-data";
 import "./../../styles/shell/palette.css";
 
 const ContactPaletteItem =
@@ -41,7 +42,6 @@ interface HomeFeedResponse {
   featured: DbSearchResource[];
 }
 
-type PaletteCategory = Category & { resourceCount: number };
 
 const PAGES = [
   { label: "Browse categories", detail: "Explore the full catalog", href: "/categories", icon: Grid2X2 },
@@ -150,11 +150,9 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
     staleTime: 60 * 1000,
   });
 
-  // Taxonomy is deliberately live rather than copied from the shell's nav
-  // data: it can change independently while the palette is open.
-  const categoriesQuery = useQuery<PaletteCategory[]>({
-    queryKey: ["/api/categories"],
-    queryFn: () => apiRequest("/api/categories", { method: "GET" }),
+  const categoriesQuery = useQuery({
+    queryKey: ["awesome-list-nav"],
+    queryFn: fetchAwesomeListNav,
     enabled: isOpen,
     staleTime: 60 * 1000,
   });
@@ -170,8 +168,9 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
 
   const allMatches = isSearchableQuery(trimmed) ? resourceQuery.data?.resources ?? [] : [];
   const totalMatches = isSearchableQuery(trimmed) ? resourceQuery.data?.total ?? allMatches.length : 0;
-  const results = allMatches.slice(0, 15);
-  const defaultCategories = (categoriesQuery.data ?? []).slice(0, 5);
+  const categoryMatches = showResults ? searchCategoryMatches(categoriesQuery.data?.categories ?? [], queryTrimmed) : [];
+  const results = allMatches.slice(0, categoryMatches.length ? 3 : 15);
+  const defaultCategories = visibleNavCategories(categoriesQuery.data?.categories).slice(0, 5);
   const featuredResources = (featuredQuery.data?.featured ?? []).slice(0, 4);
   // Until the first categories land, rows that would sit below them stay
   // unselectable, so cmdk's automatic highlight waits for the real first row
@@ -183,11 +182,6 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
   // "no results" answer, and it resumes by itself when the connection returns.
   const resourcesOffline =
     showResults && results.length === 0 && queryUnavailableReason(resourceQuery) === "offline";
-  const categoryMatches = showResults
-    ? (categoriesQuery.data ?? []).filter((category) =>
-        category.name.toLocaleLowerCase().includes(queryTrimmed.toLocaleLowerCase()),
-      )
-    : (categoriesQuery.data ?? []).slice(0, 6);
   const pageMatches = showResults
     ? PAGES.filter((page) =>
         `${page.label} ${page.detail}`.toLocaleLowerCase().includes(queryTrimmed.toLocaleLowerCase()),
@@ -234,10 +228,6 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
     navigate(href);
   };
 
-  const openCategory = (category: PaletteCategory) => {
-    setIsOpen(false);
-    navigate(`/category/${category.slug}`);
-  };
 
   // C4-V2-01: cmdk's root keydown handler owns Enter for its whole subtree
   // (preventDefault + select the highlighted row), which swallowed the native
@@ -336,15 +326,15 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
     <CommandGroup heading="Jump to" className="search-palette-group search-palette-default-jump-group">
       {defaultCategories.map((category) => (
         <CommandItem
-          key={`jump-category-${category.id}`}
+          key={`jump-category-${category.slug}`}
           value={`category-${category.name}`}
-          onSelect={() => openCategory(category)}
+          onSelect={() => openPage(`/category/${category.slug}`)}
           className="search-palette-row search-palette-default-jump"
         >
           <span className="search-palette-kind search-palette-kind-category">cat</span>
           <span className="search-palette-copy">
             <span>{category.name}</span>
-            <small>category · {category.resourceCount}</small>
+            <small>category · {category.totalResourceCount}</small>
           </span>
           <span className="search-palette-arrow" aria-hidden="true">→</span>
         </CommandItem>
@@ -561,18 +551,18 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
                     )}
                     {pageMatches.length > 0 && renderPages()}
                     {categoryMatches.length > 0 && (
-                      <CommandGroup heading="Categories" className="search-palette-group">
+                      <CommandGroup heading={results.length ? "Related categories" : "No matching resources. Try these categories"} className="search-palette-group">
                         {categoryMatches.map((category) => (
                           <CommandItem
-                            key={`category-${category.id}`}
-                            value={`category-${category.name}`}
-                            onSelect={() => openCategory(category)}
+                            key={`category-${category.href}`}
+                            value={`category-${category.href}`}
+                            onSelect={() => openPage(category.href)}
                             className="search-palette-row"
                           >
                             <span className="search-palette-kind search-palette-kind-category"><Folder aria-hidden="true" />cat</span>
                             <span className="search-palette-copy">
                               <span>{category.name}</span>
-                              <small>{category.resourceCount} resource{category.resourceCount === 1 ? "" : "s"}</small>
+                              <small>{category.count} resource{category.count === 1 ? "" : "s"}</small>
                             </span>
                             <span className="search-palette-arrow" aria-hidden="true">→</span>
                           </CommandItem>
