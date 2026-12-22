@@ -4,6 +4,7 @@ import { db } from "../db";
 import { desc, eq, ne, and, inArray, notInArray, or, lt, sql } from "drizzle-orm";
 import { checkResourceLinks, browserVerifyLink, type LinkCheckResult } from "../validation/linkChecker";
 import { runHeavyWork } from "../ops/heavyWork";
+import { holdInstance } from '../ops/requestHold';
 import { createLogger } from "../lib/logger";
 import { logDatabaseError } from "../db/errors";
 import { RETAINED_SCANS, linkHealthArchivedFilter } from "./linkRemediation";
@@ -202,9 +203,10 @@ export const linkHealthService = {
 
     scanControllers.set(row.id, new AbortController());
     logger.info('Link scan started', { jobId: row.id });
+    const releaseInstance = holdInstance();
     this.runCheckInBackground(row.id).catch(err => {
       logDatabaseError(logger, 'Link scan failed', err, { jobId: row.id });
-    });
+    }).finally(releaseInstance);
 
     return jobRowToApi(row);
   },

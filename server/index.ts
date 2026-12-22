@@ -25,6 +25,7 @@ import {
 } from "./ops/operationalTelemetry";
 import { markMigrationsNotRequired } from "./ops/bootState";
 import { operationalRequestContext } from "./ops/requestContext";
+import { requestHoldHandler } from "./ops/requestHold";
 import { clerkMiddleware } from "@clerk/express";
 import { parsePublishableKey, publishableKeyFromHost } from "@clerk/shared/keys";
 import {
@@ -151,6 +152,7 @@ app.set("trust proxy", 1);
 // Must run before sessions, rate limits, and routes so any caught transient DB
 // error can still be translated to the same bounded, redacted 503 response.
 app.use(operationalRequestContext);
+app.use(requestHoldHandler);
 
 // Clerk Frontend API proxy (Task #307). Must be mounted before compression and
 // body parsers — it streams raw bytes to Clerk's FAPI in production.
