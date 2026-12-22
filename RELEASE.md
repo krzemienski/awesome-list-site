@@ -151,8 +151,8 @@ Rules for using the owner admin session on production:
    CLAUDE.md, "Production QA conventions"). Anyone
    else gets the owner's go-ahead for each session. It is shared by everyone
    who checks production.
-2. Use it for admin API reads and writes only, never in a browser UI. Browser
-   journeys use the audit accounts.
+2. It may be used for admin API calls and for the admin panel in a browser
+   (owner, 2026-12-22). Member journeys and QA rows still use the audit accounts.
 3. Never trigger paid AI work: no recommendation Refresh / `?refresh=true`, no
    enrichment or research job starts.
 4. Never sign out of this session, with "Sign out" or "Sign out all devices"

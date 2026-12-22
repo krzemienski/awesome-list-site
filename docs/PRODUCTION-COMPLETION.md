@@ -135,7 +135,7 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| P1 (#770) | Publish 1: put the new enrichment live | E6 | here | live Dec 22 as `36d4cdc66`; signed-in screen not yet looked at |
+| P1 (#770) | Publish 1: put the new enrichment live | E6 | here | done Dec 22, live as `36d4cdc66` |
 | P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | not started |
 | P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | not started |
 | P4 (#802) | Publish 4: fixes from the full check | X2 | here | not started |
@@ -264,7 +264,7 @@ Release checks from the old drafts, all working on the live site: withdrawn reso
 - After, at 15:59 UTC: the live version is `36d4cdc66`, readiness answers 200, and the run, progress, graph and coverage requests answer 200.
 - The admin code served by the live site contains the new run view and starts with "Everything" selected.
 - Coverage: 3,009 of 4,243 complete, 1,234 left. Run 43 can be resumed.
-- Unverified: the signed-in screen in a browser. The audit admin login is not in this workspace.
+- Signed in to the production admin panel at 1366 and 390 pixels: the new screen opens with "Everything" selected, 4,243 resources and Start enabled. No page is wider than the screen. Nothing was started.
 
 ## What can run in tandem
 
