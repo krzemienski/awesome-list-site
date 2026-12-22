@@ -367,8 +367,10 @@ export default function ConsentBanner() {
     >
       <div className="system-consent-banner__inner mx-auto w-full flex flex-col items-start gap-2 px-4 py-2 sm:flex-row sm:items-center sm:gap-3 sm:px-6 sm:py-3 md:px-12">
         <p className="system-consent-banner__copy flex-1 text-xs sm:text-sm">
-          <span>
-            We use analytics only if you allow it.{" "}
+          {/* Two short lines on phones: one wrapped block would be larger than the
+              page heading and count as the page's main content. */}
+          <span className="max-sm:block">We use analytics only if you allow it.</span>{" "}
+          <span className="max-sm:block">
             <button
               type="button"
               className="system-consent-banner__details"
@@ -376,8 +378,7 @@ export default function ConsentBanner() {
               data-testid="consent-details"
             >
               Details
-            </button>
-          </span>{" "}
+            </button>{" "}
           See our{" "}
           {/* An inline link in running text is exempt from the 24px target
               minimum (WCAG 2.5.8); a taller box would stretch its line. */}
@@ -389,6 +390,7 @@ export default function ConsentBanner() {
             Privacy Policy
           </Link>
           .
+          </span>
         </p>
         <div className="system-consent-banner__actions flex shrink-0 items-center gap-2 max-sm:w-full">
           <Button

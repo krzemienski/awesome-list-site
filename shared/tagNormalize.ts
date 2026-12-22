@@ -18,6 +18,7 @@ export const TAG_PLURAL_KEEP = new Set([
   "jingos", "libopus", "llhls", "lufs", "mpegts", "vorbis", "ptzoptics",
   "qualabs", "lms", "unityads", "vcms", "series", "prometheus", "webos",
   "angeles", "lpips", "opus", "nmos", "xs", "prores",
+  "videojs", "hlsjs", "dashjs", "nodejs", "reactjs", "nextjs", "expressjs",
 ]);
 
 /**
@@ -26,7 +27,9 @@ export const TAG_PLURAL_KEEP = new Set([
  * written two ways, which split one tag over two pages.
  */
 export const TAG_ALIASES: Record<string, string> = {
-  "video.j": "video.js",
+  "video.j": "video.js", videoj: "video.js", videojs: "video.js",
+  hlsj: "hls.js", hlsjs: "hls.js", dashj: "dash.js", dashjs: "dash.js", nodej: "node.js", nodejs: "node.js",
+  reactjs: "react.js", nextjs: "next.js", expressjs: "express.js",
   window: "windows", aao: "aaos", "amazon-kinesi": "amazon-kinesis",
   bioinformatic: "bioinformatics", esport: "esports", haptic: "haptics",
   jingo: "jingos", libopu: "libopus", llhl: "llhls", luf: "lufs",

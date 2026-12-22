@@ -287,6 +287,9 @@ function fuzzyMatchForCandidate(
             lengthDelta === 0 &&
             variant !== needle &&
             boundedDamerauLevenshtein(needle, variant, 1) === 1;
+          // One edit turns a three-letter acronym into an unrelated word ("ndi"
+          // into "indigo"), so those match only their own letters swapped.
+          if (needle.length <= 3 && (variant !== span || [...variant].sort().join("") !== [...needle].sort().join(""))) continue;
           if (lengthDelta > maxDistance || !(isTransposition || sharesBigram(needleBigrams, variant))) continue;
           const distance = boundedDamerauLevenshtein(needle, variant, maxDistance);
           const normalizedDistance = distance / Math.max(needle.length, variant.length);

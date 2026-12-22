@@ -1,6 +1,6 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsomorphicLayoutEffect } from "@/hooks/use-isomorphic-layout-effect";
-import { useState, useEffect, useMemo, useRef, useId, type ReactNode } from "react";
+import { useState, useEffect, useMemo, useRef, useId, startTransition, type ReactNode } from "react";
 import { useLocation, useSearch, Link } from "wouter";
 import {
   Home,
@@ -43,6 +43,13 @@ import type { CatalogNavCategory } from "@shared/catalog-nav";
  * pages never download the 2.7MB corpus.
  */
 type NavCategory = CatalogNavCategory;
+
+/** Mounts the drawer body in a second pass, so the drawer itself opens at once. */
+function MountAfterPaint({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => startTransition(() => setReady(true)), []);
+  return ready ? children : null;
+}
 
 interface AppSidebarProps {
   categories: NavCategory[];
@@ -1164,6 +1171,7 @@ export default function AppSidebar({
   const drawerContent = (
     <>
       {brandHeader}
+      <MountAfterPaint>
       <form
         className="av-sidebar-drawer-search"
         onSubmit={(e) => {
@@ -1239,6 +1247,7 @@ export default function AppSidebar({
       </div>
       {categoryList}
       {compactFooter(drawerMoreItems, "av-sidebar-drawer-footer", true)}
+      </MountAfterPaint>
     </>
   );
 

@@ -1,6 +1,6 @@
 import { listingNavigation } from "@/lib/listing-navigation";
 import { homeHeading } from "@shared/page-headings";
-import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import type { Resource } from "@/types/awesome-list";
 import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
@@ -14,6 +14,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
+import { afterPaint } from "@/lib/after-paint";
 import { countedName } from "@/lib/a11y-labels";
 import { trackResourceCardOpened, trackResourceClick, trackTagInteraction } from "@/lib/analytics";
 
@@ -199,6 +200,9 @@ function KindStrip({
   // One state drives both the visible count and the accessible name, so they
   // cannot disagree: real counts win over any stale loading/error flag.
   const pendingState = isError ? "unavailable" : "loading";
+  // The tapped chip changes at once; filtering the page follows after a paint.
+  const [tapped, setTapped] = useState<ResourceKind | null>();
+  const pressedKind = tapped === undefined ? selectedKind : tapped;
   return (
     <div
       className="home-kind-strip"
@@ -217,7 +221,7 @@ function KindStrip({
               : `${RESOURCE_KIND_LABELS[kind]} count ${pendingState}`
           }
           title={`Browse ${RESOURCE_KIND_LABELS[kind]}`}
-          aria-pressed={selectedKind === kind}
+          aria-pressed={pressedKind === kind}
           onClick={(event) => {
             // The first filter fetches the corpus behind the home skeleton,
             // which unmounts this chip; return focus to its remounted twin.
@@ -226,7 +230,12 @@ function KindStrip({
               // The page scrolls to the results itself; refocusing must not undo that.
               { preventScroll: true },
             );
-            onKindChange?.(selectedKind === kind ? null : kind);
+            const next = pressedKind === kind ? null : kind;
+            setTapped(next);
+            afterPaint(() => {
+              setTapped(undefined);
+              onKindChange?.(next);
+            });
           }}
         >
           <span>{RESOURCE_KIND_LABELS[kind]}</span>{" "}
