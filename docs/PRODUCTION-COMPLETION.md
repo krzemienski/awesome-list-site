@@ -101,7 +101,7 @@ The work is finished when X3 shows current production evidence for every request
 | V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | done in development Dec 22, on `wave2`; four replacements live |
 | V9 (#786) | Stop page crashes and failed page loads | V3 | background | done in development Dec 22, on `wave2`; not live |
 | V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | not started |
-| V11 (#788) | Find and reduce database connection failures | V5, E2 | background | not started |
+| V11 (#788) | Find and reduce database connection failures | V5, E2 | background | cause found Dec 23; tag fix on `main`, reconnect fixes on `wave2`; not live |
 
 ### Accounts and contributing
 
@@ -324,7 +324,7 @@ Checked on live version `7e6193ea`, signed out in a browser at 390 and 1366 pixe
 | G03 search window shows no matching categories | broken | "hls", "ffmpeg" and "encoding" list resources only | fixed on `wave2` Dec 22 (V7); not live |
 | G04 contact window buttons out of reach | working | Opened with a real click; every button is inside the screen at both sizes | none |
 | G05 sharing image reads the whole catalog | broken in code | Answers in 0.1–0.9 s, but still loads every resource to print a count | fixed on `wave2` Dec 22 (V5); not live |
-| G06 database connections drop | not measurable yet | None in the log window that could be read (89 entries) | V11 |
+| G06 database connections drop | cause found | 30 days of logs: full connection pool from tag lookups, servers paused between requests, and harmless idle drops | tag fix on `main`, reconnect fixes on `wave2` Dec 23 (V11); not live |
 | G07 resource pages hang | not seen | 21 of 21 pages answered, first byte in 0.05–0.45 s; no server timing header exists | header added and pages made faster on `wave2` Dec 22 (V5); not live |
 | G08 sign-in autofill | working | Email and current-password hints are set | none |
 | G09 links to `/resource/null` and `/tag/video.j` | fixed on `wave2` | Tag clean-up cut the last letter off ".js" names, which made `/tag/video.j`. What made `/resource/null` was not seen, but the site can no longer build it; not live | V8 |
@@ -478,6 +478,18 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 - A second fault was found and was ours. Browsers older than Chrome 92 lack a built-in function the site calls, so resource pages showed "Something went wrong". In a real Chrome 91, the live home page and resources 184937 and 189869 showed that screen. This matches the repeated Android crashes on 184937. With the new build in the same browser, home, 184937, a tag page, a category, search and submit all open.
 - Outdated files: tabs were left open while a different build replaced the old one, whose files then answered 404. Opening a category and a tag page each reloaded once and showed the page, with one report. Opening quick search also reloaded the page once, with one report; whether the search box reopened with the typed words was not checked. With a file made permanently unavailable, the page reloaded once, then showed "This page failed to load" with a Reload button, which worked once the file was back.
 - Unverified: the visitors' own phones, Safari, and the live site until Publish 2. In Chrome 91 some styling is still wrong: list bullets show and the consent bar is see-through.
+
+### December 23: V11, database connection failures
+
+- Three different faults looked alike in 30 days of production logs.
+  1. Full connection pool (from about 23:07 UTC on December 22, still seen December 23 at 06:18): each tag lookup compared every tag on every resource and held all 8 connections. Tag pages, resource lists, related resources and share images waited or failed. The fix is on `main` and not live. A fresh build of `main` answered 120 such requests sent together, all without error, the slowest in 2.8 s.
+  2. Servers paused between requests (December 12-17, about 380 timeouts): nearly all were progress saves from a link scan. The change that keeps a server awake during a job has been live since December 22, and very few have occurred since.
+  3. Idle drops (554 on December 17, 21-30 an hour): these fit the database closing unused connections while the domain was expired and traffic was near zero. No harm was seen.
+- Not known: what closed any particular connection on the database side. Production's own session list could not be read.
+- On `wave2`: public lists, search, journeys, sitemap and share images now repeat a read once after a dropped connection, and a link scan repeats each of its steps. Timeouts and a full pool are not repeated, because that adds load. No database change is needed.
+- Checked in development by closing the server's connections about every half second: before, 8 of 80 list and search requests failed; after, 2 of 280 requests to public addresses failed, both searches that lost their connection twice. In the browser, a tag page, a category and four searches opened normally during a scan.
+- Checked with real admin jobs started from the admin panel, with connections closed 89 times: a link scan checked all 1,816 links and finished; an enrichment run saved 9 of 9 resources. An earlier enrichment run failed 9 of 9 because the AI router's tunnel was down (error 530), not because of the database.
+- Unverified: the live site until these ship, and research runs during a dropped connection.
 
 ## What can run in tandem
 
