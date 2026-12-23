@@ -9,3 +9,8 @@ description: How to throttle the test browser without a script, and how to sign 
 **Why:** short waits looked fine on a fast connection but failed on slow 3G, where the sign-in service took 15 to 20 seconds to load.
 
 **How to apply:** use slow 3G for anything that waits for sign-in. To test an expired session, save the browser state, wait over a minute, then load it. Sign-up stops at a human check, so report it as unverified.
+
+## Analytics together with a signed-in member
+Build and run with `PUBLIC_SITE_URL=http://localhost:<port>` so localhost counts as the production host, and start the browser with `--host-resolver-rules=MAP *.com 127.0.0.1` (one rule only: agent-browser splits its args on commas).
+**Why:** opening plain-http `awesome.video` mapped to the local server loses the Clerk session (secure cookies), and localhost is otherwise suppressed.
+**How to apply:** override `navigator.webdriver`, accept analytics, read `window.dataLayer`. Rebuild normally afterwards.

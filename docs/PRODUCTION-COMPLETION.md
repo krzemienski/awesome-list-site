@@ -110,7 +110,7 @@ The work is finished when X3 shows current production evidence for every request
 | A1 (#789) | Make it easier to finish a submission | nothing | background | done Dec 23 on `wave2`; not live |
 | A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | done Dec 23 on `wave2`; not live |
 | A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | not started |
-| A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | not started |
+| A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | done Dec 23 on `wave2`; not live |
 | A5 (#793) | Keep private text out of analytics | V2 | background | not started |
 
 ### Admin panel
@@ -515,6 +515,21 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 - Recommendation feedback saved for a member. Its buttons appear only after sign-in has loaded, so an early click could not be made.
 - Google, GitHub and Apple opened their own sign-in pages. X was sent to x.com, which did not load in the test browser.
 - Unverified: completing sign-in with any provider; sign-up beyond the "Verify you are human" check; a real password manager (only the field names and types it reads were checked); the live site.
+
+### A4: learning journeys (Dec 23, 2026)
+
+**Not verified: where the 20 production starts stopped.** Production database reads were refused ("requires an authenticated user"), so no per-member stopping point was read. The changes below come from walking the journeys as a member in development. Repeat the read when it works, and compare after release.
+
+What the walk found, and the change (`9a08591d7` on `wave2`):
+- Opening a step's resource led away from the journey, with only suggestions for other resources. The resource page now says "Return to step N of (journey)" when it was opened from a step. The link survives a reload and does not appear on ordinary visits. It is not carried into a new tab.
+- The save message sent members to Continue Learning, but no menu linked there. It is now in the account menu and the sidebar for members. The message also names the next step.
+- The completion card at the bottom of the page had no next action. It now offers another journey.
+
+Seen working on a production build as a member: start from the listing and from the journey page; open a resource and return; leave and resume from Continue Learning (account menu and sidebar) and from the listing ("Continue at step 2"); finish all 6 steps; undo and redo a step after finishing; reload; "Completed · Review" in the listing. The return link also works signed out. Menus, resource and resume were checked at 390 px, finishing at 1280 px.
+
+Events seen in the browser with vendors blocked: `journey_start`, `journey_first_step_completed`, `journey_step_complete` (once per step), `journey_complete`, and `journey_returned` on a later visit. Opening a resource never counted as progress.
+
+Left alone: Home stays the same for members and visitors by earlier decision, so it shows no journey reminder. A visitor who signs in from a journey returns to it and must still press Start.
 
 ## What can run in tandem
 
