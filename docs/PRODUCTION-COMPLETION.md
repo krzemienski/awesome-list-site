@@ -69,7 +69,7 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | C1 (#806) | Confirm the 9:00 AM contribution review runs itself | nothing | here | not started |
-| C2 (#807) | Decide every waiting website submission | nothing | here | done in production Dec 22 |
+| C2 (#807) | Decide every waiting website submission | nothing | here | 73 decided Dec 22; 14 new ones waiting Dec 23 |
 | C3 (#808) | Decide every GitHub proposal and research find | nothing | here | done in production Dec 22 |
 | C4 (#809) | Always give contributors a reason for rejection | nothing | background | not started |
 | C5 (#810) | Fix GitHub sync and separate old failures | nothing | background | not started |
@@ -126,7 +126,7 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| X1 (#798) | Check what was really delivered last week | nothing | here | done Dec 22; signed-in screens left to X2 |
+| X1 (#798) | Check what was really delivered last week | nothing | here | done Dec 23 on `36d4cdc66`; every open item has a task |
 | X2 (#801) | Complete the full website check | P3, X1 | here | not started |
 | X3 (#803) | Accept the complete result on one live version | P4, C1, C6 | here | not started |
 | X4 (#804) | Measure the visitor results after 14 days | X3 | here | not started |
@@ -544,6 +544,58 @@ Method: a local production build, a test member, and marker text as the member's
 - Search words are still collected on purpose, as the tracking plan says.
 - Unverified: the live site; Replit's own page views, which do not run locally; names and emails stored by vendors before this change, which it does not erase.
 - About a dozen test-member events reached the real vendor accounts before blocking worked, plus the one signed-out visit.
+
+### X1: checked again on the current version (Dec 23, 2026)
+
+The December 22 table above was made on `7e6193ea`, signed out. This check used `36d4cdc66`, the version live now, signed out and signed in, at 390 and 1366 pixels. "Fixed on `wave2`" is not delivered: visitors still see the old behavior until Publish 2.
+
+| Item | Result now | Current evidence | Task for what is left |
+|---|---|---|---|
+| G01 missing releases | working | Live version is newer than both changes | none |
+| G02 search filter moves results on phones | working | First result at 597 px before and after choosing Media Tools; 403 px on a laptop | none |
+| G03 search window shows no matching categories | broken | "hls" lists resources only; "encoding" lists categories after the resources | V7, in P2 |
+| G04 contact window buttons out of reach | working | Opened with a real click; all three buttons are inside the screen at both sizes | none |
+| G05 sharing image reads the whole catalog | broken in code | Answers in 0.3 s; the lighter version is not live | V5, in P2 |
+| G06 database connections drop | broken | Cause found, fix not live | V11, in P2 |
+| G07 resource pages hang | not seen | 21 of 21 pages answered, first byte in 0.05–0.49 s; no server timing header yet | V5, in P2 |
+| G08 sign-in autofill | working | Email and current-password hints at both sizes | none |
+| G09 `/resource/null` and `/tag/video.j` | broken | Both answer 404 as they should; the fix for what builds the links is not live | V8, in P2 |
+| G10 slow category pages | not measured again | The faster version is not live | V6, in P2 |
+| G11 spoken names differ from visible labels | broken | List under V10 below | V10 |
+| G12 analytics gaps | working | One visit with consent: Google accepted the page type, speed and "page not found" events, and Replit's counter accepted speed events with the page type. Amplitude, Mixpanel and PostHog do not get these by design. Error events were not triggered: unverified | X4 for the numbers |
+| G13 research runs over their limit | broken | Jobs 108, 110 and 115 still show 5 of 3, 4 of 3 and 3 of 2 | C7 |
+| G14 GitHub list out of date | broken | Last sync July 20; 38 of 49 jobs failed; about 2,390 entries against 4,229 | C5, C6 |
+| G15 unknown format, provider and level | partly working | Of 4,229: all have tags, 483 have no format, no provider is unknown. Level is unknown on 4,209, because it is saved only when the page states it | E8 |
+| G16 cut-short and duplicate titles | partly working | "mpn" and "dl (Node.js DASH and HLS downloader)" are live | duplicates in Q1 |
+| G17 old waiting submissions | came back | 14 new ones since the queue was emptied, oldest under a day | C2, A3 |
+| G18 broken links | mostly working | 9 listed resources still have a link marked broken, 1 suspect | reviewed in Q2; task 815 for archive.org |
+| G19 accounts without email confirmation | broken | The account service reports email confirmation at sign-up as off | A3 |
+| G20 signed-in and admin screens never audited | partly working | All 19 admin screens and 9 member screens opened at both sizes: no error, no endless loading, nothing wider than the screen. Buttons were not used | M2, X2 |
+| G21 visitor results | not measurable yet | Needs a full period after the outage | X4 |
+| G22 old branches | still there | 97 branches; no visitor effect | none; left alone |
+| G23 unused style rule | not live | No visitor effect | V6, in P2 |
+
+| Workstream | Result now |
+|---|---|
+| Measurement | Working, and receipt seen (G12) |
+| Category page speed | Held: no change was made. Later work is V6 |
+| Related resources | Working: "More like this" shows at both sizes, after the description on a phone. Whether visitors use it is measured in X4 |
+| Home category links | Working: four largest categories inside the first screen at both sizes |
+| Error recovery | Held: no change was made. A removed page says "No longer listed" and offers its category, a subcategory and three resources |
+| Search | Working on the search page: title matches first, matching categories above. The quick search window is G03 |
+
+Release checks from the old drafts: a repeated recommendation setting is refused, a missing journey answers 404, and journeys 6, 9 and 10 load. The refused test address was not sent again (last seen working Dec 22).
+
+To pick up when these tasks start:
+- **V10:** G02 and G04 already work, so leave them. Still wrong: "+3 more" (read as "Show 3 more tags"), "+2" in the sidebar, page numbers ("2", read as "Go to page 2"), the Sort menu on search, the category menus on `/journeys` and `/advanced`, "#4K" tags ("Filter by tag 4K"), and "Conduct" in the footer ("Code of Conduct"). The sidebar's "live" label was not checked.
+- **C2:** decide submissions 191653–191666.
+- **A3:** also decide the account service's own setting. The app check alone leaves unconfirmed accounts able to save and suggest.
+- **E8:** the admin screen shows 4,127 complete and 102 unfinished, although run E7 saved everything. The likely reason is links and titles changed afterwards; confirm it.
+- **M1:** on Sub-Subcats, both the Subcategories tab and the Settings menu look open.
+- **M2:** the overview says "0 admins" among active users while an admin is signed in. Check what it counts.
+- Left for X2: a member account other than the owner's, and using the buttons on each screen.
+
+This check changed nothing in the catalog. It added one consented visit to the analytics accounts.
 
 ## What can run in tandem
 
