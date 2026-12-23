@@ -2,6 +2,7 @@ import { and, eq, inArray, sql } from "drizzle-orm";
 import { resources, type EnrichmentJob } from "@shared/schema";
 import { ENRICHMENT_AGENTS, type EnrichmentScope } from "@shared/enrichmentContract";
 import { db } from "../db";
+import { logDatabaseError } from "../db/errors";
 import { createLogger } from "../lib/logger";
 import { EnrichmentRepository } from "../repositories/EnrichmentRepository";
 import { AgentEventEmitter } from "./agentEvents";
@@ -68,7 +69,7 @@ class EnrichmentService {
   /** Check now and then every 30 seconds for runs whose server is gone, and continue them here. */
   startTakeovers(): void {
     if (this.takeoverTimer) return;
-    const check = () => void this.takeOverOrphans().catch((error: unknown) => logger.error("Enrichment takeover check failed", error));
+    const check = () => void this.takeOverOrphans().catch((error: unknown) => logDatabaseError(logger, "Enrichment takeover check failed; the next check runs in 30 seconds", error));
     this.takeoverTimer = setInterval(check, TAKEOVER_CHECK_MS);
     this.takeoverTimer.unref();
     check();

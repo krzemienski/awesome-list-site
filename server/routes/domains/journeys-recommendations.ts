@@ -22,6 +22,7 @@
 import type { Express } from "express";
 import type { RequestHandler } from "express";
 import { z } from "zod";
+import { publicRead } from "../../db/publicRead";
 import { LearningJourneyRepository, ResourceRepository, CategoryRepository, UserFeatureRepository } from "../../repositories";
 import {
   insertJourneyStepSchema,
@@ -81,7 +82,7 @@ export function registerJourneyRoutes(
   app.get('/api/journeys', asyncHandler(async (req: any, res) => {
     try {
       const category = req.query.category as string;
-      const journeys = await learningJourneyRepo.listLearningJourneys(category);
+      const journeys = await publicRead(() => learningJourneyRepo.listLearningJourneys(category));
       
       // Early return if no journeys
       if (journeys.length === 0) {
@@ -90,7 +91,7 @@ export function registerJourneyRoutes(
       
       // BATCH FETCH: Single query for all steps
       const journeyIds = journeys.map(j => j.id);
-      const stepsMap = await learningJourneyRepo.listJourneyStepsBatch(journeyIds);
+      const stepsMap = await publicRead(() => learningJourneyRepo.listJourneyStepsBatch(journeyIds));
       
       // If user is authenticated, batch fetch all progress
       if (req.dbUser?.id) {
@@ -184,13 +185,13 @@ export function registerJourneyRoutes(
       if (id === null) {
         return res.status(404).json({ message: 'Journey not found' });
       }
-      const journey = await learningJourneyRepo.getLearningJourney(id);
+      const journey = await publicRead(() => learningJourneyRepo.getLearningJourney(id));
       
       if (!journey || journey.status !== 'published') {
         return res.status(404).json({ message: 'Journey not found' });
       }
       
-      const steps = await learningJourneyRepo.listJourneySteps(id);
+      const steps = await publicRead(() => learningJourneyRepo.listJourneySteps(id));
       
       // Count distinct stepNumbers for accurate step count (defensive: handle both strings and numbers)
       const uniqueStepNumbers = new Set(

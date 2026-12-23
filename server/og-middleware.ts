@@ -1,3 +1,4 @@
+import { publicRead } from "./db/publicRead";
 import { missingLinks } from "@shared/missing-links";
 import { loadListingBranch } from "./services/listingBranch";
 import { pageTiming } from "./ops/requestContext";
@@ -432,7 +433,7 @@ async function resolveRoute(
     // Tag-filtered Home titles name arbitrary tags: unbounded key space.
     (cleanPath === "/" && activeTagFilters(url).length > 0)
   ) {
-    return resolveRouteUncached(url, signal);
+    return publicRead(() => resolveRouteUncached(url, signal));
   }
   // Only ?page= (and /sign-in's ?admin) differentiate cacheable routes; fold
   // them into the key so page 2 is not served page 1's cached body (BUG-001).

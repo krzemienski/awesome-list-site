@@ -47,6 +47,7 @@ import {
 import { asyncHandler } from "../middleware/asyncHandler";
 import { createLogger } from "../lib/logger";
 import { isDatabaseUnavailableError } from "../db/errors";
+import { publicRead } from "../db/publicRead";
 
 const logger = createLogger("public-api");
 
@@ -206,14 +207,14 @@ export function registerPublicApiRoutes(app: Express): void {
       const subcategory = req.query.subcategory as string;
       const search = req.query.search as string;
 
-      const result = await storage.listResources({
+      const result = await publicRead(() => storage.listResources({
         page,
         limit,
         status: 'approved',
         category,
         subcategory,
         search
-      });
+      }));
 
       // NB-056 (run23): the OpenAPI spec (and the header comment above)
       // promise page/limit/totalPages in the response envelope, but the
@@ -308,7 +309,7 @@ export function registerPublicApiRoutes(app: Express): void {
         return res.status(400).json({ message: 'Invalid resource ID' });
       }
 
-      const resource = await storage.getResource(id);
+      const resource = await publicRead(() => storage.getResource(id));
 
       // Task #327: a 404 is heuristically cacheable (RFC 9111) and can flip to
       // 200 the moment a resource is approved — never let caches pin misses.
@@ -376,7 +377,7 @@ export function registerPublicApiRoutes(app: Express): void {
    */
   app.get('/api/public/categories', varyOnAuthorization, optionalApiKey, publicApiRateLimiter, asyncHandler(async (req: Request, res: Response) => {
     try {
-      const categories = await storage.listCategories();
+      const categories = await publicRead(() => storage.listCategories());
       // Task #327 cache contract: see server/http-cache-policy.ts.
       res.set('Cache-Control', publicApiCacheControl(req));
       res.json({ categories });

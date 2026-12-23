@@ -357,7 +357,7 @@ export function registerCatalogContributionsRoutes(
       let resolvedCategory: { id: number; name: string } | undefined;
       let resolvedSubcategory: { id: number } | undefined;
       if (category && SLUG_SHAPE.test(category)) {
-        const cat = await categoryRepo.getCategoryBySlug(category);
+        const cat = await publicRead(() => categoryRepo.getCategoryBySlug(category));
         if (cat) {
           resolvedCategory = cat;
           resolvedFilters.category = { requested: category, name: cat.name };
@@ -368,9 +368,11 @@ export function registerCatalogContributionsRoutes(
         // Prefer the category-scoped lookup when the category is known;
         // otherwise (NEW-008) resolve the slug globally so
         // `?subcategory=<slug>` filters even without a category param.
-        const sub = resolvedCategory
-          ? await categoryRepo.getSubcategoryBySlug(subcategory, resolvedCategory.id)
-          : await categoryRepo.getSubcategoryBySlugGlobal(subcategory);
+        const parentCategory = resolvedCategory;
+        const requested = subcategory;
+        const sub = await publicRead(() => parentCategory
+          ? categoryRepo.getSubcategoryBySlug(requested, parentCategory.id)
+          : categoryRepo.getSubcategoryBySlugGlobal(requested));
         if (sub) {
           resolvedSubcategory = sub;
           resolvedFilters.subcategory = { requested: subcategory, name: sub.name };
@@ -383,9 +385,11 @@ export function registerCatalogContributionsRoutes(
       // when the parent resolved; otherwise resolve the slug globally.
       let subSubcategory = firstQueryValue(req.query.subSubcategory);
       if (subSubcategory && SLUG_SHAPE.test(subSubcategory)) {
-        const subSub = resolvedSubcategory
-          ? await categoryRepo.getSubSubcategoryBySlug(subSubcategory, resolvedSubcategory.id)
-          : await categoryRepo.getSubSubcategoryBySlugGlobal(subSubcategory);
+        const parentSubcategory = resolvedSubcategory;
+        const requested = subSubcategory;
+        const subSub = await publicRead(() => parentSubcategory
+          ? categoryRepo.getSubSubcategoryBySlug(requested, parentSubcategory.id)
+          : categoryRepo.getSubSubcategoryBySlugGlobal(requested));
         if (subSub) subSubcategory = subSub.name;
       }
       const rawGeneralScope = firstQueryValue(req.query.generalScope);
@@ -428,7 +432,7 @@ export function registerCatalogContributionsRoutes(
         statusFilter = requestedStatus;
       }
 
-      const result = await resourceRepo.listResources({
+      const result = await publicRead(() => resourceRepo.listResources({
         offset,
         limit,
         status: statusFilter,
@@ -444,7 +448,7 @@ export function registerCatalogContributionsRoutes(
         facets,
         sort,
         kind: kind || undefined,
-      });
+      }));
 
       // R3-06: explicit paging metadata. nextOffset is null on the last page.
       const nextOffset = offset + result.resources.length < result.total
@@ -517,9 +521,9 @@ export function registerCatalogContributionsRoutes(
       let category: string | undefined;
       let knownScope = true;
       if (requestedCategory !== undefined) {
-        const match = /^[a-z0-9-]+$/.test(requestedCategory)
-          ? await categoryRepo.getCategoryBySlug(requestedCategory)
-          : await categoryRepo.getCategoryByName(requestedCategory);
+        const match = await publicRead(() => /^[a-z0-9-]+$/.test(requestedCategory)
+          ? categoryRepo.getCategoryBySlug(requestedCategory)
+          : categoryRepo.getCategoryByName(requestedCategory));
         if (match) {
           category = match.name;
         } else {
@@ -536,7 +540,7 @@ export function registerCatalogContributionsRoutes(
             ttlMs: 60_000,
             load,
           })
-        : await load();
+        : await publicRead(load);
       res.set('Cache-Control', knownScope ? CATALOG_CACHE_CONTROL : UNCACHED_CATALOG_CACHE_CONTROL);
       res.json(counts);
     } catch (error) {
@@ -580,13 +584,13 @@ export function registerCatalogContributionsRoutes(
         }
         offset = Number(s);
       }
-      const { resources, total, search } = await resourceRepo.listResources({
+      const { resources, total, search } = await publicRead(() => resourceRepo.listResources({
         page: 1,
         offset,
         limit,
         status: 'approved',
         search: q,
-      });
+      }));
       const seen = new Set<string>();
       const results = [] as typeof resources;
       for (const r of resources) {
@@ -664,7 +668,7 @@ export function registerCatalogContributionsRoutes(
       // R5-016 (run24): mirror the submit path's normalization so the
       // pre-submit duplicate probe and the actual submit agree — probe the
       // normalized form too (corpus is pre-normalization until Run24E).
-      let existingResource = await resourceRepo.getResourceByUrl(url);
+      let existingResource = await publicRead(() => resourceRepo.getResourceByUrl(url));
       if (!existingResource) {
         const normalized = webUrlSchema.safeParse(url);
         if (normalized.success && normalized.data !== url) {

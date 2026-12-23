@@ -1,4 +1,5 @@
 import { db } from '../db';
+import { retryOnDatabaseDrop } from '../db/retryOnDatabaseDrop';
 import { resources, researchJobs, researchDiscoveries, agentEvents, categories, subcategories, subSubcategories, resourceAuditLog } from '@shared/schema';
 import { and, eq, inArray, ne, or, sql, getTableColumns } from 'drizzle-orm';
 import type { ResearchJob, ResearchDiscovery, DiscoveryVerification } from '@shared/schema';
@@ -1319,7 +1320,7 @@ class ResearchService {
     await phases.enter('planning', 'run_started');
     let ctx: ResearchContext;
     try {
-      ctx = await withTimeout(buildResearchContext(focus), 30_000, 'research context');
+      ctx = await withTimeout(retryOnDatabaseDrop(logger, "Research setup", () => buildResearchContext(focus)), 30_000, 'research context');
     } catch (err) {
       await phases.enter('finishing', 'run_error', errorStatusOf(err));
       throw err;
