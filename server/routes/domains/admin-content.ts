@@ -735,8 +735,8 @@ export function registerAdminContentRoutes(
       // (all 66 QA-residue rows repointed to one URL in the run25 prod run).
       // Pre-check and answer with an actionable 409 instead.
       if (validatedData.url !== undefined && validatedData.url !== resource.url) {
-        const conflicting = await resourceRepo.getResourceByUrl(validatedData.url);
-        if (conflicting && conflicting.id !== resourceId) {
+        const conflicting = await resourceRepo.findAddressOwner(validatedData.url, resourceId);
+        if (conflicting) {
           return res.status(409).json(duplicateUrlResponse(conflicting.id));
         }
       }
@@ -1154,7 +1154,7 @@ export function registerAdminContentRoutes(
       // an admin-created duplicate used to die as an unhandled 23505 → opaque
       // "Failed to create resource" 500. Same pre-check + actionable 409 as
       // the admin edit path above.
-      const duplicate = await resourceRepo.getResourceByUrl(validatedData.url);
+      const duplicate = await resourceRepo.findAddressOwner(validatedData.url);
       if (duplicate) {
         return res.status(409).json(duplicateUrlResponse(duplicate.id));
       }

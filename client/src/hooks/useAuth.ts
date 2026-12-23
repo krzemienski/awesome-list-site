@@ -16,11 +16,12 @@ import { humanizeApiError } from "@/lib/apiError";
 
 /**
  * Per-device state that belongs to the person who just signed out: the
- * private submit draft, analytics identities, and other tabs' auth view.
+ * private submit drafts, analytics identities, and other tabs' auth view.
  * Every sign-out path (account menu and the /logout route) runs this.
  */
 export function clearSignedInClientState(): void {
   safeRemoveItem('submit-resource-draft');
+  safeRemoveItem('submit-link-draft');
   mpReset();
   phReset();
   // Every sign-out path ends with a full reload, so a visitor's analytics

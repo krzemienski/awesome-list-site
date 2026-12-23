@@ -35,7 +35,7 @@ import {
   type InsertResource,
 } from "@shared/schema";
 import { db, runInTransaction } from "../db";
-import { eq, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from "drizzle-orm";
+import { eq, ne, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from "drizzle-orm";
 import { isLiteralSearchToken, isSearchStopWord, normalizeSearchQuery, tokenizeSearchQuery } from "@shared/searchNormalize";
 import { searchTermGroups } from "@shared/video-search-terms";
 import { decodeResourceTextFields } from "../github/importHygiene";
@@ -55,6 +55,7 @@ import {
 } from "@shared/resourceFacets-core";
 import { normalizeTagFilter } from "@shared/tagNormalize";
 import { canonicalTagSql } from "../lib/tagSql";
+import { addressSpellings } from "../lib/duplicateTarget";
 import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds-core";
 import {
   classifyKindForStorage,
@@ -921,6 +922,31 @@ export class ResourceRepository {
   async getResourceByUrl(url: string): Promise<Resource | undefined> {
     const [resource] = await db.select().from(resources).where(eq(resources.url, url));
     return resource;
+  }
+
+  /**
+   * The resource that already owns an address. A published or pending resource
+   * under any spelling of the address comes first. A resource with any other
+   * status counts only on an exact match, because the column is unique.
+   */
+  async findAddressOwner(url: string, exceptId?: number): Promise<Resource | undefined> {
+    const exact = await this.getResourceByUrl(url);
+    const exactOwner = exact?.id === exceptId ? undefined : exact;
+    if (exactOwner?.status === 'approved') return exactOwner;
+    const spellings = addressSpellings(url);
+    // GitHub ignores letter case in owner and repository names.
+    const sameAddress = /^https?:\/\/(www\.)?github\.com\//i.test(url)
+      ? inArray(sql`lower(${resources.url})`, spellings.map(value => value.toLowerCase()))
+      : inArray(resources.url, spellings);
+    const [owner] = await db.select().from(resources)
+      .where(and(
+        sameAddress,
+        inArray(resources.status, ['approved', 'pending']),
+        exceptId === undefined ? undefined : ne(resources.id, exceptId),
+      ))
+      .orderBy(asc(resources.status), asc(resources.id))
+      .limit(1);
+    return owner ?? exactOwner;
   }
 
   /**

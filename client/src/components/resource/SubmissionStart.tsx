@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { safeGetItem, safeSetItem, safeRemoveItem } from '@/lib/safeStorage';
@@ -42,6 +42,12 @@ export function SubmissionStart({ validate }: { validate: (value: string) => str
   const [error, setError] = useState<string>();
   const { duplicate, checked } = useDuplicateCheck(url);
   const [continuing, setContinuing] = useState(false);
+  const reportedDuplicate = useRef(false);
+  useEffect(() => {
+    if (!duplicate || reportedDuplicate.current) return;
+    reportedDuplicate.current = true;
+    trackSubmitStepCompleted("link_duplicate");
+  }, [duplicate]);
   // A quick Enter can beat the debounced check. Keep the click until the
   // current link has been checked, and cancel it if the visitor edits again.
   useEffect(() => {

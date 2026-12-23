@@ -668,11 +668,11 @@ export function registerCatalogContributionsRoutes(
       // R5-016 (run24): mirror the submit path's normalization so the
       // pre-submit duplicate probe and the actual submit agree — probe the
       // normalized form too (corpus is pre-normalization until Run24E).
-      let existingResource = await publicRead(() => resourceRepo.getResourceByUrl(url));
+      let existingResource = await publicRead(() => resourceRepo.findAddressOwner(url));
       if (!existingResource) {
         const normalized = webUrlSchema.safeParse(url);
         if (normalized.success && normalized.data !== url) {
-          existingResource = await resourceRepo.getResourceByUrl(normalized.data);
+          existingResource = await resourceRepo.findAddressOwner(normalized.data);
         }
       }
 
@@ -844,9 +844,9 @@ export function registerCatalogContributionsRoutes(
       // URL and the raw submitted one.
       const rawSubmittedUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
       const existingResource =
-        (await resourceRepo.getResourceByUrl(submitValidation.data.url)) ||
+        (await resourceRepo.findAddressOwner(submitValidation.data.url)) ||
         (rawSubmittedUrl && rawSubmittedUrl !== submitValidation.data.url
-          ? await resourceRepo.getResourceByUrl(rawSubmittedUrl)
+          ? await resourceRepo.findAddressOwner(rawSubmittedUrl)
           : null);
       if (existingResource) {
         return res.status(409).json(await publicDuplicate(existingResource, id => resourceRepo.getResource(id)));
@@ -1254,8 +1254,8 @@ export function registerCatalogContributionsRoutes(
         }
       }
       if (sanitizedProposedData.url) {
-        const conflict = await resourceRepo.getResourceByUrl(sanitizedProposedData.url);
-        if (conflict && conflict.id !== resourceId) {
+        const conflict = await resourceRepo.findAddressOwner(sanitizedProposedData.url, resourceId);
+        if (conflict) {
           return res.status(409).json(await publicDuplicate(conflict, id => resourceRepo.getResource(id)));
         }
       }
