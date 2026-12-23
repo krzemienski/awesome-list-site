@@ -1792,8 +1792,7 @@ function homeShellChrome(): string {
         gone = resource?.status === "archived";
         if (resource && gone) {
           try {
-            const payload = await buildRemovedResourcePayload(resource, await loadHomeNav(), (filter) =>
-              resourceRepo.listResources({ status: "approved", ...filter }));
+            const payload = await buildRemovedResourcePayload(resource, await loadHomeNav(), resourceRepo);
             goneSeo = removedResourceSeo(payload.title);
             goneBodyHtml = renderStaticPageContent({
               heading: goneSeo.heading,
@@ -2425,18 +2424,24 @@ export function ogInjectionMiddleware() {
       searchParams.set("q", safeDecode(searchPath[1]));
       return res.redirect(301, discoveryRedirect("/search", searchParams.toString()));
     }
+    if (urlPath === "/home") {
+      return res.redirect(301, withQuery("/"));
+    }
     if (urlPath === "/collections") {
       return res.redirect(301, withQuery("/bookmarks"));
     }
-    // Nested /category/:cat/:sub deep links 301 to the canonical flat
-    // /subcategory/:sub when the subcategory exists; unknown ones fall through
+    // Nested /category/:cat/:sub and /category/:cat/:sub/:topic deep links 301
+    // to the flat page of their last segment when it exists; unknown ones fall through
     // to the normal resolver and get the standard 404 treatment. Legacy
     // double-hyphen slugs are tidied the same way as the single-level block.
-    const nestedSubMatch = urlPath.match(/^\/category\/[^\/]+\/([^\/]+)$/);
+    const nestedSubMatch = urlPath.match(/^\/category\/[^\/]+(\/[^\/]+)?\/([^\/]+)$/);
     if (nestedSubMatch) {
-      const subSlug = safeDecode(nestedSubMatch[1]).toLowerCase();
+      const subSlug = safeDecode(nestedSubMatch[2]).toLowerCase();
       try {
-        const found = findBySlugOrTidied(subSlug, findSubcategory.bind(null, await loadHomeNav()));
+        const found = findBySlugOrTidied(
+          subSlug,
+          (nestedSubMatch[1] ? findSubSubcategory : findSubcategory).bind(null, await loadHomeNav()),
+        );
         if (found) {
           return res.redirect(301, aliasTarget(found.path));
         }

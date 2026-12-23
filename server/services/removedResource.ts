@@ -1,4 +1,5 @@
 import type { Resource } from "@shared/schema";
+import { loadRelatedResources, type RelatedPoolSource } from "./relatedResources";
 
 export const REMOVED_RELATED_LIMIT = 3;
 
@@ -23,8 +24,6 @@ interface TaxonomyNode extends NamedSlug {
   subcategories?: NamedSlug[];
 }
 
-type ListApproved = (filter: { category: string; subcategory?: string; limit: number }) => Promise<{ resources: Pick<Resource, "id" | "title">[] }>;
-
 /** Former category and subcategory, as long as the catalog still has them. */
 export function locateRemovedResource(
   tree: { categories?: TaxonomyNode[] } | null | undefined,
@@ -40,27 +39,26 @@ export function locateRemovedResource(
   };
 }
 
+interface TitleSearch {
+  listResources(options: {
+    status: "approved"; search: string; exactSearchOnly: true; limit: number;
+  }): Promise<{ resources: Pick<Resource, "id" | "title">[] }>;
+}
+
 export async function buildRemovedResourcePayload(
-  resource: Pick<Resource, "title" | "category" | "subcategory">,
+  resource: Resource,
   tree: unknown,
-  listApproved: ListApproved,
+  source: RelatedPoolSource & TitleSearch,
 ): Promise<RemovedResourcePayload> {
   const where = locateRemovedResource(tree as { categories?: TaxonomyNode[] } | null, resource);
-  const related: { id: number; title: string }[] = [];
-  if (resource.category) {
-    const scopes = resource.subcategory
-      ? [{ category: resource.category, subcategory: resource.subcategory }, { category: resource.category }]
-      : [{ category: resource.category }];
-    for (const scope of scopes) {
-      const { resources } = await listApproved({ ...scope, limit: REMOVED_RELATED_LIMIT });
-      for (const item of resources) {
-        if (related.length < REMOVED_RELATED_LIMIT && !related.some((r) => r.id === item.id)) {
-          related.push({ id: item.id, title: item.title });
-        }
-      }
-      if (related.length >= REMOVED_RELATED_LIMIT) break;
-    }
-  }
+  // The same product is often listed under another category, so entries that
+  // match the removed title come before its category's nearest neighbours.
+  const [sameName, { similar }] = await Promise.all([
+    source.listResources({ status: "approved", search: resource.title, exactSearchOnly: true, limit: REMOVED_RELATED_LIMIT }),
+    loadRelatedResources(source, resource, REMOVED_RELATED_LIMIT),
+  ]);
+  const nearest = new Map([...sameName.resources, ...similar.map((item) => item.resource)].map(({ id, title }) => [id, title]));
+  const related = Array.from(nearest, ([id, title]) => ({ id, title })).slice(0, REMOVED_RELATED_LIMIT);
   return { status: "archived", title: resource.title, ...where, related };
 }
 

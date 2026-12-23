@@ -37,6 +37,8 @@ export const TAG_PLURAL_KEEP = new Set([
  * written two ways, which split one tag over two pages.
  */
 export const TAG_ALIASES: Record<string, string> = {
+  "node.j": "node.js", "next.j": "next.js", "express.j": "express.js", "react.j": "react.js",
+  "hls.j": "hls.js", "dash.j": "dash.js",
   "video.j": "video.js", videoj: "video.js", videojs: "video.js",
   hlsj: "hls.js", hlsjs: "hls.js", dashj: "dash.js", dashjs: "dash.js", nodej: "node.js", nodejs: "node.js",
   reactjs: "react.js", nextjs: "next.js", expressjs: "express.js",

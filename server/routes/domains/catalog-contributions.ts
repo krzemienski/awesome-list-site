@@ -721,7 +721,7 @@ export function registerCatalogContributionsRoutes(
             ? await buildRemovedResourcePayload(
                 resource,
                 await loadHomeNav(),
-                (filter) => resourceRepo.listResources({ status: 'approved', ...filter }),
+                resourceRepo,
               )
             : undefined;
           return res.status(removed ? 410 : 404).json(

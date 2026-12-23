@@ -190,7 +190,11 @@ function formTsQuery(form: string): string {
   if (spoken.length > 1 && spoken.filter((word) => !isSearchStopWord(word)).length < 2) {
     return wordTsQuery(spoken.join("-"));
   }
-  const words = spoken.map(wordTsQuery).filter(Boolean);
+  // Only the last word may be half-typed: a prefix on "av" in "av 1" would
+  // match "available 100".
+  const words = spoken
+    .map((word, index) => (index < spoken.length - 1 || /^\d+$/.test(word) ? wordTsQuery(word).replaceAll(":*", "") : wordTsQuery(word)))
+    .filter(Boolean);
   return words.length > 1 ? `(${words.join(" <-> ")})` : words[0] ?? "";
 }
 
@@ -208,7 +212,8 @@ function wordTsQuery(word: string): string {
       .replace(/[^\p{L}\p{N}_-]+/gu, "")
       .replace(/-+/g, "-")
       .replace(/^-|-$/g, "");
-    return `(${stripped}:* | ${hyphenated}:*)`;
+    // "av-1" is indexed as "av" then "-1"; prefixes there match unrelated words.
+    return `(${stripped}:* | ${hyphenated}${/^\p{L}+-\d+$/u.test(hyphenated) ? "" : ":*"})`;
   }
   // C3-V2-03: Postgres indexes dotted names ("hls.js", "video.js") as one
   // host-style lexeme, so the punctuation-stripped prefix alone ("hlsjs:*")
