@@ -14,3 +14,9 @@ description: How to throttle the test browser without a script, and how to sign 
 Build and run with `PUBLIC_SITE_URL=http://localhost:<port>` so localhost counts as the production host, and start the browser with `--host-resolver-rules=MAP *.com 127.0.0.1` (one rule only: agent-browser splits its args on commas).
 **Why:** opening plain-http `awesome.video` mapped to the local server loses the Clerk session (secure cookies), and localhost is otherwise suppressed.
 **How to apply:** override `navigator.webdriver`, accept analytics, read `window.dataLayer`. Rebuild normally afterwards.
+
+## Blocking a request and signing in with agent-browser
+- `network route '*/api/x' --abort` blocks; a `**/api/x*` pattern reports success but blocks nothing. Confirm with a fetch first.
+- `tap` sends real touch events. A browser session does not survive between shell calls, so sign in and check in one call.
+- On the sign-in form, focus the code button and press Enter; a click can land on nothing while the page scrolls.
+**Why:** each of these looked like an app fault until the tool was checked.
