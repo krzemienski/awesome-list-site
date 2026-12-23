@@ -11,7 +11,7 @@
 - [GitHub connector request limit](github-connector-limit.md) — 10 requests a second shared by dev and production; test parallel reads back to back.
 - [Background work on Autoscale](autoscale-background-work.md) — jobs freeze between requests; hold a request open and do not clear the public cache per write.
 - [Clean workspace before Publish](publish-workspace-clean.md) — uncommitted notes or files make the publish build refuse; push, sync and run the publish build first.
-- [Browser checks and smooth scrolling](browser-check-smooth-scroll.md) — wait a second after scrolling before clicking; do not judge layout with outside hosts blocked.
+- [Browser checks and smooth scrolling](browser-check-smooth-scroll.md) — wait a second after scrolling before clicking; discard the first timing after a trace or screenshot.
 - [Link checks](link-checks.md) — archive.org copies always look dead from our servers; split research across helpers while a check runs.
 - [Tag growth and database load](tag-query-load.md) — bulk enrichment made tag queries exhaust connections; load-test in parallel and reject 429s.
 - [Tag identity](tag-identity.md) — add aliases carefully: some shortened names are real terms; check against production tags.
