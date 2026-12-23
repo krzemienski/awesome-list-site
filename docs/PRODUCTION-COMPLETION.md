@@ -98,7 +98,7 @@ The work is finished when X3 shows current production evidence for every request
 | V5 (#782) | Make pages respond faster | nothing | here | done in development Dec 22, on `wave2`; not live |
 | V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | done in development Dec 22, on `wave2`; not live |
 | V7 (#784) | Help searches that currently return nothing useful | Q4 | background | done in development Dec 22, on `wave2`; not live |
-| V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | not started |
+| V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | done in development Dec 22, on `wave2`; four replacements live |
 | V9 (#786) | Stop page crashes and failed page loads | V3 | background | not started |
 | V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | not started |
 | V11 (#788) | Find and reduce database connection failures | V5, E2 | background | not started |
@@ -327,7 +327,7 @@ Checked on live version `7e6193ea`, signed out in a browser at 390 and 1366 pixe
 | G06 database connections drop | not measurable yet | None in the log window that could be read (89 entries) | V11 |
 | G07 resource pages hang | not seen | 21 of 21 pages answered, first byte in 0.05–0.45 s; no server timing header exists | header added and pages made faster on `wave2` Dec 22 (V5); not live |
 | G08 sign-in autofill | working | Email and current-password hints are set | none |
-| G09 links to `/resource/null` and `/tag/video.j` | not measurable yet | Both answer 404; what creates the links is unknown | V8 |
+| G09 links to `/resource/null` and `/tag/video.j` | fixed on `wave2` | Tag clean-up cut the last letter off ".js" names, which made `/tag/video.j`. What made `/resource/null` was not seen, but the site can no longer build it; not live | V8 |
 | G10 slow category pages | fixed on `wave2` | Slow phone: main content at 1.8 s, was 2.9; not live | V6 |
 | G11 spoken names differ from visible labels | broken | "+2 more" is read as "Show 2 more tags"; the sort control has the same problem | V10 |
 | G12 analytics gaps | not measurable yet | The code sends the page type; receipt was not checked | V2 |
@@ -457,6 +457,18 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 - The review caught searches with small words losing their exact results. Fixed and rechecked: "hls and dash" gives 191, "players for rtsp" 5, "video to mp4" 49 and "over the top" 39, all exact.
 - Still weak: "Merve" and "ott api" show loosely related results labelled as not exact.
 - Unverified: a real research run using the saved gaps, and the live site until Publish 2.
+
+### December 22: V8, removed and incorrect links
+
+- The code is on `wave2` and ships with Publish 2. It needs no database change.
+- Live now: four removed resources redirect (301) to the same product or project: Vantage Transcode (185508 to 185184), libebur128 (190635 to 186382), Video Complexity Analyzer (190676 to 191461) and the P.1204.3 reference software (190675 to 185078). Each was opened signed out in a browser. To undo one, clear `duplicateOf` on the archived row.
+- No replacement was set for the Kaltura entries, the CVPR 2024 paper, L-SMASH, JPEG AI, the CMSD specification or the Vimeo article, because no confirmed match was found. They stay "No longer listed".
+- Removed pages now suggest entries matching the removed name, then the nearest related ones. Before, they showed the newest in the category. Some third choices are still loose: "Kaltura Video Player" also offers "Bitmovin Advertising".
+- `/tag/video.j`, `node.j`, `next.j`, `express.j` and `react.j` redirect to the ".js" tag. `/category/media-tools/ads--qoe/quality--testing` redirects to Quality & Testing, and `/home` to the home page.
+- `/resource/null`, unknown resource numbers and unknown tags still answer 404, with a search link and categories. `/tag/deployment` is a real page again.
+- Checked on a production build with a copy of the development database (1,811 approved): 23 addresses for status and redirect, with six of them opened in a browser with JavaScript off and three with it on. Neither the live sitemap (5,344 links) nor the new one contains a bad address.
+- Also fixed from the V7 review: short names such as "av1" and "v2" no longer match unrelated text, because only the last word of a phrase may be half-typed. In the copy, "av1" gives 38 results, "h264" 48, "st2110" 5 and "d3" 2; "r2" and "v2" have no exact match.
+- Unverified: what first produced `/resource/null`, and everything except the four replacements on the live site until Publish 2. 187567 and 187173 have no record left, so they stay 404.
 
 ## What can run in tandem
 
