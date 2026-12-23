@@ -109,7 +109,7 @@ The work is finished when X3 shows current production evidence for every request
 |---|---|---|---|---|
 | A1 (#789) | Make it easier to finish a submission | nothing | background | done Dec 23 on `wave2`; not live |
 | A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | done Dec 23 on `wave2`; not live |
-| A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | not started |
+| A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | done Dec 23 on `wave2`; not live |
 | A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | done Dec 23 on `wave2`; not live |
 | A5 (#793) | Keep private text out of analytics | V2 | background | done Dec 23 on `wave2`; not live |
 
@@ -636,6 +636,23 @@ The task said to check the first run after it started. The Dec 22 run was used i
 - 12 of the 15 came from one sender. The sender was not a reason for any decision.
 - No item was approved or deferred, so there was no new public page to open.
 - Unverified: how the reason looks to a contributor, because no contributor account was used.
+
+### December 23: A3, bulk submissions
+
+- On `wave2` (`840a689a6`), not live. `wave2` already held a shared weekly limit, the email check on new submissions and grouping in the review inbox. A3 filled the gaps.
+- **Limit:** three submissions in seven days per sender, organization (email domain) or website, across accounts. Dots and `+tags` in mailbox names count as one sender. Approved submissions no longer count, so accepted contributors keep going. Shared mail services are not treated as one organization; the list was extended.
+- **Message:** the form keeps the entries, gives the date the next one is accepted and links to About for larger contributions.
+- **Email:** unconfirmed members cannot submit or suggest an edit. They confirm with a 6-digit code under the form, then send.
+- **Review:** the pending table puts related items together under "N related submissions · same sender or website". Decisions stay individual. Nothing is rejected automatically.
+- **Checked** in the running app with seven disposable development accounts (rows and accounts deleted afterwards):
+  - A normal submission was accepted. An unconfirmed one was refused, confirmed in the form at 390 px, then accepted.
+  - Three company accounts sent at once with one place left: one accepted, two refused.
+  - The fourth from two spellings of one Gmail address was refused; so was the fourth for one website from another sender.
+  - Rejecting an item did not free a place; approving one did.
+  - The pending table was viewed at 1366 and 390 px. The review inbox's data showed the same groups.
+- **Production senders, read-only:** 69 of 289 accounts share one company domain and sent about 51 of the rejected submissions listed since December 18. One other domain sent about 22. This limit would hold each to three a week.
+- UNVERIFIED: the live site, delivery of a real confirmation email (Clerk test codes were used), and confirming a code inside the suggest-edit dialog (its message was seen; the panel is the same one).
+- Remaining gap: suggested edits have no shared limit, only the email check.
 
 ## What can run in tandem
 

@@ -20,3 +20,8 @@ Build and run with `PUBLIC_SITE_URL=http://localhost:<port>` so localhost counts
 - `tap` sends real touch events. A browser session does not survive between shell calls, so sign in and check in one call.
 - On the sign-in form, focus the code button and press Enter; a click can land on nothing while the page scrolls.
 **Why:** each of these looked like an app fault until the tool was checked.
+
+## Several members, or one with an unconfirmed email
+Create `+clerk_test` accounts on any domain through Clerk's development backend API and call our API with session tokens from it. Clerk refuses to leave an account with no confirmed address: add a second confirmed address, then unconfirm the primary, and sign in with the second.
+**Why:** sign-up stops at a human check, and accounts made through the API start confirmed.
+**How to apply:** delete the Clerk accounts and the local user rows afterwards. Local owner sign-in needs an `Origin` header.
