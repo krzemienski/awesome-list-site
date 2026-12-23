@@ -70,7 +70,7 @@ The work is finished when X3 shows current production evidence for every request
 |---|---|---|---|---|
 | C1 (#806) | Confirm the 9:00 AM contribution review runs itself | nothing | here | done Dec 23: the Dec 22 scheduled run worked |
 | C2 (#807) | Decide every waiting website submission | nothing | here | done Dec 23: 88 decided (2 approved, 86 rejected), queue at 0 |
-| C3 (#808) | Decide every GitHub proposal and research find | nothing | here | done in production Dec 22 |
+| C3 (#808) | Decide every GitHub proposal and research find | nothing | here | done Dec 23: 176 decided (65 approved, 111 rejected), 10 conflicts listed for C6 |
 | C4 (#809) | Always give contributors a reason for rejection | nothing | background | not started |
 | C5 (#810) | Fix GitHub sync and separate old failures | nothing | background | not started |
 | C6 (#811) | Make the GitHub list match the site | E8, C3, C5, Q1, P3 | here | not started |
@@ -653,6 +653,23 @@ The task said to check the first run after it started. The Dec 22 run was used i
 - **Production senders, read-only:** 69 of 289 accounts share one company domain and sent about 51 of the rejected submissions listed since December 18. One other domain sent about 22. This limit would hold each to three a week.
 - UNVERIFIED: the live site, delivery of a real confirmation email (Clerk test codes were used), and confirming a code inside the suggest-edit dialog (its message was seen; the panel is the same one).
 - Remaining gap: suggested edits have no shared limit, only the email check.
+
+### December 23: C3, new GitHub proposals and conflicts
+
+- Fresh list: 176 open proposals on GitHub, the same 176 in the admin queue, on the same commits. The 170 decisions from December 22 still apply to the current versions. Six proposals were new or changed.
+- Those six were opened and checked against every catalog status, then decided:
+  - 274 approved in part: the EDL and FCPXML viewer is live as resource 191668. A test edit list was read correctly and its damaged line was reported by number. Its LUFS meter and subtitle converter were left out because the catalog lists tools for both.
+  - 254, 272, 273, 275 and 276 rejected with a reason. 254 changed after its first rejection. 276 is part of YAMS, already listed as 191580.
+- After a reload, the production Approvals screen shows a last decision on all 176: 65 approved, 111 rejected. The only item without one is the README comparison, which is C6. This also closes the December 22 "not looked at in the admin screen" note.
+- All 72 resources named in the approvals are published. No research find is waiting: 191642, 191643 and 191652 were checked and are published.
+- **Conflicts for C6.** GitHub reports 10 proposals that conflict with the current list:
+  - Rejected, so close without merging: 58, 81, 85, 89, 90, 94, 96, 99.
+  - Approved, already on the site: 87 (191638) and 91 (191637). Do not merge these; the site-to-GitHub export adds both. 87 must use the new address, `lid-labs/hevc.js`.
+- For C6, merge only part of 274: the EDL entry.
+- The contributor's name is in each decision, not on the resource itself.
+- Found: the daily review alert says "169 need judgment" although every proposal has a decision. It does not subtract decided items.
+- UNVERIFIED: the entries and links behind the 170 earlier decisions were not opened again. NoSub (273) and M3U.codes (254) were judged from their pages; the playlist tests there gave no result.
+- Nothing on GitHub was merged, closed or commented on.
 
 ## What can run in tandem
 
