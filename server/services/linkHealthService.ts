@@ -4,6 +4,7 @@ import { db } from "../db";
 import { desc, eq, ne, and, inArray, notInArray, or, lt, sql } from "drizzle-orm";
 import { checkResourceLinks, browserVerifyLink, type LinkCheckResult } from "../validation/linkChecker";
 import { runHeavyWork } from "../ops/heavyWork";
+import { retryOnDatabaseDrop } from '../db/retryOnDatabaseDrop';
 import { holdInstance } from '../ops/requestHold';
 import { createLogger } from "../lib/logger";
 import { logDatabaseError } from "../db/errors";
@@ -215,16 +216,20 @@ export const linkHealthService = {
     const controller = scanControllers.get(jobId) ?? new AbortController();
     scanControllers.set(jobId, controller);
     const signal = controller.signal;
+    const readStatus = () => retryOnDatabaseDrop(logger, 'Link scan status read', () => db
+      .select({ status: linkHealthJobs.status })
+      .from(linkHealthJobs)
+      .where(eq(linkHealthJobs.id, jobId)));
     try {
       signal.throwIfAborted();
       // Only the catalog read takes the shared heavy-work slot. The sweep
       // itself is network-bound and runs for 20-40 minutes; holding the slot
       // through it made every GitHub sync, export and backup 503 meanwhile.
       // Approved links plus links this system archived, so a recovered link gets restored.
-      const resources = await runHeavyWork('link-health', () => db
+      const resources = await runHeavyWork('link-health', () => retryOnDatabaseDrop(logger, 'Link scan catalog read', () => db
         .select({ id: resourcesTable.id, title: resourcesTable.title, url: resourcesTable.url })
         .from(resourcesTable)
-        .where(or(eq(resourcesTable.status, 'approved'), linkHealthArchivedFilter)));
+        .where(or(eq(resourcesTable.status, 'approved'), linkHealthArchivedFilter))));
       await (async () => {
       const resourcesToCheck = resources.map(r => ({
         id: r.id,
@@ -232,10 +237,10 @@ export const linkHealthService = {
         url: r.url
       }));
 
-      await db
+      await retryOnDatabaseDrop(logger, 'Link scan total', () => db
         .update(linkHealthJobs)
         .set({ totalLinks: resourcesToCheck.length })
-        .where(eq(linkHealthJobs.id, jobId));
+        .where(eq(linkHealthJobs.id, jobId)));
 
       // R5-008 (run24): persist incremental progress after every batch so
       // /status reflects a moving checkedLinks count during the ~20-minute
@@ -267,10 +272,7 @@ export const linkHealthService = {
       });
 
       // If the job was cancelled while the sweep ran, don't overwrite that.
-      const [current] = await db
-        .select({ status: linkHealthJobs.status })
-        .from(linkHealthJobs)
-        .where(eq(linkHealthJobs.id, jobId));
+      const [current] = await readStatus();
       if (!current || current.status !== 'processing') {
         logger.info(`Job ${jobId} is no longer processing (${current?.status ?? 'gone'}); discarding results`);
         return;
@@ -318,10 +320,7 @@ export const linkHealthService = {
       }
 
       // Re-check cancellation after the (potentially minutes-long) pass 2.
-      const [afterVerify] = await db
-        .select({ status: linkHealthJobs.status })
-        .from(linkHealthJobs)
-        .where(eq(linkHealthJobs.id, jobId));
+      const [afterVerify] = await readStatus();
       if (!afterVerify || afterVerify.status !== 'processing') {
         logger.info(`Job ${jobId} is no longer processing after verification pass; discarding results`);
         return;
@@ -349,8 +348,9 @@ export const linkHealthService = {
       });
 
       // Publish checks and counters atomically. Cancellation and admission use
-      // the same lock: cancelled scans can never prune a completed scan.
-      await db.transaction(async tx => {
+      // the same lock: cancelled scans can never prune a completed scan. A repeat
+      // after a drop is safe: if the first COMMIT landed, the job is no longer processing.
+      await retryOnDatabaseDrop(logger, 'Link scan results', () => db.transaction(async tx => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(5116, 7)`);
       const [finalizing] = await tx.select().from(linkHealthJobs).where(eq(linkHealthJobs.id, jobId));
       if (finalizing?.status !== 'processing' || signal.aborted) return;
@@ -393,18 +393,18 @@ export const linkHealthService = {
       await tx.delete(linkHealthChecks).where(notInArray(linkHealthChecks.jobId, kept.map(k => k.id)));
 
       logger.info({ jobId }, `Link scan finished: ${healthyCount} healthy, ${suspectCount} suspect, ${brokenCount} broken, ${redirectCount} redirects, ${timeoutCount} timeouts out of ${report.totalLinks} total (verification pass cleared ${toVerify.length - (brokenCount + timeoutCount)} bot-block false positives)`);
-      });
+      }));
       })();
     } catch (err: any) {
       if (signal.aborted) return;
-      await db
+      await retryOnDatabaseDrop(logger, 'Link scan failure record', () => db
         .update(linkHealthJobs)
         .set({
           status: 'failed',
           errorMessage: err.message,
           completedAt: new Date(),
         })
-        .where(and(eq(linkHealthJobs.id, jobId), eq(linkHealthJobs.status, 'processing')))
+        .where(and(eq(linkHealthJobs.id, jobId), eq(linkHealthJobs.status, 'processing'))))
         .catch(e => logDatabaseError(logger, 'Failed to mark job failed:', e));
       throw err;
     } finally {
