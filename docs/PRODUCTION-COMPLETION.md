@@ -107,7 +107,7 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| A1 (#789) | Make it easier to finish a submission | nothing | background | not started |
+| A1 (#789) | Make it easier to finish a submission | nothing | background | done Dec 23 on `wave2`; not live |
 | A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | not started |
 | A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | not started |
 | A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | not started |
@@ -490,6 +490,17 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 - Checked in development by closing the server's connections about every half second: before, 8 of 80 list and search requests failed; after, 2 of 280 requests to public addresses failed, both searches that lost their connection twice. In the browser, a tag page, a category and four searches opened normally during a scan.
 - Checked with real admin jobs started from the admin panel, with connections closed 89 times: a link scan checked all 1,816 links and finished; an enrichment run saved 9 of 9 resources. An earlier enrichment run failed 9 of 9 because the AI router's tunnel was down (error 530), not because of the database.
 - Unverified: the live site until these ship, and research runs during a dropped connection.
+
+### December 23: A1, finishing a submission
+
+- Signed-out link entry, the return to the draft after sign-in, and the shared duplicate message were already on `wave2`. This task checked them and closed the gaps below.
+- Fixed: the duplicate check missed other spellings of an address. It now matches http or https, with or without `www.` and a trailing slash, and any letter case on GitHub. The submit form, suggested edits and the admin add and edit forms all use it. A published resource is preferred over a rejected copy, so the link opens a real page.
+- Fixed: signing out now also clears a link saved on the device. A new `link_duplicate` step records that a signed-out visitor met a duplicate.
+- Checked in the browser, signed out: an invalid and an empty link are refused with a message; a duplicate shows "View existing resource"; a new link survives a reload, going to sign-in and coming back; after sign-in it is in the form.
+- Checked signed in as the owner: title, link, description and category survive a reload; the submission arrived as pending; submitting the same address in another spelling was refused. Suggest edit, admin edit and admin add each show the message with a link to the existing resource. Adding a trailing slash to a resource's own address still saves. The test row was deleted.
+- Analytics: with consent, `link_duplicate` and `link_saved` were queued for Google Analytics with only the step name and ordinary page details, not the link.
+- Unverified: an ordinary member's sign-in and submission (no member account was available, so the owner's was used), approval of an old suggested edit whose address has since been taken, delivery to the analytics tools, and the live site.
+- Known limit: a reserved address such as example.com passes the signed-out step and is refused only after sign-in.
 
 ## What can run in tandem
 
