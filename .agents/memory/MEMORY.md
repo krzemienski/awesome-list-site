@@ -20,3 +20,4 @@
 - [Bot signatures](bot-signatures.md) — exact system and screen pairs reveal bots; block vendor hosts at DNS before local analytics checks.
 - [Search matching](search-matching.md) — tell content gaps from failed matches first; use production category names in the vocabulary.
 - [Visitor error reports](visitor-error-reports.md) — error bursts can be a browser extension; Android-only crashes can be old Chrome lacking built-ins.
+- [Database connection failures](database-connection-failures.md) — four signatures (idle drop, full pool, frozen server, app limit), each with a different fix; never just raise the pool.
