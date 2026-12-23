@@ -1,6 +1,7 @@
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { useParams, Link, useLocation } from "wouter";
-import { hasInAppHistory } from "@/lib/nav-history";
+import { useHistoryState } from "wouter/use-browser-location";
+import { hasInAppHistory, readJourneyStepOrigin } from "@/lib/nav-history";
 import { signInHrefForCurrentLocation } from "@/lib/returnUrl";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useState, useEffect, useMemo, useRef, Fragment, type CSSProperties, type ReactNode } from "react";
@@ -160,6 +161,7 @@ export default function ResourceDetail() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
+  const journeyStep = readJourneyStepOrigin(useHistoryState<unknown>());
   const [suggestEditOpen, setSuggestEditOpen] = useState(false);
   // Keyed by src: the page stays mounted across /resource/:id navigations.
   const [loadedImage, setLoadedImage] = useState<string | null>(null);
@@ -769,6 +771,15 @@ export default function ResourceDetail() {
           <ArrowLeft className="h-3 w-3" />
           Back
         </Button>
+        {journeyStep && (
+          <Link
+            href={`/journey/${journeyStep.journeyId}#step-${journeyStep.stepNumber}`}
+            className="ml-3 inline-flex min-h-11 items-center text-sm font-medium underline [overflow-wrap:anywhere]"
+            data-testid="link-return-to-journey-step"
+          >
+            Return to step {journeyStep.stepNumber} of {journeyStep.journeyTitle}
+          </Link>
+        )}
       </div>
 
       <div className="resource-detail-heading">

@@ -36,6 +36,19 @@ export function previousInAppPath(path: string): string | null {
   return currentPath === path ? previousPath : currentPath;
 }
 
+/** The journey step a resource was opened from, carried in history state. */
+export interface JourneyStepOrigin {
+  journeyStep: { journeyId: number; journeyTitle: string; stepNumber: number };
+}
+
+/** History state is untyped and survives reloads, so check it before use. */
+export function readJourneyStepOrigin(state: unknown): JourneyStepOrigin["journeyStep"] | null {
+  const step = (state as Partial<JourneyStepOrigin> | null)?.journeyStep;
+  return step && Number.isInteger(step.journeyId) && Number.isInteger(step.stepNumber) && typeof step.journeyTitle === "string"
+    ? step
+    : null;
+}
+
 export function hasInAppHistory(): boolean {
   // The first "change" is the initial mount, not a navigation.
   return locationChanges > 1;

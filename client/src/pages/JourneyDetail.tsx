@@ -43,6 +43,7 @@ import { parseRouteId } from "@shared/route-id";
 import NotFound from "@/pages/not-found";
 import "@/styles/pages/discovery-journeys.css";
 import { apiFetch } from "@/lib/api-fetch";
+import type { JourneyStepOrigin } from "@/lib/nav-history";
 
 interface JourneyStep {
   id: number;
@@ -332,11 +333,14 @@ export default function JourneyDetail() {
           totalSteps: totalLogicalSteps,
         });
       }
+      const { nextStep } = summarizeLogicalJourneySteps(journey?.steps ?? [], new Set(confirmedStepsRef.current ?? []));
       toast({
         title: transition.journeyBecameComplete ? "Journey complete!" : "Progress saved",
         description: transition.journeyBecameComplete
           ? `You finished all ${totalLogicalSteps} steps. You can revisit them any time.`
-          : "Find your next step in Continue Learning.",
+          : nextStep
+            ? `Next is step ${nextStep.stepNumber}: ${nextStep.title}. Your place is kept in Continue Learning.`
+            : "Your place is kept in Continue Learning.",
       });
     },
     onError: (error: Error, _vars, context) => {
@@ -737,6 +741,7 @@ export default function JourneyDetail() {
                                 <div className="flex items-center gap-1">
                                   <Link
                                     href={`/resource/${resource.id}`}
+                                    state={{ journeyStep: { journeyId: journey.id, journeyTitle: journey.title, stepNumber: step.stepNumber } } satisfies JourneyStepOrigin}
                                     className="journey-resource__link flex items-center gap-2 text-sm min-h-[44px] py-2 flex-1 min-w-0"
                                     data-testid={`link-resource-${resource.id}`}
                                   >
@@ -846,6 +851,9 @@ export default function JourneyDetail() {
             <p className="journey-completion-card__copy">
               You've completed the "{journey.title}" learning journey!
             </p>
+            <Button asChild className="mt-4">
+              <Link href="/journeys">Explore another journey</Link>
+            </Button>
           </CardContent>
         </Card>
       )}

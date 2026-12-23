@@ -157,7 +157,7 @@ export default function Journeys() {
       void queryClient.invalidateQueries({ queryKey: ['/api/user/journeys'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/user/continue-learning'] });
       toast({
-        title: "Journey Started!",
+        title: "Ready for your first step",
         description: "Open a resource, then return to mark the step complete.",
       });
       setLocation(journeyNextStepHref(journey));

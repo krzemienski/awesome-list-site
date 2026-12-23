@@ -7,6 +7,7 @@ import {
   LayoutGrid,
   Plus,
   BookOpen,
+  History,
   Zap,
   Shield,
   ChevronRight,
@@ -807,6 +808,9 @@ export default function AppSidebar({
     href: "/?context=account",
     testId: "nav-home-dashboard",
   };
+  const continueLearningItems = user
+    ? [{ label: "Continue Learning", icon: History, href: "/continue-learning", testId: "nav-continue-learning" }]
+    : [];
 
   const totalCats = filtered.length;
   const brandName = siteName?.trim() || "Awesome Video";
@@ -970,8 +974,9 @@ export default function AppSidebar({
       testId: "nav-about",
     },
   ];
-  const drawerMoreItems = [...navItems.slice(2), accountDashboardItem];
+  const drawerMoreItems = [...continueLearningItems, ...navItems.slice(2), accountDashboardItem];
   const desktopMoreItems = [
+    ...continueLearningItems,
     ...navItems.slice(1).map((item) => ({
       ...item,
       testId: `nav-${slugify(item.label)}`,
