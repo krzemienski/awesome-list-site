@@ -111,7 +111,7 @@ The work is finished when X3 shows current production evidence for every request
 | A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | done Dec 23 on `wave2`; not live |
 | A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | not started |
 | A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | done Dec 23 on `wave2`; not live |
-| A5 (#793) | Keep private text out of analytics | V2 | background | not started |
+| A5 (#793) | Keep private text out of analytics | V2 | background | done Dec 23 on `wave2`; not live |
 
 ### Admin panel
 
@@ -530,6 +530,20 @@ Seen working on a production build as a member: start from the listing and from 
 Events seen in the browser with vendors blocked: `journey_start`, `journey_first_step_completed`, `journey_step_complete` (once per step), `journey_complete`, and `journey_returned` on a later visit. Opening a resource never counted as progress.
 
 Left alone: Home stays the same for members and visitors by earlier decision, so it shows no journey reminder. A visitor who signs in from a journey returns to it and must still press Start.
+
+### A5: private text in analytics (Dec 23, 2026)
+
+Most of the protection was already on `wave2`. This task checked it by reading what the browser sends, and closed what it found (`4479882ce`).
+
+Method: a local production build, a test member, and marker text as the member's name, API key label, collection name and bookmark note. Every request to Google Analytics, Mixpanel, PostHog and Amplitude was unpacked, session recordings included.
+
+- None of the four markers left the browser, across creating, renaming, publishing and opening the shared collection, saving and editing notes, creating a key and opening its revoke dialog, and the account, settings and contribution pages.
+- Found and fixed: both recorders sent the page address with its query, which can hold search words or one-time codes. Amplitude also repeated it in a request header, and recorded labels unmasked on elements added after the page loaded. No private label was seen that way, but nothing prevented it.
+- Amplitude accepted the cleaned recordings (status 200) in a signed-out visit.
+- Withdrawing consent: no vendor request afterwards from either open tab, after a reload, or on profile and bookmarks. A first-time visitor who declined sent none. Allowing again started collection.
+- Search words are still collected on purpose, as the tracking plan says.
+- Unverified: the live site; Replit's own page views, which do not run locally; names and emails stored by vendors before this change, which it does not erase.
+- About a dozen test-member events reached the real vendor accounts before blocking worked, plus the one signed-out visit.
 
 ## What can run in tandem
 

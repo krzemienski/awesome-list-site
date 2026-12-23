@@ -22,3 +22,4 @@
 - [Visitor error reports](visitor-error-reports.md) — error bursts can be a browser extension; Android-only crashes can be old Chrome lacking built-ins.
 - [Database connection failures](database-connection-failures.md) — four signatures (idle drop, full pool, frozen server, app limit), each with a different fix; never just raise the pool.
 - [Slow-connection and member sign-in checks](slow-connection-sign-in-checks.md) — throttle through DevTools in a second session; test-member code; sign-in can take 20 s on slow 3G.
+- [Analytics payload checks](analytics-payload-checks.md) — block vendors by proxy file, use a normal user agent, read headers as well as bodies.
