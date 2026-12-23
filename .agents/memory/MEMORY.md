@@ -24,3 +24,4 @@
 - [Slow-connection and member sign-in checks](slow-connection-sign-in-checks.md) — throttle through DevTools in a second session; test-member code; sign-in can take 20 s on slow 3G.
 - [Analytics payload checks](analytics-payload-checks.md) — block vendors by proxy file, use a normal user agent, read headers as well as bodies.
 - [Tag removal](tag-removal.md) — a tag removed in the admin editor returns at the next enrichment; fix tags after the run.
+- [Duplicate resources](duplicate-resources.md) — what counts as the same resource, which to keep, and why member saves must move.
