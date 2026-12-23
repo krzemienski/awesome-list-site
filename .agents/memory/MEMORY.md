@@ -19,3 +19,4 @@
 - [Domain expiry and traffic gaps](domain-expiry.md) — zero traffic with 100% availability means check the domain record; exclude Dec 12–18, 2026 from comparisons.
 - [Bot signatures](bot-signatures.md) — exact system and screen pairs reveal bots; block vendor hosts at DNS before local analytics checks.
 - [Search matching](search-matching.md) — tell content gaps from failed matches first; use production category names in the vocabulary.
+- [Visitor error reports](visitor-error-reports.md) — error bursts can be a browser extension; Android-only crashes can be old Chrome lacking built-ins.

@@ -99,7 +99,7 @@ The work is finished when X3 shows current production evidence for every request
 | V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | done in development Dec 22, on `wave2`; not live |
 | V7 (#784) | Help searches that currently return nothing useful | Q4 | background | done in development Dec 22, on `wave2`; not live |
 | V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | done in development Dec 22, on `wave2`; four replacements live |
-| V9 (#786) | Stop page crashes and failed page loads | V3 | background | not started |
+| V9 (#786) | Stop page crashes and failed page loads | V3 | background | done in development Dec 22, on `wave2`; not live |
 | V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | not started |
 | V11 (#788) | Find and reduce database connection failures | V5, E2 | background | not started |
 
@@ -469,6 +469,15 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 - Checked on a production build with a copy of the development database (1,811 approved): 23 addresses for status and redirect, with six of them opened in a browser with JavaScript off and three with it on. Neither the live sitemap (5,344 links) nor the new one contains a bad address.
 - Also fixed from the V7 review: short names such as "av1" and "v2" no longer match unrelated text, because only the last word of a phrase may be half-typed. In the copy, "av1" gives 38 results, "h264" 48, "st2110" 5 and "d3" 2; "r2" and "v2" have no exact match.
 - Unverified: what first produced `/resource/null`, and everything except the four replacements on the live site until Publish 2. 187567 and 187173 have no record left, so they stay 404.
+
+### December 22: V9, page crashes and failed page loads
+
+- The code is on `wave2` and ships with Publish 2. It needs no database change.
+- The 2,345 errors on `/resource/189825` fit a visitor's browser extension, not a fault in the page. The records show one computer type, about 19 errors a second and no site file. A test extension that breaks on every request produced about 1,840 error reports in 8 seconds on the live page: each report made a request, and each request caused the next error. The page itself stayed readable. The visitor's actual extension is not known.
+- With the new build and the same extension, one session sends one report, and it reads "TypeError in browser extension". Outside errors are still reported.
+- A second fault was found and was ours. Browsers older than Chrome 92 lack a built-in function the site calls, so resource pages showed "Something went wrong". In a real Chrome 91, the live home page and resources 184937 and 189869 showed that screen. This matches the repeated Android crashes on 184937. With the new build in the same browser, home, 184937, a tag page, a category, search and submit all open.
+- Outdated files: tabs were left open while a different build replaced the old one, whose files then answered 404. Opening a category, a tag page and quick search each reloaded once and worked, with one report. With a file made permanently unavailable, the page reloaded once, then showed "This page failed to load" with a Reload button, which worked once the file was back.
+- Unverified: the visitors' own phones, Safari, and the live site until Publish 2. In Chrome 91 some styling is still wrong: list bullets show and the consent bar is see-through.
 
 ## What can run in tandem
 
