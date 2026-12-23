@@ -537,7 +537,7 @@ Most of the protection was already on `wave2`. This task checked it by reading w
 
 Method: a local production build, a test member, and marker text as the member's name, API key label, collection name and bookmark note. Every request to Google Analytics, Mixpanel, PostHog and Amplitude was unpacked, session recordings included.
 
-- None of the four markers left the browser, across creating, renaming, publishing and opening the shared collection, saving and editing notes, creating a key and opening its revoke dialog, and the account, settings and contribution pages.
+- None of the four markers left the browser, across creating, publishing and opening the shared collection, saving and editing notes, creating a key and opening its revoke dialog, and the account, settings and contribution pages.
 - Found and fixed: both recorders sent the page address with its query, which can hold search words or one-time codes. Amplitude also repeated it in a request header, and recorded labels unmasked on elements added after the page loaded. No private label was seen that way, but nothing prevented it.
 - Amplitude accepted the cleaned recordings (status 200) in a signed-out visit.
 - Withdrawing consent: no vendor request afterwards from either open tab, after a reload, or on profile and bookmarks. A first-time visitor who declined sent none. Allowing again started collection.
