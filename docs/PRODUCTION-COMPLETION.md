@@ -136,7 +136,7 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | P1 (#770) | Publish 1: put the new enrichment live | E6 | here | done Dec 22, live as `36d4cdc66` |
-| P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | not started |
+| P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | ready Dec 23; waits for the owner's Publish click |
 | P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | not started |
 | P4 (#802) | Publish 4: fixes from the full check | X2 | here | not started |
 
@@ -753,6 +753,14 @@ Unverified:
 - Members' bookmarks in production, until Publish 2. Check then that the migration ran.
 - 188437, a repository copy whose comparison was not available. It stays.
 - The Bitmovin, ACM and ISO pages refuse a plain request. They were read through a page reader.
+
+### December 23: P2, before the publish
+
+- `wave2` is merged into `main`. It also holds the account work A1–A5 and some admin fixes, because the commits build on each other. They go live with this publish; P3 still checks them.
+- Database: production and development have the same 45 tables, 433 columns and the same number of keys, checks and indexes. The expected change is one check rule on `resources` that adds the type "guides".
+- Migration 0065 moves saved items from combined resources to the kept ones. A production backup was taken first: `20261223T103613Z-c034618d`, 45 tables, 210,117 rows. It holds 20 bookmarks and 7 favorites.
+- No link, enrichment, research or GitHub job was running in production.
+- The merged build was used in production mode on the development database: 14 visitor pages and all 19 admin screens at 1366 and 390 pixels. No page was wider than the screen and no server error was logged. Old links, search, quick search, type counts and the Back position worked.
 
 ## What can run in tandem
 
