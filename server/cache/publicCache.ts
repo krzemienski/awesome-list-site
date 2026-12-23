@@ -152,13 +152,15 @@ function removeEntry(key: string): void {
 }
 
 /**
- * Entries past their TTL are only a stale-while-revalidate fallback: drop them
- * all before any live entry is considered for eviction, and count the two kinds apart so the snapshot
- * shows whether live data is really being thrown away.
+ * Drops entries too old to be served even as a stale value. An entry inside the
+ * stale window stays: a crawl fills the cache with six-hour page entries, and
+ * dropping the shared 60-second values (navigation, trees, tags) on every write
+ * would make visitors wait for each rebuild. Eviction counts the two kinds
+ * apart so the snapshot shows whether usable data is being thrown away.
  */
 function sweepExpired(now: number): void {
   for (const [key, entry] of entries) {
-    if (entry.expiresAt > now) continue;
+    if (entry.expiresAt + STALE_WHILE_REVALIDATE_MS > now) continue;
     removeEntry(key);
     evictedExpired++;
   }

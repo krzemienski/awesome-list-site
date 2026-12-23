@@ -11,3 +11,5 @@ Tag filters compare against stored spellings resolved once in memory. Never fold
 The same rule holds for any per-page ranking over a whole category: prepare it once and cache it. A single request hides this cost (20 ms); 14 parallel requests show it. The `Server-Timing` header on public pages says whether time goes to server, database, cache or waiting.
 
 Test bursts against a freshly started server, with more than 64 different pages opened together by one `curl --parallel-immediate`, one category first and the others after. A warmed cache or a gradual start hides cache-slot deadlocks. A cached value read inside another cached loader must never wait for its own slot.
+
+A crawl keeps the public cache at its byte limit, because page entries live for hours. Judge any cache change with the cache already full (about 4,000 resource pages requested) and wait past the 60-second lifetime. With an empty cache, stale-while-revalidate looks fine even when a full cache defeats it.
