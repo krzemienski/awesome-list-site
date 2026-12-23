@@ -34,6 +34,10 @@ export interface ResolvedResearchConfig {
     coverage: { category: string; topic: string; searches: number; saved: number }[];
     usage: { role: string; model: string; turns: number; usd: number; basis: CostBasis }[];
     historyQueries: number;
+    /** Every search of the run, newest last. Absent on runs before December 22, 2026. */
+    queries?: { query: string; hits: number; known: number; supported: number }[];
+    /** The evaluator's closing account of what it kept and turned down. */
+    conclusion?: string;
   };
   endpoint: {
     /** Host the run's API calls go to, e.g. "router.hack.ski". Null when unresolvable. */
@@ -74,6 +78,10 @@ export interface ResolvedResearchConfig {
   };
   preflight: { ok: boolean; issues: ResearchPreflightIssue[] };
 }
+
+/** Limits of a run started without choosing any. */
+export const DEFAULT_RESEARCH_BUDGET_USD = 3;
+export const DEFAULT_RESEARCH_TURNS = 40;
 
 /**
  * How a run's estimated_cost_usd was obtained.

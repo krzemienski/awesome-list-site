@@ -153,9 +153,9 @@ export default function PublicCollection({ shareId }: { shareId: string }) {
   const description = publicCollectionSeo.description(data.resources.length);
 
   return (
-    <div className="discovery-page space-y-6">
+    <div data-private-analytics="" className="discovery-page space-y-6">
       <SEOHead
-        title={publicCollectionSeo.titleCore(data.name)}
+        title={publicCollectionSeo.title}
         description={description}
         noindex
         follow

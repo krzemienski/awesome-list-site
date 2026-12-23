@@ -5,7 +5,7 @@
  * Static JSON files have been deprecated in favor of database-driven content
  */
 
-import type { ResourceKind } from "@shared/resourceKinds-core";
+import { RESOURCE_KIND_VALUES, type ResourceKind } from "@shared/resourceKinds-core";
 import { isRealCategory } from "@shared/catalog-counts";
 import type { CatalogNav, CatalogNavCategory, CatalogNavNode } from "@shared/catalog-nav";
 import { ApiError, apiRequest, catalogRequestCache, isRetryableTransient, responseError, throwIfResNotOk } from "@/lib/queryClient";
@@ -249,8 +249,7 @@ export async function fetchAwesomeListNav(): Promise<AwesomeListNav> {
 // with one grouped SQL statement over the same read-time resolver every
 // public resource payload uses for `resolvedKind`.
 //
-// `other` is deliberately part of the payload (it keeps `total` honest) but
-// is not a strip chip — see docs/parity/assumptions/kind-api.md.
+// Every kind has a chip, so the chips always add up to `total`.
 // ---------------------------------------------------------------------------
 
 export const KIND_COUNTS_ENDPOINT = "/api/resources/kinds/counts";
@@ -259,7 +258,7 @@ export const KIND_COUNTS_ENDPOINT = "/api/resources/kinds/counts";
 export type ResourceKindCounts = Record<ResourceKind, number> & { total: number };
 
 /** Kinds that render as strip chips (enum order = display order). */
-export const STRIP_KINDS = ["tools", "libraries", "standards", "events", "protocols"] as const satisfies readonly ResourceKind[];
+export const STRIP_KINDS = RESOURCE_KIND_VALUES;
 
 /**
  * Build the counts URL. `category` accepts a taxonomy slug or an exact

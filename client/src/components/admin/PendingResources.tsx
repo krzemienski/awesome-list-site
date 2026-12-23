@@ -1,4 +1,4 @@
-import { type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiRequest } from "@/lib/queryClient";
 import { describeWriteError, NOTHING_CHANGED_OUTCOME } from "@/lib/apiError";
@@ -42,7 +42,7 @@ function isSafeHttpUrl(raw: string | null | undefined): boolean {
   }
 }
 
-type PendingResource = Resource & { submittedByEmail?: string | null };
+type PendingResource = Resource & { submittedByEmail?: string | null; relatedGroup?: number | null };
 
 interface PendingResourcesResponse {
   resources: PendingResource[];
@@ -669,6 +669,7 @@ export default function PendingResources() {
                       checked={allResourcesSelected ? true : selectedPendingResourceIds.length > 0 ? "indeterminate" : false}
                       onCheckedChange={(checked) => toggleAllResources(checked === true)}
                       aria-label="Select all pending resources"
+                      className="max-lg:h-11 max-lg:w-11"
                       data-testid="checkbox-select-all-pending-resources"
                     />
                   </th>
@@ -680,17 +681,32 @@ export default function PendingResources() {
                 </tr>
               </thead>
               <tbody>
-                {pendingResources.map((resource) => {
+                {pendingResources.map((resource, index) => {
                   // Same masking as Edits, Audit and Link reports: no full email in the queue (PE02).
                   const submitter = resource.submittedByEmail ? maskEmail(resource.submittedByEmail) : resource.submittedBy;
                   const tags = getSubmissionTags(resource);
+                  const group = resource.relatedGroup ?? null;
+                  const previousGroup = pendingResources[index - 1]?.relatedGroup ?? null;
                   return (
-                  <tr key={resource.id} data-testid={`row-pending-resource-${resource.id}`}>
+                  <Fragment key={resource.id}>
+                  {group !== previousGroup && (
+                    <tr className="queue-review-group" data-testid={`related-group-${group ?? "none"}`}>
+                      <th colSpan={6} scope="colgroup">
+                        <span>
+                          {group === null
+                            ? "Other submissions"
+                            : `${pendingResources.filter((other) => other.relatedGroup === group).length} related submissions · same sender or website`}
+                        </span>
+                      </th>
+                    </tr>
+                  )}
+                  <tr data-testid={`row-pending-resource-${resource.id}`}>
                     <td className="queue-review-select-cell">
                       <Checkbox
                         checked={selectedResourceIds.has(resource.id)}
                         onCheckedChange={(checked) => toggleResourceSelection(resource.id, checked === true)}
                         aria-label={`Select ${resource.title}`}
+                        className="max-lg:h-11 max-lg:w-11"
                         data-testid={`checkbox-pending-resource-${resource.id}`}
                       />
                     </td>
@@ -786,6 +802,7 @@ export default function PendingResources() {
                       </div>
                     </td>
                   </tr>
+                  </Fragment>
                   );
                 })}
               </tbody>

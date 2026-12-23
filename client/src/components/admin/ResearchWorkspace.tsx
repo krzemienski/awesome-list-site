@@ -103,7 +103,10 @@ export function ResearchWorkspace() {
             </p>
           ) : notes.length === 0 && !unavailable ? (
             <p role="status" className="admin-research-notes__status" data-testid="research-notes-empty">
-              No research notes yet.
+              No research notes yet.{" "}
+              <a className="inline-flex min-h-6 max-lg:min-h-11 items-center text-primary underline" href="/admin/researcher">
+                Open Researcher
+              </a>
             </p>
           ) : notes.map((note, index) => {
             const job = data?.jobs.find((candidate) => candidate.id === note.id);
@@ -122,7 +125,7 @@ export function ResearchWorkspace() {
               >
                 <h3 title={note.title}>{note.title}</h3>
                 <div className="admin-research-note__meta">
-                  <span>{note.candidates} candidates</span>
+                  <span>{note.candidates} {note.candidates === 1 ? "candidate" : "candidates"}</span>
                   <span>{note.freshness}</span>
                 </div>
               </button>
@@ -151,7 +154,7 @@ export function ResearchWorkspace() {
             </DialogTitle>
             <DialogDescription>
               {selectedJob
-                ? `Research job #${selectedJob.id} · ${selectedJob.status} · ${selectedJob.totalDiscoveries ?? 0} candidates`
+                ? `Research job #${selectedJob.id} · ${selectedJob.status} · ${selectedJob.totalDiscoveries ?? 0} ${(selectedJob.totalDiscoveries ?? 0) === 1 ? "candidate" : "candidates"}`
                 : "Read-only research note details"}
             </DialogDescription>
           </DialogHeader>

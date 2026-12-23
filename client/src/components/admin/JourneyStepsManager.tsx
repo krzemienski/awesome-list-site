@@ -841,13 +841,25 @@ export default function JourneyStepsManager() {
           />
         )}
         {!isLoading && !unavailable && (data?.journeys?.length ?? 0) === 0 && (
-          <p className="text-sm text-muted-foreground">No journeys yet.</p>
+          <div className="py-6 text-center space-y-3">
+            <p className="text-sm text-muted-foreground">No journeys yet.</p>
+            <Button
+              type="button"
+              variant="outline"
+              size="sm"
+              className="min-h-[44px] sm:min-h-9"
+              onClick={() => { void refetch(); }}
+              disabled={isFetching}
+            >
+              Refresh
+            </Button>
+          </div>
         )}
         <div className="space-y-2">
           {data?.journeys?.map((j) => (
             <div
               key={j.id}
-              className="flex items-center justify-between border rounded-md p-3 gap-3"
+              className="flex flex-col sm:flex-row sm:items-center justify-between border rounded-md p-3 gap-3"
               data-testid={`journey-row-${j.id}`}
             >
               <div className="min-w-0">
@@ -869,10 +881,10 @@ export default function JourneyStepsManager() {
                 )}
               </div>
               {/* C3-V5B-04: shrink-0 keeps the full "Steps" label at phone width;
-                  the min-w-0 text column truncates instead. */}
+                  stacking vertically below sm gives the title and description full width. */}
               <Button
                 size="sm"
-                className="shrink-0"
+                className="shrink-0 self-start sm:self-center"
                 onClick={() => setActiveJourney(j)}
                 aria-label={`Steps for ${j.title}`}
                 data-testid={`edit-steps-${j.id}`}

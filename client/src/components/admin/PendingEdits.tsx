@@ -1,3 +1,4 @@
+import { duplicateFrom, DuplicateLink } from "@/components/resource/DuplicateUrl";
 import { type MouseEvent, useEffect, useRef, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiRequest } from "@/lib/queryClient";
@@ -81,6 +82,7 @@ export default function PendingEdits() {
   const [editToApprove, setEditToApprove] = useState<ResourceEditWithResource | null>(null);
   const [editToReject, setEditToReject] = useState<ResourceEditWithResource | null>(null);
   const [approveError, setApproveError] = useState<string | null>(null);
+  const [duplicateId, setDuplicateId] = useState<number | null>(null);
   const [approveSuperseded, setApproveSuperseded] = useState(false);
   const approveCancelRef = useRef<HTMLButtonElement>(null);
   // The focused Approve & Merge button unmounts once the edit is superseded.
@@ -165,6 +167,12 @@ export default function PendingEdits() {
       });
     },
     onError: (error: Error) => {
+      const duplicate = duplicateFrom(error);
+      if (duplicate) {
+        setDuplicateId(duplicate.conflictingResourceId);
+        setApproveError(duplicate.message);
+        return;
+      }
       // 409: the server found the resource changed and marked this edit
       // superseded, so the queue the admin is looking at is stale.
       if (error instanceof ApiError && error.status === 409) {
@@ -209,6 +217,7 @@ export default function PendingEdits() {
   };
 
   const handleApproveClick = (edit: ResourceEditWithResource) => {
+    setDuplicateId(null);
     setApproveError(null);
     setEditToApprove(edit);
     setApproveDialogOpen(true);
@@ -680,7 +689,7 @@ export default function PendingEdits() {
           {approveError && (
             <Alert variant="destructive" data-testid="error-approve-edit-dialog">
               <AlertCircle className="h-4 w-4" />
-              <AlertDescription>{approveError}</AlertDescription>
+              <AlertDescription>{approveError} <DuplicateLink admin id={duplicateId} /></AlertDescription>
             </Alert>
           )}
           <AlertDialogFooter>

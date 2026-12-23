@@ -51,11 +51,12 @@ export function navigateAfterAuth(
 /**
  * An in-app auth link (for wouter's Link, which adds the base itself) that
  * keeps the current query, so redirect_url and any invitation ticket survive,
- * but drops the `form` flag so the target renders the standard form.
+ * but explicitly selects Clerk for recovery and additional methods.
  */
 export function standardFormHref(pathname: "/sign-in" | "/sign-up"): string {
   const params = new URLSearchParams(window.location.search);
-  params.delete("form");
+  if (pathname === "/sign-in") params.set("form", "clerk");
+  else params.delete("form");
   const query = params.toString();
   return `${pathname}${query ? `?${query}` : ""}`;
 }

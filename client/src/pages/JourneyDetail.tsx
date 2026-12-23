@@ -1,3 +1,4 @@
+import { useAuthAction } from "@/hooks/useAuthAction";
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { useEffect, useRef } from "react";
 import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
@@ -30,17 +31,19 @@ import { queryUnavailableReason } from "@/lib/query-availability";
 import { scrollBehavior } from "@/lib/scroll-behavior";
 import {
   trackJourneyStart,
+  trackJourneyMilestone,
   trackJourneyStepComplete,
   trackJourneyStepUncomplete,
   trackJourneyComplete,
 } from "@/lib/analytics";
 import SEOHead from "@/components/layout/SEOHead";
-import { isLogicalJourneyStepComplete } from "@shared/journeyProgress";
+import { isLogicalJourneyStepComplete, summarizeLogicalJourneySteps } from "@shared/journeyProgress";
 import { journeySeoDescription } from "@shared/seo-templates";
 import { parseRouteId } from "@shared/route-id";
 import NotFound from "@/pages/not-found";
 import "@/styles/pages/discovery-journeys.css";
 import { apiFetch } from "@/lib/api-fetch";
+import type { JourneyStepOrigin } from "@/lib/nav-history";
 
 interface JourneyStep {
   id: number;
@@ -102,7 +105,7 @@ export default function JourneyDetail() {
   const isValidId = parseRouteId(id) !== null;
   const [location, setLocation] = useLocation();
   const search = useSearch();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, isAuthPending } = useAuth();
   const returnPath = search ? `${location}?${search}` : location;
   const loginHref = /^\/(?![/\\])/.test(returnPath)
     ? `/sign-in?redirect_url=${encodeURIComponent(returnPath)}`
@@ -140,6 +143,18 @@ export default function JourneyDetail() {
   const totalLogicalSteps = new Set(
     (journey?.steps || []).map((s) => s.stepNumber),
   ).size;
+
+  // A fresh enrollment also lands on this screen. Classify the first load
+  // only, never an optimistic update, enrollment refetch or step toggle.
+  const seenDetail = useRef<number>();
+  useEffect(() => {
+    if (!journey || seenDetail.current === journey.id || isAuthPending) return;
+    seenDetail.current = journey.id;
+    const progress = journey.progress;
+    if (progress && ((progress.completedSteps?.length ?? 0) > 0 || Date.now() - Date.parse(progress.startedAt) > 60_000)) {
+      trackJourneyMilestone("journey_returned", journey.id);
+    }
+  }, [journey, isAuthPending]);
 
   // Resume links target a logical stepNumber (not an underlying row id). The
   // element mounts after the journey query resolves, so perform the hash scroll
@@ -183,8 +198,8 @@ export default function JourneyDetail() {
       void queryClient.invalidateQueries({ queryKey: ['/api/user/journeys'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/user/continue-learning'] });
       toast({
-        title: "Journey Started!",
-        description: "You've successfully enrolled in this learning journey.",
+        title: "Ready for your first step",
+        description: "Open a resource, then return here to mark the step complete.",
       });
     },
     onError: (error: Error) => {
@@ -196,6 +211,14 @@ export default function JourneyDetail() {
         variant: "destructive",
       });
     },
+  });
+
+  const startJourney = useAuthAction((button: HTMLButtonElement) => {
+    if (!isAuthenticated) return setLocation(loginHref);
+    if (startJourneyMutation.isPending || journey?.progress) return;
+    handoffFocusOnUnmount(button, () =>
+      document.querySelector<HTMLElement>('[data-testid^="card-step-"]'));
+    startJourneyMutation.mutate();
   });
 
   // Mark step as complete mutation.
@@ -261,11 +284,20 @@ export default function JourneyDetail() {
     onSuccess: (data, vars, context) => {
       const transition = data as {
         logicalStepBecameComplete?: boolean;
+        firstStepBecameComplete?: boolean;
         journeyBecameComplete?: boolean;
         completedSteps?: unknown;
       };
       if (Array.isArray(transition.completedSteps)) {
         confirmedStepsRef.current = transition.completedSteps.map(Number);
+        // A listing or resume link still points at the old step after a save.
+        // Keep reload and Back on the next unfinished step without scrolling now.
+        if (journey && window.location.pathname === `/journey/${id}` && /^#step-\d+$/.test(window.location.hash)) {
+          const { nextStep } = summarizeLogicalJourneySteps(journey.steps, new Set(confirmedStepsRef.current));
+          const url = new URL(window.location.href);
+          url.hash = nextStep ? `step-${nextStep.stepNumber}` : "";
+          window.history.replaceState(window.history.state, "", url);
+        }
       } else if (confirmedStepsRef.current) {
         confirmedStepsRef.current = toggleStepIds(confirmedStepsRef.current, vars.stepIds, vars.completed);
       }
@@ -273,6 +305,7 @@ export default function JourneyDetail() {
       // per row id. The server serializes writes and reports the transition,
       // preventing duplicate events from stale tabs/retried idempotent PUTs.
       if (vars.completed && transition.logicalStepBecameComplete) {
+        if (transition.firstStepBecameComplete) trackJourneyMilestone("journey_first_step_completed", Number(id));
         trackJourneyStepComplete({
           journeyId: String(id),
           journeyTitle: journey?.title ?? "",
@@ -281,7 +314,7 @@ export default function JourneyDetail() {
           totalSteps: totalLogicalSteps,
           stepRowCount: vars.stepIds.length,
         });
-      } else {
+      } else if (!vars.completed) {
         // Un-complete is not part of the GA4 funnel — catalog-only signal
         // (pre-existing event name preserved for dashboard continuity).
         trackJourneyStepUncomplete({
@@ -300,9 +333,14 @@ export default function JourneyDetail() {
           totalSteps: totalLogicalSteps,
         });
       }
+      const { nextStep } = summarizeLogicalJourneySteps(journey?.steps ?? [], new Set(confirmedStepsRef.current ?? []));
       toast({
-        title: "Progress Updated",
-        description: "Your journey progress has been saved.",
+        title: transition.journeyBecameComplete ? "Journey complete!" : "Progress saved",
+        description: transition.journeyBecameComplete
+          ? `You finished all ${totalLogicalSteps} steps. You can revisit them any time.`
+          : nextStep
+            ? `Next is step ${nextStep.stepNumber}: ${nextStep.title}. Your place is kept in Continue Learning.`
+            : "Your place is kept in Continue Learning.",
       });
     },
     onError: (error: Error, _vars, context) => {
@@ -472,6 +510,7 @@ export default function JourneyDetail() {
   ).length;
   const progressPercent = totalSteps > 0 ? Math.round((completedCount / totalSteps) * 100) : 0;
   const isCompleted = !!journey?.progress?.completedAt;
+  const nextStep = logicalSteps.find(step => !isLogicalJourneyStepComplete(step.rows, completedRowIds));
 
   return (
     <div className="journey-detail-page">
@@ -568,12 +607,19 @@ export default function JourneyDetail() {
                 <p className="journey-detail-card__progress-copy">
                   {completedCount} of {totalSteps} steps completed
                 </p>
+                {isCompleted ? (
+                  <p className="mt-3 font-medium" role="status">You finished this journey. <Link className="underline" href="/journeys">Explore another journey</Link></p>
+                ) : nextStep ? (
+                  <a className="inline-flex min-h-11 items-center underline font-medium" href={`#step-${nextStep.stepNumber}`}>
+                    {completedCount ? "Continue" : "Begin"} with step {nextStep.stepNumber}: {nextStep.title}
+                  </a>
+                ) : null}
               </div>
             </>
           )}
 
           {/* Enroll Button */}
-          {!isAuthenticated ? (
+          {!isAuthenticated && !isAuthPending ? (
             <Alert live="off" className="journey-enroll-note mt-6">
               <AlertCircle className="h-4 w-4" />
               <AlertDescription className="leading-7">
@@ -594,14 +640,7 @@ export default function JourneyDetail() {
           ) : !isEnrolled && (
             <Button
               className="journey-detail-card__start mt-6"
-              onClick={(e) => {
-                if (startJourneyMutation.isPending) return;
-                // C6-SWEEP-01: Start Journey is replaced by the progress UI;
-                // focus the first step's "Mark as Complete" once it renders.
-                handoffFocusOnUnmount(e.currentTarget, () =>
-                  document.querySelector<HTMLElement>('[data-testid^="button-complete-step-"]'));
-                startJourneyMutation.mutate();
-              }}
+              onClick={(event) => startJourney(event.currentTarget)}
               aria-disabled={startJourneyMutation.isPending}
               aria-busy={startJourneyMutation.isPending}
               data-testid="button-start-journey"
@@ -629,7 +668,7 @@ export default function JourneyDetail() {
                 step.rows,
                 completedRowIds,
               );
-              const isCurrentStep = step.rowIds.includes(journey?.progress?.currentStepId ?? -1);
+              const isCurrentStep = isEnrolled && step === nextStep;
 
               return (
                 <Card 
@@ -679,6 +718,12 @@ export default function JourneyDetail() {
                           </div>
                         </div>
 
+                        {isCurrentStep && (
+                          <p className="mb-3 text-sm font-medium">
+                            {step.resources.length ? "Open a resource below, then return here. " : ""}
+                            When you finish, choose Mark as Complete to save your place.
+                          </p>
+                        )}
                         {/* Resource Links */}
                         {step.rows.some(row => row.resourceId !== null && !row.resource) && (
                           <p className="text-sm text-muted-foreground mb-4">
@@ -696,6 +741,7 @@ export default function JourneyDetail() {
                                 <div className="flex items-center gap-1">
                                   <Link
                                     href={`/resource/${resource.id}`}
+                                    state={{ journeyStep: { journeyId: journey.id, journeyTitle: journey.title, stepNumber: step.stepNumber } } satisfies JourneyStepOrigin}
                                     className="journey-resource__link flex items-center gap-2 text-sm min-h-[44px] py-2 flex-1 min-w-0"
                                     data-testid={`link-resource-${resource.id}`}
                                   >
@@ -805,6 +851,9 @@ export default function JourneyDetail() {
             <p className="journey-completion-card__copy">
               You've completed the "{journey.title}" learning journey!
             </p>
+            <Button asChild className="mt-4">
+              <Link href="/journeys">Explore another journey</Link>
+            </Button>
           </CardContent>
         </Card>
       )}

@@ -25,7 +25,8 @@ const MAX_ARRAY_ITEMS = 50;
 /** Inputs are pre-trimmed to this before any regex runs (bounded work). */
 const MAX_SCAN_LENGTH = 2000;
 
-const SENSITIVE_KEY = /(^|_)(e_?mail|password|passwd|token|secret|phone)(_|$)/i;
+const SENSITIVE_KEY = /(^|_)(e_?mail|password|passwd|token|secret|phone|notes?|collection_?name|api_?key_?(name|label)|display_?name|first_?name|last_?name|user_?name)(_|$)/i;
+const PRIVATE_TEXT = /^(\$?name|full_?name|key_?label|key_?name|bookmark_?notes?)$/i;
 const ID_KEY = /(^|_)id$/i;
 const EMAIL_SHAPED = /[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}/i;
 const ABSOLUTE_URL = /\bhttps?:\/\/[^\s"'<>]+/gi;
@@ -71,7 +72,7 @@ const cleanPrimitive = (value: unknown): Primitive | undefined => {
 export const sanitizeEventProps = (props: EventProps): EventProps => {
   const clean: EventProps = {};
   for (const [key, value] of Object.entries(props)) {
-    if (SENSITIVE_KEY.test(key)) continue;
+    if (SENSITIVE_KEY.test(key) || PRIVATE_TEXT.test(key)) continue;
     if (Array.isArray(value)) {
       const items = value
         .slice(0, MAX_ARRAY_ITEMS)
@@ -89,6 +90,37 @@ export const sanitizeEventProps = (props: EventProps): EventProps => {
     if (cleaned !== undefined) clean[key] = cleaned;
   }
   return clean;
+};
+
+// ---------------------------------------------------------------------------
+// Likely audience (rule and evidence: docs/ANALYTICS.md → "Audience estimates")
+// ---------------------------------------------------------------------------
+
+export type Audience = 'likely_person' | 'likely_automation' | 'uncertain';
+
+const CRAWLER_UA = /bot|crawl|spider|headless|lighthouse/i;
+// No visitor with these exact pairs came from another site or acted on a page.
+const AUTOMATION_SCREENS = new Set(['Windows 1280x1200', 'Mac 1366x1366', 'Linux 1280x1280']);
+// Mostly silent visitors, but a few real ones share these sizes.
+const UNCERTAIN_SCREENS = new Set(['Windows 1280x720', 'Windows 800x600']);
+const PHONE_WIDTH = 500;
+
+const desktopSystem = (userAgent: string): string | undefined => {
+  if (/Android|CrOS/.test(userAgent)) return undefined;
+  if (userAgent.includes('Windows NT')) return 'Windows';
+  if (userAgent.includes('Macintosh')) return 'Mac';
+  return /X11|Linux/.test(userAgent) ? 'Linux' : undefined;
+};
+
+/** An estimate for reports only. It never blocks a visitor or drops an event. */
+export const likelyAudience = (userAgent: string, screen: { width: number; height: number }): Audience => {
+  if (CRAWLER_UA.test(userAgent)) return 'likely_automation';
+  const system = desktopSystem(userAgent);
+  if (!system) return 'likely_person';
+  const size = `${system} ${screen.width}x${screen.height}`;
+  if (AUTOMATION_SCREENS.has(size)) return 'likely_automation';
+  if (UNCERTAIN_SCREENS.has(size) || screen.width < PHONE_WIDTH) return 'uncertain';
+  return 'likely_person';
 };
 
 // ---------------------------------------------------------------------------
@@ -174,6 +206,10 @@ const MAX_SCRUB_DEPTH = 3;
 export const scrubSdkUrlFields = <T extends Record<string, unknown>>(target: T, depth = 0): T => {
   const bag = target as Record<string, unknown>;
   for (const key of Object.keys(bag)) {
+    if (SENSITIVE_KEY.test(key) || PRIVATE_TEXT.test(key)) {
+      delete bag[key];
+      continue;
+    }
     const value = bag[key];
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       if (depth < MAX_SCRUB_DEPTH) scrubSdkUrlFields(value as Record<string, unknown>, depth + 1);

@@ -362,7 +362,7 @@ function ContributionCard({
             <AlertTitle>Review outcome</AlertTitle>
             <AlertDescription>
               {item.rejectionReason ??
-                "A contributor-facing reason was not provided for this decision."}
+                "No reason was recorded for this decision."}
             </AlertDescription>
           </Alert>
         )}
@@ -746,10 +746,12 @@ export default function Contributions() {
               >
                 <SelectTrigger
                   className="min-h-11"
+                  id="contribution-type"
                   aria-label="Filter by contribution type"
+                  aria-labelledby="contribution-type contribution-type-value"
                   data-testid="select-contribution-type"
                 >
-                  <SelectValue />
+                  <SelectValue id="contribution-type-value" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All types</SelectItem>
@@ -763,10 +765,12 @@ export default function Contributions() {
               >
                 <SelectTrigger
                   className="min-h-11"
+                  id="contribution-status"
                   aria-label="Filter by status"
+                  aria-labelledby="contribution-status contribution-status-value"
                   data-testid="select-contribution-status"
                 >
-                  <SelectValue />
+                  <SelectValue id="contribution-status-value" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All statuses</SelectItem>
@@ -786,10 +790,12 @@ export default function Contributions() {
               >
                 <SelectTrigger
                   className="min-h-11"
+                  id="contribution-sort"
                   aria-label="Sort contributions"
+                  aria-labelledby="contribution-sort contribution-sort-value"
                   data-testid="select-contribution-sort"
                 >
-                  <SelectValue />
+                  <SelectValue id="contribution-sort-value" />
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="newest">Newest activity</SelectItem>

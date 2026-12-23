@@ -1,3 +1,4 @@
+import { tagDisplayName } from "@shared/tagNormalize";
 import { memo, type MouseEvent } from "react";
 import {
   Brain,
@@ -124,7 +125,7 @@ function RecommendationCard({
           <div className="flex flex-wrap gap-1">
             {Array.from(new Set(resource.tags)).slice(0, 3).map((tag) => (
               <span key={tag} className="rounded-md bg-muted px-2 py-1 text-xs">
-                #{tag}
+                #{tagDisplayName(tag)}
               </span>
             ))}
           </div>

@@ -3,6 +3,8 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "../db";
 import { ensureMinDescription } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
+import { resolveDuplicateTarget } from "../lib/duplicateTarget";
+import { resolveCategoryPath } from "./categoryPath";
 
 type ResourceTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -24,6 +26,37 @@ export async function withResourcePublication<T>(
 }
 
 /**
+ * Move what members and journeys saved from an archived duplicate to the row it
+ * duplicates. Bookmark and favorite lists show approved rows only, so without
+ * this a save on the duplicate would vanish. When a member saved both rows, the
+ * kept row's save wins and gains the duplicate's note, tags and collections.
+ */
+async function moveSavesToKeptResource(tx: ResourceTransaction, fromId: number, keptId: number): Promise<void> {
+  await tx.execute(sql`
+    INSERT INTO user_bookmarks AS kept (user_id, resource_id, notes, queue_status, archived_at, personal_tags, created_at)
+    SELECT user_id, ${keptId}::int, notes, queue_status, archived_at, personal_tags, created_at
+    FROM user_bookmarks WHERE resource_id = ${fromId}
+    ON CONFLICT (user_id, resource_id) DO UPDATE SET
+      notes = NULLIF(concat_ws(E'\\n\\n', NULLIF(kept.notes, ''), NULLIF(EXCLUDED.notes, '')), ''),
+      personal_tags = (
+        SELECT coalesce(jsonb_agg(DISTINCT tag), '[]'::jsonb)
+        FROM jsonb_array_elements(kept.personal_tags || EXCLUDED.personal_tags) AS tag
+      )`);
+  await tx.execute(sql`
+    INSERT INTO bookmark_collection_items (collection_id, user_id, resource_id, position, created_at)
+    SELECT collection_id, user_id, ${keptId}::int, position, created_at
+    FROM bookmark_collection_items WHERE resource_id = ${fromId}
+    ON CONFLICT (collection_id, resource_id) DO NOTHING`);
+  await tx.execute(sql`DELETE FROM user_bookmarks WHERE resource_id = ${fromId}`);
+  await tx.execute(sql`
+    INSERT INTO user_favorites (user_id, resource_id, created_at)
+    SELECT user_id, ${keptId}::int, created_at FROM user_favorites WHERE resource_id = ${fromId}
+    ON CONFLICT (user_id, resource_id) DO NOTHING`);
+  await tx.execute(sql`DELETE FROM user_favorites WHERE resource_id = ${fromId}`);
+  await tx.execute(sql`UPDATE journey_steps SET resource_id = ${keptId} WHERE resource_id = ${fromId}`);
+}
+
+/**
  * Shared publication/status transition, compatible with an enclosing transaction.
  * Caller MUST use withResourcePublication (or invalidate after its own commit).
  * The row lock makes moderation conflicts fail before description/audit writes.
@@ -35,6 +68,8 @@ export async function transitionResourceInTransaction(
   actor?: string,
   options: {
     expectedStatus?: string; notes?: string; audit?: boolean; rejectionReason?: string;
+    /** The patch's kind came from the classifier, so the audit entry is not an admin choice. */
+    automaticKind?: boolean;
     /**
      * Keys merged into the stored metadata inside the UPDATE, so a writer that
      * read the row earlier cannot drop keys another writer (enrichment) set since.
@@ -47,10 +82,20 @@ export async function transitionResourceInTransaction(
   if (options.expectedStatus && before.status !== options.expectedStatus) {
     throw new Error(options.expectedStatus === 'pending' ? 'Resource is not pending approval' : 'Resource is not approved');
   }
+  if (patch.status === 'rejected' && before.status !== 'rejected' && !options.rejectionReason?.trim()) {
+    throw new Error('A rejected resource needs a reason');
+  }
   const now = new Date();
   const status = patch.status ?? before.status ?? 'pending';
   const changed = status !== before.status;
   const data: Partial<typeof resources.$inferInsert> = { ...patch, updatedAt: now };
+  // Checked when the path changes or the row is published, so an unrelated edit
+  // or an archive never fails because of an older row's path.
+  const moved = (["category", "subcategory", "subSubcategory"] as const)
+    .some(level => patch[level] !== undefined && patch[level] !== before[level]);
+  if (moved || (changed && status === 'approved')) {
+    Object.assign(data, await resolveCategoryPath(tx, { ...before, ...patch }));
+  }
   if (changed) {
     data.statusChangedAt = now;
     data.approvedAt = status === 'approved' ? now : null;
@@ -85,6 +130,13 @@ export async function transitionResourceInTransaction(
       : data)
     .where(eq(resources.id, id))
     .returning();
+  if (data.duplicateOf != null) {
+    const keptId = await resolveDuplicateTarget(updated, async (rid) => {
+      const [row] = await tx.select().from(resources).where(eq(resources.id, rid));
+      return row;
+    });
+    if (keptId !== null) await moveSavesToKeptResource(tx, id, keptId);
+  }
   // Status changes are always audited, even when an internal caller suppresses
   // ordinary edit audits because it owns a separate edit-approval audit.
   if (changed || options.audit !== false) {
@@ -93,7 +145,8 @@ export async function transitionResourceInTransaction(
       originalResourceId: id,
       action: changed ? status : 'updated',
       performedBy: actor,
-      changes: { ...patch, previousStatus: before.status, newStatus: status,
+      changes: { ...patch, ...(moved ? { category: updated.category, subcategory: updated.subcategory, subSubcategory: updated.subSubcategory } : {}), previousStatus: before.status, newStatus: status,
+        ...(options.automaticKind ? { automatic: true } : {}),
         ...(options.rejectionReason ? { reason: options.rejectionReason } : {}) },
       notes: options.notes,
     });

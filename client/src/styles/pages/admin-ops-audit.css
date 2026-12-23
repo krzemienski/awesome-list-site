@@ -82,3 +82,16 @@
     padding: 18px 22px;
   }
 }
+
+.admin-ops-audit-note {
+  white-space: normal;
+  display: -webkit-box;
+  overflow: hidden;
+  max-width: 48ch;
+  color: var(--text-2);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}

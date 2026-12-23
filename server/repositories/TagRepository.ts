@@ -70,9 +70,7 @@ let tagSpellings: { generation: number; expiresAt: number; value: Promise<TagSpe
 /** Every stored spelling of each canonical tag, whatever the resource's status. */
 async function listTagSpellings(): Promise<TagSpellings> {
   const result = await db.execute(sql`
-    SELECT ${tags.name} AS tag FROM ${tags}
-    UNION
-    SELECT tag
+    SELECT DISTINCT tag
     FROM resources r,
          jsonb_array_elements_text(
            CASE WHEN jsonb_typeof(r.metadata->'tags') = 'array'
@@ -83,6 +81,7 @@ async function listTagSpellings(): Promise<TagSpellings> {
   for (const row of result.rows) {
     const stored = String(row.tag);
     const tag = normalizeTagFilter(stored);
+    if (!tag) continue;
     const known = spellings.get(tag);
     if (known) known.push(stored);
     else spellings.set(tag, [stored]);
@@ -108,6 +107,24 @@ export async function findTagSpellings(canonicalTags: string[]): Promise<string[
   }
   const spellings = await tagSpellings.value;
   return canonicalTags.flatMap((tag) => spellings.get(tag) ?? []);
+}
+
+/** For each group of spellings, the resources carrying any of them as a tag. */
+export async function findTaggedResourceIds(groups: string[][]): Promise<number[][]> {
+  const stored = await Promise.all(groups.map((forms) =>
+    findTagSpellings(Array.from(new Set(forms.map(normalizeTagFilter))))));
+  const wanted = Array.from(new Set(stored.flat()));
+  if (wanted.length === 0) return groups.map(() => []);
+  const storedTags = sql`CASE WHEN jsonb_typeof(metadata->'tags') = 'array' THEN metadata->'tags' ELSE '[]'::jsonb END`;
+  const result = await db.execute<{ id: number; tags: string[] }>(sql`
+    SELECT id, metadata->'tags' AS tags
+    FROM resources
+    WHERE ${storedTags} ?| ARRAY[${sql.join(wanted.map((tag) => sql`${tag}`), sql`, `)}]::text[]
+  `);
+  return stored.map((spellings) => {
+    const group = new Set(spellings);
+    return result.rows.filter((row) => row.tags.some((tag) => group.has(tag))).map((row) => row.id);
+  });
 }
 
 /** The tag vocabulary through the public cache; /api/tags and /api/public/tags share one entry. */

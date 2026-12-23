@@ -72,6 +72,7 @@ export type JourneyStartResult = {
 
 export type JourneyProgressUpdateResult = {
   progress: UserJourneyProgress | undefined;
+  firstStepBecameComplete: boolean;
   logicalStepBecameComplete: boolean;
   journeyBecameComplete: boolean;
 };
@@ -755,6 +756,7 @@ export class LearningJourneyRepository {
       if (!current) {
         return {
           progress: undefined,
+          firstStepBecameComplete: false,
           logicalStepBecameComplete: false,
           journeyBecameComplete: false,
         };
@@ -807,6 +809,8 @@ export class LearningJourneyRepository {
 
       return {
         progress: updated,
+        firstStepBecameComplete: logicalStepBecameComplete && !groupLogicalJourneySteps(allSteps)
+          .some(({ rows }) => isLogicalJourneyStepComplete(rows, beforeCompletedSet)),
         logicalStepBecameComplete,
         journeyBecameComplete: !wasJourneyComplete && allCompleted,
       };

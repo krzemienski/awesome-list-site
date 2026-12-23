@@ -95,6 +95,17 @@ const firstBundleFrame = (stack: unknown): string | null => {
   return null;
 };
 
+// Says that a failure came from outside this site's code, without naming the
+// extension or the script: an extension that broke on every request once looked
+// like thousands of unexplained errors here.
+const outsideSource = (stack: unknown): string | null => {
+  if (typeof stack !== 'string') return null;
+  const frames = frameLines(stack);
+  if (/\b(?:chrome|moz|safari-web)-extension:\/\//.test(frames)) return 'browser extension';
+  const origins = Array.from(frames.matchAll(FRAME_LOCATION), (match) => new URL(match[1]).origin);
+  return origins.length > 0 && !origins.includes(window.location.origin) ? 'third-party script' : null;
+};
+
 /**
  * "TypeError at index-AbCdEf12.js:3" for an error thrown in this site's code.
  * `location` is the ErrorEvent's own file and line, used when the error object
@@ -110,7 +121,9 @@ function errorDetail(error: unknown, location?: { filename?: string; lineno?: nu
           return file ? `${file}:${location.lineno}` : null;
         })()
       : null);
-  return clamp(frame ? `${name} at ${frame}` : name);
+  if (frame) return clamp(`${name} at ${frame}`);
+  const outside = outsideSource((error as { stack?: unknown } | null)?.stack);
+  return clamp(outside ? `${name} in ${outside}` : name);
 }
 
 /** "chunk Category-AbCdEf12.js": the hashed file a lazy import failed to load. */

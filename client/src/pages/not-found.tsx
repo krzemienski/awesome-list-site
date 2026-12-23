@@ -1,3 +1,4 @@
+import { missingLinks } from "@shared/missing-links";
 import { useEffect, useRef } from "react";
 import { Button } from "@/components/ui/button";
 import { Home, List, ArrowRight } from "lucide-react";
@@ -102,6 +103,11 @@ export default function NotFound({ suggestion, removedResource, reason }: NotFou
             ))}
           </ul>
         )}
+        {!removedResource && missingLinks(pathname).filter(link => link.path !== suggestion?.href).map(link => (
+          <p key={link.path} className="system-state-copy">
+            <Link href={link.path} className="system-state-suggestion min-h-[44px] inline-flex items-center">{link.label}</Link>
+          </p>
+        ))}
         {suggestion && (
           <p className="system-state-copy">
             <Link

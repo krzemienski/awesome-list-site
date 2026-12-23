@@ -482,7 +482,7 @@ export default function UsersTab() {
                         <Button
                           variant="ghost"
                           size="sm"
-                          className="h-8 w-8 p-0 text-destructive hover:text-destructive"
+                          className="h-8 w-8 max-lg:h-11 max-lg:w-11 p-0 text-destructive hover:text-destructive"
                           onClick={(event) => {
                             deletedUserRef.current = false;
                             deleteOpenerRef.current = event.currentTarget;
@@ -510,7 +510,36 @@ export default function UsersTab() {
             ) : data && !isError && !isPaused ? (
               <TableRow>
                 <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                  {searchQuery ? `No users match "${searchQuery}"` : "No users found"}
+                  <div className="flex flex-col items-center gap-3">
+                    <p>{searchQuery ? `No users match "${searchQuery}"` : "No users found"}</p>
+                    {searchQuery ? (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="min-h-[44px] sm:min-h-9"
+                        onClick={() => {
+                          setSearchInput("");
+                          setSearchQuery("");
+                          setPage(1);
+                          searchInputRef.current?.focus();
+                        }}
+                      >
+                        Clear search
+                      </Button>
+                    ) : (
+                      <Button
+                        type="button"
+                        variant="outline"
+                        size="sm"
+                        className="min-h-[44px] sm:min-h-9"
+                        onClick={() => { if (!isFetching) void refetch(); }}
+                        aria-disabled={isFetching}
+                      >
+                        Refresh
+                      </Button>
+                    )}
+                  </div>
                 </TableCell>
               </TableRow>
             ) : null}

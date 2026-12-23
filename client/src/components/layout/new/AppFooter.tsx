@@ -37,8 +37,9 @@ function GitHubMark() {
 /** Reference PageFooter (sidebar-variants.jsx): identity, index stats, explore
  * and source columns over a mono meta strip. Layout supplies its
  * already-loaded lightweight tree; the footer never fetches the corpus. */
-export default function AppFooter({ nav, site }: {
+export default function AppFooter({ nav, navError, site }: {
   nav?: AwesomeListNav;
+  navError?: boolean;
   site: { name: string; tagline: string; repoUrl: string; repoBranch: string; issuesUrl?: string };
 }) {
   const [location] = useLocation();
@@ -70,8 +71,8 @@ export default function AppFooter({ nav, site }: {
             <p className="display-h app-footer-total">{nav.totalResources.toLocaleString()}</p>
             <p className="app-footer-stats">
               {categories.length} categories<br />
-              {subcategoryCount} subcategories<br />
-              <span className="app-footer-live"><span className="live-dot" aria-hidden="true" /> live</span>
+              {subcategoryCount} subcategories
+              {!navError && <><br /><span className="app-footer-live"><span className="live-dot" aria-hidden="true" /> live</span></>}
             </p>
           </>}
         </div>

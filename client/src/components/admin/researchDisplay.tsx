@@ -109,6 +109,13 @@ export function formatCost(value: string | number | null | undefined): string {
   return `$${Number(value ?? 0).toFixed(4)}`;
 }
 
+/** A finished run that stored no usage has an unknown cost, not a free one. */
+export function formatJobCost(job: { status: string; estimatedCostUsd?: string | number | null; costBasis?: CostBasis | null }): string {
+  const active = job.status === "pending" || job.status === "processing";
+  if (!active && Number(job.estimatedCostUsd ?? 0) === 0 && job.costBasis !== "reported") return "Not recorded";
+  return formatCost(job.estimatedCostUsd);
+}
+
 /** Short qualifier for a cost that is not the Agent SDK's reported total. */
 /** Cheapest run that ended on its own and saved a discovery; costBasis null means an estimated cost. */
 export interface CheapestSavingRun {
@@ -119,7 +126,7 @@ export interface CheapestSavingRun {
 export const COST_BASIS_NOTE: Record<CostBasis, string | null> = {
   reported: null,
   lower_bound: "lower bound",
-  unknown: "unknown",
+  unknown: "not measured",
 };
 
 export function getDiscoveryStatusBadge(status: string) {

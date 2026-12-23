@@ -16,7 +16,7 @@ import { ApiError, apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { sanitizeDisplay } from "@/lib/sanitize-display";
 import type { AgentEvent, ResearchDiscovery, ResearchJob } from "@shared/schema";
-import { COST_BASIS_NOTE, formatCost, getStatusBadge, humanizeJobError, isActiveJobStatus, isConfigJobError, isTurnCutOff, turnCutOffTitle } from "./researchDisplay";
+import { COST_BASIS_NOTE, formatJobCost, getStatusBadge, humanizeJobError, isActiveJobStatus, isConfigJobError, isTurnCutOff, turnCutOffTitle } from "./researchDisplay";
 import { ResearchCoverage } from "./ResearchRunConfigSummary";
 import { OUTCOME_LABEL, STEP_LABEL, deriveRunProgress, type RunOutcome } from "./researchRunProgress";
 import { ResearchPhaseTimeline } from "./ResearchPhaseTimeline";
@@ -61,7 +61,7 @@ function endingCopy(outcome: RunOutcome, saved: number, job: ResearchJob): strin
         : `Target reached with ${found}. Review them below.`;
       return saved > 0 ? `Run finished with ${found}. Review them below.` : "Run finished without saving a discovery. Relaunch with a different focus or brief.";
     case "budget_stopped": {
-      const cap = `Budget cap reached ($${Number(job.maxBudgetUsd ?? 0).toFixed(2)})`;
+      const cap = job.errorMessage?.startsWith("Stopped at $") ? job.errorMessage.replace(/\.$/, "") : `Budget cap reached ($${Number(job.maxBudgetUsd ?? 0).toFixed(2)})`;
       return saved > 0
         ? `${cap} — review the ${found}, or relaunch with a higher cap.`
         : `${cap} before the run saved a discovery. Relaunch with a higher cap.`;
@@ -349,7 +349,7 @@ export function ResearchRunView({ jobId, focusOnMount, onStartNew, onRelaunchHig
                 <dd className="text-sm font-medium" data-testid="text-run-cost">
                   {active && Number(job.estimatedCostUsd ?? 0) === 0
                     ? `reported at the end · cap ${budget !== null ? `$${budget.toFixed(2)}` : "none"}`
-                    : `${formatCost(job.estimatedCostUsd)}${costNote ? ` (${costNote})` : ""} of ${budget !== null ? `$${budget.toFixed(2)}` : "no cap"}`}
+                    : `${formatJobCost(job)}${costNote ? ` (${costNote})` : ""} of ${budget !== null ? `$${budget.toFixed(2)}` : "no cap"}`}
                 </dd>
                 {!active && budget ? <Progress value={(Math.min(Number(job.estimatedCostUsd ?? 0), budget) / budget) * 100} className="mt-1 h-1.5" aria-label="Spend against the budget cap" /> : null}
               </div>

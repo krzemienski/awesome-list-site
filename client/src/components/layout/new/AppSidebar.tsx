@@ -1,12 +1,13 @@
 import { Skeleton } from "@/components/ui/skeleton";
 import { useIsomorphicLayoutEffect } from "@/hooks/use-isomorphic-layout-effect";
-import { useState, useEffect, useMemo, useRef, useId, type ReactNode } from "react";
+import { useState, useEffect, useMemo, useRef, useId, startTransition, type ReactNode } from "react";
 import { useLocation, useSearch, Link } from "wouter";
 import {
   Home,
   LayoutGrid,
   Plus,
   BookOpen,
+  History,
   Zap,
   Shield,
   ChevronRight,
@@ -32,6 +33,7 @@ import "@/styles/shell/sidebar.css";
 import "@/styles/shell/drawer.css";
 import { useHomeBoot } from "@/lib/home-boot";
 import { docsUrl, shellRepo } from "@/lib/docs-url";
+import { listingNavigation } from "@/lib/listing-navigation";
 import { BROWSE_ROUTE_PREFIXES } from "./AppHeader";
 import { visibleNavCategories } from "@/lib/static-data";
 import { countedName, resourceCountLabel } from "@/lib/a11y-labels";
@@ -43,6 +45,13 @@ import type { CatalogNavCategory } from "@shared/catalog-nav";
  * pages never download the 2.7MB corpus.
  */
 type NavCategory = CatalogNavCategory;
+
+/** Mounts the drawer body in a second pass, so the drawer itself opens at once. */
+function MountAfterPaint({ children }: { children: ReactNode }) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => startTransition(() => setReady(true)), []);
+  return ready ? children : null;
+}
 
 interface AppSidebarProps {
   categories: NavCategory[];
@@ -503,7 +512,7 @@ function CategoryAccordion({
                       <button
                         type="button"
                         onClick={() => toggleSub(subKey(sub.name))}
-                        aria-label={`${subOpen ? "Collapse" : "Expand"} ${subSubs.length} nested ${subSubs.length === 1 ? "group" : "groups"} in ${sub.name}`}
+                        aria-label={`+${subSubs.length} nested ${subSubs.length === 1 ? "group" : "groups"} in ${sub.name}`}
                         aria-expanded={subOpen}
                         aria-controls={`${bodyId}-sub-${subSlug}`}
                         data-state={subOpen ? "open" : "closed"}
@@ -799,6 +808,9 @@ export default function AppSidebar({
     href: "/?context=account",
     testId: "nav-home-dashboard",
   };
+  const continueLearningItems = user
+    ? [{ label: "Continue Learning", icon: History, href: "/continue-learning", testId: "nav-continue-learning" }]
+    : [];
 
   const totalCats = filtered.length;
   const brandName = siteName?.trim() || "Awesome Video";
@@ -962,8 +974,9 @@ export default function AppSidebar({
       testId: "nav-about",
     },
   ];
-  const drawerMoreItems = [...navItems.slice(2), accountDashboardItem];
+  const drawerMoreItems = [...continueLearningItems, ...navItems.slice(2), accountDashboardItem];
   const desktopMoreItems = [
+    ...continueLearningItems,
     ...navItems.slice(1).map((item) => ({
       ...item,
       testId: `nav-${slugify(item.label)}`,
@@ -981,6 +994,7 @@ export default function AppSidebar({
       : isLoading || totalResources === 0
         ? "loading"
         : "count";
+  const catalogLive = resourceStatusState === "count" && !navError;
   const resourceStatus = (
     <>
       {resourceStatusState === "error"
@@ -1114,7 +1128,7 @@ export default function AppSidebar({
   ) => (
     <SidebarFooter className={`av-sidebar-compact-footer ${className}`}>
       <div className="av-sidebar-compact-footer-status">
-        <span className="live-dot" aria-hidden="true" />
+        {catalogLive && <span className="live-dot" aria-hidden="true" />}
         <span
           className="av-sidebar-compact-footer-copy"
           data-status={resourceStatusState}
@@ -1125,7 +1139,7 @@ export default function AppSidebar({
           {resourceStatus}
           {/* At the 240px tablet rail the live dot carries "live" visually so
               the count never ellipsizes; the words stay in the accessible name. */}
-          <span className="av-sidebar-compact-footer-live"> · live</span>
+          {catalogLive && <span className="av-sidebar-compact-footer-live"> · live</span>}
         </span>
         <div className="av-sidebar-compact-footer-links">
           {includeDocs && docsHref && (
@@ -1163,6 +1177,7 @@ export default function AppSidebar({
   const drawerContent = (
     <>
       {brandHeader}
+      <MountAfterPaint>
       <form
         className="av-sidebar-drawer-search"
         onSubmit={(e) => {
@@ -1238,6 +1253,7 @@ export default function AppSidebar({
       </div>
       {categoryList}
       {compactFooter(drawerMoreItems, "av-sidebar-drawer-footer", true)}
+      </MountAfterPaint>
     </>
   );
 
@@ -1255,7 +1271,7 @@ export default function AppSidebar({
           static tablet copy is hidden by sidebar.css. */}
       {(isMobile || isDrawer) && brandHeader}
 
-      <SidebarContent className="gap-0">
+      <SidebarContent className="gap-0" data-nav-area="sidebar" onClickCapture={listingNavigation}>
         {isRailCompact && (
           <div
             className="av-sidebar-icon-rail flex flex-col items-center gap-1.5 py-3"

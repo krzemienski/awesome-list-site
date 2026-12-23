@@ -27,8 +27,6 @@
 
 import {
   resources,
-  resourceTags,
-  tags as tagTable,
   resourceAuditLog,
   resourceEdits,
   researchDiscoveries,
@@ -37,12 +35,14 @@ import {
   type InsertResource,
 } from "@shared/schema";
 import { db, runInTransaction } from "../db";
-import { eq, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from "drizzle-orm";
-import { isLiteralSearchToken, tokenizeSearchQuery } from "@shared/searchNormalize";
+import { eq, ne, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from "drizzle-orm";
+import { isLiteralSearchToken, isSearchStopWord, normalizeSearchQuery, tokenizeSearchQuery } from "@shared/searchNormalize";
+import { searchTermGroups } from "@shared/video-search-terms";
 import { decodeResourceTextFields } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
-import { findTagSpellings } from "./TagRepository";
+import { findTaggedResourceIds, findTagSpellings } from "./TagRepository";
 import { transitionResourceInTransaction, withResourcePublication } from "./resourcePublication";
+import { resolveCategoryPath } from "./categoryPath";
 import { LearningJourneyRepository } from "./LearningJourneyRepository";
 import { ConflictError } from "../middleware/errors";
 import { resourceFormatSchema, resourceProviderSchema, resourceSkillLevelSchema } from "@shared/resourceFacets";
@@ -53,7 +53,9 @@ import {
   type ResourceSearchFacets,
   type ResourceSkillLevel,
 } from "@shared/resourceFacets-core";
-import { normalizeTagFilter, TAG_PLURAL_KEEP } from "@shared/tagNormalize";
+import { normalizeTagFilter } from "@shared/tagNormalize";
+import { canonicalTagSql } from "../lib/tagSql";
+import { addressSpellings } from "../lib/duplicateTarget";
 import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds-core";
 import {
   classifyKindForStorage,
@@ -64,7 +66,8 @@ import {
 } from "../lib/resourceKinds";
 import { compareTitles, titleOrderAsc, titleOrderDesc } from "../lib/titleOrder";
 import { createLogger } from "../lib/logger";
-import type { RelatedCandidate } from "../services/relatedResources";
+import type { RelatedCandidate, RelatedPoolRow } from "../services/relatedResources";
+import { REJECTION_REASON_MESSAGE, REJECTION_REASON_MIN_LENGTH } from '../validation/rejection';
 
 const logger = createLogger("resources");
 
@@ -180,6 +183,46 @@ function compactSearchText(value: string): string {
   return value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 }
 
+/** One spelling as a prefix tsquery; a spelling of several words is a phrase. */
+function formTsQuery(form: string): string {
+  const spoken = form.split(" ");
+  // Postgres drops small words from a phrase, which would leave "over the top"
+  // matching any "top"; its hyphenated spelling is indexed whole.
+  if (spoken.length > 1 && spoken.filter((word) => !isSearchStopWord(word)).length < 2) {
+    return wordTsQuery(spoken.join("-"));
+  }
+  // Only the last word may be half-typed: a prefix on "av" in "av 1" would
+  // match "available 100".
+  const words = spoken
+    .map((word, index) => (index < spoken.length - 1 || /^\d+$/.test(word) ? wordTsQuery(word).replaceAll(":*", "") : wordTsQuery(word)))
+    .filter(Boolean);
+  return words.length > 1 ? `(${words.join(" <-> ")})` : words[0] ?? "";
+}
+
+function wordTsQuery(word: string): string {
+  const lower = word.toLowerCase();
+  const stripped = lower.replace(/[^\p{L}\p{N}_]+/gu, "");
+  if (!stripped) return "";
+  // C8-V5A-05: Postgres indexes "low-latency" as the compound "low-lat"
+  // plus its parts, so the stripped "lowlatency:*" alone never matched
+  // it. Like a dotted name, a hyphenated token matches either form:
+  // the parser's compound-and-parts query, or the joined word that
+  // names such as "videojs-contrib-ads" are indexed under.
+  if (!lower.includes(".") && /[\p{L}\p{N}]-+[\p{L}\p{N}]/u.test(lower)) {
+    const hyphenated = lower
+      .replace(/[^\p{L}\p{N}_-]+/gu, "")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
+    // "av-1" is indexed as "av" then "-1"; prefixes there match unrelated words.
+    return `(${stripped}:* | ${hyphenated}${/^\p{L}+-\d+$/u.test(hyphenated) ? "" : ":*"})`;
+  }
+  // C3-V2-03: Postgres indexes dotted names ("hls.js", "video.js") as one
+  // host-style lexeme, so the punctuation-stripped prefix alone ("hlsjs:*")
+  // missed most of them. A dotted token matches either form.
+  const dotted = lower.match(/[\p{L}\p{N}_]+(?:\.[\p{L}\p{N}_]+)+/u)?.[0];
+  return dotted ? `(${stripped}:* | ${dotted}:*)` : `${stripped}:*`;
+}
+
 type FuzzyScoreContext = {
   needle: string;
   maxDistance: number;
@@ -287,6 +330,9 @@ function fuzzyMatchForCandidate(
             lengthDelta === 0 &&
             variant !== needle &&
             boundedDamerauLevenshtein(needle, variant, 1) === 1;
+          // One edit turns a three-letter acronym into an unrelated word ("ndi"
+          // into "indigo"), so those match only their own letters swapped.
+          if (needle.length <= 3 && (variant !== span || [...variant].sort().join("") !== [...needle].sort().join(""))) continue;
           if (lengthDelta > maxDistance || !(isTransposition || sharesBigram(needleBigrams, variant))) continue;
           const distance = boundedDamerauLevenshtein(needle, variant, maxDistance);
           const normalizedDistance = distance / Math.max(needle.length, variant.length);
@@ -479,38 +525,34 @@ export class ResourceRepository {
 
     // Build an ANDed prefix tsquery once. It maps directly to the search_tsv
     // GIN index and preserves the established order-independent token policy.
-    const searchTokens = tokenizeSearchQuery(search);
-    const normalizedSearch = searchTokens.join(" ");
-    // C3-V2-03: Postgres indexes dotted names ("hls.js", "video.js") as one
-    // host-style lexeme, so the punctuation-stripped prefix alone ("hlsjs:*")
-    // missed most of them. A dotted token matches either form.
-    const literalTokens = searchTokens.filter(isLiteralSearchToken);
-    const tsQuery = searchTokens
-      .filter((token) => !isLiteralSearchToken(token))
-      .map((token) => {
-        const lower = token.toLowerCase();
-        const stripped = lower.replace(/[^\p{L}\p{N}_]+/gu, "");
-        if (!stripped) return "";
-        // C8-V5A-05: Postgres indexes "low-latency" as the compound "low-lat"
-        // plus its parts, so the stripped "lowlatency:*" alone never matched
-        // it. Like a dotted name, a hyphenated token matches either form:
-        // the parser's compound-and-parts query, or the joined word that
-        // names such as "videojs-contrib-ads" are indexed under.
-        if (!lower.includes(".") && /[\p{L}\p{N}]-+[\p{L}\p{N}]/u.test(lower)) {
-          const hyphenated = lower
-            .replace(/[^\p{L}\p{N}_-]+/gu, "")
-            .replace(/-+/g, "-")
-            .replace(/^-|-$/g, "");
-          return `(${stripped}:* | ${hyphenated}:*)`;
-        }
-        const dotted = lower.match(/[\p{L}\p{N}_]+(?:\.[\p{L}\p{N}_]+)+/u)?.[0];
-        return dotted ? `(${stripped}:* | ${dotted}:*)` : `${stripped}:*`;
+    const normalizedSearch = normalizeSearchQuery(search);
+    const termGroups = searchTermGroups(search);
+    const literalTokens = termGroups.map((group) => group.text).filter(isLiteralSearchToken);
+    const textGroups = termGroups
+      .filter((group) => !isLiteralSearchToken(group.text))
+      .map((group) => {
+        const own = group.forms.map(formTsQuery).filter(Boolean).join(" | ");
+        const related = exactSearchOnly ? "" : group.related.map(formTsQuery).filter(Boolean).join(" | ");
+        return { forms: group.forms, own, all: related ? `${own} | ${related}` : own };
       })
-      .filter(Boolean)
-      .join(" & ");
+      .filter((group) => group.own);
+    const joinGroups = (parts: string[]) => parts.map((part) => `(${part})`).join(" & ");
+    const tsQuery = joinGroups(textGroups.map((group) => group.all));
+    const ownTsQuery = joinGroups(textGroups.map((group) => group.own));
+    // Tags are not in search_tsv, so a resource tagged "NDI" whose text never
+    // says so was missed. One lookup serves every group; it stays out of the
+    // admin's exact list.
+    const taggedIds = tsQuery && !exactSearchOnly
+      ? await findTaggedResourceIds(textGroups.map((group) => group.forms))
+      : [];
     const searchDocument = sql`(coalesce(${resources.title}, '') || ' ' || coalesce(${resources.description}, '') || ' ' || coalesce(${resources.url}, ''))`;
+    const matchesText = (query: string) => sql`${resources.searchTsv} @@ to_tsquery('english', ${query})`;
     const textSearchCondition = and(
-      tsQuery ? sql`${resources.searchTsv} @@ to_tsquery('english', ${tsQuery})` : undefined,
+      ...(taggedIds.some((ids) => ids.length > 0)
+        ? textGroups.map((group, index) => taggedIds[index].length > 0
+          ? sql`(${matchesText(group.all)} OR ${resources.id} = ANY(${`{${taggedIds[index].join(",")}}`}::int[]))`
+          : matchesText(group.all))
+        : [tsQuery ? matchesText(tsQuery) : undefined]),
       ...literalTokens.map((token) => sql`${searchDocument} ~* ${literalWordPattern(token)}`),
     );
     // Full-text tokens drop URL punctuation, so a pasted URL or path only ever
@@ -532,52 +574,16 @@ export class ResourceRepository {
       THEN ${resources.metadata}->'tags'
       ELSE '[]'::jsonb
     END`;
-    // Both stores are supported write paths in the existing application:
-    // submissions/admin resource edits persist metadata.tags, while TagRepository
-    // persists resource_tags. Search must not make either path invisible.
-    const resourceTagSource = sql`
-      SELECT ${tagTable.name} AS value
-      FROM ${resourceTags}
-      INNER JOIN ${tagTable} ON ${tagTable.id} = ${resourceTags.tagId}
-      WHERE ${resourceTags.resourceId} = ${resources.id}
-      UNION
-      SELECT metadata_tag.value
-      FROM jsonb_array_elements_text(${safeMetadataTags}) AS metadata_tag(value)
-    `;
+    // metadata.tags is what pages show and /api/tags counts, so filters and
+    // facets read it too; resource_tags is a copy for the developer API.
+    const resourceTagSource = sql`jsonb_array_elements_text(${safeMetadataTags})`;
+    const canonicalTag = canonicalTagSql(sql`resource_tag.value`);
     const tagSpellings = tags.length > 0
       ? await findTagSpellings(Array.from(new Set(tags.map(normalizeTagFilter))))
       : [];
-    const tagSpellingsSql = sql.join(tagSpellings.map((v) => sql`${v}`), sql`, `);
     const tagCondition = tagSpellings.length > 0
-      ? sql`(${safeMetadataTags} ?| ARRAY[${tagSpellingsSql}]::text[] OR ${resources.id} IN (
-          SELECT ${resourceTags.resourceId}
-          FROM ${resourceTags}
-          INNER JOIN ${tagTable} ON ${tagTable.id} = ${resourceTags.tagId}
-          WHERE ${tagTable.name} IN (${tagSpellingsSql})
-        ))`
+      ? sql`${safeMetadataTags} ?| ARRAY[${sql.join(tagSpellings.map((v) => sql`${v}`), sql`, `)}]::text[]`
       : sql`false`;
-    const foldTagSql = sql`lower(regexp_replace(trim(resource_tag.value), '[ _]+', '-', 'g'))`;
-    // This CASE is the SQL replica of shared/tagNormalize.ts#normalizeTagFilter
-    // and MUST stay in lockstep with it (both sides changed together for audit
-    // cycle-01 F008: the keep-list also applies to the FINAL word of compound
-    // tags, so stored "Video Analysis" canonicalizes to "video-analysis", not
-    // "video-analysi"). regexp_replace('.*-') strips through the last hyphen;
-    // hyphen-less values pass through unchanged, matching the TS lastToken.
-    const keepListSql = sql.join(Array.from(TAG_PLURAL_KEEP).map((v) => sql`${v}`), sql`, `);
-    const canonicalTagSql = sql`CASE
-      WHEN ${foldTagSql} IN (${keepListSql})
-        THEN ${foldTagSql}
-      WHEN regexp_replace(${foldTagSql}, '.*-', '') IN (${keepListSql})
-        THEN ${foldTagSql}
-      WHEN ${foldTagSql} ~ '[.][^-]*$'
-        THEN ${foldTagSql}
-      WHEN length(${foldTagSql}) > 4 AND right(${foldTagSql}, 3) = 'ies'
-        THEN left(${foldTagSql}, length(${foldTagSql}) - 3) || 'y'
-      WHEN length(${foldTagSql}) > 3 AND right(${foldTagSql}, 1) = 's'
-        AND right(${foldTagSql}, 2) <> 'ss'
-        THEN left(${foldTagSql}, length(${foldTagSql}) - 1)
-      ELSE ${foldTagSql}
-    END`;
 
     const buildConditions = (
       omit?: "category" | "subcategory" | "subSubcategory" | "tags" | "provider" | "resourceFormat" | "skillLevel",
@@ -638,7 +644,7 @@ export class ResourceRepository {
             // the description or URL. A tag tier was measured and left out: the
             // canonical tag comparison added ~13 ms to every search.
             const titleHasEveryWord = and(
-              ...searchTokens.map((token) => sql`coalesce(${resources.title}, '') ~* ${titleWordPattern(token)}`),
+              ...termGroups.map((group) => sql`coalesce(${resources.title}, '') ~* ${group.forms.map(titleWordPattern).join("|")}`),
             );
             return [
               asc(sql`CASE WHEN lower(${resources.title}) = ${q} THEN 0 ELSE 1 END`),
@@ -646,7 +652,8 @@ export class ResourceRepository {
               ...(literalTokens.length > 0
                 ? [desc(sql`${and(...literalTokens.map((token) => sql`coalesce(${resources.title}, '') ~* ${literalWordPattern(token)}`))}`)]
                 : []),
-              ...(tsQuery ? [desc(sql`ts_rank_cd(${resources.searchTsv}, to_tsquery('english', ${tsQuery}))`)] : []),
+              ...(tsQuery ? [desc(sql`ts_rank_cd(${resources.searchTsv}, to_tsquery('english', ${ownTsQuery}))`)] : []),
+              ...(tsQuery !== ownTsQuery ? [desc(sql`ts_rank_cd(${resources.searchTsv}, to_tsquery('english', ${tsQuery}))`)] : []),
               asc(sql`length(${resources.title})`),
               ...titleOrderAsc,
             ];
@@ -682,11 +689,11 @@ export class ResourceRepository {
         has("formats") && plainBranch("resourceFormat", sql`${resources.resourceFormat}`, "resourceFormat"),
         has("skillLevels") && plainBranch("skillLevel", sql`${resources.skillLevel}`, "skillLevel"),
         has("tags") && sql`
-            SELECT 'tag'::text AS facet, ${canonicalTagSql} AS value, count(DISTINCT ${resources.id})::int AS count
+            SELECT 'tag'::text AS facet, ${canonicalTag} AS value, count(DISTINCT ${resources.id})::int AS count
             FROM ${resources}
-            CROSS JOIN LATERAL (${resourceTagSource}) AS resource_tag(value)
+            CROSS JOIN LATERAL ${resourceTagSource} AS resource_tag(value)
             WHERE ${whereSql("tags")} AND trim(resource_tag.value) <> ''
-            -- Group by the selected value instead of repeating canonicalTagSql.
+            -- Group by the selected value instead of repeating canonicalTag.
             -- Drizzle assigns fresh parameter positions to repeated SQL
             -- fragments, so PostgreSQL does not consider the two rendered CASE
             -- expressions structurally identical (42803).
@@ -879,19 +886,32 @@ export class ResourceRepository {
     return resource;
   }
 
-  /**
-   * Every approved resource in a category, newest edit first, without the
-   * generated `searchTsv` column. Ranks related resources against the whole
-   * category instead of one page of it.
-   */
-  async listApprovedInCategory(category: string): Promise<RelatedCandidate[]> {
+  /** What related ranking reads of every approved resource in a category, most recently updated first. */
+  async listRelatedPool(category: string): Promise<RelatedPoolRow[]> {
+    return db
+      .select({
+        id: resources.id,
+        title: resources.title,
+        description: resources.description,
+        category: resources.category,
+        subcategory: resources.subcategory,
+        subSubcategory: resources.subSubcategory,
+        tags: sql<unknown>`${resources.metadata}->'tags'`,
+      })
+      .from(resources)
+      .where(and(eq(resources.status, 'approved'), eq(resources.category, category)))
+      .orderBy(sql`${resources.updatedAt} desc nulls last`, desc(resources.id));
+  }
+
+  /** Approved resources by id, in no particular order. */
+  async listApprovedByIds(ids: number[]): Promise<RelatedCandidate[]> {
+    if (ids.length === 0) return [];
     const { searchTsv, ...columns } = getTableColumns(resources);
     void searchTsv;
     return db
       .select(columns)
       .from(resources)
-      .where(and(eq(resources.status, 'approved'), eq(resources.category, category)))
-      .orderBy(sql`${resources.updatedAt} desc nulls last`, desc(resources.id));
+      .where(and(eq(resources.status, 'approved'), inArray(resources.id, ids)));
   }
 
   /**
@@ -902,6 +922,31 @@ export class ResourceRepository {
   async getResourceByUrl(url: string): Promise<Resource | undefined> {
     const [resource] = await db.select().from(resources).where(eq(resources.url, url));
     return resource;
+  }
+
+  /**
+   * The resource that already owns an address. A published or pending resource
+   * under any spelling of the address comes first. A resource with any other
+   * status counts only on an exact match, because the column is unique.
+   */
+  async findAddressOwner(url: string, exceptId?: number): Promise<Resource | undefined> {
+    const exact = await this.getResourceByUrl(url);
+    const exactOwner = exact?.id === exceptId ? undefined : exact;
+    if (exactOwner?.status === 'approved') return exactOwner;
+    const spellings = addressSpellings(url);
+    // GitHub ignores letter case in owner and repository names.
+    const sameAddress = /^https?:\/\/(www\.)?github\.com\//i.test(url)
+      ? inArray(sql`lower(${resources.url})`, spellings.map(value => value.toLowerCase()))
+      : inArray(resources.url, spellings);
+    const [owner] = await db.select().from(resources)
+      .where(and(
+        sameAddress,
+        inArray(resources.status, ['approved', 'pending']),
+        exceptId === undefined ? undefined : ne(resources.id, exceptId),
+      ))
+      .orderBy(asc(resources.status), asc(resources.id))
+      .limit(1);
+    return owner ?? exactOwner;
   }
 
   /**
@@ -949,6 +994,7 @@ export class ResourceRepository {
     // title/description/hierarchy fields (never the URL) so "&amp;" text can
     // never be persisted, whatever the caller (routes, GitHub sync, AI).
     resource = this.normalizeResourceFacets(decodeResourceTextFields({ ...resource }), true);
+    resource = { ...resource, ...await resolveCategoryPath(db, resource) };
     // Task #661: every new row is stored with a kind. An explicit kind (admin
     // override) wins; otherwise the deterministic classifier decides.
     if (!resource.kind) resource = { ...resource, kind: classifyKindForStorage(resource) };
@@ -1033,64 +1079,6 @@ export class ResourceRepository {
   }
 
   /**
-   * Fill `kind` for every resource that has none, using the deterministic
-   * classifier. Idempotent and safe to run on every boot: it only touches
-   * rows WHERE kind IS NULL (re-checked in the UPDATE itself), so an admin's
-   * stored choice — or a value written concurrently — is never overwritten.
-   * `updatedAt` is left alone: classification is not a content edit.
-   */
-  async countResourcesWithoutKind(): Promise<number> {
-    const [row] = await db
-      .select({ count: sql<number>`count(*)::int` })
-      .from(resources)
-      .where(isNull(resources.kind));
-    return Number(row?.count ?? 0);
-  }
-
-  async backfillMissingResourceKinds(): Promise<{
-    filled: number;
-    byKind: Record<ResourceKind, number>;
-  }> {
-    const rows = await db
-      .select({
-        id: resources.id,
-        title: resources.title,
-        description: resources.description,
-        url: resources.url,
-        category: resources.category,
-        subcategory: resources.subcategory,
-        subSubcategory: resources.subSubcategory,
-        metadata: resources.metadata,
-      })
-      .from(resources)
-      .where(isNull(resources.kind));
-    const idsByKind = new Map<ResourceKind, number[]>();
-    for (const row of rows) {
-      const kind = classifyKindForStorage(row);
-      const ids = idsByKind.get(kind) ?? [];
-      ids.push(row.id);
-      idsByKind.set(kind, ids);
-    }
-    const byKind = Object.fromEntries(RESOURCE_KIND_VALUES.map((kind) => [kind, 0])) as Record<ResourceKind, number>;
-    let filled = 0;
-    for (const [kind, ids] of idsByKind) {
-      for (let start = 0; start < ids.length; start += 500) {
-        // One PG array literal (trusted integer ids) — see drizzle array binds.
-        const chunk = `{${ids.slice(start, start + 500).join(",")}}`;
-        const updated = await db
-          .update(resources)
-          .set({ kind })
-          .where(and(isNull(resources.kind), sql`${resources.id} = ANY(${chunk}::int[])`))
-          .returning({ id: resources.id });
-        byKind[kind] += updated.length;
-        filled += updated.length;
-      }
-    }
-    if (filled > 0) invalidatePublicCache("resource-mutation");
-    return { filled, byKind };
-  }
-
-  /**
    * Admin: set the stored kind. null means "Automatic": the classifier's
    * answer for the row's current fields is stored instead, so a resource is
    * never left without a kind. Returns undefined when the resource does not
@@ -1144,7 +1132,7 @@ export class ResourceRepository {
   async updateResource(
     id: number,
     resource: Partial<InsertResource>,
-    audit: { performedBy?: string; notes?: string; rejectionReason?: string } | false = {},
+    audit: { performedBy?: string; notes?: string; rejectionReason?: string; automaticKind?: boolean } | false = {},
     options: { mergeMetadata?: Record<string, unknown> } = {},
   ): Promise<Resource> {
     // Task #248: same universal decode boundary as createResource.
@@ -1155,6 +1143,7 @@ export class ResourceRepository {
         audit: audit !== false,
         notes: audit ? audit.notes : undefined,
         rejectionReason: audit ? audit.rejectionReason : undefined,
+        automaticKind: audit ? audit.automaticKind : undefined,
         mergeMetadata: options.mergeMetadata,
       },
     ));
@@ -1210,7 +1199,7 @@ export class ResourceRepository {
   }
 
   /**
-   * Update resource status (pending/approved/rejected)
+   * Update resource status (pending/approved). Rejecting needs a reason: use rejectResource.
    * When approving, sets approvedBy and approvedAt fields
    * @param id - Resource ID to update
    * @param status - New status value
@@ -1219,7 +1208,7 @@ export class ResourceRepository {
    */
   async updateResourceStatus(id: number, status: string, approvedBy?: string): Promise<Resource> {
     const expectedCurrentStatus =
-      status === 'approved' || status === 'rejected'
+      status === 'approved'
         ? 'pending'
         : status === 'pending'
           ? 'approved'
@@ -1365,8 +1354,8 @@ export class ResourceRepository {
    * @throws Error if resource not found, not pending, or reason too short
    */
   async rejectResource(id: number, adminId: string, reason: string): Promise<void> {
-    if (typeof reason !== 'string' || reason.trim().length < 10) {
-      throw new Error('Rejection reason must be at least 10 characters');
+    if (typeof reason !== 'string' || reason.trim().length < REJECTION_REASON_MIN_LENGTH) {
+      throw new Error(REJECTION_REASON_MESSAGE);
     }
 
     await withResourcePublication(tx => transitionResourceInTransaction(

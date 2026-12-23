@@ -1,212 +1,81 @@
 import type { CatalogNav } from "@shared/catalog-nav";
 import { categories, resources, subcategories, subSubcategories } from "@shared/schema";
-import { asc, eq } from "drizzle-orm";
+import { asc, eq, sql } from "drizzle-orm";
 import { db } from "../db";
 import { titleOrderAsc } from "../lib/titleOrder";
 
-type HomeNavResource = {
-  id: number;
-  title: string;
-  description: string;
-  category: string;
-  subcategory: string | null;
-  subSubcategory: string | null;
-};
-
-function appendToMap<K, V>(map: Map<K, V[]>, key: K, value: V): void {
-  const values = map.get(key);
-  if (values) {
-    values.push(value);
-  } else {
-    map.set(key, [value]);
-  }
-}
-
-/**
- * Builds the public Home navigation projection without loading the resource
- * corpus fields that the navigation never serializes.
- *
- * The grouping below intentionally mirrors LegacyRepository's tree placement:
- * resources with a valid subcategory but an unmapped sub-subcategory stay at
- * the subcategory level, and resources with an unmapped subcategory stay at the
- * category level. Resources whose category does not have a taxonomy row still
- * contribute to totalResources, but remain absent from category counts.
- */
+/** Return one count and teaser per path, not every resource body. Order paths
+ * by their first title so even orphan paths folded into one node keep the
+ * same first resource as the listing. */
 export class HomeNavRepository {
   async getHomeNav(): Promise<CatalogNav> {
-    const [allResources, categoryRows, subcategoryRows, subSubcategoryRows] = await Promise.all([
+    const path = [resources.category, resources.subcategory, resources.subSubcategory];
+    const groups = db
+      .selectDistinctOn(path, {
+        id: resources.id,
+        category: resources.category,
+        sub: resources.subcategory,
+        deep: resources.subSubcategory,
+        title: resources.title,
+        description: sql<string>`left(${resources.description}, 200)`.as("teaser"),
+        size: sql<number>`(count(*) over (partition by ${sql.join(path, sql`, `)}))::int`.as(
+          "size",
+        ),
+      })
+      .from(resources)
+      .where(eq(resources.status, "approved"))
+      .orderBy(...path, ...titleOrderAsc)
+      .as("groups");
+    const [paths, cats, subs, leaves] = await Promise.all([
       db
-        .select({
-          id: resources.id,
-          title: resources.title,
-          description: resources.description,
-          category: resources.category,
-          subcategory: resources.subcategory,
-          subSubcategory: resources.subSubcategory,
-        })
-        .from(resources)
-        .where(eq(resources.status, "approved"))
-        .orderBy(...titleOrderAsc),
-      db
-        .select({
-          id: categories.id,
-          name: categories.name,
-          slug: categories.slug,
-        })
-        .from(categories)
-        .orderBy(asc(categories.name)),
-      db
-        .select({
-          id: subcategories.id,
-          name: subcategories.name,
-          slug: subcategories.slug,
-          categoryId: subcategories.categoryId,
-        })
-        .from(subcategories)
-        .orderBy(asc(subcategories.name)),
-      db
-        .select({
-          id: subSubcategories.id,
-          name: subSubcategories.name,
-          slug: subSubcategories.slug,
-          subcategoryId: subSubcategories.subcategoryId,
-        })
-        .from(subSubcategories)
-        .orderBy(asc(subSubcategories.name)),
+        .select()
+        .from(groups)
+        .orderBy(sql`lower(${groups.title})`, groups.id),
+      db.select().from(categories).orderBy(asc(categories.name)),
+      db.select().from(subcategories).orderBy(asc(subcategories.name)),
+      db.select().from(subSubcategories).orderBy(asc(subSubcategories.name)),
     ]);
-
-    const subcategoriesByCategoryId = new Map<number, Array<(typeof subcategoryRows)[number]>>();
-    for (const subcategory of subcategoryRows) {
-      if (subcategory.categoryId == null) continue;
-      appendToMap(subcategoriesByCategoryId, subcategory.categoryId, subcategory);
-    }
-
-    const subSubcategoriesBySubcategoryId = new Map<
-      number,
-      Array<(typeof subSubcategoryRows)[number]>
-    >();
-    for (const subSubcategory of subSubcategoryRows) {
-      if (subSubcategory.subcategoryId == null) continue;
-      appendToMap(subSubcategoriesBySubcategoryId, subSubcategory.subcategoryId, subSubcategory);
-    }
-
-    // These maps retain the global title/id resource order because each row is
-    // appended exactly once while walking the ordered projection.
-    const resourcesByCategory = new Map<string, HomeNavResource[]>();
-    const resourcesBySubcategory = new Map<string, Map<string | null, HomeNavResource[]>>();
-    const resourcesBySubSubcategory = new Map<
-      string,
-      Map<string | null, Map<string | null, HomeNavResource[]>>
-    >();
-    for (const resource of allResources) {
-      appendToMap(resourcesByCategory, resource.category, resource);
-
-      let bySubcategory = resourcesBySubcategory.get(resource.category);
-      if (!bySubcategory) {
-        bySubcategory = new Map();
-        resourcesBySubcategory.set(resource.category, bySubcategory);
-      }
-      appendToMap(bySubcategory, resource.subcategory, resource);
-
-      let bySubSubcategory = resourcesBySubSubcategory.get(resource.category);
-      if (!bySubSubcategory) {
-        bySubSubcategory = new Map();
-        resourcesBySubSubcategory.set(resource.category, bySubSubcategory);
-      }
-      let bySubcategoryName = bySubSubcategory.get(resource.subcategory);
-      if (!bySubcategoryName) {
-        bySubcategoryName = new Map();
-        bySubSubcategory.set(resource.subcategory, bySubcategoryName);
-      }
-      appendToMap(bySubcategoryName, resource.subSubcategory, resource);
-    }
-
-    const navCategories = categoryRows.map((category) => {
-      const placedIds = new Set<number>();
-      const categorySubcategories = subcategoriesByCategoryId.get(category.id) ?? [];
-      const bySubcategory = resourcesBySubcategory.get(category.name);
-      const bySubSubcategory = resourcesBySubSubcategory.get(category.name);
-
-      const navSubcategories = categorySubcategories.map((subcategory) => {
-        const subcategorySubSubcategories =
-          subSubcategoriesBySubcategoryId.get(subcategory.id) ?? [];
-        const bySubcategoryName = bySubSubcategory?.get(subcategory.name);
-        const subSubcategoryPlacedIds = new Set<number>();
-
-        const navSubSubcategories = subcategorySubSubcategories.map((subSubcategory) => {
-          const subSubcategoryResources = bySubcategoryName?.get(subSubcategory.name) ?? [];
-          for (const resource of subSubcategoryResources) {
-            subSubcategoryPlacedIds.add(resource.id);
-          }
-          return {
-            name: subSubcategory.name,
-            slug: subSubcategory.slug,
-            resourceCount: subSubcategoryResources.length,
-            totalResourceCount: subSubcategoryResources.length,
-          };
-        });
-
-        const subcategoryResources = (bySubcategory?.get(subcategory.name) ?? []).filter(
-          (resource) => !subSubcategoryPlacedIds.has(resource.id),
-        );
-        for (const resource of subcategoryResources) {
-          placedIds.add(resource.id);
-        }
-        for (const resourceId of subSubcategoryPlacedIds) {
-          placedIds.add(resourceId);
-        }
-
-        return {
-          name: subcategory.name,
-          slug: subcategory.slug,
-          resourceCount: subcategoryResources.length,
-          totalResourceCount: subcategoryResources.length + subSubcategoryPlacedIds.size,
-          subSubcategories: navSubSubcategories,
-          resources: subcategoryResources,
-          subSubcategoryResources: subcategorySubSubcategories.map(
-            (subSubcategory) => bySubcategoryName?.get(subSubcategory.name) ?? [],
-          ),
-        };
-      });
-
-      const categoryResources = (resourcesByCategory.get(category.name) ?? []).filter(
-        (resource) => !placedIds.has(resource.id),
-      );
-
-      const first =
-        categoryResources[0] ??
-        navSubcategories
-          .flatMap((subcategory) => [
-            ...subcategory.resources,
-            ...subcategory.subSubcategoryResources.flatMap((resources) => resources),
-          ])
-          .find(Boolean);
-
-      return {
-        name: category.name,
-        slug: category.slug,
-        resourceCount: categoryResources.length,
-        totalResourceCount: categoryResources.length + placedIds.size,
-        teaser: first
-          ? {
-              title: String(first.title || ""),
-              description: String(first.description || "").slice(0, 200),
-            }
-          : undefined,
-        subcategories: navSubcategories.map((subcategory) => ({
-          name: subcategory.name,
-          slug: subcategory.slug,
-          resourceCount: subcategory.resourceCount,
-          totalResourceCount: subcategory.totalResourceCount,
-          subSubcategories: subcategory.subSubcategories,
-        })),
-      };
-    });
-
+    const count = (rows: typeof paths) => rows.reduce((sum, row) => sum + row.size, 0);
     return {
       title: "Awesome Video",
-      totalResources: allResources.length,
-      categories: navCategories,
+      totalResources: count(paths),
+      categories: cats.map((cat) => {
+        const rows = paths.filter((row) => row.category === cat.name);
+        const children = subs.filter((sub) => sub.categoryId === cat.id);
+        const direct = rows.filter((row) => !children.some((sub) => sub.name === row.sub));
+        let first = direct.at(0);
+        const subcategories = children.map((sub) => {
+          const branch = rows.filter((row) => row.sub === sub.name);
+          const nodes = leaves.filter((leaf) => leaf.subcategoryId === sub.id);
+          const own = branch.filter((row) => !nodes.some((leaf) => leaf.name === row.deep));
+          first ??= own.at(0);
+          return {
+            name: sub.name,
+            slug: sub.slug,
+            resourceCount: count(own),
+            totalResourceCount: count(branch),
+            subSubcategories: nodes.map((leaf) => {
+              const matches = branch.filter((row) => row.deep === leaf.name);
+              first ??= matches.at(0);
+              const resourceCount = count(matches);
+              return {
+                name: leaf.name,
+                slug: leaf.slug,
+                resourceCount,
+                totalResourceCount: resourceCount,
+              };
+            }),
+          };
+        });
+        return {
+          name: cat.name,
+          slug: cat.slug,
+          subcategories,
+          resourceCount: count(direct),
+          totalResourceCount: count(rows),
+          teaser: first ? { title: first.title, description: first.description ?? "" } : undefined,
+        };
+      }),
     };
   }
 }

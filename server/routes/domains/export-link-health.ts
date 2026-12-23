@@ -1,3 +1,4 @@
+import { loadListingBranch } from "../../services/listingBranch";
 import { registerReviews } from "./reviews";
 import { ReviewPaused, sendPause } from "../../github/reviewLimits";
 import { repository, ReviewConflict } from "../../github/contributions";
@@ -44,7 +45,6 @@ import { previewContributions, reconcile } from "../../github/reconcile";
  *     - POST /api/admin/import-github
  *     - GET  /api/admin/enrichment/coverage
  *     - POST /api/admin/maintenance/backfill-approved-at
- *     - POST /api/admin/maintenance/canonicalize-tags
  *   Block 2 (awesome-list + GitHub discovery):
  *     - GET  /api/awesome-list                    (resourceReadLimiter)
  *     - GET  /api/awesome-list/nav                (resourceReadLimiter)
@@ -84,7 +84,6 @@ import { syncService } from "../../github/syncService";
 import { AwesomeListFormatter } from "../../github/formatter";
 import { validateAwesomeList, formatValidationReport } from "../../validation/awesomeLint";
 import { seedDatabase, SeedAbortedError } from "../../seed";
-import { buildCanonicalTagMap, canonicalizeTagArray } from "../../lib/tagCanonicalize";
 import { getPublicCacheValue, invalidatePublicCache } from "../../cache/publicCache";
 import {
   CATALOG_CACHE_CONTROL,
@@ -92,9 +91,6 @@ import {
 } from "../../http-cache-policy";
 import {
   LISTING_PAGE_SIZE,
-  findCategory,
-  findSubcategory,
-  findSubSubcategory,
   flattenListingResources,
   scopeTaxonomyResources,
   type ListingLevel,
@@ -605,7 +601,7 @@ export function registerExportLinkHealthRoutes(
             errorMessage: q.status === 'failed' && q.action === 'export' && md.commitSha
               ? null
               : q.status === 'failed'
-              ? (q.errorMessage || 'Sync failed')
+              ? (q.errorMessage || 'No reason was recorded for this failure.')
               : md.outcome === 'partial'
                 ? (Array.isArray(md.errorMessages) ? md.errorMessages.join('; ') : (q.errorMessage || null))
                 : null,
@@ -1497,64 +1493,6 @@ export function registerExportLinkHealthRoutes(
       res.status(500).json({ message: 'Failed to backfill approved_at' });
     }
   }));
-
-  // Run23 NB-055: tag-value casing chaos — the same tag exists in up to three
-  // spellings (FFMPEG/FFmpeg/ffmpeg, NGINX/Nginx/nginx, ...), splitting filter
-  // facets. Canonicalize every family (grouped case-insensitively) to one
-  // spelling: a curated brand map wins; otherwise the most frequent spelling
-  // in the corpus (ties broken lexicographically) so reruns are deterministic.
-  // Idempotent: second run updates 0 resources.
-  // Run24 R5-063 + NB-015: canonicalization now also folds separator variants
-  // (live streaming/live_streaming/live-streaming), merges singular/plural
-  // families, and applies the extended brand-casing map. Logic lives in
-  // server/lib/tagCanonicalize.ts.
-  app.post('/api/admin/maintenance/canonicalize-tags', isAuthenticated, isAdmin, asyncHandler(async (req: any, res) => {
-    try {
-      const rowsResult = await db.execute(sql`
-        SELECT id, metadata->'tags' AS tags
-        FROM resources
-        WHERE status = 'approved'
-          AND jsonb_typeof(metadata->'tags') = 'array'
-          AND jsonb_array_length(metadata->'tags') > 0
-      `);
-      const rows = rowsResult.rows as Array<{ id: number; tags: string[] }>;
-
-      const allTags: string[] = [];
-      for (const r of rows) {
-        for (const t of r.tags) if (typeof t === 'string') allTags.push(t);
-      }
-      const { canonicalByRaw, variantFamilies, pluralMerges } = buildCanonicalTagMap(allTags);
-
-      // Rewrite arrays that change (canonicalize + dedupe, keep order).
-      const resourcesUpdated = await runInTransaction(async () => {
-        let resourcesUpdated = 0;
-        for (const r of rows) {
-          const next = canonicalizeTagArray(r.tags, canonicalByRaw);
-          if (JSON.stringify(next) !== JSON.stringify(r.tags)) {
-            await db.execute(sql`
-              UPDATE resources
-              SET metadata = jsonb_set(metadata, '{tags}', ${JSON.stringify(next)}::jsonb)
-              WHERE id = ${r.id}
-            `);
-            resourcesUpdated++;
-          }
-        }
-        await auditRepo.logResourceAudit(
-          null,
-          'maintenance_canonicalize_tags',
-          req.dbUser.id,
-          { variantFamilies, pluralMerges, resourcesUpdated },
-          `Canonicalized tags: ${variantFamilies} variant families, ${pluralMerges} plural merges, ${resourcesUpdated} resources rewritten`
-        );
-        return resourcesUpdated;
-      });
-      if (resourcesUpdated > 0) invalidatePublicCache('resource-mutation');
-      res.json({ variantFamiliesFound: variantFamilies, pluralMerges, resourcesUpdated });
-    } catch (error) {
-      logger.error('Error canonicalizing tags:', error);
-      res.status(500).json({ message: 'Failed to canonicalize tags' });
-    }
-  }));
 }
 
 /**
@@ -1801,13 +1739,7 @@ export function registerAwesomeListDiscoveryRoutes(
         return res.status(400).json({ message: "page must be a positive integer" });
       }
 
-      const tree = await legacyRepo.getAwesomeListFromDatabase();
-      const match =
-        level === "category"
-          ? findCategory(tree, slug)
-          : level === "subcategory"
-            ? findSubcategory(tree, slug)
-            : findSubSubcategory(tree, slug);
+      const match = await loadListingBranch(level, slug);
       if (!match) return res.status(404).json({ message: "Taxonomy node not found" });
 
       // Keep taxonomy listings on the same read-time resolver as
@@ -1888,7 +1820,7 @@ export function registerAwesomeListDiscoveryRoutes(
       for (const item of allResources) {
         const seen = new Set<string>();
         for (const rawTag of item.metadata?.tags ?? item.tags ?? []) {
-          const tag = level === "category" ? normalizeTagFilter(String(rawTag)) : String(rawTag);
+          const tag = normalizeTagFilter(String(rawTag));
           if (!tag || seen.has(tag)) continue;
           seen.add(tag);
           tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);

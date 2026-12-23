@@ -1,3 +1,4 @@
+import { resolveCategoryPath } from "./repositories/categoryPath";
 import fetch from 'node-fetch';
 import { db } from "./db";
 import { categories, subcategories, subSubcategories, resources, users, tags, resourceTags } from "@shared/schema";
@@ -609,21 +610,17 @@ async function applySeed(db: SeedConnection, awesomeData: SeedData, options: { c
         }
         if (normalizedUrl) seenNormalizedUrls.add(normalizedUrl);
 
-        // Insert resource
+        const path = await resolveCategoryPath(db, { category: categoryName, subcategory: subcategoryName, subSubcategory: subSubcategoryName });
         await db.insert(resources).values({
           title: project.title,
           url: project.homepage,
           description: project.description || '',
-          category: categoryName,
-          subcategory: subcategoryName,
-          subSubcategory: subSubcategoryName,
+          ...path,
           kind: classifyKindForStorage({
             title: project.title,
             description: project.description || '',
             url: project.homepage,
-            category: categoryName,
-            subcategory: subcategoryName,
-            subSubcategory: subSubcategoryName,
+            ...path,
             metadata: { tags: project.tags ?? [] },
           }),
           status: 'approved',

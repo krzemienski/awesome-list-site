@@ -295,6 +295,11 @@ body { font-feature-settings: "ss01", "cv11"; }
   outline: none !important;
 }
 
+/* A tapped link, for the frame before its page renders (link-navigation.ts). */
+a[data-nav-pending] {
+  opacity: 0.6;
+}
+
 [disabled],
 [aria-disabled="true"],
 .is-disabled {

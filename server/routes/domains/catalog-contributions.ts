@@ -1,3 +1,8 @@
+import { publicRead } from "../../db/publicRead";
+import { loadHomeNav } from "../../home-ssr-data";
+import { getSessionIdentity } from "../../clerkAuth";
+import { clerkUserHasVerifiedEmail } from "../../lib/clerkAccountLink";
+import { submitWithinLimit } from "../../lib/submissionGroups";
 /**
  * ----------------------------------------------------------------------------
  * DOMAIN ROUTER: catalog-contributions
@@ -43,7 +48,7 @@
  * ----------------------------------------------------------------------------
  */
 
-import type { Express, Response, RequestHandler } from "express";
+import type { Express, Request, Response, RequestHandler } from "express";
 import rateLimit from "express-rate-limit";
 import { z } from "zod";
 import { buildValidationEnvelope } from "../../contracts/envelope";
@@ -83,10 +88,11 @@ import { resourceKindSchema } from "@shared/resourceKinds";
 import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds-core";
 import { RESOURCE_FACET_KINDS } from "@shared/resourceFacets-core";
 import { parseBoundedInt, PG_INT_MAX } from "../../validation/inputs";
+import { REJECTION_REASON_MESSAGE, resourceRejectionSchema } from "../../validation/rejection";
 import { trackServerEvent } from "../../lib/mixpanelServer";
 import { CATALOG_CACHE_CONTROL, SESSION_CACHE_CONTROL, UNCACHED_CATALOG_CACHE_CONTROL } from "../../http-cache-policy";
-import { resolveDuplicateTarget } from "../../lib/duplicateTarget";
-import { ensureSubSubcategoryExists } from "../../repositories/ensureSubSubcategory";
+import { resolveDuplicateTarget, publicDuplicate } from "../../lib/duplicateTarget";
+import { resolveCategoryPath, sendCategoryPathError } from "../../repositories/categoryPath";
 import { ensureMinDescription, decodeResourceTextFields } from "../../github/importHygiene";
 import { loadRelatedResources } from "../../services/relatedResources";
 import { buildRemovedResourcePayload } from "../../services/removedResource";
@@ -351,7 +357,7 @@ export function registerCatalogContributionsRoutes(
       let resolvedCategory: { id: number; name: string } | undefined;
       let resolvedSubcategory: { id: number } | undefined;
       if (category && SLUG_SHAPE.test(category)) {
-        const cat = await categoryRepo.getCategoryBySlug(category);
+        const cat = await publicRead(() => categoryRepo.getCategoryBySlug(category));
         if (cat) {
           resolvedCategory = cat;
           resolvedFilters.category = { requested: category, name: cat.name };
@@ -362,9 +368,11 @@ export function registerCatalogContributionsRoutes(
         // Prefer the category-scoped lookup when the category is known;
         // otherwise (NEW-008) resolve the slug globally so
         // `?subcategory=<slug>` filters even without a category param.
-        const sub = resolvedCategory
-          ? await categoryRepo.getSubcategoryBySlug(subcategory, resolvedCategory.id)
-          : await categoryRepo.getSubcategoryBySlugGlobal(subcategory);
+        const parentCategory = resolvedCategory;
+        const requested = subcategory;
+        const sub = await publicRead(() => parentCategory
+          ? categoryRepo.getSubcategoryBySlug(requested, parentCategory.id)
+          : categoryRepo.getSubcategoryBySlugGlobal(requested));
         if (sub) {
           resolvedSubcategory = sub;
           resolvedFilters.subcategory = { requested: subcategory, name: sub.name };
@@ -377,9 +385,11 @@ export function registerCatalogContributionsRoutes(
       // when the parent resolved; otherwise resolve the slug globally.
       let subSubcategory = firstQueryValue(req.query.subSubcategory);
       if (subSubcategory && SLUG_SHAPE.test(subSubcategory)) {
-        const subSub = resolvedSubcategory
-          ? await categoryRepo.getSubSubcategoryBySlug(subSubcategory, resolvedSubcategory.id)
-          : await categoryRepo.getSubSubcategoryBySlugGlobal(subSubcategory);
+        const parentSubcategory = resolvedSubcategory;
+        const requested = subSubcategory;
+        const subSub = await publicRead(() => parentSubcategory
+          ? categoryRepo.getSubSubcategoryBySlug(requested, parentSubcategory.id)
+          : categoryRepo.getSubSubcategoryBySlugGlobal(requested));
         if (subSub) subSubcategory = subSub.name;
       }
       const rawGeneralScope = firstQueryValue(req.query.generalScope);
@@ -422,7 +432,7 @@ export function registerCatalogContributionsRoutes(
         statusFilter = requestedStatus;
       }
 
-      const result = await resourceRepo.listResources({
+      const result = await publicRead(() => resourceRepo.listResources({
         offset,
         limit,
         status: statusFilter,
@@ -438,7 +448,7 @@ export function registerCatalogContributionsRoutes(
         facets,
         sort,
         kind: kind || undefined,
-      });
+      }));
 
       // R3-06: explicit paging metadata. nextOffset is null on the last page.
       const nextOffset = offset + result.resources.length < result.total
@@ -511,9 +521,9 @@ export function registerCatalogContributionsRoutes(
       let category: string | undefined;
       let knownScope = true;
       if (requestedCategory !== undefined) {
-        const match = /^[a-z0-9-]+$/.test(requestedCategory)
-          ? await categoryRepo.getCategoryBySlug(requestedCategory)
-          : await categoryRepo.getCategoryByName(requestedCategory);
+        const match = await publicRead(() => /^[a-z0-9-]+$/.test(requestedCategory)
+          ? categoryRepo.getCategoryBySlug(requestedCategory)
+          : categoryRepo.getCategoryByName(requestedCategory));
         if (match) {
           category = match.name;
         } else {
@@ -530,7 +540,7 @@ export function registerCatalogContributionsRoutes(
             ttlMs: 60_000,
             load,
           })
-        : await load();
+        : await publicRead(load);
       res.set('Cache-Control', knownScope ? CATALOG_CACHE_CONTROL : UNCACHED_CATALOG_CACHE_CONTROL);
       res.json(counts);
     } catch (error) {
@@ -574,13 +584,13 @@ export function registerCatalogContributionsRoutes(
         }
         offset = Number(s);
       }
-      const { resources, total, search } = await resourceRepo.listResources({
+      const { resources, total, search } = await publicRead(() => resourceRepo.listResources({
         page: 1,
         offset,
         limit,
         status: 'approved',
         search: q,
-      });
+      }));
       const seen = new Set<string>();
       const results = [] as typeof resources;
       for (const r of resources) {
@@ -658,20 +668,17 @@ export function registerCatalogContributionsRoutes(
       // R5-016 (run24): mirror the submit path's normalization so the
       // pre-submit duplicate probe and the actual submit agree — probe the
       // normalized form too (corpus is pre-normalization until Run24E).
-      let existingResource = await resourceRepo.getResourceByUrl(url);
+      let existingResource = await publicRead(() => resourceRepo.findAddressOwner(url));
       if (!existingResource) {
         const normalized = webUrlSchema.safeParse(url);
         if (normalized.success && normalized.data !== url) {
-          existingResource = await resourceRepo.getResourceByUrl(normalized.data);
+          existingResource = await resourceRepo.findAddressOwner(normalized.data);
         }
       }
 
-      // R5-045 (run24): answer is now {exists} ONLY. The old payload returned
-      // id/title/category for ANY row — including pending and rejected
-      // submissions, which are admin-only detail (BUG-025 stripped `status`
-      // but the row's existence + title still leaked moderation-queue
-      // contents to anonymous probes).
-      res.json({ exists: !!existingResource });
+      res.json(existingResource
+        ? { exists: true, ...await publicDuplicate(existingResource, id => resourceRepo.getResource(id)) }
+        : { exists: false });
     } catch (error) {
       logger.error('Error checking URL:', error);
       sendOperationalFailure(res, error, 'Failed to check URL');
@@ -691,7 +698,7 @@ export function registerCatalogContributionsRoutes(
       if (id === null) {
         return sendInvalidResourceId(res, req.params.id);
       }
-      const resource = await resourceRepo.getResource(id);
+      const resource = await publicRead(() => resourceRepo.getResource(id));
 
       if (!resource) {
         return res.status(404).json({ message: 'Resource not found' });
@@ -717,8 +724,8 @@ export function registerCatalogContributionsRoutes(
           const removed = resource.status === 'archived'
             ? await buildRemovedResourcePayload(
                 resource,
-                await storage.getAwesomeListFromDatabase(),
-                (filter) => resourceRepo.listResources({ status: 'approved', ...filter }),
+                await loadHomeNav(),
+                resourceRepo,
               )
             : undefined;
           return res.status(removed ? 410 : 404).json(
@@ -745,7 +752,7 @@ export function registerCatalogContributionsRoutes(
         return sendInvalidResourceId(res, req.params.id);
       }
       const limit = Math.min(Math.max(parseInt(req.query.limit as string) || 5, 1), 10);
-      const resource = await resourceRepo.getResource(id);
+      const resource = await publicRead(() => resourceRepo.getResource(id));
       if (!resource) {
         return res.status(404).json({ message: 'Resource not found' });
       }
@@ -759,7 +766,7 @@ export function registerCatalogContributionsRoutes(
           return res.status(404).json({ message: 'Resource not found' });
         }
       }
-      res.json(await loadRelatedResources(resourceRepo, resource, limit));
+      res.json(await publicRead(() => loadRelatedResources(resourceRepo, resource, limit)));
     } catch (error) {
       logger.error('Error fetching related resources:', error);
       sendOperationalFailure(res, error, 'Failed to fetch related resources');
@@ -769,8 +776,29 @@ export function registerCatalogContributionsRoutes(
   // POST /api/resources - Submit new resource (authenticated)
   // Mounted on both the canonical path and the /api/submit alias (BUG-019) via a
   // shared handler so both inherit the identical auth + validation chain.
-  const createResourceHandler = async (req: any, res: any) => {
+  // Answers the request and returns true unless the member's email is confirmed.
+  // Admins can publish directly, and an owner-password session has no Clerk identity to check.
+  const refuseUnconfirmedEmail = async (req: Request, res: Response) => {
+    if (req.dbUser?.role === 'admin') return false;
+    const identity = getSessionIdentity(req);
+    const email = req.dbUser?.email;
     try {
+      if (identity && email && await clerkUserHasVerifiedEmail(identity.clerkUserId, email)) return false;
+    } catch (error) {
+      logger.error('Could not check a contributor email with Clerk:', error);
+      res.status(503).json({ message: 'We could not check your email. Please try again later.' });
+      return true;
+    }
+    res.status(403).json({
+      error: 'email_unconfirmed',
+      message: 'Confirm your email address before you send this for review. Nothing was sent.',
+    });
+    return true;
+  };
+
+  const createResourceHandler = async (req: Request, res: Response) => {
+    try {
+      if (!req.dbUser) return res.status(401).json({ message: "Sign in to submit." });
       const userId = req.dbUser.id;
 
       // BUG-008: explicit server-side validation before DB insert
@@ -826,14 +854,7 @@ export function registerCatalogContributionsRoutes(
         });
       }
 
-      // BUG-008: validate category against known category slugs or names
-      const knownCategories = await categoryRepo.listCategories();
-      const validCategorySlugs = new Set(knownCategories.map(c => c.slug));
-      const validCategoryNames = new Set(knownCategories.map(c => c.name));
-      const submittedCategory = submitValidation.data.category;
-      if (!validCategorySlugs.has(submittedCategory) && !validCategoryNames.has(submittedCategory)) {
-        return res.status(400).json({ error: 'invalid_category', message: `Unknown category: ${submittedCategory}` });
-      }
+      const filedUnder = await resolveCategoryPath(db, decodeResourceTextFields(insertResourceSchema.parse(req.body)));
 
       // BUG-012: pre-check for duplicate URL → 409
       // R5-016 (run24): httpsUrlSchema now normalizes (tracking params
@@ -843,19 +864,12 @@ export function registerCatalogContributionsRoutes(
       // URL and the raw submitted one.
       const rawSubmittedUrl = typeof req.body?.url === 'string' ? req.body.url.trim() : '';
       const existingResource =
-        (await resourceRepo.getResourceByUrl(submitValidation.data.url)) ||
+        (await resourceRepo.findAddressOwner(submitValidation.data.url)) ||
         (rawSubmittedUrl && rawSubmittedUrl !== submitValidation.data.url
-          ? await resourceRepo.getResourceByUrl(rawSubmittedUrl)
+          ? await resourceRepo.findAddressOwner(rawSubmittedUrl)
           : null);
       if (existingResource) {
-        // BUG-v3-M11 (run12): no internal identifiers in the duplicate
-        // response — the client only needs to know the URL already exists
-        // (and never consumed existingId).
-        return res.status(409).json({
-          error: 'duplicate_url',
-          message: 'This URL is already in the catalog',
-          fieldErrors: { url: 'This URL is already in the catalog.' },
-        });
+        return res.status(409).json(await publicDuplicate(existingResource, id => resourceRepo.getResource(id)));
       }
 
       // Run19 BUG-013: exact duplicate titles pollute the catalog (the audit
@@ -888,26 +902,27 @@ export function registerCatalogContributionsRoutes(
         metadata: submitValidation.data.metadata,
       });
 
-      // Run21 R4-037: if the label can't be contained under the resource's
-      // own category > subcategory chain, store null instead of an orphan.
-      const submitContained = await ensureSubSubcategoryExists(
-        categoryRepo,
-        resourceData.category,
-        resourceData.subcategory,
-        resourceData.subSubcategory,
-      );
-      if (!submitContained) resourceData.subSubcategory = null;
+      if (await refuseUnconfirmedEmail(req, res)) return;
 
       // BUG-012: unique-constraint safety net (Postgres error code 23505)
       try {
-        const resource = await resourceRepo.createResource({
+        const outcome = await submitWithinLimit(req.dbUser.email ?? "", resourceData.url, () => resourceRepo.createResource({
           ...resourceData,
+          ...filedUnder,
           submittedBy: userId,
           status: 'pending',
           // Contributors never choose a kind; createResource stores the
           // classifier's answer and an admin can override it on review.
           kind: null,
-        });
+        }));
+        if ('retryAt' in outcome) {
+          return res.status(429).json({
+            error: 'submission_limit',
+            message: 'We accept three submissions waiting for review or declined per sender, organization or website in seven days. Nothing was sent.',
+            retryAt: outcome.retryAt.toISOString(),
+          });
+        }
+        const resource = outcome.created;
 
         // Task #233: server-side conversion event — survives ad blockers.
         // Consent-gated inside trackServerEvent; props mirror the client's
@@ -921,7 +936,8 @@ export function registerCatalogContributionsRoutes(
         res.status(201).json(resource);
       } catch (createError: any) {
         if (isUniqueViolation(createError)) {
-          return res.status(409).json({ error: 'duplicate_url', message: 'This URL is already in the catalog' });
+          const owner = await resourceRepo.getResourceByUrl(submitValidation.data.url);
+          return res.status(409).json(await publicDuplicate(owner, id => resourceRepo.getResource(id)));
         }
         throw createError;
       }
@@ -929,6 +945,7 @@ export function registerCatalogContributionsRoutes(
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: 'Invalid resource data', errors: error.issues });
       }
+      if (sendCategoryPathError(res, error)) return;
       logger.error('Error creating resource:', error);
       sendOperationalFailure(res, error, 'Failed to create resource');
     }
@@ -1021,10 +1038,15 @@ export function registerCatalogContributionsRoutes(
       if (!existing) {
         return res.status(404).json({ message: 'Resource not found' });
       }
+
+      const rejection = resourceRejectionSchema.safeParse(req.body ?? {});
+      if (!rejection.success) {
+        return res.status(400).json(buildValidationEnvelope(rejection.error, REJECTION_REASON_MESSAGE));
+      }
       
-      const resource = await resourceRepo.updateResourceStatus(id, 'rejected', userId);
+      await resourceRepo.rejectResource(id, userId, rejection.data.reason);
       logger.info('Resource rejected', { resourceId: id, admin: userId });
-      res.json(resource);
+      res.json(await resourceRepo.getResource(id));
     } catch (error: any) {
       logger.error('Error rejecting resource:', error);
       if (error?.message?.includes('not pending approval')) {
@@ -1203,6 +1225,12 @@ export function registerCatalogContributionsRoutes(
       // decode HTML entities here (shared step with every other write path)
       // or "&amp;" pasted into a suggestion resurfaces site-wide on approval.
       decodeResourceTextFields(sanitizedProposedData);
+
+      const levels = (['category', 'subcategory', 'subSubcategory'] as const).filter(level => level in sanitizedProposedData);
+      if (levels.length) {
+        const path = await resolveCategoryPath(db, { ...resource, ...sanitizedProposedData });
+        for (const level of levels) sanitizedProposedData[level] = path[level];
+      }
       
       // The stored values are authoritative; never trust a separately supplied diff.
       for (const field of Object.keys(sanitizedProposedData)) {
@@ -1240,19 +1268,9 @@ export function registerCatalogContributionsRoutes(
         }
       }
       if (sanitizedProposedData.url) {
-        const conflict = await resourceRepo.getResourceByUrl(sanitizedProposedData.url);
-        if (conflict && conflict.id !== resourceId) {
-          // Only a public (approved) resource is named; an unpublished one
-          // belonging to someone else must not leak its title to submitters.
-          const isPublic = conflict.status === 'approved';
-          return res.status(409).json({
-            message: isPublic
-              ? `That URL already belongs to another resource (#${conflict.id}: "${conflict.title}"). Suggest a different URL, or suggest edits on that resource instead.`
-              : 'That URL already belongs to another resource that is not yet published. Suggest a different URL.',
-            field: 'url',
-            conflictingResourceId: isPublic ? conflict.id : null,
-            title: isPublic ? conflict.title : null,
-          });
+        const conflict = await resourceRepo.findAddressOwner(sanitizedProposedData.url, resourceId);
+        if (conflict) {
+          return res.status(409).json(await publicDuplicate(conflict, id => resourceRepo.getResource(id)));
         }
       }
       
@@ -1279,6 +1297,8 @@ export function registerCatalogContributionsRoutes(
         });
       }
 
+      if (await refuseUnconfirmedEmail(req as Request, res)) return;
+
       const edit = await auditRepo.createResourceEdit({
         resourceId,
         submittedBy: userId,
@@ -1296,6 +1316,7 @@ export function registerCatalogContributionsRoutes(
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: 'Invalid edit data', errors: error.issues });
       }
+      if (sendCategoryPathError(res, error)) return;
       logger.error('Error creating edit suggestion:', error);
       res.status(500).json({ message: 'Failed to create edit suggestion' });
     }

@@ -1,6 +1,7 @@
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { useParams, Link, useLocation } from "wouter";
-import { hasInAppHistory } from "@/lib/nav-history";
+import { useHistoryState } from "wouter/use-browser-location";
+import { hasInAppHistory, readJourneyStepOrigin } from "@/lib/nav-history";
 import { signInHrefForCurrentLocation } from "@/lib/returnUrl";
 import { useQuery } from "@tanstack/react-query";
 import { lazy, Suspense, useState, useEffect, useMemo, useRef, Fragment, type CSSProperties, type ReactNode } from "react";
@@ -38,6 +39,7 @@ import ResourceOnwardPaths from "@/components/resource/ResourceOnwardPaths";
 import ResourceTopNextSteps, { TOP_SURFACE } from "@/components/resource/ResourceTopNextSteps";
 import { resourceAlternatives, LOWER_RELATED_LIMIT, type RelatedResponse } from "@/lib/resource-alternatives";
 import { useAuth } from "@/hooks/useAuth";
+import { hasClerkSessionHint } from "@/lib/clerk-bridge";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { useFavoriteToggle, useBookmarkToggle } from "@/hooks/useResourceToggle";
@@ -74,8 +76,8 @@ import {
   type ResourceProvider,
   type ResourceSkillLevel,
 } from "@shared/resourceFacets-core";
-import { tagLandingPath } from "@shared/tagNormalize";
-import type { ResourceKind } from "@shared/resourceKinds-core";
+import { tagDisplayName, tagLandingPath, uniqueTags } from "@shared/tagNormalize";
+import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
 import { findCachedResource } from "@/lib/cached-resource";
 import "@/styles/pages/resource.css";
 
@@ -90,14 +92,6 @@ const VariantResourceAction = import.meta.env.VITE_CONTACT_VARIANT === "d"
   ? lazy(() => import("@/components/contact/contact-resource-action").then((module) => ({ default: module.ContactResourceAction })))
   : null;
 
-const RESOURCE_KIND_LABELS: Record<ResourceKind, string> = {
-  tools: "Tools & SDKs",
-  libraries: "Libraries",
-  standards: "Standards",
-  events: "Events",
-  protocols: "Protocols",
-  other: "Other",
-};
 
 function ContactResourceAction(props: { onSuggestEdit: () => void; fallback: ReactNode }) {
   return VariantResourceAction ? (
@@ -161,9 +155,13 @@ function parseRemovedResource(body: string): RemovedResource | undefined {
 export default function ResourceDetail() {
   const { id } = useParams<{ id: string }>();
   const { user, isAuthenticated, isAuthPending } = useAuth();
+  // A returning member gets the short labels from the first paint, so the
+  // buttons do not shrink and slide away from an early click.
+  const showGuestNotes = !isAuthenticated && !(isAuthPending && hasClerkSessionHint());
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [, setLocation] = useLocation();
+  const journeyStep = readJourneyStepOrigin(useHistoryState<unknown>());
   const [suggestEditOpen, setSuggestEditOpen] = useState(false);
   // Keyed by src: the page stays mounted across /resource/:id navigations.
   const [loadedImage, setLoadedImage] = useState<string | null>(null);
@@ -188,6 +186,13 @@ export default function ResourceDetail() {
   const { data: resource, isLoading, error } = resourceQuery;
   const resourceGone = error instanceof ApiError && error.status === 410;
   const resourceMissing = !validId || (error instanceof ApiError && error.status === 404) || resourceGone;
+
+  // An in-app link to a combined duplicate loads the kept entry: show its address
+  // too, as the server's 301 does for direct visits.
+  const loadedId = resource?.id;
+  useEffect(() => {
+    if (loadedId && validId && loadedId !== Number(id)) setLocation(`/resource/${loadedId}`, { replace: true });
+  }, [loadedId, id, validId, setLocation]);
 
   const { data: favorites } = useQuery<Resource[]>({
     queryKey: ['/api/favorites'],
@@ -661,6 +666,7 @@ export default function ResourceDetail() {
   const scrapedDescription = metadata?.scrapedDescription || metadata?.ogDescription;
   const urlScraped = metadata?.urlScraped;
   const tags = metadata?.tags as string[] | undefined;
+  const shownTags = uniqueTags(tags);
 
   // P-07: only surface provider/format/skill rows that are actually classified.
   // When every dimension is "unknown" the metadata list collapses to a single
@@ -772,6 +778,15 @@ export default function ResourceDetail() {
           <ArrowLeft className="h-3 w-3" />
           Back
         </Button>
+        {journeyStep && (
+          <Link
+            href={`/journey/${journeyStep.journeyId}#step-${journeyStep.stepNumber}`}
+            className="ml-3 inline-flex min-h-11 items-center text-sm font-medium underline [overflow-wrap:anywhere]"
+            data-testid="link-return-to-journey-step"
+          >
+            Return to step {journeyStep.stepNumber} of {journeyStep.journeyTitle}
+          </Link>
+        )}
       </div>
 
       <div className="resource-detail-heading">
@@ -782,14 +797,16 @@ export default function ResourceDetail() {
           <Button asChild className="max-w-full h-auto whitespace-normal [overflow-wrap:anywhere]">
             <a href={resource.url} target="_blank" rel="noopener noreferrer"
               onClick={() => handleVisitResource("header")} data-testid="button-visit">
-              {decision.label} <ExternalLink size={14} aria-hidden="true" />
+              <span>{decision.label}</span> <ExternalLink size={14} aria-hidden="true" />
             </a>
           </Button>
           <div className="min-w-0 flex-1 basis-56 text-sm text-muted-foreground [overflow-wrap:anywhere]">
-            {decision.purpose && <p><strong className="text-foreground">Best for:</strong> {decision.purpose}</p>}
+            {decision.purpose && <p><strong className="text-foreground">Best for:</strong> <span>{decision.purpose}</span></p>}
             {!decision.label.toLowerCase().includes(decision.host) && <span>{decision.host}</span>}
           </div>
         </div>
+        <ResourceTopNextSteps key={id} fromId={id} related={topRelated} loading={relatedQuery.isLoading}
+          failed={relatedQuery.isError} onRelatedClick={handleTopRelatedClick} />
         <div className="resource-detail-chips">
           {resource.category && (
             <span className="resource-detail-chip-wrap">
@@ -886,16 +903,15 @@ export default function ResourceDetail() {
             className="min-h-[44px] px-4"
             aria-pressed={isFavorite}
             aria-label={labeledToggleName(
-              `${isFavorite ? "Favorited" : "Favorite"}${isAuthenticated ? "" : " · account"}`,
-              isAuthenticated ? undefined : "sign in required",
+              `${isFavorite ? "Favorited" : "Favorite"}${showGuestNotes ? " · account" : ""}`,
+              showGuestNotes ? "sign in required" : undefined,
             )}
           >
             {/* BUG-050 (run19): labels stay visible at every width — icon-only
                 buttons at 375px were mystery meat for sighted mobile users. */}
             <Heart className={`h-4 w-4 mr-2 ${isFavorite ? 'fill-current' : ''}`} />
             <span>{isFavorite ? 'Favorited' : 'Favorite'}</span>
-            {!isAuthenticated && " "}
-            {!isAuthenticated && <span className="ml-1.5 text-xs font-normal opacity-70">· account</span>}
+            {showGuestNotes && <span className="ml-1.5 text-xs font-normal opacity-70">· account</span>}
           </Button>
           <Button
             variant="outline"
@@ -907,14 +923,13 @@ export default function ResourceDetail() {
             className="min-h-[44px] px-4"
             aria-pressed={isBookmarked}
             aria-label={labeledToggleName(
-              `${isBookmarked ? "Bookmarked" : "Bookmark"}${isAuthenticated ? "" : " · this device"}`,
-              isAuthenticated ? undefined : "no sign-in required",
+              `${isBookmarked ? "Bookmarked" : "Bookmark"}${showGuestNotes ? " · this device" : ""}`,
+              showGuestNotes ? "no sign-in required" : undefined,
             )}
           >
             <Bookmark className={`h-4 w-4 mr-2 ${isBookmarked ? 'fill-current' : ''}`} />
             <span>{isBookmarked ? 'Bookmarked' : 'Bookmark'}</span>
-            {!isAuthenticated && " "}
-            {!isAuthenticated && <span className="ml-1.5 text-xs font-normal opacity-70">· this device</span>}
+            {showGuestNotes && <span className="ml-1.5 text-xs font-normal opacity-70">· this device</span>}
           </Button>
           <Button 
             variant="outline" 
@@ -971,14 +986,6 @@ export default function ResourceDetail() {
         </div>
       )}
 
-      <ResourceTopNextSteps
-        placement="top"
-        related={topRelated}
-        loading={relatedQuery.isLoading}
-        failed={relatedQuery.isError}
-        onRelatedClick={handleTopRelatedClick}
-      />
-
       <section className="resource-detail-description">
         <h2 className="eyebrow">DESCRIPTION</h2>
         <p data-testid="text-description">
@@ -993,18 +1000,10 @@ export default function ResourceDetail() {
             className="resource-detail-description-visit"
             data-testid="link-visit-after-description"
           >
-            {decision.label} <span aria-hidden="true">↗</span>
+            <span>{decision.label}</span> <span aria-hidden="true">↗</span>
           </a>
         )}
       </section>
-
-      <ResourceTopNextSteps
-        placement="after_description"
-        related={topRelated}
-        loading={relatedQuery.isLoading}
-        failed={relatedQuery.isError}
-        onRelatedClick={handleTopRelatedClick}
-      />
 
       <BookmarkNotesDialog
         open={notesDialogOpen}
@@ -1246,7 +1245,7 @@ export default function ResourceDetail() {
                         RESOURCE_SKILL_LEVEL_LABELS[
                           (resource.skillLevel ?? "unknown") as ResourceSkillLevel
                         ] ?? "Not yet classified",
-                      tags,
+                      tags: shownTags,
                     });
                     // P-07: when every classification dimension is unclassified,
                     // drop the "Provider: … Format: … Skill level: …" filler
@@ -1298,7 +1297,7 @@ export default function ResourceDetail() {
                 </a>
               </div>
 
-              {tags && tags.length > 0 && (
+              {shownTags.length > 0 && (
                 <>
                   <Separator />
                   <div data-seo-section="resource-tags">
@@ -1307,14 +1306,14 @@ export default function ResourceDetail() {
                       Tags
                     </h2>
                     <div className="flex flex-wrap gap-x-2">
-                      {tags.map((tag, index) => (
+                      {shownTags.map((tag, index) => (
                         <span className="resource-detail-chip-wrap" key={index}>
                           <Link href={tagLandingPath(tag)} className="resource-detail-chip-link">
                             <span
                               className="chip mono"
                               data-testid={`tag-link-${index}`}
                             >
-                              <span className="resource-detail-chip-label">#{tag}</span>
+                              <span className="resource-detail-chip-label">#{tagDisplayName(tag)}</span>
                             </span>
                           </Link>
                         </span>

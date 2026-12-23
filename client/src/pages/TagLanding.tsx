@@ -1,3 +1,4 @@
+import { listingNavigation } from "@/lib/listing-navigation";
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
@@ -35,6 +36,7 @@ import { TAG_MAX_LENGTH } from "@shared/validation-core";
 import {
   normalizeTagFilter,
   normalizeTagPathSegment,
+  uniqueTags,
   TAG_LANDING_MIN_RESOURCES,
   tagDisplayName,
   tagLandingPath,
@@ -51,8 +53,7 @@ interface TagListingResponse {
 }
 
 function resourceTags(resource: any): string[] {
-  const tags = resource?.tags ?? resource?.metadata?.tags;
-  return Array.isArray(tags) ? tags.filter((tag): tag is string => typeof tag === "string") : [];
+  return uniqueTags(resource?.tags ?? resource?.metadata?.tags);
 }
 
 function TagAlternatives({ match }: { match: Resource }) {
@@ -65,7 +66,7 @@ function TagAlternatives({ match }: { match: Resource }) {
   const { top } = resourceAlternatives(match, data);
   if (!isLoading && !top.length) return null;
   return (
-    <section className="taxonomy-children" aria-labelledby="broader-resources" aria-busy={isLoading}>
+    <section className="taxonomy-children" aria-labelledby="broader-resources" data-nav-area="related" aria-busy={isLoading}>
       <h2 id="broader-resources">Beyond this tag</h2>
       {isLoading ? <p role="status">Looking for alternatives…</p> : (
         <div className="taxonomy-child-grid">
@@ -274,7 +275,7 @@ export default function TagLanding() {
     nextPage > 1 ? `${canonicalPath}?page=${nextPage}` : canonicalPath;
 
   return (
-    <div className="taxonomy-page taxonomy-page--tag">
+    <div className="taxonomy-page taxonomy-page--tag" onClickCapture={listingNavigation}>
       <SEOHead
         title={pagedSeoTitleCore(titleCore, page)}
         description={pagedSeoDescription(description, page, totalPages)}
@@ -304,19 +305,19 @@ export default function TagLanding() {
           {/* The full related-topics section sits under the list; nearly every
               tag lander left before reaching it, so name the closest few here. */}
           {data.total !== 1 && (categories.length > 0 || relatedTags.length > 0) && (
-            <p className="mt-2 max-w-prose text-sm leading-7 text-muted-foreground" data-testid="tag-related-shortcut">
+            <p className="mt-2 max-w-prose text-sm leading-7 text-muted-foreground" data-nav-area="related_shortcut" data-testid="tag-related-shortcut">
               Related:{" "}
               {[
                 ...relatedTags.slice(0, 3).map(([related]) => ({ href: tagLandingPath(related), label: `#${tagDisplayName(related)}` })),
-                ...categories.slice(0, 1).map((category) => ({ href: `/category/${slugify(category.value)}`, label: category.value })),
+                ...categories.slice(0, 1).map((category) => ({ href: `/category/${slugify(category.value)}?tags=${encodeURIComponent(slug)}`, label: `Narrow to ${category.value}` })),
               ].map((item, index) => (
                 <span key={item.href}>
                   {index > 0 && ", "}
-                  <Link href={item.href} className="py-1 text-foreground underline underline-offset-4 hover:opacity-80">{item.label}</Link>
+                  <Link href={item.href} className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:opacity-80">{item.label}</Link>
                 </span>
               ))}
               {" · "}
-              <a href="#related-topics-heading" className="py-1 text-foreground underline underline-offset-4 hover:opacity-80">All related topics</a>
+              <a href="#related-topics-heading" className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:opacity-80">All related topics</a>
             </p>
           )}
         </section>
@@ -333,7 +334,7 @@ export default function TagLanding() {
             <button type="button" className="btn ghost ml-2 min-h-8 max-lg:min-h-11" onClick={() => { setPageNotice(null); resultsCountRef.current?.focus({ preventScroll: true }); }}>Dismiss</button>
           </div>
         )}
-        <div className="taxonomy-grid">
+        <div className="taxonomy-grid" data-nav-area="results">
           {data.resources.map((resource, index) => (
             <ResourceCard
               key={`${resource.id}-${index}`}
@@ -351,7 +352,7 @@ export default function TagLanding() {
           ))}
         </div>
         {totalPages > 1 && (
-          <div className="taxonomy-pagination" ref={paginationRef}>
+          <div className="taxonomy-pagination" data-nav-area="pagination" ref={paginationRef}>
             <Paginator
               currentPage={page}
               totalPages={totalPages}
@@ -374,7 +375,7 @@ export default function TagLanding() {
           belong after the list the visitor came for. The crawler HTML in
           server/seo-content.ts emits the same section in the same position. */}
       {(categories.length > 0 || relatedTags.length > 0) && (
-        <section className="taxonomy-children" aria-labelledby="related-topics-heading" data-seo-section="related-topics">
+        <section className="taxonomy-children" aria-labelledby="related-topics-heading" data-nav-area="related" data-seo-section="related-topics">
           <h2 id="related-topics-heading">Explore related topics</h2>
           {relatedTags.length > 0 && (
             <p className="text-sm text-muted-foreground" data-testid="related-tag-scope-note">
@@ -383,7 +384,7 @@ export default function TagLanding() {
           )}
           <div className="taxonomy-child-grid">
             {categories.map((category) => (
-              <Link key={category.value} href={`/category/${slugify(category.value)}`} className="taxonomy-child card hoverable" aria-label={tileLabel(category.value, category.count)}>
+              <Link key={category.value} href={`/category/${slugify(category.value)}?tags=${encodeURIComponent(slug)}`} className="taxonomy-child card hoverable" aria-label={tileLabel(category.value, category.count)}>
                 <span>{category.value}</span>{" "}<span className="chip mono">{formatTileCount(category.count)}</span>
               </Link>
             ))}

@@ -16,11 +16,26 @@ export interface ClerkErrorLike {
   meta?: { paramName?: string };
 }
 
+/**
+ * Clerk's sign-in methods return a wrapper (code "api_response_error") whose
+ * `errors` hold the reasons; the first one is the reason to act on.
+ */
+export function clerkReason(error: ClerkErrorLike & { errors?: ClerkErrorLike[] }): ClerkErrorLike {
+  return error.errors?.[0] ?? error;
+}
+
 /** Clerk codes that mean the visitor is already signed in: not a failure. */
 const ALREADY_SIGNED_IN = new Set(["session_exists", "identifier_already_signed_in"]);
 
 export function isAlreadySignedIn(error: ClerkErrorLike): boolean {
   return ALREADY_SIGNED_IN.has(error.code);
+}
+
+/** Why Clerk refused a new password chosen during a reset. */
+export function describeNewPasswordError(error: ClerkErrorLike): string {
+  if (error.code === "form_password_pwned") return "This password appeared in a data breach. Choose a different one.";
+  const view = describeSignInError(error);
+  return view.target === "global" ? view.message : (error.longMessage ?? error.message);
 }
 
 /**

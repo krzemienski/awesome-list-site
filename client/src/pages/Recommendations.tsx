@@ -23,7 +23,7 @@ import {
 import "@/styles/pages/discovery-tools.css";
 
 export default function Recommendations() {
-  const { isAuthenticated, isLoading: authLoading } = useAuth();
+  const { isAuthenticated, isAuthPending: authLoading } = useAuth();
   // Guest picks are only for visitors the session check has confirmed as
   // signed out. While it is still resolving, !isAuthenticated is also true, so
   // gating on it alone fired a guest request and flashed the guest layout for

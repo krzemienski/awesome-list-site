@@ -1,3 +1,5 @@
+import { parseRouteId } from "@shared/route-id";
+import { loadHomeNav } from "../home-ssr-data";
 /**
  * ----------------------------------------------------------------------------
  * NON-API.TS - Non-/api Public Asset Route Registrar
@@ -38,6 +40,7 @@ import {
   tagLandingPath,
 } from "@shared/tagNormalize";
 import { isDatabaseUnavailableError } from "../db/errors";
+import { publicRead } from "../db/publicRead";
 import { ServiceUnavailableError } from "../middleware/errors";
 import type {
   CategoryRepository,
@@ -171,7 +174,7 @@ ${date ? `    <lastmod>${date}</lastmod>\n` : ""}    <changefreq>${changefreq}</
         categoryRecords,
         subcategoryRecords,
         subSubcategoryRecords,
-      ] = await Promise.all([
+      ] = await publicRead(() => Promise.all([
         legacyRepo.getAwesomeListFromDatabase(),
         resourceRepo.listResources({
           status: "approved",
@@ -182,7 +185,7 @@ ${date ? `    <lastmod>${date}</lastmod>\n` : ""}    <changefreq>${changefreq}</
         categoryRepo.listCategories(),
         categoryRepo.listSubcategories(),
         categoryRepo.listSubSubcategories(),
-      ]);
+      ]));
       const resourceById = new Map(
         approvedResourceResult.resources.map((resource) => [resource.id, resource]),
       );
@@ -333,6 +336,7 @@ ${date ? `    <lastmod>${date}</lastmod>\n` : ""}    <changefreq>${changefreq}</
       });
 
       awesomeListData?.resources?.forEach(resource => {
+        if (parseRouteId(String(resource.id)) === null) return;
         addUrl(
           `/resource/${resource.id}`,
           'monthly',
@@ -359,7 +363,7 @@ ${date ? `    <lastmod>${date}</lastmod>\n` : ""}    <changefreq>${changefreq}</
 
     // Published learning journeys.
     try {
-      const journeys = await learningJourneyRepo.listLearningJourneys();
+      const journeys = await publicRead(() => learningJourneyRepo.listLearningJourneys());
       journeys?.forEach(journey => {
         addUrl(`/journey/${journey.id}`, 'weekly', '0.6', journey.updatedAt);
       });
@@ -588,16 +592,14 @@ ${urls.join('\n')}
       ) {
         return { ok: false, status: 400, message: 'Invalid path parameter' };
       }
-      const meta = await resolveOgImageMeta(rawPath.split('?')[0]);
+      const meta = await publicRead(() => resolveOgImageMeta(rawPath.split('?')[0]));
       if (meta) {
         pageTitle = meta.pageTitle;
         category = meta.category;
         kicker = meta.kicker;
       }
     }
-    let count = '2000+';
-    const data = await legacyRepo.getAwesomeListFromDatabase();
-    count = `${data?.resources?.length ?? 2000}+`;
+    const count = `${(await loadHomeNav()).totalResources}+`;
     return { ok: true, pageTitle, category, kicker, count };
   }
 

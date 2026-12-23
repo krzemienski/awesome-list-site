@@ -11,10 +11,22 @@ export const RESOURCE_KIND_VALUES = [
   "standards",
   "events",
   "protocols",
+  "guides",
   "other",
 ] as const;
 
 export type ResourceKind = (typeof RESOURCE_KIND_VALUES)[number];
+/** The one set of names for the kinds, used by every filter, chip and form. */
+export const RESOURCE_KIND_LABELS: Record<ResourceKind, string> = {
+  tools: "Tools & SDKs",
+  libraries: "Libraries",
+  standards: "Standards",
+  events: "Events",
+  protocols: "Protocols",
+  guides: "Guides",
+  other: "Other",
+};
+
 export type ResourceKindTagMappings = Partial<Record<ResourceKind, readonly string[]>>;
 export type ResourceKindSource = "stored" | "inferred" | "default";
 
@@ -35,6 +47,7 @@ const GENERIC_KIND_TAG_MAPPINGS: Record<ResourceKind, readonly string[]> = {
   standards: ["standard", "standards", "spec", "specification", "specifications"],
   events: ["event", "events", "conference", "conferences", "meetup", "meetups"],
   protocols: ["protocol", "protocols", "transport"],
+  guides: ["tutorial", "tutorials", "guide", "guides", "article", "articles", "course", "courses", "podcast", "podcasts"],
   other: [],
 };
 

@@ -23,7 +23,7 @@ export const RECENT_EDITS_KEY = "/api/admin/resource-edits/recent";
  * reason" when it runs longer, so the whole text is readable on touch, where
  * a title tooltip never appears.
  */
-function RejectionReason({ editId, reason }: { editId: number; reason: string }) {
+function RejectionReason({ editId, title, reason }: { editId: number; title: string; reason: string }) {
   const textRef = useRef<HTMLSpanElement>(null);
   const [expanded, setExpanded] = useState(false);
   const [overflows, setOverflows] = useState(false);
@@ -60,6 +60,7 @@ function RejectionReason({ editId, reason }: { editId: number; reason: string })
           data-testid={`button-recent-edit-reason-${editId}`}
         >
           {expanded ? "Show less" : "Show full reason"}
+          <span className="sr-only"> for edit #{editId}, {title}</span>
         </button>
       )}
     </>
@@ -163,7 +164,7 @@ export function RecentResourceEdits() {
                           {outcome.label}
                         </span>
                         {edit.rejectionReason && (
-                          <RejectionReason editId={edit.id} reason={edit.rejectionReason} />
+                          <RejectionReason editId={edit.id} title={title} reason={edit.rejectionReason} />
                         )}
                       </td>
                       <td className="mono queue-review-mono queue-review-when">

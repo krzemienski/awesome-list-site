@@ -113,6 +113,19 @@
   white-space: nowrap;
 }
 
+/* The label stays in view while the wide table scrolls sideways on a phone. */
+.queue-review-shell .admin-table-wrap .queue-review-group th {
+  background: var(--surface-2);
+  color: var(--text);
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.queue-review-group th > span {
+  inset-inline-start: 14px;
+  position: sticky;
+}
+
 .queue-review-shell .admin-table-wrap .table td {
   border-bottom: var(--hairline-w) solid var(--border);
   color: var(--text-2);

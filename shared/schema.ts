@@ -355,8 +355,8 @@ export const resources = pgTable(
     check("resources_resource_format_check", sql`${table.resourceFormat} IN ('unknown','tool','library','player','sdk','api-service','platform','course','article','video','book','specification','dataset','community','other')`),
     check("resources_provider_check", sql`${table.provider} IN ('unknown','self-hosted','github','youtube','vimeo','aws','google-cloud','azure','cloudflare','mux','akamai','wowza','brightcove','bitmovin','other')`),
     check("resources_skill_level_check", sql`${table.skillLevel} IN ('unknown','beginner','intermediate','advanced','all-levels')`),
-    // Keep in lockstep with RESOURCE_KIND_VALUES in shared/resourceKinds.ts and migration 0047.
-    check("resources_kind_check", sql`${table.kind} IS NULL OR ${table.kind} IN ('tools','libraries','standards','events','protocols','other')`),
+    // Keep in lockstep with RESOURCE_KIND_VALUES in shared/resourceKinds.ts and migration 0064.
+    check("resources_kind_check", sql`${table.kind} IS NULL OR ${table.kind} IN ('tools','libraries','standards','events','protocols','guides','other')`),
   ]
 );
 

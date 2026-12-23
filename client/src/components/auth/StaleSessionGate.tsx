@@ -96,6 +96,8 @@ export default function StaleSessionGate({
   useEffect(() => {
     if (!isLoaded || checkedRef.current) return;
     checkedRef.current = true;
+    // Clerk arrived after the slow-connection card was shown: carry on.
+    setUnreachable(false);
     if (!isSignedIn) {
       setReady(true);
       return;
@@ -138,6 +140,12 @@ export default function StaleSessionGate({
       <AuthUnavailableCard
         title="Can't check your sign-in status — you're offline"
         body="Nothing was signed out. This page continues as soon as you're back online."
+        onRetry={retryCheck}
+      />
+    ) : !isLoaded ? (
+      <AuthUnavailableCard
+        title="Sign-in is taking longer than usual"
+        body="Your connection may be slow. This page continues as soon as sign-in loads, or you can retry."
         onRetry={retryCheck}
       />
     ) : (

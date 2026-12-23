@@ -1,4 +1,6 @@
+import { AudienceReport } from "./AudienceReport";
 import { useQuery } from "@tanstack/react-query";
+import { auditActionInfo } from "@shared/auditActions";
 import type { UseQueryResult } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import type { EnrichmentJob, LinkHealthJob } from "@shared/schema";
@@ -31,6 +33,7 @@ interface AuditEntry {
   performedBy: string | null;
   performedByEmail: string | null;
   notes: string | null;
+  resourceTitle: string | null;
   changes?: Record<string, unknown> | null;
   createdAt: string | null;
 }
@@ -48,6 +51,9 @@ const auditTarget = (entry: AuditEntry): string => {
       ? changes.title
       : "").trim();
   if (title) return title;
+  const label = (changes?.target as { label?: unknown } | undefined)?.label;
+  if (typeof label === "string" && label) return label;
+  if (entry.resourceTitle) return entry.resourceTitle;
   const id = entry.originalResourceId ?? entry.resourceId;
   return id ? `#${id}` : entry.notes ?? "System";
 };
@@ -438,6 +444,7 @@ export default function AdminOverview({ stats }: AdminOverviewProps) {
 
   return (
     <div className="admin-overview admin-overview-canonical" data-testid="admin-overview">
+      <AudienceReport />
       <div className="admin-canonical-overview-grid">
         <TableShell
           title="Recent activity"
@@ -480,7 +487,7 @@ export default function AdminOverview({ stats }: AdminOverviewProps) {
                     {auditActor(entry)}
                   </span>
                   <span className="admin-canonical-activity-action">
-                    {entry.action.replace(/[_-]/g, " ")}
+                    {auditActionInfo(entry.action).label}
                   </span>
                   <span className="admin-canonical-activity-target" title={auditTarget(entry)}>
                     {auditTarget(entry)}

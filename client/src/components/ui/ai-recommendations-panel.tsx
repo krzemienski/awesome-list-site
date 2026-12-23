@@ -52,7 +52,7 @@ interface AIRecommendationsPanelProps {
 export default function AIRecommendationsPanel({
   showHeader = true,
 }: AIRecommendationsPanelProps) {
-  const { user, isAuthenticated, isLoading: authLoading } = useAuth();
+  const { user, isAuthenticated, isAuthPending: authLoading } = useAuth();
   const { toast } = useToast();
   const { userProfile: localProfile, isLoaded: localProfileLoaded } =
     useUserProfile();

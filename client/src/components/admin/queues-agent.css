@@ -358,18 +358,6 @@
   font-size: 1rem;
 }
 
-.queues-agent .queues-agent__section-title {
-  font-size: .875rem !important;
-  font-weight: 650;
-  line-height: 1.25;
-}
-
-.queues-agent .queues-agent__section-description {
-  color: var(--queues-muted);
-  font-size: .75rem !important;
-  line-height: 1.45;
-}
-
 .queues-agent .queues-agent__tabs {
   margin-bottom: 0;
 }

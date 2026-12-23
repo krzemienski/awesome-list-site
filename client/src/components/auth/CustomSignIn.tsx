@@ -6,14 +6,14 @@ import { Button } from "@/components/ui/button";
 import { authPageHeadings } from "@shared/seo-templates";
 import { humanizeApiError, OFFLINE_MESSAGE } from "@/lib/apiError";
 import { navigateAfterAuth, ssoCallbackUrl, ssoRedirectUrl, standardFormHref } from "@/lib/auth-navigation";
-import { describeSignInError, isAlreadySignedIn, type ClerkErrorLike } from "@/lib/clerk-errors";
+import { clerkReason, describeNewPasswordError, describeSignInError, isAlreadySignedIn, type ClerkErrorLike } from "@/lib/clerk-errors";
 import { requestedReturnPath } from "@/lib/returnUrl";
 import { AuthField } from "./forms/AuthField";
 import { CodeStep } from "./forms/CodeStep";
 import { OAuthButtons, type OAuthProvider } from "./forms/OAuthButtons";
 import { PasswordField } from "./forms/PasswordField";
 
-type Step = "credentials" | "email-code" | "client-trust";
+type Step = "credentials" | "email-code" | "client-trust" | "reset-code" | "new-password";
 
 /** One failed attempt; a new object each time so repeating an error re-focuses. */
 interface Problem {
@@ -25,12 +25,11 @@ interface Problem {
 
 const NO_PROBLEM: Problem = { email: null, password: null, code: null, global: null };
 const UNSUPPORTED_STEP =
-  "This account needs a sign-in step this form does not support yet. Use the standard sign-in form below.";
+  "This account needs another sign-in step. Use “Try another method” below to continue.";
 
 /**
  * App-owned sign-in on Clerk's useSignIn: email + password, email code,
- * device trust, invitation tickets and the OAuth providers. Served at
- * /sign-in?form=custom; the prebuilt <SignIn> stays the default.
+ * device trust, password reset, invitation tickets and OAuth.
  */
 export default function CustomSignIn() {
   const { signIn } = useSignIn();
@@ -44,6 +43,7 @@ export default function CustomSignIn() {
   const [redirecting, setRedirecting] = useState<OAuthProvider | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const newPasswordRef = useRef<HTMLInputElement>(null);
   const stepRef = useRef(step);
   stepRef.current = step;
   const finishing = useRef(false);
@@ -56,7 +56,7 @@ export default function CustomSignIn() {
     });
     if (error) {
       finishing.current = false;
-      setProblem({ ...NO_PROBLEM, global: describeSignInError(error).message });
+      setProblem({ ...NO_PROBLEM, global: describeSignInError(clerkReason(error)).message });
     }
   }, [signIn, setLocation]);
 
@@ -77,15 +77,21 @@ export default function CustomSignIn() {
 
   // Focus the first invalid field after a failed attempt.
   useEffect(() => {
+    if (step === "new-password") newPasswordRef.current?.focus();
     if (step !== "credentials") return;
     if (problem.email) emailRef.current?.focus();
     else if (problem.password) passwordRef.current?.focus();
   }, [problem, step]);
 
   const fail = useCallback(
-    (error: ClerkErrorLike) => {
+    (failure: ClerkErrorLike) => {
+      const error = clerkReason(failure);
       if (isAlreadySignedIn(error)) {
         setLocation(requestedReturnPath() ?? "/");
+        return;
+      }
+      if (stepRef.current === "new-password") {
+        setProblem({ ...NO_PROBLEM, password: describeNewPasswordError(error) });
         return;
       }
       const view = describeSignInError(error);
@@ -103,6 +109,7 @@ export default function CustomSignIn() {
       try {
         await action();
       } catch (reason) {
+        setRedirecting(null);
         setProblem({ ...NO_PROBLEM, global: humanizeApiError(reason, OFFLINE_MESSAGE) });
       } finally {
         setBusy(false);
@@ -148,24 +155,29 @@ export default function CustomSignIn() {
   const submitPassword = (event: FormEvent) => {
     event.preventDefault();
     if (busy) return;
-    const trimmed = email.trim();
-    if (!trimmed || !password) {
+    const trimmed = (emailRef.current?.value ?? email).trim();
+    setEmail(trimmed);
+    const secret = passwordRef.current?.value ?? password;
+    if (!trimmed || !secret) {
       setProblem({
         ...NO_PROBLEM,
         email: trimmed ? null : "Enter your email address.",
-        password: password ? null : "Enter your password.",
+        password: secret ? null : "Enter your password.",
       });
       return;
     }
     void run(async () => {
-      const { error } = await signIn.password({ identifier: trimmed, password });
+      const { error } = await signIn.password({ identifier: trimmed, password: secret });
       if (error) return fail(error);
       await advance();
     });
   };
 
-  const startEmailCode = () => {
-    const trimmed = email.trim();
+  // Both emailed codes start the same way: name the account, then ask for a code.
+  const startCode = (next: "email-code" | "reset-code") => {
+    if (busy) return;
+    const trimmed = (emailRef.current?.value ?? email).trim();
+    setEmail(trimmed);
     if (!trimmed) {
       setProblem({ ...NO_PROBLEM, email: "Enter your email address." });
       return;
@@ -173,14 +185,22 @@ export default function CustomSignIn() {
     void run(async () => {
       const created = await signIn.create({ identifier: trimmed });
       if (created.error) return fail(created.error);
-      const sent = await signIn.emailCode.sendCode();
+      const sent = next === "reset-code"
+        ? await signIn.resetPasswordEmailCode.sendCode()
+        : await signIn.emailCode.sendCode();
       if (sent.error) return fail(sent.error);
-      setStep("email-code");
+      setStep(next);
     });
   };
 
   const verifyCode = (code: string) =>
     void run(async () => {
+      if (step === "reset-code") {
+        const { error } = await signIn.resetPasswordEmailCode.verifyCode({ code });
+        if (error) return fail(error);
+        setStep("new-password");
+        return;
+      }
       const { error } =
         step === "client-trust"
           ? await signIn.mfa.verifyEmailCode({ code })
@@ -191,9 +211,33 @@ export default function CustomSignIn() {
 
   const resendCode = () =>
     void run(async () => {
-      const { error } = step === "client-trust" ? await signIn.mfa.sendEmailCode() : await signIn.emailCode.sendCode();
+      const { error } =
+        step === "client-trust"
+          ? await signIn.mfa.sendEmailCode()
+          : step === "reset-code"
+            ? await signIn.resetPasswordEmailCode.sendCode()
+            : await signIn.emailCode.sendCode();
       if (error) fail(error);
     });
+
+  const submitNewPassword = (event: FormEvent) => {
+    event.preventDefault();
+    if (busy) return;
+    const secret = newPasswordRef.current?.value ?? "";
+    if (!secret) {
+      setProblem({ ...NO_PROBLEM, password: "Enter a new password." });
+      return;
+    }
+    void run(async () => {
+      // A reset often follows a leaked password, so other devices are signed out.
+      const { error } = await signIn.resetPasswordEmailCode.submitPassword({
+        password: secret,
+        signOutOfOtherSessions: true,
+      });
+      if (error) return fail(error);
+      await advance();
+    });
+  };
 
   const startOver = () =>
     void run(async () => {
@@ -202,6 +246,16 @@ export default function CustomSignIn() {
       setPassword("");
       requestAnimationFrame(() => emailRef.current?.focus());
     });
+
+  // Back from the provider can restore this page exactly as it was left, with
+  // every provider button waiting on a redirect that already happened.
+  useEffect(() => {
+    const onPageShow = (event: PageTransitionEvent) => {
+      if (event.persisted) setRedirecting(null);
+    };
+    window.addEventListener("pageshow", onPageShow);
+    return () => window.removeEventListener("pageshow", onPageShow);
+  }, []);
 
   const startOAuth = (strategy: OAuthProvider) => {
     setRedirecting(strategy);
@@ -236,13 +290,14 @@ export default function CustomSignIn() {
           <p className="text-center text-sm text-muted-foreground" aria-hidden="true">
             or
           </p>
-          <form onSubmit={submitPassword} noValidate className="flex flex-col gap-4" aria-busy={busy}>
+          <form method="post" onSubmit={submitPassword} noValidate className="flex flex-col gap-4" aria-busy={busy}>
             <AuthField
               ref={emailRef}
               label="Email address"
               error={problem.email}
               testId="input-sign-in-email"
               type="email"
+              name="username"
               autoComplete="username"
               required
               value={email}
@@ -253,26 +308,59 @@ export default function CustomSignIn() {
               label="Password"
               error={problem.password}
               testId="input-sign-in-password"
+              name="password"
               autoComplete="current-password"
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}
             />
-            <Button type="submit" disabled={busy} data-testid="button-sign-in-submit">
+            {/* aria-disabled, not disabled: a disabled button drops keyboard focus. */}
+            <Button type="submit" className="aria-disabled:opacity-60" aria-disabled={busy} data-testid="button-sign-in-submit">
               {busy ? "Signing in…" : "Sign in"}
             </Button>
             <Button
               type="button"
               variant="outline"
-              className="auth-edge"
-              disabled={busy}
-              onClick={startEmailCode}
+              className="auth-edge aria-disabled:opacity-60"
+              aria-disabled={busy}
+              onClick={() => startCode("email-code")}
               data-testid="button-sign-in-email-code"
             >
               Email me a sign-in code
             </Button>
+            <Button
+              type="button"
+              variant="link"
+              className="min-h-11 aria-disabled:opacity-60"
+              aria-disabled={busy}
+              onClick={() => startCode("reset-code")}
+              data-testid="button-sign-in-forgot-password"
+            >
+              Forgot your password?
+            </Button>
           </form>
         </>
+      ) : step === "new-password" ? (
+        <form method="post" onSubmit={submitNewPassword} noValidate className="flex flex-col gap-4" aria-busy={busy} data-testid="form-new-password">
+          {/* Tells a password manager which account the new password belongs to. */}
+          <input type="email" name="username" autoComplete="username" value={email} readOnly hidden />
+          <PasswordField
+            ref={newPasswordRef}
+            label="New password"
+            hint={`For ${email}. Your other devices will be signed out.`}
+            error={problem.password}
+            testId="input-new-password"
+            name="new-password"
+            autoComplete="new-password"
+            required
+          />
+          <Button type="submit" className="aria-disabled:opacity-60" aria-disabled={busy} data-testid="button-new-password-submit">
+            {busy ? "Saving…" : "Save password and sign in"}
+          </Button>
+          <Button type="button" variant="link" disabled={busy} onClick={startOver} data-testid="button-new-password-start-over">
+            Back to sign in
+          </Button>
+        </form>
       ) : (
         <CodeStep
           key={step}
@@ -282,18 +370,18 @@ export default function CustomSignIn() {
           onSubmit={verifyCode}
           onResend={resendCode}
           onStartOver={startOver}
-          submitLabel={step === "client-trust" ? "Verify this device" : "Sign in"}
+          submitLabel={step === "client-trust" ? "Verify this device" : step === "reset-code" ? "Continue" : "Sign in"}
         />
       )}
       <p className="text-center text-sm">
-        <Link href={standardFormHref("/sign-up")} data-testid="link-sign-in-create-account">
+        <Link href={standardFormHref("/sign-up")} className="inline-flex min-h-11 items-center" data-testid="link-sign-in-create-account">
           Create an account
         </Link>
       </p>
       <p className="text-center text-sm text-muted-foreground">
-        Having trouble?{" "}
-        <Link href={standardFormHref("/sign-in")} data-testid="link-sign-in-standard-form">
-          Use the standard sign-in form
+        Trouble signing in?{" "}
+        <Link href={standardFormHref("/sign-in")} className="inline-flex min-h-11 items-center" data-testid="link-sign-in-standard-form">
+          Try another method
         </Link>
       </p>
     </div>

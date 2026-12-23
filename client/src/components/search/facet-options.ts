@@ -11,18 +11,19 @@ interface FacetCount { value: string; count: number }
 // Taxonomy facet values are the canonical names ("FFmpeg-Based Tools"); only
 // the placeholder value needs a label. Tags are slugs with their own display names.
 export const label = (value: string) => value === "unknown" ? "Not yet classified" : value;
-// C3-V1-02: an all-caps tag from the data ("AMD", via a card pill) keeps its
-// spelling; title-casing the slug would print "Amd".
-// A tag the URL spelled as a plural or mixed-case keeps the visitor's spelling:
-// the chip must not print a different word than the one in the address bar
-// ("bogus" folds to the slug "bogu").
-export const tagLabel = (value: string) => {
-  const trimmed = value.trim();
-  if (/[A-Z]/.test(trimmed) && trimmed === trimmed.toUpperCase()) return trimmed;
-  return normalizeTag(trimmed) === trimmed.toLowerCase() ? tagDisplayNameBranded(normalizeTag(trimmed)) : trimmed;
+// A tag the catalog has is always written one way, however the link spelled it.
+// An unknown tag keeps the visitor's words: "bogus" must not print as "Bogu".
+// `known` is a set because a broad search offers thousands of tags: scanning
+// the list once per tag froze /search for over a second.
+export const tagLabel = (value: string, known?: ReadonlySet<string>) => {
+  const slug = normalizeTag(value);
+  if (known?.has(slug)) return tagDisplayNameBranded(slug);
+  const typed = value.trim();
+  const isAcronym = /[A-Z]/.test(typed) && typed === typed.toUpperCase();
+  return !isAcronym && slug === typed.toLowerCase() ? tagDisplayNameBranded(slug) : typed;
 };
 const identity = (value: string) => value;
-export const options = (counts: FacetCount[] | undefined, selected: string | string[], labels?: Record<string, string>, toLabel = label, keyOf = identity) => {
+export const options = (counts: FacetCount[] | undefined, selected: string | string[], labels?: Record<string, string>, toLabel: (value: string, known?: ReadonlySet<string>) => string = label, keyOf = identity) => {
   // No facet data (a rejected request, or none loaded yet) has no counts to
   // show; the selected values stay reachable through the active-filter chips
   // instead of appearing here as raw slugs with a made-up zero.
@@ -35,7 +36,8 @@ export const options = (counts: FacetCount[] | undefined, selected: string | str
   for (const value of selectedValues) {
     values.set(keyOf(value), { value, count: values.get(keyOf(value))?.count ?? 0 });
   }
-  return [...values.values()].map(({ value, count }) => ({ value, count, label: labels?.[value] ?? toLabel(value) }));
+  const known = new Set(counts.map(c => c.value));
+  return [...values.values()].map(({ value, count }) => ({ value, count, label: labels?.[value] ?? toLabel(value, known) }));
 };
 
 /** "a, b, or c" for copy that names a list of controls or facets. */
@@ -55,7 +57,7 @@ export function offeredFacets(facets: ResourceSearchFacets | undefined, state: F
     ["provider", renders(options(facets?.providers, state.provider, RESOURCE_PROVIDER_LABELS), state.provider, true)],
     ["format", renders(options(facets?.formats, state.format, RESOURCE_FORMAT_LABELS), state.format, true)],
     ["skill level", renders(options(facets?.skillLevels, state.skillLevel, RESOURCE_SKILL_LEVEL_LABELS), state.skillLevel, true)],
-    ["tag", options(facets?.tags, state.tags, undefined, tagLabel, normalizeTag).length > 0],
+    ["tag", Boolean(facets?.tags && facets.tags.length + state.tags.length > 0)],
   ];
   return groups.filter(([, shown]) => shown).map(([name]) => name);
 }

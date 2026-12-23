@@ -1,3 +1,4 @@
+import { parseRouteId } from "@shared/route-id";
 import { Link } from "wouter";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -20,7 +21,7 @@ export interface ViewModeResource {
 }
 
 function titleAnchor(resource: ViewModeResource, testId: string, clampClass = "") {
-  const isDb = resource.id !== "";
+  const isDb = parseRouteId(resource.id) !== null;
   // BUG-049: inline-block + py/-my so the anchor's own hit-box is ≥24px
   // tall without shifting the text layout.
   // BUG-003 (run22): clamped callers pass clampClass (replacing inline-block)
@@ -64,7 +65,7 @@ export function ResourceListRow({ resource }: { resource: ViewModeResource }) {
           <h2 className="font-medium text-base truncate" title={resource.title}>
             {titleAnchor(resource, `link-resource-row-${resource.id || resource.url}`)}
           </h2>
-          {resource.id !== "" && (
+          {parseRouteId(resource.id) !== null && (
             <Badge
               variant="outline"
               className="text-xs border-[color-mix(in_srgb,var(--accent)_30%,transparent)] text-[var(--accent-ink)] shrink-0"
@@ -81,7 +82,7 @@ export function ResourceListRow({ resource }: { resource: ViewModeResource }) {
         {/* BUG-027 (run26): favorite/bookmark parity with the grid card —
             switching to List view must not cost card actions. DB-backed
             resources only (the toggles need a resource id). */}
-        {resource.id !== "" && (
+        {parseRouteId(resource.id) !== null && (
           <>
             <FavoriteButton resourceId={resource.id} size="sm" showCount={false} resourceTitle={resource.title} />
             <BookmarkButton resourceId={resource.id} size="sm" resourceTitle={resource.title} />
@@ -142,7 +143,7 @@ export function ResourceCompactCard({ resource }: { resource: ViewModeResource }
       </div>
       {/* BUG-027 (run26): favorite/bookmark parity with the grid card in a
           footer row (the title row is too tight at 2-up mobile widths). */}
-      {resource.id !== "" && (
+      {parseRouteId(resource.id) !== null && (
         <div className="relative z-10 flex items-center gap-0.5 mt-1 -mb-1 -ml-1">
           <FavoriteButton resourceId={resource.id} size="sm" showCount={false} resourceTitle={resource.title} />
           <BookmarkButton resourceId={resource.id} size="sm" resourceTitle={resource.title} />

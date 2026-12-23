@@ -1,13 +1,15 @@
 import { db } from '../db';
+import { retryOnDatabaseDrop } from '../db/retryOnDatabaseDrop';
 import { resources, researchJobs, researchDiscoveries, agentEvents, categories, subcategories, subSubcategories, resourceAuditLog } from '@shared/schema';
 import { and, eq, inArray, ne, or, sql, getTableColumns } from 'drizzle-orm';
 import type { ResearchJob, ResearchDiscovery, DiscoveryVerification } from '@shared/schema';
+import { deepestCategoryPath } from '../repositories/categoryPath';
 import { ensureSubSubcategoryExists, type SubSubcategoryTaxonomyAccess } from '../repositories/ensureSubSubcategory';
 import { transitionResourceInTransaction, withResourcePublication } from '../repositories/resourcePublication';
 import { tool, createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk';
 import { z } from 'zod';
 import { AgentEventEmitter } from './agentEvents';
-import { cleanGithubSlugTitle } from '../lib/titleClean';
+import { researchTitle } from '../lib/titleClean';
 
 /** Thrown when an approve/reject targets a discovery id that does not exist. */
 export class DiscoveryNotFoundError extends Error {
@@ -30,7 +32,8 @@ export class DiscoveryConflictError extends Error {
   }
 }
 import { decodeHtmlEntities, decodeResourceTextFields } from '../github/importHygiene';
-import { campaignHistory, assignments, CampaignEvents, ResearchStop, runCampaign } from './researchCampaign';
+import { CampaignEvents, ResearchStop, runCampaign } from './researchCampaign';
+import { assignments, campaignHistory } from './researchHistory';
 import { agentUsageFromError, isBudgetCapStop, isTurnCapStop, BUDGET_STOPPED_STATUS, TURN_STOPPED_STATUS, type AgentRunUsage } from './runAgentQuery';
 import { isJobOrphaned, livenessUnchangedSince, ORPHANED_BY_RESTART_MESSAGE, startJobHeartbeat, WORKER_ID } from './jobLiveness';
 import { validateBaseUrl, type AgentRunConfig } from './agentRuntime';
@@ -530,7 +533,7 @@ class ResearchService {
       'save_discovery',
       "Persist a verified, NON-DUPLICATE resource for admin review. Only call after check_duplicate returns false AND the scout actually surfaced the resource via a real web search (no fabricated URLs).",
       {
-        title: z.string().optional().describe('REQUIRED: The resource title'),
+        title: z.string().optional().describe('REQUIRED: The project\'s own name as its README writes it, without the owner and without a description after it'),
         url: z.string().optional().describe('REQUIRED: The exact URL the scout surfaced (never fabricated)'),
         description: z.string().optional().describe('REQUIRED: 1-2 sentence description of what the resource offers'),
         suggested_category: z.string().optional().describe('REQUIRED: Best matching category name from the taxonomy in the system prompt'),
@@ -786,12 +789,10 @@ class ResearchService {
         }
         const inserted = await tx.insert(researchDiscoveries).values({
         jobId: ctx.jobId,
-        // Run24 R5-041: scouts report GitHub results as "owner/repo — desc";
-        // store the cleaned title (repo name, not full_name) at the choke
-        // point every save path (direct, retry queue flush) funnels through.
+        // Every save path (direct, retry queue flush) gets its title rule here.
         // Task #248: LLM output can arrive entity-escaped ("A &amp; B") —
         // decode at this choke point so "&amp;" never reaches storage.
-        title: decodeHtmlEntities(cleanGithubSlugTitle(input.title)),
+        title: researchTitle(decodeHtmlEntities(input.title), input.url),
         url: input.url,
         description: decodeHtmlEntities(input.description || ''),
         suggestedCategory: taxonomy.category || '',
@@ -984,7 +985,7 @@ class ResearchService {
    */
   async generateBrief(focus: string[] = []): Promise<{ brief: string; angle: string }> {
     const [gaps, jobCountRow, searchEventRows, discRows] = await Promise.all([
-      campaignHistory().then(history => assignments(history, focus, 0).map(g => ({category:g.category, subcategory:g.topic, resource_count:g.n}))),
+      campaignHistory().then(history => assignments(history, focus, 0).map(g => ({category:g.category, subcategory:g.topic, resource_count:g.n, visitorSearches:g.visitorSearches}))),
       db.select({ count: sql<number>`count(*)::int` }).from(researchJobs),
       db.select({ summary: agentEvents.summary }).from(agentEvents)
         .where(and(
@@ -1034,7 +1035,7 @@ class ResearchService {
     if (gaps.length > 0) {
       sections.push(
         `TARGET GAPS THIS RUN (most under-served first — rotate through several):\n` +
-        gaps.map((g: any) => `- ${g.category} › ${g.subcategory} (${g.resource_count} existing)`).join('\n'),
+        gaps.map((g: any) => `- ${g.category} › ${g.subcategory} (${g.resource_count} existing)${g.visitorSearches ? `; visitors searched for ${g.visitorSearches.join(', ')} and found too little` : ''}`).join('\n'),
       );
     }
     if (recentQueries.length > 0) {
@@ -1319,7 +1320,7 @@ class ResearchService {
     await phases.enter('planning', 'run_started');
     let ctx: ResearchContext;
     try {
-      ctx = await withTimeout(buildResearchContext(focus), 30_000, 'research context');
+      ctx = await withTimeout(retryOnDatabaseDrop(logger, "Research setup", () => buildResearchContext(focus)), 30_000, 'research context');
     } catch (err) {
       await phases.enter('finishing', 'run_error', errorStatusOf(err));
       throw err;
@@ -1658,9 +1659,10 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
     });
 
     // Tx-backed taxonomy access: an auto-created node commits or rolls back
-    // with the approval. Run21 R4-037: an uncontainable label is stored null.
+    // with the approval. An AI-suggested level that the tree
+    // does not have is dropped, keeping the levels above it.
     const taxonomyAccess = transactionalTaxonomyAccess(tx, () => { createdTaxonomyNode = true; });
-    const contained = await ensureSubSubcategoryExists(
+    await ensureSubSubcategoryExists(
       taxonomyAccess,
       taxonomy.category,
       taxonomy.subcategory,
@@ -1673,9 +1675,7 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
       title: decodeHtmlEntities(discovery.title),
       url: discovery.url,
       description: decodeHtmlEntities(discovery.description || ''),
-      category: taxonomy.category || 'Uncategorized',
-      subcategory: taxonomy.subcategory || null,
-      subSubcategory: contained ? taxonomy.subSubcategory || null : null,
+      ...await deepestCategoryPath(tx, taxonomy),
     };
     const [pendingResource] = await tx.insert(resources).values({
       ...approvedFields,
@@ -1774,7 +1774,7 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
     return { approved, skippedDuplicates, failed };
   }
 
-  async rejectDiscovery(discoveryId: number, reason?: string): Promise<ResearchDiscovery> {
+  async rejectDiscovery(discoveryId: number, reason: string): Promise<ResearchDiscovery> {
     return db.transaction(async (tx) => {
     const [discovery] = await tx.select().from(researchDiscoveries).where(eq(researchDiscoveries.id, discoveryId)).for('update');
     if (!discovery) throw new DiscoveryNotFoundError();
@@ -1783,7 +1783,7 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
     const [updated] = await tx.update(researchDiscoveries).set({
       status: 'rejected',
       rejectedAt: new Date(),
-      rejectionReason: reason || null,
+      rejectionReason: reason,
     }).where(and(eq(researchDiscoveries.id, discoveryId), eq(researchDiscoveries.status, 'pending_review'))).returning();
 
     if (!updated) throw new DiscoveryNotFoundError();

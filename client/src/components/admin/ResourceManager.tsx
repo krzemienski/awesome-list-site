@@ -1,3 +1,4 @@
+import { duplicateFrom, DuplicateLink } from "@/components/resource/DuplicateUrl";
 import { useState, useMemo, useEffect, useRef, useCallback } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
@@ -58,6 +59,7 @@ import { resourceKindSchema } from "@shared/resourceKinds";
 import {
   RESOURCE_KIND_VALUES,
   type ResourceKind,
+  RESOURCE_KIND_LABELS,
 } from "@shared/resourceKinds-core";
 import { classifyResourceKind } from "@shared/resourceKindClassifier";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
@@ -66,14 +68,6 @@ import { ChipButton } from "@/components/ui/chip-button";
 import "@/styles/pages/admin-catalog-resources.css";
 import { apiFetch } from "@/lib/api-fetch";
 
-const RESOURCE_KIND_LABELS: Record<ResourceKind, string> = {
-  tools: "Tools",
-  libraries: "Libraries",
-  standards: "Standards",
-  events: "Events",
-  protocols: "Protocols",
-  other: "Other",
-};
 const resourceKindLabel = (kind: ResourceKind) => RESOURCE_KIND_LABELS[kind];
 type ResourceMetadata = Record<string, unknown> & { featured?: boolean };
 type AdminResourceWire = Omit<Resource, "kind" | "metadata"> & {
@@ -154,20 +148,6 @@ const focusFirstInvalidField = (mode: "edit" | "create", errors: ResourceFieldEr
   return true;
 };
 
-/**
- * A save that collides with another resource's URL is answered 409 with a
- * plain message (no fieldErrors). The only unique field on the write is the
- * URL, so the message belongs on that field. Null for any other error.
- */
-const duplicateUrlMessage = (error: unknown): string | null => {
-  if (!(error instanceof ApiError) || error.status !== 409) return null;
-  try {
-    const message = (JSON.parse(error.body) as { message?: unknown }).message;
-    return typeof message === "string" && message ? message : null;
-  } catch {
-    return null;
-  }
-};
 
 /** Bulk endpoints answer 200 (all ok) or 207 (partial) with per-item failures. */
 interface BulkResourceResult {
@@ -289,6 +269,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
 
   // BUG-049: per-field inline errors + a dialog-level banner for server 400s.
   const [fieldErrors, setFieldErrors] = useState<ResourceFieldErrors>({});
+  const [duplicateId, setDuplicateId] = useState<number | null>(null);
   // Moving a resource into Rejected from the editor needs the same 10+
   // character reason as the moderation queue; the contributor sees it.
   const [rejectionReason, setRejectionReason] = useState("");
@@ -507,7 +488,9 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
   // C3-V5A-02: a server 400 carries per-field messages; mark those fields
   // inline and keep the banner for anything that has no field in the dialog.
   const showServerFormError = (mode: "edit" | "create", error: Error, fallback: string) => {
-    const duplicateUrl = duplicateUrlMessage(error);
+    const conflict = duplicateFrom(error);
+    setDuplicateId(conflict?.conflictingResourceId ?? null);
+    const duplicateUrl = conflict?.message;
     if (duplicateUrl) {
       setFieldErrors({ url: duplicateUrl });
       setFormError(null);
@@ -874,6 +857,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
 
   const resetEditForm = () => {
     // BUG-049: stale errors must not carry over into a fresh dialog.
+    setDuplicateId(null);
     setFieldErrors({});
     setFormError(null);
     setResourceActionErrors({});
@@ -909,6 +893,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
     editTriggerRef.current = active instanceof HTMLElement && active !== document.body ? active : null;
     setSelectedResource(resource);
     // BUG-049: fresh dialog, fresh error state.
+    setDuplicateId(null);
     setFieldErrors({});
     setRejectionReason("");
     setFormError(null);
@@ -1035,6 +1020,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
   };
 
   const clearFieldError = (field: ResourceFormField) => {
+    if (field === "url") setDuplicateId(null);
     setFieldErrors(prev => (prev[field] ? { ...prev, [field]: undefined } : prev));
   };
 
@@ -1635,7 +1621,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                       onCheckedChange={toggleSelectAll}
                       disabled={!data?.resources.length}
                       aria-label="Select all resources on this page"
-                      className="admin-catalog-resources__row-select h-8 w-8"
+                      className="admin-catalog-resources__row-select h-8 w-8 max-lg:h-11 max-lg:w-11"
                       data-testid="checkbox-select-all-resources"
                     />
                   </th>
@@ -1660,7 +1646,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                         checked={selectedResourceIds.includes(resource.id)}
                         onCheckedChange={() => toggleResourceSelection(resource.id)}
                         aria-label={`Select ${resource.title || `resource #${resource.id}`}`}
-                        className="admin-catalog-resources__row-select h-8 w-8"
+                        className="admin-catalog-resources__row-select h-8 w-8 max-lg:h-11 max-lg:w-11"
                       />
                     </td>
                     <td>
@@ -1910,6 +1896,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
               {fieldErrors.url && (
                 <p id="edit-url-error" className="text-sm text-destructive" data-testid="error-edit-url">
                   {fieldErrors.url}
+                  <DuplicateLink admin id={duplicateId} />
                 </p>
               )}
             </div>
@@ -2221,6 +2208,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
               {fieldErrors.url && (
                 <p id="create-url-error" className="text-sm text-destructive" data-testid="error-create-url">
                   {fieldErrors.url}
+                  <DuplicateLink admin id={duplicateId} />
                 </p>
               )}
             </div>
@@ -2282,7 +2270,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                     <SelectValue placeholder="Select status" />
                   </SelectTrigger>
                   <SelectContent>
-                    {STATUS_OPTIONS.map(status => (
+                    {STATUS_OPTIONS.filter(status => status.value !== "rejected").map(status => (
                       <SelectItem key={status.value} value={status.value}>{status.label}</SelectItem>
                     ))}
                   </SelectContent>

@@ -1,3 +1,4 @@
+import { listingNavigation } from "@/lib/listing-navigation";
 import StatePanel from "@/components/layout/StatePanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, Link, useLocation, useSearch } from "wouter";
@@ -36,13 +37,14 @@ import "@/styles/pages/taxonomy.css";
 import { pageAdjustedMessage, strictUrlPage } from "@/lib/page-param";
 import { safeGetItem, safeSetItem } from "@/lib/safeStorage";
 import { normalizeTag, parseTagsParam } from "@/lib/tags";
+import { tagDisplayName } from "@shared/tagNormalize";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useContactConfig } from "@/lib/contact";
 import { normalizeSearchQuery } from "@shared/searchNormalize";
 import { fetchAwesomeListNav, fetchListingPage, type AwesomeListNav, type ListingLevel } from "@/lib/static-data";
 import type { ResourceSearchFacets } from "@shared/resourceFacets-core";
-import { RESOURCE_KIND_VALUES, type ResourceKind } from "@shared/resourceKinds-core";
+import { RESOURCE_KIND_LABELS, RESOURCE_KIND_VALUES, type ResourceKind } from "@shared/resourceKinds-core";
 import { trackCategoryView, trackFilterUsage, trackSearch, trackSortChange, trackTagInteraction } from "@/lib/analytics";
 
 const PAGE_SIZE = 24;
@@ -209,7 +211,7 @@ export default function TaxonomyListing({ level }: Props) {
     params.get("filter") === "general" || params.get("view") === "general" || params.get("subcategory") === "__general__";
   const [selection, setSelection] = useState(initialGeneral ? "__general__" : params.get("subcategory") ?? "all");
   const [general, setGeneral] = useState(initialGeneral);
-  const [toolsOpen, setToolsOpen] = useState(false);
+  const [toolsOpen, setToolsOpen] = useState(params.get("tools") === "1");
 
   // Every navigation (link, Back/Forward) reaches this mounted listing as a
   // new route key. Rehydrate from it during render, not in an effect: the
@@ -218,6 +220,7 @@ export default function TaxonomyListing({ level }: Props) {
   const routeKey = `${routeFor(level, slug)}?${search}`;
   const [hydratedRoute, setHydratedRoute] = useState(routeKey);
   const stateQuery = listingQuery({ searchTerm, selection, general, tags, provider, format, skillLevel, sort, kind, page, view });
+  if (toolsOpen) stateQuery.set("tools", "1");
   if (hydratedRoute !== routeKey) {
     setHydratedRoute(routeKey);
     // C8-V1-02: wouter reports our own canonicalising rewrite (?sort=asc ->
@@ -228,6 +231,7 @@ export default function TaxonomyListing({ level }: Props) {
         params.get("filter") === "general" ||
         params.get("view") === "general" ||
         params.get("subcategory") === "__general__";
+      setToolsOpen(params.get("tools") === "1");
       setSearchTerm(params.get("search") ?? "");
       setSelection(nextGeneral ? "__general__" : params.get("subcategory") ?? "all");
       setGeneral(nextGeneral);
@@ -565,8 +569,16 @@ export default function TaxonomyListing({ level }: Props) {
   // Uncategorized tile, which is not a subcategory (RV02).
   const subcategoryCount = childTiles.length;
 
-  const navPlacement = level === "category" ? undefined : findNavNode(nav, level, slug);
-  const siblingParent = navPlacement?.parent?.slug ? navPlacement.parent : undefined;
+  // A topic with no neighbours of its own (FFmpeg is the only one in Encoding
+  // Tools) continues with its parent's neighbours.
+  const ownPlacement = findNavNode(nav, level, slug);
+  const useParentLevel = level === "sub-subcategory" && !ownPlacement?.siblings.length;
+  const siblingLevel = useParentLevel ? "subcategory" : level;
+  const navPlacement = useParentLevel ? findNavNode(nav, "subcategory", ownPlacement?.parent?.slug) : ownPlacement;
+  const siblingParent = navPlacement?.parent;
+  const siblingAll = siblingParent
+    ? { name: `All of ${siblingParent.name}`, href: routeFor(siblingLevel === "subcategory" ? "category" : "subcategory", siblingParent.slug) }
+    : { name: "All categories", href: "/categories" };
   const siblingTiles = (navPlacement?.siblings ?? [])
     .filter((sibling) => sibling.slug && sibling.totalResourceCount > 0)
     .sort((a, b) => b.totalResourceCount - a.totalResourceCount)
@@ -770,19 +782,25 @@ export default function TaxonomyListing({ level }: Props) {
   // filter miss — "No resources match this combination" told visitors to clear
   // filters they never set.
   const emptyCollection = listingData.totalAll === 0 && !narrowed && !normalizedSearch;
-  // Moving around the taxonomy keeps the kind the visitor chose (child tiles
-  // already did; breadcrumbs and siblings dropped it).
-  const withKind = (href: string) => (kind ? `${href}?kind=${kind}` : href);
-  const kindLabel = kind ? kind.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase()) : "";
+  // The tags that split this collection best, offered until something narrows
+  // it. A collection that fits on one page needs no narrowing, and a tag that
+  // repeats the page's own name or covers most of it would not narrow anything.
+  const narrowTags = level === "category" || narrowed || listingData.totalAll <= PAGE_SIZE ? [] : listingData.tags
+    .filter(({ tag, count }) => count >= 3 && count <= listingData.totalAll * 0.6 && normalizeTag(tag) !== normalizeTag(name))
+    .slice(0, 5);
+  // Keep the chosen filters when drilling down or moving between topics.
+  const topicQuery = listingQuery({ searchTerm, selection: "all", general: false, tags, provider, format, skillLevel, sort, kind, page: 1, view });
+  const withFilters = (href: string) => topicQuery.size ? `${href}?${topicQuery}` : href;
+  const kindLabel = kind ? RESOURCE_KIND_LABELS[kind] : "";
 
-  return <div className={`taxonomy-page taxonomy-page--${level}`}>
+  return <div className={`taxonomy-page taxonomy-page--${level}`} onClickCapture={listingNavigation}>
     {/* LOCKSTEP: og-middleware marks a taxonomy page with nothing approved in it noindex, follow. */}
     <SEOHead title={pagedSeoTitleCore(seoCore, currentPage)} description={pagedSeoDescription(seoDescription, currentPage, totalPages)} category={name} resourceCount={listingData.totalAll} pageParam={currentPage} noindex={listingData.totalAll === 0} follow={listingData.totalAll === 0} />
     {level === "category" ? <Button asChild variant="ghost" size="sm" className="taxonomy-back"><Link href="/categories"><ArrowLeft size={12} aria-hidden="true" />Browse</Link></Button> :
-      <nav className="taxonomy-breadcrumbs" aria-label="Breadcrumb">
+      <nav className="taxonomy-breadcrumbs" data-nav-area="breadcrumb" aria-label="Breadcrumb">
         <Link href="/">Home</Link><span aria-hidden="true">/</span>
-        {parentCategory && <><Link href={withKind(routeFor("category", parentCategory.slug))}>{parentCategory.name}</Link><span aria-hidden="true">/</span></>}
-        {level === "sub-subcategory" && parentSubcategory && <><Link href={withKind(routeFor("subcategory", parentSubcategory.slug))}>{parentSubcategory.name}</Link><span aria-hidden="true">/</span></>}
+        {parentCategory && <><Link href={withFilters(routeFor("category", parentCategory.slug))}>{parentCategory.name}</Link><span aria-hidden="true">/</span></>}
+        {level === "sub-subcategory" && parentSubcategory && <><Link href={withFilters(routeFor("subcategory", parentSubcategory.slug))}>{parentSubcategory.name}</Link><span aria-hidden="true">/</span></>}
         <span aria-current="page">{name}</span>
       </nav>}
     <header className="taxonomy-header">
@@ -795,13 +813,14 @@ export default function TaxonomyListing({ level }: Props) {
           category page; below that it stays screen-reader-only. */}
       <p className={level === "category" ? "taxonomy-description" : "sr-only"}>{tags.length > 0 ? (listingData.scopeIntroTagged ?? listingData.scopeIntro) : listingData.scopeIntro}</p>
     </section>
-     <div className="taxonomy-summary"><span className="chip accent">{listingData.totalAll} {resourceNoun(listingData.totalAll)}{tags.length > 0 ? " in total" : ""}</span>{kind && <span className="chip">Kind: {kindLabel}</span>}{level === "category" && subcategoryCount > 0 && <span className="chip">{subcategoryCount} {subcategoryCount === 1 ? "subcategory" : "subcategories"}</span>}{level !== "category" && parentCategory && <span>in {parentCategory.name}</span>}<button type="button" className="btn ghost taxonomy-tools-toggle" aria-expanded={toolsOpen} aria-controls="taxonomy-tools-panel" onClick={() => setToolsOpen(value => !value)}><SlidersHorizontal className="taxonomy-tools-toggle__icon" aria-hidden="true" /><span className="taxonomy-tools-toggle__label">{toolsOpen ? "Close filters" : "Filters & view"}</span></button></div>
+     <div className="taxonomy-summary"><span className="chip accent">{listingData.totalAll} {resourceNoun(listingData.totalAll)}{tags.length > 0 ? " in total" : ""}</span>{kind && <span className="chip">Kind: {kindLabel}</span>}{level === "category" && subcategoryCount > 0 && <span className="chip">{subcategoryCount} {subcategoryCount === 1 ? "subcategory" : "subcategories"}</span>}{level !== "category" && parentCategory && <span>in {parentCategory.name}</span>}<button type="button" className="btn ghost taxonomy-tools-toggle" aria-expanded={toolsOpen} aria-controls="taxonomy-tools-panel" onClick={() => setToolsOpen(value => !value)}><SlidersHorizontal className="taxonomy-tools-toggle__icon" aria-hidden="true" /><span className="taxonomy-tools-toggle__label">{toolsOpen ? "Close filters" : "Search & filter"}</span></button></div>
+      {narrowTags.length > 0 && <p className="taxonomy-narrow text-sm text-muted-foreground" data-nav-area="narrow" data-testid="taxonomy-narrow">Narrow by tag:{" "}{narrowTags.map(({ tag, count }) => <a key={tag} href={`${routeFor(level, slug)}?tags=${encodeURIComponent(tag)}`} className="inline-flex min-h-11 items-center text-foreground underline underline-offset-4 hover:opacity-80" aria-label={tileLabel(`#${tagDisplayName(tag)}`, count)} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); onFacetChange("tags", [tag]); }}>#{tagDisplayName(tag)} ({count})</a>)}</p>}
     </header>
     {/* Directly under the header's toggle: after the subcategory tiles the
         opened panel landed below the fold at 1440x900 and the click looked inert. */}
     <div id="taxonomy-tools-panel" className={`taxonomy-controls taxonomy-production-controls ${toolsOpen ? "taxonomy-production-controls--open" : ""} flex flex-col gap-4`}><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input ref={searchInputRef} className="pl-10" value={searchTerm} onChange={(event) => { setSearchTerm(event.target.value); setPage(1); }} placeholder={`Search in ${name}...`} id="taxonomy-search-resources" name="q" aria-label={`Search in ${name}`} data-testid="input-search-resources" /></div>
        {showScopeSelect && <select id="taxonomy-subcategory-filter" name="subcategory" className="select min-h-11" aria-label={`Limit ${name} by subcategory`} value={selection} onChange={(event) => applySelection(event.target.value)} data-testid="select-subcategory-filter"><option value="all">All subcategories</option>{listingData.generalCount > 0 && <option value="__general__">Uncategorized ({listingData.generalCount})</option>}{optionChildren.map((item) => <option key={item.value} value={item.value}>{item.value} ({item.count})</option>)}</select>}
-       <select id="taxonomy-kind-filter" name="kind" className="select min-h-11" aria-label="Limit by resource kind" value={kind ?? ""} onChange={(event) => { const nextKind = parseKindParam(event.target.value); setKind(nextKind); setPage(1); requestResultsFocus(); }} data-testid="select-kind-filter"><option value="">All resource kinds</option>{RESOURCE_KIND_VALUES.map((value) => <option key={value} value={value}>{value.replace(/[-_]/g, " ").replace(/\b\w/g, (letter) => letter.toUpperCase())}</option>)}</select>
+       <select id="taxonomy-kind-filter" name="kind" className="select min-h-11" aria-label="Limit by resource kind" value={kind ?? ""} onChange={(event) => { const nextKind = parseKindParam(event.target.value); setKind(nextKind); setPage(1); requestResultsFocus(); }} data-testid="select-kind-filter"><option value="">All resource kinds</option>{RESOURCE_KIND_VALUES.map((value) => <option key={value} value={value}>{RESOURCE_KIND_LABELS[value]}</option>)}</select>
        <AdvancedFilter selectedTags={tags} sortBy={sort} availableTags={listingData.tags} onTagsChange={(value) => onFacetChange("tags", value)} onSortChange={(value) => onFacetChange("sort", value)} showCountSorts={false} showTagFilter={false} />
        <div className="taxonomy-view-toggle-row" aria-label="View mode">
          <span className="eyebrow">View</span>
@@ -814,14 +833,14 @@ export default function TaxonomyListing({ level }: Props) {
          />
        </div>
     </div>
-    {level !== "sub-subcategory" && childTiles.length > 0 && <section className="taxonomy-children" aria-labelledby="taxonomy-children-heading"><h2 id="taxonomy-children-heading">{level === "category" ? "Subcategories" : "Topics"}</h2>{tileCountsIgnore && !countsPending && <p className="taxonomy-tile-note text-sm text-muted-foreground" data-testid="text-tile-totals-note">{kind ? `Tile counts follow the kind filter but ignore ${tileCountsIgnore}.` : `Tile counts are totals for the whole ${tileScopeNoun} and ignore ${tileCountsIgnore}.`}</p>}<div className="taxonomy-child-grid">{childTiles.map((child, index) => <Link key={child.slug} className="taxonomy-child card hoverable" style={{ animationDelay: `${index * 30}ms` }} href={`${routeFor(level === "category" ? "subcategory" : "sub-subcategory", child.slug)}${kind ? `?kind=${kind}` : ""}`} aria-label={tileLabel(child.name, child.count, tileScope)}><span>{child.name}</span>{" "}<span className="chip mono">{formatTileCount(child.count)}</span></Link>)}{/* Resources filed directly under this collection have no child page;
+    {level !== "sub-subcategory" && childTiles.length > 0 && <section className="taxonomy-children" data-nav-area="topics" aria-labelledby="taxonomy-children-heading"><h2 id="taxonomy-children-heading">{level === "category" ? "Subcategories" : "Topics"}</h2>{tileCountsIgnore && !countsPending && <p className="taxonomy-tile-note text-sm text-muted-foreground" data-testid="text-tile-totals-note">{kind ? `Tile counts follow the kind filter but ignore ${tileCountsIgnore}.` : `Tile counts are totals for the whole ${tileScopeNoun} and ignore ${tileCountsIgnore}.`}</p>}<div className="taxonomy-child-grid">{childTiles.map((child, index) => <Link key={child.slug} className="taxonomy-child card hoverable" style={{ animationDelay: `${index * 30}ms` }} href={withFilters(routeFor(level === "category" ? "subcategory" : "sub-subcategory", child.slug))} aria-label={tileLabel(child.name, child.count, tileScope)}><span>{child.name}</span>{" "}<span className="chip mono">{formatTileCount(child.count)}</span></Link>)}{/* Resources filed directly under this collection have no child page;
         without this tile the grid summed short of the category total. */}{listingData.generalCount > 0 && <a className="taxonomy-child card hoverable" style={{ animationDelay: `${childTiles.length * 30}ms` }} href={`${routeFor(level, slug)}?${general ? "" : "filter=general"}${kind ? `${general ? "" : "&"}kind=${kind}` : ""}`.replace(/\?$/, "")} aria-current={general ? "true" : undefined} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); applySelection(general ? "all" : "__general__"); }} data-testid="taxonomy-child-uncategorized" aria-label={tileLabel("Uncategorized", listingData.generalCount, tileScope)}><span>Uncategorized</span>{" "}<span className={`chip mono${general ? " accent" : ""}`}>{formatTileCount(listingData.generalCount)}</span></a>}</div></section>}
     {/* C9-V1-02: active filters stay visible while the tools panel is closed. */}
-    <div className="taxonomy-active-filters">{!toolsOpen && scopeNarrowed && <button type="button" className="btn ghost search-filter-chip" aria-label={`Remove filter “${scopeLabel}”`} onClick={broadenScope} data-testid="chip-taxonomy-scope">{scopeLabel}<X className="h-3.5 w-3.5" aria-hidden="true" /></button>}{!toolsOpen && normalizedSearch && <button type="button" className="btn ghost search-filter-chip" aria-label={`Remove search “${normalizedSearch}”`} onClick={() => { setSearchTerm(""); setPage(1); requestResultsFocus(); }}>Search: “{normalizedSearch}”<X className="h-3.5 w-3.5" aria-hidden="true" /></button>}<ActiveFilters state={filterState} onChange={onFacetChange} onClear={clearAllFilters} defaultSort="default" /></div>
+    <div className="taxonomy-active-filters">{!toolsOpen && scopeNarrowed && <button type="button" className="btn ghost search-filter-chip" aria-label={`Remove filter “${scopeLabel}”`} onClick={broadenScope} data-testid="chip-taxonomy-scope">{scopeLabel}<X className="h-3.5 w-3.5" aria-hidden="true" /></button>}{!toolsOpen && normalizedSearch && <button type="button" className="btn ghost search-filter-chip" aria-label={`Remove search “${normalizedSearch}”`} onClick={() => { setSearchTerm(""); setPage(1); requestResultsFocus(); }}>Search: “{normalizedSearch}”<X className="h-3.5 w-3.5" aria-hidden="true" /></button>}<ActiveFilters facets={taxonomySearch.data?.facets} state={filterState} onChange={onFacetChange} onClear={clearAllFilters} defaultSort="default" /></div>
     <div className="taxonomy-results-layout">
       <div className={`taxonomy-production-controls ${toolsOpen ? "taxonomy-production-controls--open" : ""}`} aria-busy={toolsOpen && taxonomySearch.isLoading}><SearchFilters state={filterState} facets={taxonomySearch.data?.facets} onChange={onFacetChange} onClear={clearAllFilters} hideTaxonomyFacets otherControls={["search", ...(showScopeSelect ? ["subcategory"] : []), "resource kind", "sort"]} /></div>
       <div className="min-w-0 flex-1">
-        <div ref={resultsRef} tabIndex={-1} className="space-y-4 outline-none" aria-busy={resultsLoading} aria-labelledby="taxonomy-results-heading" data-testid="taxonomy-results-region">
+        <div ref={resultsRef} data-nav-area="results" tabIndex={-1} className="space-y-4 outline-none" aria-busy={resultsLoading} aria-labelledby="taxonomy-results-heading" data-testid="taxonomy-results-region">
           {/* The listing's single count statement: visible range, matching total,
               and — only while a filter narrows the collection — what it was
               narrowed from. */}
@@ -851,12 +870,12 @@ export default function TaxonomyListing({ level }: Props) {
             })}</div>}
           {/* Page navigation stays visible whenever the collection spans more
               than one page: it is primary navigation, not a filter tool. */}
-          {totalPages > 1 && !countsPending && <div className="taxonomy-pagination"><Paginator currentPage={currentPage} totalPages={totalPages} makeHref={makeHref} onNavigate={onPage} onPageAdjusted={(requested, adjusted) => setPageNotice({ message: pageAdjustedMessage(requested, adjusted), resultSet: resultSetKey(adjusted) })} /></div>}
+          {totalPages > 1 && !countsPending && <div className="taxonomy-pagination" data-nav-area="pagination"><Paginator currentPage={currentPage} totalPages={totalPages} makeHref={makeHref} onNavigate={onPage} onPageAdjusted={(requested, adjusted) => setPageNotice({ message: pageAdjustedMessage(requested, adjusted), resultSet: resultSetKey(adjusted) })} /></div>}
         </div>
       </div>
     </div>
     {/* Where next: most visitors who land on a subcollection leave from it,
         and below lg the sidebar listing its neighbours is hidden. */}
-    {level !== "category" && siblingParent && siblingTiles.length > 0 && <section className="taxonomy-children taxonomy-siblings" aria-labelledby="taxonomy-siblings-heading" data-testid="taxonomy-siblings"><h2 id="taxonomy-siblings-heading">More in {siblingParent.name}</h2><div className="taxonomy-child-grid">{siblingTiles.map((sibling) => <Link key={sibling.slug} className="taxonomy-child card hoverable" href={withKind(routeFor(level, sibling.slug))} aria-label={tileLabel(sibling.name, sibling.totalResourceCount)}><span>{sibling.name}</span>{" "}<span className="chip mono">{formatTileCount(sibling.totalResourceCount)}</span></Link>)}<Link className="taxonomy-child card hoverable" href={withKind(routeFor(level === "subcategory" ? "category" : "subcategory", siblingParent.slug))} data-testid="taxonomy-siblings-parent"><span>All of {siblingParent.name}</span><span aria-hidden="true">→</span></Link></div></section>}
+    {siblingTiles.length > 0 && <section className="taxonomy-children taxonomy-siblings" data-nav-area="siblings" aria-labelledby="taxonomy-siblings-heading" data-testid="taxonomy-siblings"><h2 id="taxonomy-siblings-heading">{siblingParent ? `More in ${siblingParent.name}` : "Other categories"}</h2><div className="taxonomy-child-grid">{siblingTiles.map((sibling) => <Link key={sibling.slug} className="taxonomy-child card hoverable" href={withFilters(routeFor(siblingLevel, sibling.slug))} aria-label={tileLabel(sibling.name, sibling.totalResourceCount)}><span>{sibling.name}</span>{" "}<span className="chip mono">{formatTileCount(sibling.totalResourceCount)}</span></Link>)}<Link className="taxonomy-child card hoverable" href={siblingParent ? withFilters(siblingAll.href) : siblingAll.href} data-testid="taxonomy-siblings-parent"><span>{siblingAll.name}</span><span aria-hidden="true">→</span></Link></div></section>}
   </div>;
 }

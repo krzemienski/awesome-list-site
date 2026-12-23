@@ -96,13 +96,16 @@ export class PgRateLimitStore implements Store {
   prefix: string;
 
   private limiterName: string;
-  private windowMs = 60_000;
+  private windowMs: number;
   /** Per-instance degraded-mode fallback while the breaker is open. */
   private fallback = new MemoryStore();
 
-  constructor(limiterName: string) {
+  /** Pass windowMs only when no express-rate-limit instance owns the store; otherwise init() sets it. */
+  constructor(limiterName: string, windowMs?: number) {
     this.limiterName = limiterName;
     this.prefix = `${limiterName}:`;
+    this.windowMs = windowMs ?? 60_000;
+    if (windowMs !== undefined) this.fallback.init({ windowMs } as Options);
   }
 
   init(options: Options): void {

@@ -1,3 +1,7 @@
+import { publicRead } from "./db/publicRead";
+import { missingLinks } from "@shared/missing-links";
+import { loadListingBranch } from "./services/listingBranch";
+import { pageTiming } from "./ops/requestContext";
 import type { Request, Response, NextFunction } from "express";
 import { storage } from "./storage";
 import { getAboutFaqs } from "@shared/faq";
@@ -69,6 +73,7 @@ import { tagScopeIntro, taxonomyScopeIntro } from "@shared/seo-content-templates
 import {
   normalizeTagFilter,
   normalizeTagPathSegment,
+  uniqueTags,
   parseTagFilterValues,
   TAG_LANDING_MIN_RESOURCES,
   tagDisplayName,
@@ -106,7 +111,7 @@ import { UNCACHED_CATALOG_CACHE_CONTROL } from "./http-cache-policy";
 import { isDatabaseUnavailableError } from "./db/errors";
 import { ServiceUnavailableError } from "./middleware/errors";
 import { HOME_DEADLINE_PASSED, loadHomeNav, withinHomeDeadline } from "./home-ssr-data";
-import { RESOURCE_DETAIL_MANIFEST_KEY, renderConsentBannerHtml, routeChunkPreloadTags } from "./ssr";
+import { RESOURCE_DETAIL_MANIFEST_KEY, routeChunkPreloadTags } from "./ssr";
 import { createLogger } from "./lib/logger";
 import { CLERK_PROXY_PATH } from "./middleware/clerkProxyMiddleware";
 
@@ -304,7 +309,7 @@ async function resolveRouteWithSaturationRetry(
         `— retry ${attempt + 1}/${backoffsMs.length} in ${delayMs}ms:`,
         String((error as any)?.message ?? error),
       );
-      await waitForSaturationBackoff(delayMs, signal);
+      await waitForSaturationBackoff(delayMs, signal).finally(pageTiming()?.start("wait"));
     }
   }
 }
@@ -314,9 +319,9 @@ interface ResolvedRoute {
   meta: RouteMeta;
   /** false → unknown route / missing entity → soft-404 (HTTP 404 + noindex). */
   found: boolean;
-  /** true → the entity existed publicly and was removed → HTTP 410 instead of 404. */
+  /** true → the entity existed publicly and was removed. */
   gone?: boolean;
-  /** Archived resource: the 410 page body with a way back into the catalog. */
+  /** Archived resource: the removed page body with a way back into the catalog. */
   goneBodyHtml?: string;
   /** Set → the entity is an archived duplicate: 301 here instead of 410. */
   redirectTo?: string;
@@ -428,7 +433,7 @@ async function resolveRoute(
     // Tag-filtered Home titles name arbitrary tags: unbounded key space.
     (cleanPath === "/" && activeTagFilters(url).length > 0)
   ) {
-    return resolveRouteUncached(url, signal);
+    return publicRead(() => resolveRouteUncached(url, signal));
   }
   // Only ?page= (and /sign-in's ?admin) differentiate cacheable routes; fold
   // them into the key so page 2 is not served page 1's cached body (BUG-001).
@@ -608,9 +613,6 @@ function webPageSchema(opts: {
   if (opts.mainEntity) wp.mainEntity = opts.mainEntity;
   return wp;
 }
-async function getTreeCached(): Promise<any> {
-  return storage.getAwesomeListFromDatabase();
-}
 
 function safeDecode(segment: string): string {
   try {
@@ -722,7 +724,7 @@ async function resolveRouteUncached(
   url: string,
   signal?: AbortSignal,
 ): Promise<ResolvedRoute> {
-  await acquireUncachedResolveSlot(signal);
+  await acquireUncachedResolveSlot(signal).finally(pageTiming()?.start("wait"));
   try {
     throwIfRouteResolutionAborted(signal);
     const state = { degraded: false };
@@ -813,7 +815,7 @@ function homeShellChrome(): string {
       return { meta: notFoundMeta(path), found: false };
     }
     const m = defaultMeta(path);
-    m.title = clampSeoTitle(`${publicCollectionSeo.titleCore(collection.name)} — ${SITE_NAME}`);
+    m.title = clampSeoTitle(`${publicCollectionSeo.title} — ${SITE_NAME}`);
     m.description = clampSeoDescription(
       publicCollectionSeo.description(collection.resources.length),
     );
@@ -1069,13 +1071,13 @@ function homeShellChrome(): string {
       let aboutResourceCount: number | undefined;
       let aboutCategoryCount: number | undefined;
       try {
-        const data = await getTreeCached();
-        aboutResourceCount = data?.resources?.length;
+        const data = await loadHomeNav();
+        aboutResourceCount = data.totalResources;
         aboutCategoryCount = data?.categories?.length;
-        categories = (data?.categories ?? []).slice(0, 12).map((c: CorpusNode) => ({
+        categories = (data?.categories ?? []).slice(0, 12).map((c) => ({
           name: c.name,
           slug: c.slug,
-          count: corpusTotalCount(c),
+          count: c.totalResourceCount,
         }));
       } catch (error) {
         tolerateLookupFailure(error);
@@ -1302,7 +1304,7 @@ function homeShellChrome(): string {
         }
       }
       let categoryMatches: SearchCategoryMatch[] = [];
-      if (q && results.length > 0) {
+      if (q) {
         try {
           categoryMatches = searchCategoryMatches((await loadHomeNav()).categories, q);
         } catch (error) {
@@ -1324,11 +1326,11 @@ function homeShellChrome(): string {
       // BUG-007: overview page listing every top-level category with its count.
       let cats: { name: string; slug: string; count: number }[] = [];
       try {
-        const data = await getTreeCached();
-        cats = (data?.categories ?? []).map((c: CorpusNode) => ({
+        const data = await loadHomeNav();
+        cats = (data?.categories ?? []).map((c) => ({
           name: c.name,
           slug: c.slug,
-          count: corpusTotalCount(c),
+          count: c.totalResourceCount,
         }));
       } catch (error) {
         tolerateLookupFailure(error);
@@ -1378,7 +1380,7 @@ function homeShellChrome(): string {
   if (catMatch) {
     const slug = safeDecode(catMatch[1]);
     try {
-      const found = findCategory(await getTreeCached(), slug);
+      const found = await loadListingBranch("category", slug);
       if (found) {
         const m = defaultMeta(path);
         const titleCore = categorySeoTitleCore(found.name, slug);
@@ -1523,13 +1525,9 @@ function homeShellChrome(): string {
           .slice(0, 6) ?? [];
       const relatedTagCounts = new Map<string, number>();
       for (const resource of pageResources as any[]) {
-        const tags = Array.isArray(resource?.metadata?.tags)
-          ? resource.metadata.tags
-          : [];
-        for (const value of tags) {
-          if (typeof value !== "string") continue;
+        for (const value of uniqueTags(resource?.metadata?.tags)) {
           const related = normalizeTagFilter(value);
-          if (!related || related === slug) continue;
+          if (related === slug) continue;
           relatedTagCounts.set(related, (relatedTagCounts.get(related) ?? 0) + 1);
         }
       }
@@ -1600,7 +1598,7 @@ function homeShellChrome(): string {
   if (subMatch) {
     const slug = safeDecode(subMatch[1]);
     try {
-      const found = findSubcategory(await getTreeCached(), slug);
+      const found = await loadListingBranch("subcategory", slug);
       if (found) {
         const m = defaultMeta(path);
         const categoryName = found.crumbs[1]?.name ?? "Video Development";
@@ -1684,7 +1682,7 @@ function homeShellChrome(): string {
   if (subSubMatch) {
     const slug = safeDecode(subSubMatch[1]);
     try {
-      const found = findSubSubcategory(await getTreeCached(), slug);
+      const found = await loadListingBranch("sub-subcategory", slug);
       if (found) {
         const m = defaultMeta(path);
         // BUG-010 (run14): same-named sub-subcategories (7× "DASH", 2× "FFmpeg")
@@ -1791,12 +1789,11 @@ function homeShellChrome(): string {
           }
         }
         // B10: an archived resource was public and then removed, so it answers
-        // 410 Gone; rejected rows were never public and stay a plain 404.
+        // a 404 with related links; rejected rows were never public and stay a plain 404.
         gone = resource?.status === "archived";
         if (resource && gone) {
           try {
-            const payload = await buildRemovedResourcePayload(resource, await getTreeCached(), (filter) =>
-              resourceRepo.listResources({ status: "approved", ...filter }));
+            const payload = await buildRemovedResourcePayload(resource, await loadHomeNav(), resourceRepo);
             goneSeo = removedResourceSeo(payload.title);
             goneBodyHtml = renderStaticPageContent({
               heading: goneSeo.heading,
@@ -1821,7 +1818,7 @@ function homeShellChrome(): string {
           // breadcrumb trail (category → subcategory → sub-subcategory), not
           // just the top-level category.
           try {
-            const tree = await getTreeCached();
+            const tree = await loadHomeNav();
             const cat = (tree?.categories ?? []).find(
               (c: any) => c.name === resource.category,
             );
@@ -1854,18 +1851,7 @@ function homeShellChrome(): string {
             tolerateLookupFailure(error);
           }
           crumbs.push({ name: resource.title });
-          const metadataTags = Array.isArray((resource as any).metadata?.tags)
-            ? (resource as any).metadata.tags
-            : [];
-          const tagMap = new Map<string, { name: string }>(
-              metadataTags
-                  .filter((tag: unknown): tag is string => typeof tag === "string" && tag.trim().length > 0)
-                  .map((tag: string) => [
-                    tag.trim().toLowerCase(),
-                    { name: tag.trim() },
-                  ] as const),
-            );
-          const tags = [...tagMap.values()];
+          const tags = uniqueTags((resource as any).metadata?.tags).map((name) => ({ name: name.trim() }));
           const format = (resource as any).resourceFormat ?? "unknown";
           const entityTypeByFormat: Record<string, string> = {
             // Directory entries link out to videos rather than hosting playback.
@@ -2377,7 +2363,7 @@ export function ogInjectionMiddleware() {
     const taxonomyVariant = trimmedPath.match(/^\/(categories|category|subcategory|sub-subcategory)\/([^/]+)$/i);
     if (taxonomyVariant) {
       try {
-        const tree = await getTreeCached();
+        const tree = await loadHomeNav();
         const level = taxonomyVariant[1].toLowerCase();
         const identity = safeDecode(taxonomyVariant[2]).toLowerCase();
         const findAtLevel = (slug: string) =>
@@ -2439,18 +2425,24 @@ export function ogInjectionMiddleware() {
       searchParams.set("q", safeDecode(searchPath[1]));
       return res.redirect(301, discoveryRedirect("/search", searchParams.toString()));
     }
+    if (urlPath === "/home") {
+      return res.redirect(301, withQuery("/"));
+    }
     if (urlPath === "/collections") {
       return res.redirect(301, withQuery("/bookmarks"));
     }
-    // Nested /category/:cat/:sub deep links 301 to the canonical flat
-    // /subcategory/:sub when the subcategory exists; unknown ones fall through
+    // Nested /category/:cat/:sub and /category/:cat/:sub/:topic deep links 301
+    // to the flat page of their last segment when it exists; unknown ones fall through
     // to the normal resolver and get the standard 404 treatment. Legacy
     // double-hyphen slugs are tidied the same way as the single-level block.
-    const nestedSubMatch = urlPath.match(/^\/category\/[^\/]+\/([^\/]+)$/);
+    const nestedSubMatch = urlPath.match(/^\/category\/[^\/]+(\/[^\/]+)?\/([^\/]+)$/);
     if (nestedSubMatch) {
-      const subSlug = safeDecode(nestedSubMatch[1]).toLowerCase();
+      const subSlug = safeDecode(nestedSubMatch[2]).toLowerCase();
       try {
-        const found = findBySlugOrTidied(subSlug, findSubcategory.bind(null, await getTreeCached()));
+        const found = findBySlugOrTidied(
+          subSlug,
+          (nestedSubMatch[1] ? findSubSubcategory : findSubcategory).bind(null, await loadHomeNav()),
+        );
         if (found) {
           return res.redirect(301, aliasTarget(found.path));
         }
@@ -2467,7 +2459,7 @@ export function ogInjectionMiddleware() {
     if (flatCatMatch) {
       const maybeSlug = safeDecode(flatCatMatch[1]);
       try {
-        const tree = await getTreeCached();
+        const tree = await loadHomeNav();
         const isCategory = (tree?.categories ?? []).some(
           (c: any) => c.slug === maybeSlug,
         );
@@ -2492,7 +2484,7 @@ export function ogInjectionMiddleware() {
     if (flatSubMatch) {
       const maybeSlug = safeDecode(flatSubMatch[1]);
       try {
-        const tree = await getTreeCached();
+        const tree = await loadHomeNav();
         if (!findSubcategory(tree, maybeSlug)) {
           if (findSubSubcategory(tree, maybeSlug)) {
             return res.redirect(
@@ -2515,7 +2507,7 @@ export function ogInjectionMiddleware() {
     if (flatSubSubMatch) {
       const maybeSlug = safeDecode(flatSubSubMatch[1]);
       try {
-        const tree = await getTreeCached();
+        const tree = await loadHomeNav();
         if (!findSubSubcategory(tree, maybeSlug)) {
           if (findSubcategory(tree, maybeSlug)) {
             return res.redirect(
@@ -2662,7 +2654,7 @@ export function ogInjectionMiddleware() {
       const bare = rawSlug.match(/^(.+)-sc\d+$/);
       if (bare) {
         try {
-          const tree = await getTreeCached();
+          const tree = await loadHomeNav();
           if (!findSubSubcategory(tree, rawSlug) && findSubSubcategory(tree, bare[1])) {
             return res.redirect(301, aliasTarget(`/sub-subcategory/${encodeURIComponent(bare[1])}`));
           }
@@ -2702,7 +2694,6 @@ export function ogInjectionMiddleware() {
 
     let meta: RouteMeta;
     let notFound = false;
-    let gone = false;
     let goneBodyHtml: string | undefined;
     // Task 592 V20: set when route resolution hit a bounded dependency failure
     // for a non-navigation HTML client — the SPA shell is still served (with
@@ -2744,11 +2735,13 @@ export function ogInjectionMiddleware() {
       } else {
         meta = resolved.meta;
         notFound = !resolved.found;
-        gone = resolved.gone === true;
         goneBodyHtml = resolved.goneBodyHtml;
         bodyHtml = resolved.bodyHtml;
         if (resolved.found && bodyHtml && /^\/resource\/\d+$/.test(urlPath)) {
           headPreload = await routeChunkPreloadTags(RESOURCE_DETAIL_MANIFEST_KEY);
+        } else if (resolved.found && bodyHtml && /^\/(category|subcategory|sub-subcategory)\//.test(urlPath)) {
+          const route = urlPath.startsWith("/category/") ? "Category" : urlPath.startsWith("/subcategory/") ? "Subcategory" : "SubSubcategory";
+          headPreload = await routeChunkPreloadTags(`src/pages/${route}.tsx`);
         }
       }
     } catch (e) {
@@ -2805,14 +2798,10 @@ export function ogInjectionMiddleware() {
       bodyHtml = renderStaticPageContent({
         heading: missingPageSeo.heading,
         description: missingPageSeo.lead,
-        links: [{ path: "/categories", label: "Browse all categories" }],
+        links: [...missingLinks(urlPath), { path: "/categories", label: "Browse all categories" }],
       });
     }
 
-    // The consent banner rides in the same server HTML as the page copy, so
-    // it paints with the first frame instead of after hydration (it is the
-    // mobile LCP element). Last in the shell so it stays the bottom row.
-    const consentBannerHtml = bodyHtml ? await renderConsentBannerHtml(req) : "";
 
     // Wrap res.end / res.write to capture HTML and rewrite it.
     const origWrite = res.write.bind(res);
@@ -2846,7 +2835,7 @@ export function ogInjectionMiddleware() {
       // (which already runs before the SPA fallback and owns the HTML rewrite)
       // rather than in the framework-managed server/vite.ts.
       if (notFound && checkHtml() && !res.headersSent) {
-        res.statusCode = gone ? 410 : 404;
+        res.statusCode = 404;
       }
       if (dependencyUnavailable && checkHtml() && !res.headersSent) {
         res.statusCode = 503;
@@ -2870,7 +2859,7 @@ export function ogInjectionMiddleware() {
           // mismatch). The function form of replace() avoids `$`
           // special-sequence interpretation in titles/descriptions.
           if (bodyHtml && html.includes("<!--app-html-->")) {
-            html = html.replace("<!--app-html-->", () => bodyHtml! + consentBannerHtml);
+            html = html.replace("<!--app-html-->", () => bodyHtml!);
           }
           // A resource page paints its held server markup in a metric-matched
           // fallback face, so the font preloads only compete with the

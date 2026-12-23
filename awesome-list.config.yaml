@@ -140,12 +140,14 @@ resource_kinds:
     standards: []
     events: []
     protocols: []
+    guides: []
   category_mappings:
     tools: []
     libraries: []
     standards: []
     events: []
     protocols: []
+    guides: []
 
 # Contact Configuration
 # Destinations for the contact variants. Every destination is unavailable until

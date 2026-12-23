@@ -13,7 +13,7 @@ function clerkErrorMessage(error: unknown): string {
 const RESEND_COOLDOWN_SECONDS = 30;
 
 /** Verifies the member's email in place: Clerk emails a code, the member types it here. */
-export default function EmailVerifyPanel({ onVerified }: { onVerified: () => void }) {
+export default function EmailVerifyPanel({ reason, onVerified }: { reason: string; onVerified: () => void }) {
   const [step, setStep] = useState<"start" | "code">("start");
   const [code, setCode] = useState("");
   const [busy, setBusy] = useState(false);
@@ -55,7 +55,7 @@ export default function EmailVerifyPanel({ onVerified }: { onVerified: () => voi
     <div className="space-y-3 border border-[color-mix(in_srgb,var(--accent)_25%,transparent)] bg-[color-mix(in_srgb,var(--accent)_7%,transparent)] p-4 text-sm" data-testid="digest-verify-email">
       <p className="flex items-start gap-2" role="alert">
         <MailCheck className="mt-0.5 h-5 w-5 shrink-0 text-[var(--accent-ink)]" />
-        Email digests need a verified email address. {step === "start" ? "We’ll email you a 6-digit code." : "We emailed you a 6-digit code."}
+        {reason} {step === "start" ? "We’ll email you a 6-digit code." : "We emailed you a 6-digit code."}
       </p>
       {step === "code" ? (
         <form onSubmit={confirmCode} className="space-y-3">

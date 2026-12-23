@@ -1,18 +1,20 @@
+import { listingNavigation } from "@/lib/listing-navigation";
 import { homeHeading } from "@shared/page-headings";
-import { useLayoutEffect, useRef, type FormEvent, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
 import { Link, useLocation } from "wouter";
 import type { Resource } from "@/types/awesome-list";
-import type { ResourceKind } from "@shared/resourceKinds-core";
-import { KIND_LABELS, kindStatusText } from "@/components/home/home-kind-status";
+import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
+import { kindStatusText } from "@/components/home/home-kind-status";
 import { STRIP_KINDS,type ResourceKindCounts } from "@/lib/static-data";
 import { Badge } from "@/components/ui/badge";
 import { getCategoryGlyph } from "@/components/layout/new/category-glyphs";
 import { ChipButton } from "@/components/ui/chip-button";
-import HomeTopCategories from "@/components/home/HomeTopCategories";
+import HomeTopTopics from "@/components/home/HomeTopTopics";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { tagLandingPath } from "@shared/tagNormalize";
+import { tagDisplayName, tagLandingPath, uniqueTags } from "@shared/tagNormalize";
 import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
+import { afterPaint } from "@/lib/after-paint";
 import { countedName } from "@/lib/a11y-labels";
 import { trackResourceCardOpened, trackResourceClick, trackTagInteraction } from "@/lib/analytics";
 
@@ -92,12 +94,7 @@ const COUNT_WORDS = [
 ] as const;
 
 function resourceTags(resource: Resource): string[] {
-  const direct = Array.isArray(resource.tags) ? resource.tags : [];
-  if (direct.length > 0) return direct.filter((tag): tag is string => typeof tag === "string");
-  const metadataTags = resource.metadata?.tags;
-  return Array.isArray(metadataTags)
-    ? metadataTags.filter((tag): tag is string => typeof tag === "string")
-    : [];
+  return uniqueTags(resource.tags?.length ? resource.tags : resource.metadata?.tags);
 }
 
 function resourceHref(resource: Resource): string {
@@ -198,6 +195,16 @@ function KindStrip({
   // One state drives both the visible count and the accessible name, so they
   // cannot disagree: real counts win over any stale loading/error flag.
   const pendingState = isError ? "unavailable" : "loading";
+  // The tapped chip changes at once; filtering the page follows after a paint.
+  const [tapped, setTapped] = useState<ResourceKind | null>();
+  const cancelTapRef = useRef<(() => void) | null>(null);
+  useEffect(() => {
+    cancelTapRef.current?.();
+    cancelTapRef.current = null;
+    setTapped(undefined);
+  }, [selectedKind]);
+  useEffect(() => () => cancelTapRef.current?.(), []);
+  const pressedKind = tapped === undefined ? selectedKind : tapped;
   return (
     <div
       className="home-kind-strip"
@@ -212,11 +219,11 @@ function KindStrip({
           data-testid={`home-kind-chip-${kind}`}
           aria-label={
             counts
-              ? countedName(KIND_LABELS[kind], counts[kind])
-              : `${KIND_LABELS[kind]} count ${pendingState}`
+              ? countedName(RESOURCE_KIND_LABELS[kind], counts[kind])
+              : `${RESOURCE_KIND_LABELS[kind]} count ${pendingState}`
           }
-          title={`Browse ${KIND_LABELS[kind]}`}
-          aria-pressed={selectedKind === kind}
+          title={`Browse ${RESOURCE_KIND_LABELS[kind]}`}
+          aria-pressed={pressedKind === kind}
           onClick={(event) => {
             // The first filter fetches the corpus behind the home skeleton,
             // which unmounts this chip; return focus to its remounted twin.
@@ -225,22 +232,22 @@ function KindStrip({
               // The page scrolls to the results itself; refocusing must not undo that.
               { preventScroll: true },
             );
-            onKindChange?.(selectedKind === kind ? null : kind);
+            const next = pressedKind === kind ? null : kind;
+            cancelTapRef.current?.();
+            setTapped(next);
+            cancelTapRef.current = afterPaint(() => {
+              cancelTapRef.current = null;
+              setTapped(undefined);
+              onKindChange?.(next);
+            });
           }}
         >
-          <span>{KIND_LABELS[kind]}</span>{" "}
+          <span>{RESOURCE_KIND_LABELS[kind]}</span>{" "}
           <span className="home-kind-count mono">
             {counts ? formatCount(counts[kind]) : isError ? "—" : "…"}
           </span>
         </ChipButton>
       ))}
-      {/* "other" is intentionally not a sixth visual chip: the canonical
-          strip has five content types. Keep its full-set count available to
-          assistive technology and QA so the visible counts can be reconciled
-          with the endpoint total. */}
-      <span className="sr-only" data-testid="home-kind-count-other">
-        other — {counts ? `${formatCount(counts.other)} resources` : `count ${pendingState}`}
-      </span>
     </div>
   );
 }
@@ -399,7 +406,7 @@ function ResourceCard({
             className="home-resource-tag chip mono"
             onClick={() => trackTagInteraction(tag, "card_click", "home_card")}
           >
-            #{tag}
+            #{tagDisplayName(tag)}
           </Link>
         ))}
       </div>
@@ -493,7 +500,7 @@ function CategoryIndex({ categories, selectedTags, selectedKind, onClearFilters 
   })();
 
   return (
-    <div className="home-category-grid" data-testid="list-categories" data-kind-scroll-target>
+    <div className="home-category-grid" data-nav-area="category_index" data-testid="list-categories" data-kind-scroll-target>
       {/* Outline level for the per-category h3s (h1 → h2 → h3); the frozen
           index paints no visible section title here. */}
       <h2 className="sr-only">Categories</h2>
@@ -562,9 +569,9 @@ function RecentRail({ recent, featured }: { recent: Resource[]; featured: Resour
     return () => observer.disconnect();
   }, []);
   return (
-    <aside ref={railRef} className="home-index-rail" aria-label="Highlights and activity">
+    <aside ref={railRef} className="home-index-rail" data-nav-area="recent" aria-label="Highlights and activity">
       {featured.length > 0 ? (
-        <div data-testid="home-featured-rail">
+        <div data-nav-area="featured" data-testid="home-featured-rail">
           <h2 className="eyebrow home-rail-eyebrow"><span aria-hidden="true">── </span>FEATURED</h2>
           <div className="home-recent-list">
             {featured.map((resource) => (
@@ -602,7 +609,7 @@ function RecentRail({ recent, featured }: { recent: Resource[]; featured: Resour
                 <span className="home-recent-title">{resource.title}</span>
                 <span className="home-recent-meta">
                   {categoryShortName(resource)}
-                  {resourceTags(resource)[0] ? ` · ${resourceTags(resource)[0]}` : null}
+                  {resourceTags(resource)[0] ? ` · ${tagDisplayName(resourceTags(resource)[0])}` : null}
                 </span>
               </span>
             </ResourceLink>
@@ -627,13 +634,17 @@ function RecentRail({ recent, featured }: { recent: Resource[]; featured: Resour
 // landers left without a second page. A visible field opens /search directly.
 function HomeSearch() {
   const [, navigate] = useLocation();
+  const cancelSubmitRef = useRef<() => void>(undefined);
+  useEffect(() => () => cancelSubmitRef.current?.(), []);
   // Uncontrolled on purpose: the field is server-rendered and usable before
   // hydration; a controlled value="" would overwrite text typed in that window.
   // action/method let a pre-hydration Enter submit a native GET to /search?q=.
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
-    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+    // The search page renders inside navigate, so show the press first.
+    cancelSubmitRef.current?.();
+    cancelSubmitRef.current = afterPaint(() => navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search"));
   };
   return (
     <form role="search" className="home-index-search" action="/search" method="get" onSubmit={submit} data-testid="home-search-form">
@@ -670,10 +681,10 @@ function IndexLayout({
         <span className="sr-only">{homeHeading}</span>
       </h1>
       <HomeSearch />
-      {selectedTags.length === 0 && !selectedKind ? <HomeTopCategories categories={categories} /> : null}
+      <HomeTopTopics categories={categories} selectedTags={selectedTags} selectedKind={selectedKind} />
       <StatStrip stats={stats} layout="index" />
       {shownFeatured.length > 0 ? (
-        <section className="home-index-featured" aria-labelledby="home-index-featured-title" data-testid="home-featured-index">
+        <section className="home-index-featured" data-nav-area="featured" aria-labelledby="home-index-featured-title" data-testid="home-featured-index">
           <div className="home-section-header home-index-featured-header">
             <div>
               <div className="eyebrow home-section-eyebrow">── FEATURED</div>
@@ -749,7 +760,7 @@ function CuratedLayout({
       </div>
       <StatStrip stats={stats} layout="curated" />
       {shownFeatured.length > 0 ? (
-        <div className="home-curated-section home-curated-featured">
+        <div className="home-curated-section home-curated-featured" data-nav-area="featured">
           <SectionHeader
             eyebrow="── FEATURED RESOURCES"
             title={
@@ -776,7 +787,7 @@ function CuratedLayout({
         </div>
       ) : null}
 
-      <div className="home-curated-section home-curated-categories">
+      <div className="home-curated-section home-curated-categories" data-nav-area="category_index">
         <SectionHeader
           eyebrow="── ALL CATEGORIES"
           title={
@@ -815,7 +826,7 @@ function CuratedLayout({
       </div>
 
       {recent.length > 0 ? (
-        <div className="home-curated-section home-curated-recent">
+        <div className="home-curated-section home-curated-recent" data-nav-area="recent">
           <SectionHeader
             eyebrow="── RECENTLY UPDATED"
             title={
@@ -871,7 +882,7 @@ export default function HomePresentation({
   accountFeatures,
 }: HomePresentationProps) {
   return (
-    <div className="home-page" data-testid={`home-layout-${layout}`}>
+    <div onClickCapture={listingNavigation} className="home-page" data-testid={`home-layout-${layout}`}>
       <PageMeta
         layout={layout}
         stats={stats}

@@ -32,8 +32,9 @@ if (typeof Node === "function" && Node.prototype && !(Node as GuardedNode)[GUARD
   const originalInsertBefore = Node.prototype.insertBefore;
   Node.prototype.insertBefore = function insertBefore<T extends Node>(this: Node, newNode: T, referenceNode: Node | null): T {
     if (referenceNode && referenceNode.parentNode !== this) {
-      warnOnce("skipped insertBefore with a reference node that is not a child (page translated?)", referenceNode, this);
-      return newNode;
+      warnOnce("appended instead of insertBefore with a reference node that is not a child (page translated?)", referenceNode, this);
+      // A detached translation anchor must not also swallow the new UI.
+      return this.appendChild(newNode);
     }
     return originalInsertBefore.call(this, newNode, referenceNode) as T;
   };

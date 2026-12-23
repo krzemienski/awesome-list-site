@@ -21,7 +21,7 @@
 import { safeSessionGetItem, safeSessionSetItem } from '@/lib/safeStorage';
 import { captureAcquisition, getAcquisition } from './acquisition';
 import type { AnalyticsDispatchRequest, SubmitAnalyticsFlow } from './analytics-dispatch';
-import { isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
+import { hasDeclinedAnalytics, isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
 import type { PerformancePageType } from '@shared/doc-template';
 import type { SiteErrorSource } from './site-error-detail';
 
@@ -58,8 +58,10 @@ const CONSENT_KEY = 'analytics-consent';
 let submissionConsentVersion = 0;
 let submissionConsentListening = false;
 export type AnalyticsConsent = 'granted' | 'denied' | null;
+let deniedInMemory = false;
 
 export const getAnalyticsConsent = (): AnalyticsConsent => {
+  if (deniedInMemory || hasDeclinedAnalytics()) return "denied";
   try {
     const v = localStorage.getItem(CONSENT_KEY);
     return v === 'granted' || v === 'denied' ? v : null;
@@ -93,8 +95,10 @@ export const setAnalyticsConsent = (value: 'granted' | 'denied') => {
   if (value === 'denied') submissionConsentVersion++;
   try {
     localStorage.setItem(CONSENT_KEY, value);
+    deniedInMemory = false;
   } catch {
-    // Storage unavailable (private mode) — treat as session-only choice.
+    // Fail closed: never turn on vendors without a persisted grant.
+    deniedInMemory = true;
   }
   if (typeof window !== 'undefined') {
     // Keep a tiny, non-identifying mirror for the server-rendered Home shell.
@@ -367,7 +371,7 @@ export const trackPageNotFound = (pathname: string, reason: NotFoundReason) => {
     { page_path: path, reason },
     {
       ga: { name: 'page_not_found', params: { event_category: 'navigation', event_label: path, reason } },
-      product: false,
+      product: true,
       replit: true,
     },
   );
@@ -416,6 +420,10 @@ type JourneyEventInfo = {
 // Fired ONLY on genuinely new enrollment (listing one-click start + detail
 // start button). Resume paths (Continue CTA, useResumeJourney) re-POST the
 // idempotent start endpoint to bump lastAccessedAt but must NOT re-fire this.
+export function trackJourneyMilestone(event: "journey_returned" | "journey_first_step_completed", journeyId: number) {
+  track(event, { journey_id: String(journeyId) });
+}
+
 export const trackJourneyStart = ({ journeyId, journeyTitle, totalSteps }: JourneyEventInfo) => {
   track(
     'journey_started',
@@ -552,11 +560,6 @@ export const trackCategoryView = (categoryName: string) => {
   );
 };
 
-// A visitor opened one of the largest categories listed under the home search field.
-export const trackHomeCategoryLinkClicked = (categorySlug: string, position: number) => {
-  track('home_category_link_clicked', { category_slug: categorySlug, position });
-};
-
 // Track theme / appearance changes (themeType e.g. "color" | "font" | "system").
 export const trackThemeChange = (themeName: string, themeType = 'color') => {
   track('theme_change', { theme_name: themeName, theme_type: themeType }, { product: false });
@@ -613,8 +616,7 @@ export const trackPerformance = (metric: string, value: number, pageType: Perfor
 
 // Track error events.
 export const trackError = (errorType: SiteErrorType, errorMessage: string, source?: SiteErrorSource) => {
-  track('error', { error_type: errorType, error_message: errorMessage }, { product: false });
-  trackSiteError(errorType, source);
+  trackSiteError(errorType, source, errorMessage);
 };
 
 export type SiteErrorType =
@@ -630,11 +632,12 @@ export type SiteErrorType =
 // `detail`, which analytics-dispatch.ts builds from `source` with
 // lib/site-error-detail.ts — never the raw message, which can carry URLs,
 // copied text or query values.
-export const trackSiteError = (errorType: SiteErrorType, source?: SiteErrorSource) => {
+export const trackSiteError = (errorType: SiteErrorType, source?: SiteErrorSource, legacyMessage?: string) => {
   track(
     'site_error',
     { error_type: errorType },
-    { ga: false, product: false, amplitude: true, replit: true, siteErrorSource: source },
+    { ga: legacyMessage === undefined || getAnalyticsConsent() !== "granted" ? false : { name: "error", params: { error_type: errorType, error_message: legacyMessage } },
+      product: false, amplitude: true, replit: true, siteErrorSource: source },
   );
 };
 
@@ -920,8 +923,16 @@ export type ResourceNextStep =
   | { kind: 'category'; categorySlug: string }
   | { kind: 'related'; targetId: string | number; position: number };
 
-/** Where on the page the next-step link sat: under the title, or (phones) after the description. */
-export type NextStepPlacement = 'top' | 'after_description';
+/** Where on the page the next-step link sat. Phones used `after_description` until the choices moved beside the main link. */
+export type NextStepPlacement = 'top';
+
+/** The next-step choices came into view on a resource page: once per view, naming the first choice. */
+export const trackResourceNextStepShown = (fromId: string | number, targetId: number, choiceCount: number) => {
+  track("resource_next_step_shown", {
+    surface: "resource_top", placement: "top", kind: "related",
+    from_resource_id: String(fromId), target_id: String(targetId), position: 1, choice_count: choiceCount,
+  });
+};
 
 /** A visitor followed a next-step link on a resource page. */
 export const trackResourceNextStepClicked = (
@@ -941,7 +952,7 @@ export const trackResourceNextStepClicked = (
   });
 };
 
-export type SubmitFormStep = 'sign_in_required' | 'details' | 'category' | 'review';
+export type SubmitFormStep = 'link_duplicate' | 'link_saved' | 'link_restored' | 'sign_in_required' | 'details' | 'category' | 'review';
 
 export const trackSubmitFormStarted = (signedIn: boolean, target: 'all' | 'amplitude' | 'legacy' = 'all'): SubmitAnalyticsFlow | undefined => {
   let flow: SubmitAnalyticsFlow | undefined;

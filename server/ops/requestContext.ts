@@ -1,3 +1,4 @@
+import { PageTiming } from "./pageTiming";
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomBytes } from "node:crypto";
 import type { NextFunction, Request, Response } from "express";
@@ -5,6 +6,7 @@ import { noteDatabaseReachable, noteDatabaseUnreachable } from "../db/outage";
 import { markRequestServed } from "./serviceActivity";
 
 type OperationalRequestState = {
+  timing?: PageTiming;
   kind: "request";
   closed: boolean;
   outstandingDatabaseOperations: number;
@@ -28,6 +30,11 @@ interface JobState {
 
 const requestContext = new AsyncLocalStorage<OperationalRequestState | JobState>();
 
+export function pageTiming() {
+  const state = requestContext.getStore();
+  return state?.kind === "request" ? state.timing : undefined;
+}
+
 export type LogContext =
   | { kind: "request"; id: string; method: string; path: string }
   | { kind: "job"; job: string; jobId: string };
@@ -50,10 +57,11 @@ function recordRequestDatabaseOutcome(state: OperationalRequestState): void {
 }
 
 /** Captures ownership until settlement, even if the HTTP response closes first. */
-export function startRequestDatabaseOperation(): RequestDatabaseOperation | undefined {
+export function startRequestDatabaseOperation(stage?: "db" | "wait"): RequestDatabaseOperation | undefined {
   const state = requestContext.getStore();
   if (state?.kind !== "request" || state.outcomeRecorded) return;
   state.outstandingDatabaseOperations++;
+  const stop = stage && state.timing?.start(stage);
   let finished = false;
   return {
     markUnavailable() {
@@ -62,6 +70,7 @@ export function startRequestDatabaseOperation(): RequestDatabaseOperation | unde
     finish(reached = false) {
       if (finished) return;
       finished = true;
+      stop?.();
       if (reached) state.databaseReached = true;
       state.outstandingDatabaseOperations--;
       recordRequestDatabaseOutcome(state);
@@ -114,6 +123,14 @@ export function operationalRequestContext(
     method: req.method,
     path: req.path,
   };
+  if ((req.method === "GET" || req.method === "HEAD") && !/^\/(?:admin|api|auth)(?:\/|$)/.test(req.path)) {
+    const timing = state.timing = new PageTiming();
+    const writeHead = res.writeHead;
+    res.writeHead = function (this: Response, ...args: Parameters<Response["writeHead"]>) {
+      if (!this.headersSent) this.setHeader("Server-Timing", timing.header());
+      return writeHead.apply(this, args);
+    } as Response["writeHead"];
+  }
   // One outcome per request for the outage tracker: a failure if the request saw the database
   // unavailable, a success if it ran queries and saw none. A listing runs several queries and a
   // readiness probe five, so counting queries would let one healthy request close an episode.

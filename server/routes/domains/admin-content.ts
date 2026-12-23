@@ -56,9 +56,10 @@ import type { Express, Request, Response } from "express";
 import type { RequestHandler } from "express";
 import { z } from "zod";
 import { adminResourceWriteSchema } from "@shared/schema";
+import { PgRateLimitStore } from "../../middleware/pgRateLimitStore";
 import { resourceKindSchema } from "@shared/resourceKinds";
 import { classifyKindForStorage } from "../../lib/resourceKinds";
-import { resolveDuplicateTarget } from "../../lib/duplicateTarget";
+import { resolveDuplicateTarget, duplicateUrlResponse } from "../../lib/duplicateTarget";
 import {
   httpsUrlSchema,
   resourceTitleSchema,
@@ -70,7 +71,7 @@ import {
 } from "@shared/validation";
 import { sanitizeUser, parseBoundedInt, PG_INT_MAX, validateBody } from "../../validation/inputs";
 import { decodeResourceTextFields } from "../../github/importHygiene";
-import { ensureSubSubcategoryExists } from "../../repositories/ensureSubSubcategory";
+import { sendCategoryPathError } from "../../repositories/categoryPath";
 import { isDatabaseUnavailableError } from "../../db/errors";
 import { runInTransaction } from "../../db";
 import { isUniqueViolation } from "../../errors/pgErrors";
@@ -78,8 +79,10 @@ import { claudeService } from "../../ai/claudeService";
 import { send429 } from "../../middleware/rateLimit";
 import { ConflictError } from "../../middleware/errors";
 import { buildValidationEnvelope } from "../../contracts/envelope";
+import { REJECTION_REASON_MESSAGE, resourceRejectionSchema } from "../../validation/rejection";
 import { deleteClerkIdentity } from "../../lib/clerkAccountDeletion";
 import { linkClerkUserToRow } from "../../lib/clerkAccountLink";
+import { withRelatedGroups } from "../../lib/submissionGroups";
 import type {
   UserRepository,
   ResourceRepository,
@@ -97,10 +100,6 @@ const ADMIN_RESOURCE_STATUSES = ['approved', 'pending', 'rejected', 'withdrawn',
 
 const RECENT_RESOLVED_EDITS_LIMIT = 10;
 
-const REJECTION_REASON_MESSAGE = 'Rejection reason is required (minimum 10 characters)';
-const resourceRejectionSchema = z.object({
-  reason: z.string({ error: REJECTION_REASON_MESSAGE }).trim().min(10, REJECTION_REASON_MESSAGE).max(5000),
-});
 const bulkResourceIdsSchema = z.object({
   ids: z.array(z.number().int().positive().max(PG_INT_MAX)).min(1).max(1000)
     .refine(ids => new Set(ids).size === ids.length, 'Resource IDs must be unique'),
@@ -134,6 +133,18 @@ function sendTaxonomyConflict(res: Response, error: unknown): boolean {
  * operational-failure helper — is passed in so this module is decoupled from
  * routes.ts internals.
  */
+/** Audit note naming what changed on a category, including the old and new name. */
+function describeTaxonomyChange(kind: string, before: { name: string; slug: string }, after: { name: string; slug: string }): string {
+  const parts = [
+    before.name !== after.name && `renamed to “${after.name}”`,
+    before.slug !== after.slug && `address changed from ${before.slug} to ${after.slug}`,
+    ('categoryId' in before && 'categoryId' in after && before.categoryId !== after.categoryId)
+      || ('subcategoryId' in before && 'subcategoryId' in after && before.subcategoryId !== after.subcategoryId)
+      ? 'moved to another parent' : false,
+  ].filter(Boolean);
+  return `Updated ${kind} “${before.name}”: ${parts.length > 0 ? parts.join('; ') : 'saved with no change'}`;
+}
+
 export interface AdminContentContext {
   isAuthenticated: RequestHandler;
   isAdmin: RequestHandler;
@@ -507,9 +518,15 @@ export function registerAdminContentRoutes(
         actions = list;
       }
 
+      const rawSearch = req.query.q;
+      if (rawSearch !== undefined && (typeof rawSearch !== 'string' || rawSearch.length > 200)) {
+        return res.status(400).json({ message: 'q must be text of up to 200 characters' });
+      }
+      const search = (rawSearch as string | undefined)?.trim() || undefined;
+
       const [logs, total] = await Promise.all([
-        auditRepo.getResourceAuditLog(rid, limit, offset, actions),
-        auditRepo.countAuditLogs(rid, actions),
+        auditRepo.getResourceAuditLog(rid, limit, offset, actions, search),
+        auditRepo.countAuditLogs(rid, actions, search),
       ]);
       res.json({ logs, total, limit, offset });
     } catch (error) {
@@ -523,9 +540,8 @@ export function registerAdminContentRoutes(
   // GET /api/admin/pending-resources - Get all pending resources for approval
   app.get('/api/admin/pending-resources', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
     try {
-      const result = await resourceRepo.getPendingResources();
-      
-      res.json(result);
+      const { resources, total } = await resourceRepo.getPendingResources();
+      res.json({ resources: withRelatedGroups(resources), total });
     } catch (error) {
       logger.error('Error fetching pending resources:', error);
       res.status(500).json({ message: 'Failed to fetch pending resources' });
@@ -560,6 +576,7 @@ export function registerAdminContentRoutes(
       logger.info('Resource approved', { resourceId, admin: userId });
       res.json(updatedResource);
     } catch (error: any) {
+      if (sendCategoryPathError(res, error)) return;
       logger.error('Error approving resource:', error);
       if (error?.message?.includes('not pending approval')) {
         return res.status(409).json({ message: error.message });
@@ -718,12 +735,9 @@ export function registerAdminContentRoutes(
       // (all 66 QA-residue rows repointed to one URL in the run25 prod run).
       // Pre-check and answer with an actionable 409 instead.
       if (validatedData.url !== undefined && validatedData.url !== resource.url) {
-        const conflicting = await resourceRepo.getResourceByUrl(validatedData.url);
-        if (conflicting && conflicting.id !== resourceId) {
-          return res.status(409).json({
-            message: `Another resource already uses this URL (id ${conflicting.id}: "${conflicting.title}"). URLs must be unique.`,
-            conflictingResourceId: conflicting.id,
-          });
+        const conflicting = await resourceRepo.findAddressOwner(validatedData.url, resourceId);
+        if (conflicting) {
+          return res.status(409).json(duplicateUrlResponse(conflicting.id));
         }
       }
 
@@ -778,28 +792,11 @@ export function registerAdminContentRoutes(
         });
       }
 
-      // Auto-create the implied sub_subcategories row so the resource never
-      // disappears from the category drilldown (task #57). Uses the post-update
-      // hierarchy values: prefer the incoming value, fall back to the resource's
-      // existing value. Run21 R4-037: when the label can't be contained under
-      // the effective category > subcategory chain, persist null instead of
-      // leaving an orphan label on the row.
-      // An auto-created node rolls back with a failed resource write.
-      const updatedResource = await runInTransaction(async () => {
-        const updateContained = await ensureSubSubcategoryExists(
-          categoryRepo,
-          updateData.category ?? resource.category,
-          updateData.subcategory ?? resource.subcategory,
-          updateData.subSubcategory ?? resource.subSubcategory,
-        );
-        if (!updateContained && (updateData.subSubcategory ?? resource.subSubcategory)) {
-          updateData.subSubcategory = null;
-        }
-        return resourceRepo.updateResource(resourceId, updateData, {
-          performedBy: userId,
-          notes: editorRejectionReason ? 'Resource rejected by admin from the resource editor' : 'Resource updated by admin',
-          rejectionReason: editorRejectionReason,
-        });
+      const updatedResource = await resourceRepo.updateResource(resourceId, updateData, {
+        performedBy: userId,
+        notes: editorRejectionReason ? 'Resource rejected by admin from the resource editor' : 'Resource updated by admin',
+        rejectionReason: editorRejectionReason,
+        automaticKind: validatedData.kind === null,
       });
       
       res.json(updatedResource);
@@ -807,10 +804,11 @@ export function registerAdminContentRoutes(
       // Task #212 safety net: a concurrent writer can still win the race past
       // the pre-check — map the unique-URL violation to the same 409.
       if (isUniqueViolation(error, 'resources_url')) {
-        return res.status(409).json({
-          message: 'Another resource already uses this URL. URLs must be unique.',
-        });
+        const url = httpsUrlSchema.safeParse(req.body?.url);
+        const owner = url.success ? await resourceRepo.getResourceByUrl(url.data) : undefined;
+        return res.status(409).json(duplicateUrlResponse(owner?.id ?? null));
       }
+      if (sendCategoryPathError(res, error)) return;
       logger.error('Error updating resource:', error);
       res.status(500).json({ message: 'Failed to update resource' });
     }
@@ -1146,55 +1144,45 @@ export function registerAdminContentRoutes(
       // step with submit/admin-edit/AI imports).
       const validatedData = decodeResourceTextFields(validationResult.data);
 
+      // A rejection needs a reason, and a resource nobody submitted has no one to tell.
+      if (validatedData.status === 'rejected') {
+        const message = 'A new resource cannot start as rejected';
+        return res.status(400).json({ error: 'validation_failed', message, fieldErrors: { status: message }, errors: [] });
+      }
+
       // Audit cycle-01 F022 (slice of task #216): resources.url is UNIQUE —
       // an admin-created duplicate used to die as an unhandled 23505 → opaque
       // "Failed to create resource" 500. Same pre-check + actionable 409 as
       // the admin edit path above.
-      const duplicate = await resourceRepo.getResourceByUrl(validatedData.url);
+      const duplicate = await resourceRepo.findAddressOwner(validatedData.url);
       if (duplicate) {
-        return res.status(409).json({
-          message: `Another resource already uses this URL (id ${duplicate.id}: "${duplicate.title}"). URLs must be unique.`,
-          conflictingResourceId: duplicate.id,
-        });
+        return res.status(409).json(duplicateUrlResponse(duplicate.id));
       }
 
       const resolvedCategory = validatedData.category || 'General Tools';
       const resolvedSubcategory = validatedData.subcategory || null;
-      let resolvedSubSubcategory = validatedData.subSubcategory || null;
+      const resolvedSubSubcategory = validatedData.subSubcategory || null;
 
-      // Run21 R4-037: null out labels that can't be contained under the
-      // resolved category > subcategory chain instead of storing orphans.
-      // An auto-created node rolls back with a failed resource write.
-      const newResource = await runInTransaction(async () => {
-        const createContained = await ensureSubSubcategoryExists(
-          categoryRepo,
-          resolvedCategory,
-          resolvedSubcategory,
-          resolvedSubSubcategory,
-        );
-        if (!createContained) resolvedSubSubcategory = null;
-
-        return resourceRepo.createResource({
-          title: validatedData.title,
-          url: validatedData.url,
-          description: validatedData.description || '',
-          category: resolvedCategory,
-          subcategory: resolvedSubcategory,
-          subSubcategory: resolvedSubSubcategory,
-          resourceFormat: validatedData.resourceFormat,
-          provider: validatedData.provider,
-          skillLevel: validatedData.skillLevel,
-          status: validatedData.status || 'approved',
-          submittedBy: userId,
-          kind: validatedData.kind ?? null,
-           // The admin editor submits metadata.featured on create. Preserve the
-           // validated metadata payload just like the admin update path does;
-           // omitting it here silently discarded the featured toggle.
-           metadata: validatedData.metadata,
-        }, {
-          changes: { title: validatedData.title, url: validatedData.url },
-          notes: 'Resource created by admin',
-        });
+      const newResource = await resourceRepo.createResource({
+        title: validatedData.title,
+        url: validatedData.url,
+        description: validatedData.description || '',
+        category: resolvedCategory,
+        subcategory: resolvedSubcategory,
+        subSubcategory: resolvedSubSubcategory,
+        resourceFormat: validatedData.resourceFormat,
+        provider: validatedData.provider,
+        skillLevel: validatedData.skillLevel,
+        status: validatedData.status || 'approved',
+        submittedBy: userId,
+        kind: validatedData.kind ?? null,
+         // The admin editor submits metadata.featured on create. Preserve the
+         // validated metadata payload just like the admin update path does;
+         // omitting it here silently discarded the featured toggle.
+         metadata: validatedData.metadata,
+      }, {
+        changes: { title: validatedData.title, url: validatedData.url, ...(validatedData.kind ? { kind: validatedData.kind } : {}) },
+        notes: 'Resource created by admin',
       });
       
       res.status(201).json(newResource);
@@ -1202,8 +1190,11 @@ export function registerAdminContentRoutes(
       // Race window: two concurrent creates can both pass the pre-check; the
       // loser's unique-violation is still a duplicate, not a server fault.
       if (isUniqueViolation(error, 'url')) {
-        return res.status(409).json({ message: 'Another resource already uses this URL. URLs must be unique.' });
+        const url = httpsUrlSchema.safeParse(req.body?.url);
+        const owner = url.success ? await resourceRepo.getResourceByUrl(url.data) : undefined;
+        return res.status(409).json(duplicateUrlResponse(owner?.id ?? null));
       }
+      if (sendCategoryPathError(res, error)) return;
       logger.error('Error creating resource:', error);
       res.status(500).json({ message: 'Failed to create resource' });
     }
@@ -1271,20 +1262,17 @@ export function registerAdminContentRoutes(
         if (cause.code === 'EDIT_URL_CONFLICT' ||
             (cause.code === '23505' && (!cause.constraint || String(cause.constraint).includes('url')))) {
           let conflictingResourceId = cause.conflictingResourceId;
-          let title = cause.title;
           if (!conflictingResourceId) {
             try {
               const edit = await auditRepo.getResourceEdit(Number(req.params.id));
               const url = (edit?.proposedData as { url?: string } | undefined)?.url;
               const conflict = url ? await resourceRepo.getResourceByUrl(url) : undefined;
               conflictingResourceId = conflict?.id;
-              title = conflict?.title;
             } catch {
               // The conflict response is still actionable if lookup fails.
             }
           }
-          const owner = conflictingResourceId ? ` (#${conflictingResourceId}${title ? `: "${title}"` : ''})` : '';
-          return res.status(409).json({ message: `That URL already belongs to another resource${owner}. Revise or reject the suggestion; it stays pending.`, conflictingResourceId, title, conflict: true });
+          return res.status(409).json(duplicateUrlResponse(conflictingResourceId ?? null));
         }
       }
       
@@ -1300,6 +1288,7 @@ export function registerAdminContentRoutes(
         });
       }
       
+      if (sendCategoryPathError(res, error)) return;
       res.status(500).json({ message: 'Failed to approve edit' });
     }
   }));
@@ -1344,7 +1333,10 @@ export function registerAdminContentRoutes(
   // 403 (the suggest-edit dialog hides the button for them). The per-user
   // daily quota is kept as defense-in-depth for admin accounts.
   const CLAUDE_ANALYZE_DAILY_LIMIT = 20;
-  const claudeAnalyzeQuota = new Map<string, { day: string; count: number }>();
+  const DAY_MS = 24 * 60 * 60 * 1000;
+  // Counted in the shared rate_limit_hits table, so a restart or a second
+  // server instance does not hand out a fresh allowance.
+  const claudeAnalyzeQuota = new PgRateLimitStore('claude-analyze-daily', DAY_MS);
   app.post('/api/claude/analyze', isAuthenticated, isAdmin, aiLimiter, asyncHandler(async (req: any, res) => {
     try {
       const { url } = req.body ?? {};
@@ -1352,23 +1344,6 @@ export function registerAdminContentRoutes(
       const quotaUserId = req.dbUser?.id;
       if (!quotaUserId) {
         return res.status(401).json({ message: 'Unauthorized' });
-      }
-      const today = new Date().toISOString().slice(0, 10);
-      // Lazy prune: entries from previous days are dead weight.
-      if (claudeAnalyzeQuota.size > 5000) {
-        for (const [k, v] of claudeAnalyzeQuota) {
-          if (v.day !== today) claudeAnalyzeQuota.delete(k);
-        }
-      }
-      const quota = claudeAnalyzeQuota.get(quotaUserId);
-      const used = quota && quota.day === today ? quota.count : 0;
-      if (used >= CLAUDE_ANALYZE_DAILY_LIMIT) {
-        // BUG-001 (Audit 2): every 429 carries Retry-After — here, seconds
-        // until the daily quota resets at UTC midnight — and shares the
-        // negotiated response contract.
-        const nextUtcMidnight = new Date(`${today}T00:00:00.000Z`).getTime() + 24 * 60 * 60 * 1000;
-        res.setHeader("Retry-After", String(Math.max(1, Math.ceil((nextUtcMidnight - Date.now()) / 1000))));
-        return send429(req, res, `Daily AI analysis limit reached (${CLAUDE_ANALYZE_DAILY_LIMIT}/day). Try again tomorrow.`);
       }
 
       if (!url || typeof url !== 'string' || !url.trim()) {
@@ -1393,7 +1368,13 @@ export function registerAdminContentRoutes(
 
       // Count the attempt BEFORE the paid call — a failed/aborted analysis
       // still consumed a Claude request.
-      claudeAnalyzeQuota.set(quotaUserId, { day: today, count: used + 1 });
+      const quota = await claudeAnalyzeQuota.increment(quotaUserId);
+      if (quota.totalHits > CLAUDE_ANALYZE_DAILY_LIMIT) {
+        // BUG-001 (Audit 2): every 429 carries Retry-After.
+        const resetAt = quota.resetTime?.getTime() ?? Date.now() + DAY_MS;
+        res.setHeader("Retry-After", String(Math.max(1, Math.ceil((resetAt - Date.now()) / 1000))));
+        return send429(req, res, `AI analysis limit reached (${CLAUDE_ANALYZE_DAILY_LIMIT} in 24 hours). Try again later.`);
+      }
 
       const analysis = await claudeService.analyzeURL(url.trim());
       
@@ -1523,7 +1504,7 @@ export function registerAdminContentRoutes(
           'category_updated',
           req.dbUser.id,
           { before: existingCategory, after: updatedCategory },
-          `Updated category: ${existingCategory.name}`
+          describeTaxonomyChange('category', existingCategory, updatedCategory)
         );
         return updatedCategory;
       });
@@ -1713,7 +1694,7 @@ export function registerAdminContentRoutes(
           'subcategory_updated',
           req.dbUser.id,
           { before: existingSubcategory, after: updatedSubcategory },
-          `Updated subcategory: ${existingSubcategory.name}`
+          describeTaxonomyChange('subcategory', existingSubcategory, updatedSubcategory)
         );
         return updatedSubcategory;
       });
@@ -1882,7 +1863,7 @@ export function registerAdminContentRoutes(
           'sub_subcategory_updated',
           req.dbUser.id,
           { before: existingSubSubcategory, after: updatedSubSubcategory },
-          `Updated sub-subcategory: ${existingSubSubcategory.name}`
+          describeTaxonomyChange('sub-subcategory', existingSubSubcategory, updatedSubSubcategory)
         );
         return updatedSubSubcategory;
       });

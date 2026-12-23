@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
+import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { formatAdminDateTime, maskEmail } from "@/lib/utils";
 import { describeWriteError, NOTHING_CHANGED_OUTCOME } from "@/lib/apiError";
@@ -45,6 +46,7 @@ function reporterLabel(report: AdminLinkReport): string {
 
 /** Member dead-link reports, triaged next to the scan results. */
 export default function LinkReportsPanel() {
+  const { toast } = useToast();
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<ReportStatus>("open");
   const [actionError, setActionError] = useState<string | null>(null);
@@ -60,7 +62,13 @@ export default function LinkReportsPanel() {
         { method: "PATCH", body: JSON.stringify({ status: args.status }) },
       ),
     onMutate: () => setActionError(null),
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] }),
+    onSuccess: (_data, vars) => {
+      void queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] });
+      toast({
+        title: vars.status === "resolved" ? "Link report resolved" : "Link report dismissed",
+        description: `"${vars.report.resourceTitle}" was marked ${vars.status}.`,
+      });
+    },
     onError: (error) =>
       setActionError(describeWriteError(error, { fallback: "The report could not be updated.", outcome: NOTHING_CHANGED_OUTCOME })),
   });
@@ -123,7 +131,7 @@ export default function LinkReportsPanel() {
               return (
                 <li key={key} className="py-3 flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between" data-testid={`link-report-${key}`}>
                   <div className="min-w-0 space-y-1">
-                    <Link href={`/resource/${report.resourceId}`} className="inline-flex min-h-6 max-lg:min-h-11 items-center font-medium underline-offset-4 hover:underline">
+                    <Link href={`/resource/${report.resourceId}`} className="inline-flex min-h-6 max-lg:min-h-11 max-lg:min-w-11 items-center font-medium underline-offset-4 hover:underline">
                       {report.resourceTitle}
                     </Link>
                     <a

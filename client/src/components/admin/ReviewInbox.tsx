@@ -35,7 +35,7 @@ function ReviewCard({
         <>
           {item.previous && <p>Last decision: {item.previous}</p>}
           <details>
-            <summary className="cursor-pointer">Review submitted content</summary>
+            <summary className="cursor-pointer py-2.5 min-h-[44px]">Review submitted content</summary>
             <pre className="max-h-72 overflow-auto whitespace-pre-wrap p-2 text-xs">
               {item.details}
             </pre>
@@ -153,25 +153,28 @@ export default function ReviewInbox() {
           <h2 className="text-lg font-semibold">Contribution reviews</h2>
           <p>Every day at 09:00 America/New_York · Private admin alerts</p>
         </div>
-        <Button disabled={busy} onClick={() => run.mutate()}>
-          {run.isPending ? "Running…" : "Catch up now"}
-        </Button>
-        <Button
-          disabled={busy}
-          onClick={() => {
-            decision.reset();
-            void preview.refetch();
-          }}
-        >
-          {busy ? "Checking…" : "Preview queue"}
-        </Button>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button disabled={busy} onClick={() => run.mutate()}>
+            {run.isPending ? "Running…" : "Catch up now"}
+          </Button>
+          <Button
+            variant="outline"
+            disabled={busy}
+            onClick={() => {
+              decision.reset();
+              void preview.refetch();
+            }}
+          >
+            {busy ? "Checking…" : "Preview queue"}
+          </Button>
+        </div>
       </div>
       {run.isError && <p role="alert">{run.error.message}</p>}
       {run.isSuccess && <p role="status">{run.data.message}</p>}
       {status.isError ? (
         <p role="alert">
           Review history unavailable.{" "}
-          <button className="underline" onClick={() => void status.refetch()}>
+          <button type="button" className="inline-flex min-h-11 items-center underline" onClick={() => void status.refetch()}>
             Retry
           </button>
         </p>
@@ -209,10 +212,11 @@ export default function ReviewInbox() {
               <p>No runs recorded.</p>
             )}
             <details>
-              <summary className="cursor-pointer">Digests and run history</summary>
+              <summary className="cursor-pointer py-2.5 min-h-[44px]">Digests and run history</summary>
+              {!data.runs.length && <p className="py-2 text-muted-foreground">No digest runs recorded yet.</p>}
               {data.runs.map((run, index) => (
                 <details key={run.at + index} className="py-2">
-                  <summary className="cursor-pointer">
+                  <summary className="cursor-pointer py-2.5 min-h-[44px]">
                     {run.manual ? "Manual" : run.day} · {run.state} · {formatAdminDateTime(run.at)}{" "}
                     · {run.summary}
                   </summary>
@@ -235,7 +239,7 @@ export default function ReviewInbox() {
               ))}
             </details>
             <details>
-              <summary className="cursor-pointer">Recent decisions and PR handoff</summary>
+              <summary className="cursor-pointer py-2.5 min-h-[44px]">Recent decisions and PR handoff</summary>
               {!data.decisions.length && <p>No review decisions yet.</p>}
               {data.decisions.map((d, index) => (
                 <p key={d.at + index} className="py-2">

@@ -1,12 +1,13 @@
+import "./lib/older-browser-builtins";
 import "./lib/translator-dom-guard";
 import "./lib/zod-jitless";
-import type { ComponentType } from "react";
+import { startTransition, type ComponentType } from "react";
 import { hydrateRoot, createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
 import { queryClient } from "./lib/queryClient";
 import { AppProviders } from "./app-providers";
-import { initGA, isConsentDecidedOrDismissed } from "./lib/analytics";
+import { initGA } from "./lib/analytics";
 import { initMixpanel } from "./lib/mixpanel";
 import { initPosthog } from "./lib/posthog";
 import { initAmplitude } from "./lib/amplitude";
@@ -167,11 +168,6 @@ if (!homeSsr) seedResourceBoot(queryClient);
     // bundle that never runs still leaves a usable page.)
     overlay.setAttribute("aria-hidden", "true");
     overlay.inert = true;
-    // The server only sees the cookie. A visitor whose choice lives in
-    // localStorage alone (or was made in another tab) got the static banner
-    // in the HTML; ConsentBanner drops the prepaint marker that hides it on
-    // mount, which is before this overlay leaves. Remove it here instead.
-    if (isConsentDecidedOrDismissed()) overlay.querySelector(".system-consent-banner")?.remove();
     // JavaScript clients only see this visual hold; crawlers retain the raw
     // semantic h1. Demote before React mounts so the live DOM never has two h1s.
     const ssrH1 = overlay.querySelector("h1");
@@ -333,16 +329,20 @@ if (homeSsr) {
   // tree instead of first suspending on LazyHomeRoute and remounting the SSR
   // boundary.
   void (initialRouteChunk ?? import("./pages/Home")).then(({ default: Home }) => {
-    hydrateRoot(
-      rootElement,
-      <AppProviders
-        queryClient={queryClient}
-        dehydratedState={homeSsr.dehydratedState}
-        homeBoot={homeSsr.boot}
-      >
-        <App homeComponent={Home} />
-      </AppProviders>,
-    );
+    // As a transition, the first render yields between slices. Outside one it
+    // is a single task (550 ms on a throttled phone) that a first tap waits for.
+    startTransition(() => {
+      hydrateRoot(
+        rootElement,
+        <AppProviders
+          queryClient={queryClient}
+          dehydratedState={homeSsr.dehydratedState}
+          homeBoot={homeSsr.boot}
+        >
+          <App homeComponent={Home} />
+        </AppProviders>,
+      );
+    });
   }).catch((error) => {
     // Let the normal route error boundary render its existing failure/retry
     // surface if the SSR hydration chunk cannot be loaded. Keep the error
@@ -360,20 +360,20 @@ if (homeSsr) {
   // would replace. The prerender hold stays on screen meanwhile; a failed
   // chunk falls back to the lazy route and its error/retry surface.
   const render = (ResourceDetail?: ComponentType) =>
-    createRoot(rootElement).render(
+    startTransition(() => createRoot(rootElement).render(
       <AppProviders queryClient={queryClient}>
         <App resourceComponent={ResourceDetail} />
       </AppProviders>,
-    );
+    ));
   import("./pages/ResourceDetail").then(
     ({ default: ResourceDetail }) => render(ResourceDetail),
     () => render(),
   );
 } else {
   // Non-SSR routes retain App's lazy Home route and do not load Home here.
-  createRoot(rootElement).render(
+  startTransition(() => createRoot(rootElement).render(
     <AppProviders queryClient={queryClient}>
       <App />
     </AppProviders>,
-  );
+  ));
 }

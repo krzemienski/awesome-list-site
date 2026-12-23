@@ -56,7 +56,7 @@ export function useDiscoveryReview(onReviewed?: (discoveryId: number) => void) {
   });
 
   const reject = useMutation({
-    mutationFn: async ({ id, reason: why }: { id: number; reason?: string }) => {
+    mutationFn: async ({ id, reason: why }: { id: number; reason: string }) => {
       await apiRequest(`/api/researcher/discoveries/${id}/reject`, { method: "POST", body: JSON.stringify({ reason: why }) });
     },
     onSuccess: (_data, { id }) => {
@@ -125,7 +125,7 @@ export function useDiscoveryReview(onReviewed?: (discoveryId: number) => void) {
         <DialogHeader>
           <DialogTitle>Reject Discovery</DialogTitle>
           <DialogDescription>
-            Mark this discovered resource as rejected. Optionally include a reason for the audit trail.
+            Say why this resource does not belong in the catalog. The reason is kept with the discovery.
           </DialogDescription>
         </DialogHeader>
         {reject.isError && (
@@ -136,7 +136,7 @@ export function useDiscoveryReview(onReviewed?: (discoveryId: number) => void) {
         )}
         <div className="space-y-3">
           <div>
-            <Label htmlFor="research-reject-reason">Reason (optional)</Label>
+            <Label htmlFor="research-reject-reason">Reason (at least 10 characters)</Label>
             <Textarea
               id="research-reject-reason"
               value={reason}
@@ -149,8 +149,8 @@ export function useDiscoveryReview(onReviewed?: (discoveryId: number) => void) {
             <Button variant="outline" onClick={close} disabled={reject.isPending}>Cancel</Button>
             <Button
               variant="destructive"
-              onClick={() => { if (rejectId !== null) reject.mutate({ id: rejectId, reason: reason || undefined }); }}
-              disabled={reject.isPending}
+              onClick={() => { if (rejectId !== null) reject.mutate({ id: rejectId, reason: reason.trim() }); }}
+              disabled={reject.isPending || reason.trim().length < 10}
               data-testid="button-confirm-reject-discovery"
             >
               Reject

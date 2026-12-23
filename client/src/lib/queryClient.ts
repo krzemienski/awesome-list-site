@@ -214,6 +214,9 @@ export function setSessionTokenRefresher(refresher: SessionTokenRefresher | null
 }
 
 const SESSION_RECHECK_TIMEOUT_MS = 5_000;
+// Clerk's script can take over 5 s on a slow phone connection. Giving up sooner
+// calls a member signed out just before Clerk restores the session.
+const CLERK_LOAD_WAIT_MS = 15_000;
 
 /**
  * Ask Clerk for a fresh __session token. True only when Clerk still holds an
@@ -224,7 +227,7 @@ export async function renewSessionToken(): Promise<boolean> {
   // Clerk loads on demand (backlog X-03). When it has been requested but is
   // still loading, wait for it rather than calling a live session stale.
   if (!refreshSessionToken && isClerkRequested()) {
-    await whenClerkLoaded(SESSION_RECHECK_TIMEOUT_MS).catch(() => undefined);
+    await whenClerkLoaded(CLERK_LOAD_WAIT_MS).catch(() => undefined);
   }
   if (!refreshSessionToken) return false;
   try {

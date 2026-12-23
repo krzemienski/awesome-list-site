@@ -880,7 +880,7 @@ export default function Bookmarks() {
                 <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1fr_1fr_1.3fr_auto]">
                   <div className="flex gap-2">
                     <Select value={bulkStatus} onValueChange={(value) => setBulkStatus(value as BookmarkQueueStatus)}>
-                      <SelectTrigger aria-label="Bulk queue status" className="min-w-0 flex-1"><SelectValue /></SelectTrigger>
+                      <SelectTrigger id="bulk-queue-status" aria-label="Bulk queue status" aria-labelledby="bulk-queue-status bulk-queue-status-value" className="min-w-0 flex-1"><SelectValue id="bulk-queue-status-value" /></SelectTrigger>
                       <SelectContent>
                         {BOOKMARK_QUEUE_STATUSES.map((status) => (
                           <SelectItem key={status} value={status}>{BOOKMARK_QUEUE_LABELS[status]}</SelectItem>
@@ -898,7 +898,7 @@ export default function Bookmarks() {
                   </div>
                   <div className="flex gap-2">
                     <Select value={bulkDestination} onValueChange={setBulkDestination}>
-                      <SelectTrigger aria-label="Move to collection" className="min-w-0 flex-1 [&>span]:break-all"><SelectValue placeholder="Choose collection" /></SelectTrigger>
+                      <SelectTrigger id="bulk-collection" aria-label="Move to collection" aria-labelledby="bulk-collection bulk-collection-value" className="min-w-0 flex-1 [&>span]:break-all"><SelectValue id="bulk-collection-value" placeholder="Choose collection" /></SelectTrigger>
                       <SelectContent>
                         {collections.filter((collection) => !collection.archivedAt).map((collection) => (
                           <SelectItem key={collection.id} value={String(collection.id)}>{collection.name}</SelectItem>
@@ -1030,8 +1030,8 @@ export default function Bookmarks() {
                         })
                       }
                     >
-                      <SelectTrigger className="w-[9.5rem]" aria-label={`Queue status for ${resource.title}`}>
-                        <SelectValue />
+                      <SelectTrigger id={`queue-status-${resource.id}`} className="w-[9.5rem]" aria-label={`Queue status for ${resource.title}`} aria-labelledby={`queue-status-${resource.id} queue-status-${resource.id}-value`}>
+                        <SelectValue id={`queue-status-${resource.id}-value`} />
                       </SelectTrigger>
                       <SelectContent>
                         {BOOKMARK_QUEUE_STATUSES.map((status) => (

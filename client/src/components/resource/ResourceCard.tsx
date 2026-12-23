@@ -1,3 +1,4 @@
+import { parseRouteId } from "@shared/route-id";
 import { useState, useRef, memo, lazy, Suspense } from "react";
 import { useLocation, Link } from "wouter";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -9,8 +10,8 @@ import BookmarkButton from "./BookmarkButton";
 import { cn } from "@/lib/utils";
 import { Blurhash } from "react-blurhash";
 import type { Resource } from "@shared/schema";
-import type { ResourceKind } from "@shared/resourceKinds-core";
-import { tagLandingPath } from "@shared/tagNormalize";
+import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
+import { tagDisplayName, tagLandingPath, uniqueTags } from "@shared/tagNormalize";
 import { trackResourceCardOpened, trackResourceClick, trackTagInteraction } from "@/lib/analytics";
 import "@/styles/components/resource-card.css";
 
@@ -57,6 +58,11 @@ interface ResourceCardProps {
 
 import { categoryGlyph as resourceCategoryMark } from "@/lib/category-glyph";
 
+// Previews that failed in this visit. A card drops a failed preview and gets
+// shorter; without this, Back would render it tall again and restore the
+// visitor's scroll position against the wrong page height.
+const failedImages = new Set<string>();
+
 function ResourceCard({
   resource,
   fullResource,
@@ -76,8 +82,8 @@ function ResourceCard({
   // Run15 BUG-022: expandable tag row ("+N more" reveals the hidden tags)
   const [showAllTags, setShowAllTags] = useState(false);
 
-  const numericId = parseInt(resource.id);
-  const isValidDbResource = !isNaN(numericId) && numericId > 0;
+  const numericId = parseRouteId(resource.id) ?? 0;
+  const isValidDbResource = numericId > 0;
 
   // Card-level analytics. The hosting page is identified by the auto-attached
   // page_path; hosts that pass onClick/onTagClick own those interactions.
@@ -139,14 +145,6 @@ function ResourceCard({
     fullResource?.kind ??
     resource.kind ??
     null;
-  const kindLabels: Record<ResourceKind, string> = {
-    tools: "Tools & SDKs",
-    libraries: "Libraries",
-    standards: "Standards",
-    events: "Events",
-    protocols: "Protocols",
-    other: "Other",
-  };
 
   // Run3 audit R3-31: the card title is a REAL anchor (stretched-link pattern)
   // instead of a JS-only onClick <div>, so middle-click / cmd-click / "open in
@@ -214,7 +212,8 @@ function ResourceCard({
 
   // Run15 BUG-022: "+N more" is a real control — clicking it reveals the
   // remaining tags (and can collapse them again).
-  const hiddenTagCount = (resource.tags?.length ?? 0) - 3;
+  const tags = uniqueTags(resource.tags);
+  const hiddenTagCount = tags.length - 3;
   const moreTagsButton = hiddenTagCount > 0 && (
     <button
       type="button"
@@ -224,10 +223,10 @@ function ResourceCard({
         setShowAllTags((v) => !v);
       }}
       aria-expanded={showAllTags}
-      aria-label={showAllTags ? "Show fewer tags" : `Show ${hiddenTagCount} more ${hiddenTagCount === 1 ? "tag" : "tags"}`}
       data-testid={`button-more-tags-${resource.id}`}
     >
       {showAllTags ? "Show fewer" : `+${hiddenTagCount} more`}
+      <span className="sr-only">{showAllTags || hiddenTagCount !== 1 ? " tags" : " tag"}</span>
     </button>
   );
 
@@ -376,7 +375,7 @@ function ResourceCard({
       <CardContent className="resource-card__content">
         {fullResource?.metadata?.urlScraped && (
           <div className="resource-card__scraped">
-            {fullResource.metadata.ogImage && failedImage !== fullResource.metadata.ogImage && (
+            {fullResource.metadata.ogImage && failedImage !== fullResource.metadata.ogImage && !failedImages.has(String(fullResource.metadata.ogImage)) && (
               <div className="resource-card__image-frame">
                 {fullResource.metadata.ogImageBlurhash && loadedImage !== fullResource.metadata.ogImage && (
                   <div className="resource-card__blurhash">
@@ -396,7 +395,11 @@ function ResourceCard({
                   className="resource-card__image"
                   loading="lazy"
                   onLoad={(e) => setLoadedImage(e.currentTarget.getAttribute("src"))}
-                  onError={(e) => setFailedImage(e.currentTarget.getAttribute("src"))}
+                  onError={(e) => {
+                    const src = e.currentTarget.getAttribute("src");
+                    if (src) failedImages.add(src);
+                    setFailedImage(src);
+                  }}
                 />
               </div>
             )}
@@ -417,14 +420,14 @@ function ResourceCard({
               data-kind-source="resolvedKind"
               data-testid={`badge-kind-${resource.id}`}
             >
-              {kindLabels[resolvedKind]}
+              {RESOURCE_KIND_LABELS[resolvedKind]}
             </Badge>
           )}
           {/* BUG-018 (run14): tag pills are interactive — they filter the
               hosting page (onTagClick) or link to the tag-filtered home. */}
-          {resource.tags && resource.tags.length > 0 && (
+          {tags.length > 0 && (
             <>
-              {(showAllTags ? resource.tags : resource.tags.slice(0, 3)).map((tag) => (
+              {(showAllTags ? tags : tags.slice(0, 3)).map((tag) => (
                 <Link
                   key={tag}
                   href={tagLandingPath(tag)}
@@ -435,10 +438,10 @@ function ResourceCard({
                     onTagClick(tag);
                   } : () => trackTagInteraction(tag, "card_click", analyticsSurface)}
                   data-testid={`tag-pill-${resource.id}-${tag}`}
-                  aria-label={onTagClick ? `Filter by tag ${tag}` : `Browse resources tagged ${tag}`}
+                  aria-label={`#${tagDisplayName(tag)}: ${onTagClick ? "filter by this tag" : "browse resources with this tag"}`}
                 >
                   <Badge variant="chip" className="resource-card__tag">
-                    #{tag}
+                    #{tagDisplayName(tag)}
                   </Badge>
                 </Link>
               ))}

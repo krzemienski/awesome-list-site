@@ -1,3 +1,4 @@
+import { documentTemplate } from "@shared/doc-template";
 // Shared custom-event fan-out (tracking plan: docs/ANALYTICS.md → "Tracking
 // plan"). Every custom event the app emits arrives here exactly once via the
 // module-private `track()` in analytics.ts, gets its properties cleaned ONCE
@@ -26,12 +27,13 @@
 // so neither the hygiene rules nor the fan-out ship in the entry bundle (the
 // vendor wrappers it calls are already there; their SDKs are not).
 import { getAnalyticsConsent, sendGaEvent } from './analytics';
-import { gaPageContext, sanitizeEventProps } from './analytics-hygiene';
+import { gaPageContext, likelyAudience, sanitizeEventProps } from './analytics-hygiene';
 import { mpTrack } from './mixpanel';
 import { phCapture } from './posthog';
 import { ampTrack } from './amplitude';
 import { replitTrack } from './replit-analytics';
 import { isAdminAnalyticsSession } from './analytics-suppression';
+import { safeSessionGetItem, safeSessionSetItem } from "./safeStorage";
 import { siteErrorDetail, type SiteErrorSource } from './site-error-detail';
 
 type EventProps = Record<string, unknown>;
@@ -74,6 +76,21 @@ const safely = (send: () => void) => {
   }
 };
 
+// Keep only allowlisted details and numeric resource paths, never messages,
+// search text or raw URLs. Fall back to memory if storage is unavailable.
+const reportKey = "reported-site-errors";
+let reported: Set<string> | undefined;
+function repeatedReport(request: AnalyticsDispatchRequest, detail: unknown) {
+  reported ??= new Set(safeSessionGetItem(reportKey)?.split("\n").slice(-128) ?? []);
+  const page = /^\/resource\/\d+$/.exec(new URL(request.pageUrl).pathname)?.[0] ?? "";
+  const signature = [page, request.props.error_type, detail].join("|");
+  if (reported.has(signature)) return true;
+  if (reported.size >= 128) reported.delete([...reported][0]);
+  reported.add(signature);
+  safeSessionSetItem(reportKey, [...reported].join("\n"));
+  return false;
+}
+
 export const dispatchAnalyticsEvent = (request: AnalyticsDispatchRequest) => {
   // Re-checked here as well as in track(): events queued while this chunk
   // was loading must not go out if consent was revoked in the meantime.
@@ -87,20 +104,23 @@ export const dispatchAnalyticsEvent = (request: AnalyticsDispatchRequest) => {
     console.warn(`[analytics] event "${request.name}" is not snake_case — see docs/ANALYTICS.md`);
   }
 
-  const props = sanitizeEventProps(
-    request.siteErrorSource
-      ? { ...request.props, detail: siteErrorDetail(request.siteErrorSource) }
-      : request.props,
-  );
+  const path = new URL(request.pageUrl).pathname;
+  const dimensions = { page_type: documentTemplate(path), audience: likelyAudience(navigator.userAgent, window.screen) };
+
+  const props = sanitizeEventProps({
+    ...dimensions, ...request.props,
+    ...(request.siteErrorSource ? { detail: siteErrorDetail(request.siteErrorSource) } : {}),
+  });
+  if (request.name === "site_error" && repeatedReport(request, props.detail)) return;
   if (request.replit) safely(() => replitTrack(request.name, props, request.pageUrl));
   if (!granted) return;
 
   if (request.ga) {
     const gaParams =
-      request.ga.params === request.props ? props : sanitizeEventProps(request.ga.params);
+      request.ga.params === request.props ? props : sanitizeEventProps({ ...dimensions, ...request.ga.params });
     const gaName = request.ga.name;
     const context = gaPageContext({
-      href: window.location.href,
+      href: request.pageUrl,
       referrer: document.referrer,
       title: document.title,
     });
