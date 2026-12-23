@@ -62,7 +62,7 @@ The work is finished when X3 shows current production evidence for every request
 | E5 (#768) | Rebuild the enrichment screen like the Researcher | E4 | background | built Dec 22, checked in development, not live |
 | E6 (#769) | Prove the new enrichment before publishing | E3, E5 | here | done in development Dec 22; see the log |
 | E7 (#771) | Enrich the whole production catalog from the admin panel | P1 | here | done Dec 22 on `36d4cdc66`: 4,243 of 4,243 saved |
-| E8 (#805) | Check every enriched resource independently | E7, C2, C3, Q2 | here | not started |
+| E8 (#805) | Check every enriched resource independently | E7, C2, C3, Q2 | here | done Dec 23 on `36d4cdc66`: 4,230 of 4,230 current, no exceptions |
 
 ### Contributions, GitHub and Researcher
 
@@ -670,6 +670,28 @@ The task said to check the first run after it started. The Dec 22 run was used i
 - Found: the daily review alert says "169 need judgment" although every proposal has a decision. It does not subtract decided items.
 - UNVERIFIED: the entries and links behind the 170 earlier decisions were not opened again. NoSub (273) and M3U.codes (254) were judged from their pages; the playlist tests there gave no result.
 - Nothing on GitHub was merged, closed or commented on.
+
+### December 23: E8, every enriched resource checked
+
+Production, version `36d4cdc66`. Counts after the last run (10:06 UTC):
+
+| Where | Approved resources | With a current result |
+|---|---|---|
+| Admin enrichment screen | 4,230 | 4,230 |
+| Database, counted from saved results | 4,230 | 4,230 |
+| Public API and sitemap | 4,230 | not shown there |
+
+- No resource needs to be listed as an exception. All have a title, description, tags, category and provider.
+- Four more runs from the admin panel covered items approved after E7, links that run 43 may have wrongly recorded as working, and corrected entries: run 45 (103 saved, $0.0652), 46 (186, $0.0865), 47 (29, $0.0155) and 48 (1, $0.0010). None failed.
+- Haiku 5.5 spend: about $9.56 of the $10. About $0.44 is left.
+- No title or description written by a person was replaced since E7 began. All 333 titles and 22 descriptions that changed were read.
+- Pages: the builder opened about 63. A separate checker opened 66 others from all nine categories, then 31 again after the corrections.
+- Corrected by hand in the first round: 24 entries.
+- Corrected by hand after the check: 29 titles or descriptions, plus 84 entries where only the format was missing. Repeated mistakes were descriptions that held only the first line or subtitle of an article, titles that were only a repository or file name, and missing formats on videos, articles, papers and ISO standards. Unknown formats fell from 462 to 365.
+- Wrong statements removed: DCVC in PyTorchVideoCompression (190359) and Zig bindings in FFmpeg Packaged for Zig (189334).
+- Defect found, not fixed: a tag removed in the admin editor stays in the separate tag table, so the next enrichment puts it back. It happened on 190359 and 191651, which were corrected again after their run. 263 approved resources have a tag in that table that the page does not show; how many are removals is not known.
+- For the owner: about 20 entries approved together on December 18 (between 191407 and 191438) look unrelated to video, such as clinics, a sewer repair company, a fish shop and catering. They were left published. Only the two named under Q2 were read in full.
+- Unverified: the checker could not read eight sources that block automated reading (185091, 185275, 186300, 188979, 189106, 189146, 190122 and 185922; the last was read another way) or the text of three PDFs (185997, 190039, 190726). About 37 of the first 63 pages were opened but not compared with their source. Resources outside the samples were counted, not read.
 
 ## What can run in tandem
 
