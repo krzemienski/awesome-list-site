@@ -69,7 +69,7 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | C1 (#806) | Confirm the 9:00 AM contribution review runs itself | nothing | here | done Dec 23: the Dec 22 scheduled run worked |
-| C2 (#807) | Decide every waiting website submission | nothing | here | 73 decided Dec 22; 14 new ones waiting Dec 23 |
+| C2 (#807) | Decide every waiting website submission | nothing | here | done Dec 23: 88 decided (2 approved, 86 rejected), queue at 0 |
 | C3 (#808) | Decide every GitHub proposal and research find | nothing | here | done in production Dec 22 |
 | C4 (#809) | Always give contributors a reason for rejection | nothing | background | not started |
 | C5 (#810) | Fix GitHub sync and separate old failures | nothing | background | not started |
@@ -625,6 +625,17 @@ The schedule works. Nothing was changed, and no manual run was started.
 | Three later scheduled catch-up runs that day (10:41 AM, 1:40 PM, 5:41 PM) | Succeeded and added no second digest |
 
 The task said to check the first run after it started. The Dec 22 run was used instead: it was the first 9:00 run after the two manual runs, and it already met the finish line. The Dec 23 run was not due yet, so it is UNVERIFIED. C2 opens the same screen and should show a Dec 23 digest if it starts after 9:00 AM.
+
+### December 23: C2, new waiting submissions
+
+- 15 submissions (191653 to 191667) had arrived since December 22. Each source was opened in a browser, then decided in the production Approvals panel. After a reload the panel shows "0 submissions awaiting review".
+- All 15 were rejected with a reason the contributor can see. The audit log holds each reason, and each resource page returns 404.
+  - Not related to video (10): What Shoes Are These, Find Perfect Gifts, White Screen App, DailyPlay.ai, LightDrop, SoloStub, NutritionLabel.online, InstantBracket, AI Producer Tag Generator, SynastryScore.
+  - Commercial consumer video or image services with nothing to build on (3): EraseVideo AI, CreateVision AI, LivePhotoNow.
+  - Close calls (2), both invited to submit again: Blurveil (video blurring is in beta; mainly photo privacy) and OpenVFX (open source, but describes itself as game effects, shows no video production example, and its repository was created December 13).
+- 12 of the 15 came from one sender. The sender was not a reason for any decision.
+- No item was approved or deferred, so there was no new public page to open.
+- Unverified: how the reason looks to a contributor, because no contributor account was used.
 
 ## What can run in tandem
 
