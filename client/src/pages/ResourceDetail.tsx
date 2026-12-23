@@ -187,6 +187,13 @@ export default function ResourceDetail() {
   const resourceGone = error instanceof ApiError && error.status === 410;
   const resourceMissing = !validId || (error instanceof ApiError && error.status === 404) || resourceGone;
 
+  // An in-app link to a combined duplicate loads the kept entry: show its address
+  // too, as the server's 301 does for direct visits.
+  const loadedId = resource?.id;
+  useEffect(() => {
+    if (loadedId && validId && loadedId !== Number(id)) setLocation(`/resource/${loadedId}`, { replace: true });
+  }, [loadedId, id, validId, setLocation]);
+
   const { data: favorites } = useQuery<Resource[]>({
     queryKey: ['/api/favorites'],
     enabled: isAuthenticated

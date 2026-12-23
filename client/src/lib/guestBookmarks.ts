@@ -209,6 +209,17 @@ export function removeGuestBookmarkIds(ids: Array<string | number>): number {
   return next.length;
 }
 
+/** Point a save at the entry its resource was combined into, keeping its date. */
+export function replaceGuestBookmarkId(fromId: number, toId: number): void {
+  const current = readGuestBookmarks();
+  const index = current.findIndex((entry) => entry.id === fromId);
+  if (index === -1) return;
+  const next = current.some((entry) => entry.id === toId)
+    ? current.filter((entry) => entry.id !== fromId)
+    : current.map((entry) => (entry.id === fromId ? { ...entry, id: toId } : entry));
+  writeEntries(next);
+}
+
 function subscribe(callback: () => void): () => void {
   if (typeof window === "undefined") return () => {};
   const onLocalChange = () => {

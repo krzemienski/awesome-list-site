@@ -60,6 +60,7 @@ import {
 } from "@shared/bookmarkCollections";
 import { PG_INT_MAX } from "../../validation/inputs";
 import { stripInternalResourceFields } from "../../lib/publicResource";
+import { resolveDuplicateTarget } from "../../lib/duplicateTarget";
 import { asyncHandler } from "../../middleware/asyncHandler";
 import { createLogger } from "../../lib/logger";
 
@@ -110,11 +111,19 @@ export function registerUserFeatureRoutes(
 
   // --- User Interaction Routes ---
 
+  // Saving a combined duplicate (an old tab, or a guest save made before the
+  // entries were combined) saves the entry it was combined into.
+  const saveTargetId = async (id: number): Promise<number> => {
+    const resource = Number.isSafeInteger(id) ? await resourceRepo.getResource(id) : undefined;
+    if (!resource) return id;
+    return (await resolveDuplicateTarget(resource, (rid) => resourceRepo.getResource(rid))) ?? id;
+  };
+
   // POST /api/favorites/:resourceId - Add favorite
   app.post('/api/favorites/:resourceId', isAuthenticated, asyncHandler(async (req: any, res) => {
     try {
       const userId = req.dbUser.id;
-      const resourceId = parseInt(req.params.resourceId);
+      const resourceId = await saveTargetId(parseInt(req.params.resourceId));
       
       const resource = Number.isSafeInteger(resourceId) ? await resourceRepo.getResource(resourceId) : undefined;
       if (!resource || resource.status !== "approved") {
@@ -164,7 +173,7 @@ export function registerUserFeatureRoutes(
     if (req.params.resourceId === "bulk") return next("route");
     try {
       const userId = req.dbUser.id;
-      const resourceId = parseInt(req.params.resourceId);
+      const resourceId = await saveTargetId(parseInt(req.params.resourceId));
       const { notes, restoreCreatedAt } = req.body;
       // eslint-disable-next-line no-control-regex -- deliberate: this pattern exists to match control characters
       if (notes !== undefined && (typeof notes !== "string" || notes.length > 500 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f-\u009f]/.test(notes))) {

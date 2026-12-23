@@ -15,6 +15,7 @@ import {
   GUEST_BOOKMARK_CAP,
   isGuestStorePersistent,
   removeGuestBookmarkIds,
+  replaceGuestBookmarkId,
   useGuestBookmarks,
 } from "@/lib/guestBookmarks";
 import { trackAuthPromptShown } from "@/lib/analytics";
@@ -83,6 +84,16 @@ export default function GuestBookmarks() {
   useEffect(() => {
     if (deadIds.length > 0) removeGuestBookmarkIds(deadIds);
   }, [deadIds]);
+
+  // A save on a combined duplicate loads the kept entry: save that one instead,
+  // so its card's remove button and the sign-in merge act on the right id.
+  useEffect(() => {
+    results.forEach((result, index) => {
+      const savedId = sortedEntries[index]?.id;
+      const loadedId = (result.data as GuestPublicResource | undefined)?.id;
+      if (savedId && loadedId && loadedId !== savedId) replaceGuestBookmarkId(savedId, loadedId);
+    });
+  }, [results, sortedEntries]);
 
   const failedIds = results
     .map((result, index) =>

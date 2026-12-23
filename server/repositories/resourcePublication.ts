@@ -3,6 +3,7 @@ import { eq, sql } from "drizzle-orm";
 import { db } from "../db";
 import { ensureMinDescription } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
+import { resolveDuplicateTarget } from "../lib/duplicateTarget";
 import { resolveCategoryPath } from "./categoryPath";
 
 type ResourceTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -22,6 +23,37 @@ export async function withResourcePublication<T>(
   const result = await db.transaction(work);
   if (!options.background) invalidatePublicCache('resource-mutation');
   return result;
+}
+
+/**
+ * Move what members and journeys saved from an archived duplicate to the row it
+ * duplicates. Bookmark and favorite lists show approved rows only, so without
+ * this a save on the duplicate would vanish. When a member saved both rows, the
+ * kept row's save wins and gains the duplicate's note, tags and collections.
+ */
+async function moveSavesToKeptResource(tx: ResourceTransaction, fromId: number, keptId: number): Promise<void> {
+  await tx.execute(sql`
+    INSERT INTO user_bookmarks AS kept (user_id, resource_id, notes, queue_status, archived_at, personal_tags, created_at)
+    SELECT user_id, ${keptId}::int, notes, queue_status, archived_at, personal_tags, created_at
+    FROM user_bookmarks WHERE resource_id = ${fromId}
+    ON CONFLICT (user_id, resource_id) DO UPDATE SET
+      notes = NULLIF(concat_ws(E'\\n\\n', NULLIF(kept.notes, ''), NULLIF(EXCLUDED.notes, '')), ''),
+      personal_tags = (
+        SELECT coalesce(jsonb_agg(DISTINCT tag), '[]'::jsonb)
+        FROM jsonb_array_elements(kept.personal_tags || EXCLUDED.personal_tags) AS tag
+      )`);
+  await tx.execute(sql`
+    INSERT INTO bookmark_collection_items (collection_id, user_id, resource_id, position, created_at)
+    SELECT collection_id, user_id, ${keptId}::int, position, created_at
+    FROM bookmark_collection_items WHERE resource_id = ${fromId}
+    ON CONFLICT (collection_id, resource_id) DO NOTHING`);
+  await tx.execute(sql`DELETE FROM user_bookmarks WHERE resource_id = ${fromId}`);
+  await tx.execute(sql`
+    INSERT INTO user_favorites (user_id, resource_id, created_at)
+    SELECT user_id, ${keptId}::int, created_at FROM user_favorites WHERE resource_id = ${fromId}
+    ON CONFLICT (user_id, resource_id) DO NOTHING`);
+  await tx.execute(sql`DELETE FROM user_favorites WHERE resource_id = ${fromId}`);
+  await tx.execute(sql`UPDATE journey_steps SET resource_id = ${keptId} WHERE resource_id = ${fromId}`);
 }
 
 /**
@@ -98,6 +130,13 @@ export async function transitionResourceInTransaction(
       : data)
     .where(eq(resources.id, id))
     .returning();
+  if (data.duplicateOf != null) {
+    const keptId = await resolveDuplicateTarget(updated, async (rid) => {
+      const [row] = await tx.select().from(resources).where(eq(resources.id, rid));
+      return row;
+    });
+    if (keptId !== null) await moveSavesToKeptResource(tx, id, keptId);
+  }
   // Status changes are always audited, even when an internal caller suppresses
   // ordinary edit audits because it owns a separate edit-approval audit.
   if (changed || options.audit !== false) {
