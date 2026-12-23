@@ -97,7 +97,7 @@ The work is finished when X3 shows current production evidence for every request
 | V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | here | done in development Dec 22, on `wave2`; not live |
 | V5 (#782) | Make pages respond faster | nothing | here | done in development Dec 22, on `wave2`; not live |
 | V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | done in development Dec 22, on `wave2`; not live |
-| V7 (#784) | Help searches that currently return nothing useful | Q4 | background | not started |
+| V7 (#784) | Help searches that currently return nothing useful | Q4 | background | done in development Dec 22, on `wave2`; not live |
 | V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | not started |
 | V9 (#786) | Stop page crashes and failed page loads | V3 | background | not started |
 | V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | not started |
@@ -321,7 +321,7 @@ Checked on live version `7e6193ea`, signed out in a browser at 390 and 1366 pixe
 |---|---|---|---|
 | G01 missing releases | working | Live version is newer than both changes | none |
 | G02 search filter moves results on phones | working | First result stays at 724 px after choosing a filter | none |
-| G03 search window shows no matching categories | broken | "hls", "ffmpeg" and "encoding" list resources only | V7 |
+| G03 search window shows no matching categories | broken | "hls", "ffmpeg" and "encoding" list resources only | fixed on `wave2` Dec 22 (V7); not live |
 | G04 contact window buttons out of reach | working | Opened with a real click; every button is inside the screen at both sizes | none |
 | G05 sharing image reads the whole catalog | broken in code | Answers in 0.1–0.9 s, but still loads every resource to print a count | fixed on `wave2` Dec 22 (V5); not live |
 | G06 database connections drop | not measurable yet | None in the log window that could be read (89 entries) | V11 |
@@ -445,6 +445,17 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 - For the live catalog of 4,229, the rules give Tools 2,132, Libraries 846, Standards 219, Events 63, Protocols 35, Guides 866 and Other 68. Every Events, Other and Protocols title was read, plus 20 from each other type. A few misfiled entries remain, such as "How Do I Become an ANSI Member" under Standards.
 - Migration 0064 must be applied with Publish 2, before the new code starts. After publishing, look for "Resource kinds refreshed" in the logs.
 - Unverified until Publish 2: the live site.
+
+### December 22: V7, searches that returned nothing useful
+
+- The code is on `wave2` and ships with Publish 2. It needs no database change and sends no searches to paid AI.
+- Every search term found in Replit Analytics was repeated in the search page and quick search, on a copy holding all 4,229 live resources. The records do not mark which seven of the 19 recent searches returned nothing, so the full list was used. Quick-search terms are recorded only when the visitor went on to the search page.
+- Failed matching, now fixed: "st2110" went from 19 loose guesses to 17 exact results, "compressor" from 2 to 148, "online video converter" from 2 to 38, "linear tv" from 1 to 9, "RTSP player" from 3 to 5 and "NDI" from 1 to 3. "sdi" went from 247 unrelated results to the 2 that mention it. Resources are also found by their tags.
+- Real gaps: NDI, SDI and RTSP players. They are saved in `server/ai/searchGaps.ts`, and the research brief now lists their two topics first. Each drops off once the site's own search finds enough resources (8, 8 and 10), and loses its priority after three recent runs find nothing.
+- Most other recorded terms, such as "Peanuts" and "Taco Bell", are not video subjects. Both searches say nothing matches and offer categories or a full search. The search page also links to the submit form.
+- "hls", "ffmpeg" and "encoding" now list matching categories in quick search.
+- Still weak: "Merve" and "ott api" show loosely related results labelled as not exact.
+- Unverified: a real research run using the saved gaps, and the live site until Publish 2.
 
 ## What can run in tandem
 
