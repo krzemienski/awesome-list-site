@@ -1303,7 +1303,7 @@ function homeShellChrome(): string {
         }
       }
       let categoryMatches: SearchCategoryMatch[] = [];
-      if (q && results.length > 0) {
+      if (q) {
         try {
           categoryMatches = searchCategoryMatches((await loadHomeNav()).categories, q);
         } catch (error) {

@@ -36,10 +36,11 @@ import {
 } from "@shared/schema";
 import { db, runInTransaction } from "../db";
 import { eq, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from "drizzle-orm";
-import { isLiteralSearchToken, tokenizeSearchQuery, videoSearchTokens } from "@shared/searchNormalize";
+import { isLiteralSearchToken, normalizeSearchQuery, tokenizeSearchQuery } from "@shared/searchNormalize";
+import { searchTermGroups } from "@shared/video-search-terms";
 import { decodeResourceTextFields } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
-import { findTagSpellings } from "./TagRepository";
+import { findTaggedResourceIds, findTagSpellings } from "./TagRepository";
 import { transitionResourceInTransaction, withResourcePublication } from "./resourcePublication";
 import { resolveCategoryPath } from "./categoryPath";
 import { LearningJourneyRepository } from "./LearningJourneyRepository";
@@ -179,6 +180,35 @@ function titleWordPattern(token: string): string {
 
 function compactSearchText(value: string): string {
   return value.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+}
+
+/** One spelling as a prefix tsquery; a spelling of several words is a phrase. */
+function formTsQuery(form: string): string {
+  const words = form.split(" ").map(wordTsQuery).filter(Boolean);
+  return words.length > 1 ? `(${words.join(" <-> ")})` : words[0] ?? "";
+}
+
+function wordTsQuery(word: string): string {
+  const lower = word.toLowerCase();
+  const stripped = lower.replace(/[^\p{L}\p{N}_]+/gu, "");
+  if (!stripped) return "";
+  // C8-V5A-05: Postgres indexes "low-latency" as the compound "low-lat"
+  // plus its parts, so the stripped "lowlatency:*" alone never matched
+  // it. Like a dotted name, a hyphenated token matches either form:
+  // the parser's compound-and-parts query, or the joined word that
+  // names such as "videojs-contrib-ads" are indexed under.
+  if (!lower.includes(".") && /[\p{L}\p{N}]-+[\p{L}\p{N}]/u.test(lower)) {
+    const hyphenated = lower
+      .replace(/[^\p{L}\p{N}_-]+/gu, "")
+      .replace(/-+/g, "-")
+      .replace(/^-|-$/g, "");
+    return `(${stripped}:* | ${hyphenated}:*)`;
+  }
+  // C3-V2-03: Postgres indexes dotted names ("hls.js", "video.js") as one
+  // host-style lexeme, so the punctuation-stripped prefix alone ("hlsjs:*")
+  // missed most of them. A dotted token matches either form.
+  const dotted = lower.match(/[\p{L}\p{N}_]+(?:\.[\p{L}\p{N}_]+)+/u)?.[0];
+  return dotted ? `(${stripped}:* | ${dotted}:*)` : `${stripped}:*`;
 }
 
 type FuzzyScoreContext = {
@@ -483,38 +513,34 @@ export class ResourceRepository {
 
     // Build an ANDed prefix tsquery once. It maps directly to the search_tsv
     // GIN index and preserves the established order-independent token policy.
-    const searchTokens = videoSearchTokens(search);
-    const normalizedSearch = searchTokens.join(" ");
-    // C3-V2-03: Postgres indexes dotted names ("hls.js", "video.js") as one
-    // host-style lexeme, so the punctuation-stripped prefix alone ("hlsjs:*")
-    // missed most of them. A dotted token matches either form.
-    const literalTokens = searchTokens.filter(isLiteralSearchToken);
-    const tsQuery = searchTokens
-      .filter((token) => !isLiteralSearchToken(token))
-      .map((token) => {
-        const lower = token.toLowerCase();
-        const stripped = lower.replace(/[^\p{L}\p{N}_]+/gu, "");
-        if (!stripped) return "";
-        // C8-V5A-05: Postgres indexes "low-latency" as the compound "low-lat"
-        // plus its parts, so the stripped "lowlatency:*" alone never matched
-        // it. Like a dotted name, a hyphenated token matches either form:
-        // the parser's compound-and-parts query, or the joined word that
-        // names such as "videojs-contrib-ads" are indexed under.
-        if (!lower.includes(".") && /[\p{L}\p{N}]-+[\p{L}\p{N}]/u.test(lower)) {
-          const hyphenated = lower
-            .replace(/[^\p{L}\p{N}_-]+/gu, "")
-            .replace(/-+/g, "-")
-            .replace(/^-|-$/g, "");
-          return `(${stripped}:* | ${hyphenated}:*)`;
-        }
-        const dotted = lower.match(/[\p{L}\p{N}_]+(?:\.[\p{L}\p{N}_]+)+/u)?.[0];
-        return dotted ? `(${stripped}:* | ${dotted}:*)` : `${stripped}:*`;
+    const normalizedSearch = normalizeSearchQuery(search);
+    const termGroups = searchTermGroups(search);
+    const literalTokens = termGroups.map((group) => group.text).filter(isLiteralSearchToken);
+    const textGroups = termGroups
+      .filter((group) => !isLiteralSearchToken(group.text))
+      .map((group) => {
+        const own = group.forms.map(formTsQuery).filter(Boolean).join(" | ");
+        const related = exactSearchOnly ? "" : group.related.map(formTsQuery).filter(Boolean).join(" | ");
+        return { forms: group.forms, own, all: related ? `${own} | ${related}` : own };
       })
-      .filter(Boolean)
-      .join(" & ");
+      .filter((group) => group.own);
+    const joinGroups = (parts: string[]) => parts.map((part) => `(${part})`).join(" & ");
+    const tsQuery = joinGroups(textGroups.map((group) => group.all));
+    const ownTsQuery = joinGroups(textGroups.map((group) => group.own));
+    // Tags are not in search_tsv, so a resource tagged "NDI" whose text never
+    // says so was missed. One lookup serves every group; it stays out of the
+    // admin's exact list.
+    const taggedIds = tsQuery && !exactSearchOnly
+      ? await findTaggedResourceIds(textGroups.map((group) => group.forms))
+      : [];
     const searchDocument = sql`(coalesce(${resources.title}, '') || ' ' || coalesce(${resources.description}, '') || ' ' || coalesce(${resources.url}, ''))`;
+    const matchesText = (query: string) => sql`${resources.searchTsv} @@ to_tsquery('english', ${query})`;
     const textSearchCondition = and(
-      tsQuery ? sql`${resources.searchTsv} @@ to_tsquery('english', ${tsQuery})` : undefined,
+      ...(taggedIds.some((ids) => ids.length > 0)
+        ? textGroups.map((group, index) => taggedIds[index].length > 0
+          ? sql`(${matchesText(group.all)} OR ${resources.id} = ANY(${`{${taggedIds[index].join(",")}}`}::int[]))`
+          : matchesText(group.all))
+        : [tsQuery ? matchesText(tsQuery) : undefined]),
       ...literalTokens.map((token) => sql`${searchDocument} ~* ${literalWordPattern(token)}`),
     );
     // Full-text tokens drop URL punctuation, so a pasted URL or path only ever
@@ -606,7 +632,7 @@ export class ResourceRepository {
             // the description or URL. A tag tier was measured and left out: the
             // canonical tag comparison added ~13 ms to every search.
             const titleHasEveryWord = and(
-              ...searchTokens.map((token) => sql`coalesce(${resources.title}, '') ~* ${titleWordPattern(token)}`),
+              ...termGroups.map((group) => sql`coalesce(${resources.title}, '') ~* ${group.forms.map(titleWordPattern).join("|")}`),
             );
             return [
               asc(sql`CASE WHEN lower(${resources.title}) = ${q} THEN 0 ELSE 1 END`),
@@ -614,7 +640,8 @@ export class ResourceRepository {
               ...(literalTokens.length > 0
                 ? [desc(sql`${and(...literalTokens.map((token) => sql`coalesce(${resources.title}, '') ~* ${literalWordPattern(token)}`))}`)]
                 : []),
-              ...(tsQuery ? [desc(sql`ts_rank_cd(${resources.searchTsv}, to_tsquery('english', ${tsQuery}))`)] : []),
+              ...(tsQuery ? [desc(sql`ts_rank_cd(${resources.searchTsv}, to_tsquery('english', ${ownTsQuery}))`)] : []),
+              ...(tsQuery !== ownTsQuery ? [desc(sql`ts_rank_cd(${resources.searchTsv}, to_tsquery('english', ${tsQuery}))`)] : []),
               asc(sql`length(${resources.title})`),
               ...titleOrderAsc,
             ];

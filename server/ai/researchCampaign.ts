@@ -250,7 +250,7 @@ export async function runCampaign(o: Options) {
       });
       const plan = await stage(
         "orchestrator",
-        `${safety} Plan public GitHub repository searches only. Respect the brief and selected categories strictly; assigned topics are rotating gap suggestions, not permission to broaden a custom brief. Return ONLY a JSON array of {"slot":1,"query":"..."}, one or two narrow queries per relevant slot (1-based), distinct terms, no repeats. Cover both slots when in scope. GitHub only returns repositories containing every word, so use two to four plain words plus in:name,description,readme and at most one language: or topic: filter; longer queries return nothing. Queries in foundNothing gave no new results: change the words, not just the filters. Use protocol synonyms, follow productive leads, pivot after duplicates or rejections. No URLs or credentials.`,
+        `${safety} Plan public GitHub repository searches only. Respect the brief and selected categories strictly; assigned topics are rotating gap suggestions, not permission to broaden a custom brief. Return ONLY a JSON array of {"slot":1,"query":"..."}, one or two narrow queries per relevant slot (1-based), distinct terms, no repeats. Cover both slots when in scope. GitHub only returns repositories containing every word, so use two to four plain words plus in:name,description,readme and at most one language: or topic: filter; longer queries return nothing. Queries in foundNothing gave no new results: change the words, not just the filters. When a scope lists visitorSearches, plan its queries for those subjects first. Use protocol synonyms, follow productive leads, pivot after duplicates or rejections. No URLs or credentials.`,
         context,
       );
       let parsed;

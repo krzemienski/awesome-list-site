@@ -108,6 +108,24 @@ export async function findTagSpellings(canonicalTags: string[]): Promise<string[
   return canonicalTags.flatMap((tag) => spellings.get(tag) ?? []);
 }
 
+/** For each group of spellings, the resources carrying any of them as a tag. */
+export async function findTaggedResourceIds(groups: string[][]): Promise<number[][]> {
+  const stored = await Promise.all(groups.map((forms) =>
+    findTagSpellings(Array.from(new Set(forms.map(normalizeTagFilter))))));
+  const wanted = stored.flat();
+  if (wanted.length === 0) return groups.map(() => []);
+  const storedTags = sql`CASE WHEN jsonb_typeof(metadata->'tags') = 'array' THEN metadata->'tags' ELSE '[]'::jsonb END`;
+  const result = await db.execute<{ id: number; tags: string[] }>(sql`
+    SELECT id, metadata->'tags' AS tags
+    FROM resources
+    WHERE ${storedTags} ?| ARRAY[${sql.join(wanted.map((tag) => sql`${tag}`), sql`, `)}]::text[]
+  `);
+  return stored.map((spellings) => {
+    const group = new Set(spellings);
+    return result.rows.filter((row) => row.tags.some((tag) => group.has(tag))).map((row) => row.id);
+  });
+}
+
 /** The tag vocabulary through the public cache; /api/tags and /api/public/tags share one entry. */
 export function loadPublicTagVocabulary() {
   return getPublicCacheValue({

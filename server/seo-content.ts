@@ -476,7 +476,7 @@ export function renderSearchContent(opts: {
     label: c.name,
     meta: `${count(c.count)} resources`,
   }));
-  const categoryBlock = categoryLinks.length ? `<h2>Matching categories</h2>${linkList(categoryLinks)}` : "";
+  const categoryBlock = categoryLinks.length ? `<h2>Related categories</h2>${linkList(categoryLinks)}` : "";
   const links: LinkItem[] = opts.results.map((r) => ({
     href: internalHref(`/resource/${r.id}`),
     label: r.title,
@@ -504,7 +504,7 @@ export function renderSearchContent(opts: {
         }${q ? ` for “${escapeHtml(q)}”` : ""}.</p><h2>Results</h2>${linkList(links)}${pager}`
       : `<p class="ssr-lead">No results found for “${escapeHtml(
           q,
-        )}”. Try a different term or browse the categories below.</p>`;
+        )}”. Try a different term or browse the categories below.</p>${categoryBlock}`;
   return shell(
     `<h1>${searchPageSeo.heading}</h1>` +
       body +

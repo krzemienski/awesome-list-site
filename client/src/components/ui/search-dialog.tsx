@@ -140,7 +140,7 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
 
   // Keep this query and cache key in lockstep with /search. Selecting a
   // palette result still warms the first page that the destination will read.
-  const resourceQuery = useQuery<{ resources: DbSearchResource[]; total: number }>({
+  const resourceQuery = useQuery<{ resources: DbSearchResource[]; total: number; search?: { mode: "fts" | "fuzzy" } }>({
     queryKey: ["/api/resources", "search", trimmed, 1],
     queryFn: async () =>
       apiRequest(`/api/resources?search=${encodeURIComponent(trimmed)}&page=1&limit=24`, {
@@ -188,6 +188,9 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
       )
     : PAGES;
   const hasNonResourceMatches = pageMatches.length > 0 || categoryMatches.length > 0;
+
+  // Loading, offline and failed searches have not shown that nothing matches.
+  const nothingFound = results.length === 0 && !isPending && !resourcesOffline && !resourceQuery.isError;
 
   // Track the search once the debounced query settles and results arrive —
   // one `search` event per settled query, not one per keystroke.
@@ -518,7 +521,7 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
                   <>
                     {renderRecentSearches(true)}
                     {results.length > 0 && (
-                      <CommandGroup heading="Resources" className="search-palette-group">
+                      <CommandGroup heading={resourceQuery.data?.search?.mode === "fuzzy" ? "No exact matches. Close spellings" : "Resources"} className="search-palette-group">
                         {results.map((resource, index) => (
                           <CommandItem
                             key={`resource-${resource.id}`}
@@ -551,7 +554,7 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
                     )}
                     {pageMatches.length > 0 && renderPages()}
                     {categoryMatches.length > 0 && (
-                      <CommandGroup heading={results.length ? "Related categories" : "No matching resources. Try these categories"} className="search-palette-group">
+                      <CommandGroup heading={nothingFound ? "No matching resources. Try these categories" : "Related categories"} className="search-palette-group">
                         {categoryMatches.map((category) => (
                           <CommandItem
                             key={`category-${category.href}`}
@@ -567,6 +570,18 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
                             <span className="search-palette-arrow" aria-hidden="true">→</span>
                           </CommandItem>
                         ))}
+                        {nothingFound && (
+                          <CommandItem
+                            value={`view-all-${queryTrimmed}`}
+                            onSelect={() => commitToSearchPage(queryTrimmed)}
+                            className="search-palette-row search-palette-view-all"
+                            data-testid="search-view-all"
+                          >
+                            <span className="search-palette-kind"><Search aria-hidden="true" />all</span>
+                            <span className="search-palette-copy"><span style={WRAP_ANYWHERE}>Open full search for “{echoQuery(queryTrimmed)}”</span></span>
+                            <span className="search-palette-arrow" aria-hidden="true">→</span>
+                          </CommandItem>
+                        )}
                       </CommandGroup>
                     )}
                     {!resourcesOffline && !hasNonResourceMatches && results.length === 0 && (

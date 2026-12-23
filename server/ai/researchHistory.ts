@@ -1,13 +1,14 @@
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { agentEvents, researchJobs } from "@shared/schema";
 import { db } from "../db";
+import { openSearchGaps } from "./searchGaps";
 
 export function normalize(query: string) {
   return query.trim().toLowerCase().replace(/\s+/g, " ");
 }
 
 export async function campaignHistory() {
-  const [events, results, runs, outcomes, gaps, tried] = await Promise.all([
+  const [events, results, runs, outcomes, gaps, tried, visitorSearches] = await Promise.all([
     db
       .select({ summary: agentEvents.summary })
       .from(agentEvents)
@@ -63,6 +64,7 @@ export async function campaignHistory() {
         where status not in ('pending','processing') and jsonb_typeof(resolved_config->'progress'->'coverage')='array'
         order by id desc limit 12) j, jsonb_array_elements(j.coverage) c
       where (c->>'searches')::int > 0 and (c->>'saved')::int = 0 group by 1,2`),
+    openSearchGaps(),
   ]);
   const queries = new Set<string>();
   for (const e of events) {
@@ -79,11 +81,19 @@ export async function campaignHistory() {
     if (m && m[2] === m[3]) empty.add(normalize(m[1]));
   }
   // Fewest entries first, but a topic recent runs searched without a find
-  // waits behind the ones nobody has tried.
+  // waits behind the ones nobody has tried. Topics visitors searched for and did
+  // not find go first, until three recent runs looked and found nothing.
   const dry = new Map(tried.rows.map((t) => [`${t.category}/${t.topic}`, t.dry]));
   const dryRuns = (g: { category: string; topic: string }) =>
     dry.get(`${g.category}/${g.topic}`) ?? 0;
-  const ordered = [...gaps.rows].sort((a, b) => dryRuns(a) - dryRuns(b) || a.n - b.n);
+  const topics: { category: string; topic: string; n: number; visitorSearches?: string[] }[] =
+    gaps.rows.map((g) => {
+      const searches = visitorSearches.get(`${g.category}/${g.topic}`);
+      return searches ? { ...g, visitorSearches: searches } : g;
+    });
+  const turn = (g: (typeof topics)[number]) =>
+    g.visitorSearches && dryRuns(g) < 3 ? -1 : dryRuns(g);
+  const ordered = topics.sort((a, b) => turn(a) - turn(b) || a.n - b.n);
   return { queries, empty, runs, outcomes: outcomes.rows, gaps: ordered };
 }
 

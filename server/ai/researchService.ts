@@ -984,7 +984,7 @@ class ResearchService {
    */
   async generateBrief(focus: string[] = []): Promise<{ brief: string; angle: string }> {
     const [gaps, jobCountRow, searchEventRows, discRows] = await Promise.all([
-      campaignHistory().then(history => assignments(history, focus, 0).map(g => ({category:g.category, subcategory:g.topic, resource_count:g.n}))),
+      campaignHistory().then(history => assignments(history, focus, 0).map(g => ({category:g.category, subcategory:g.topic, resource_count:g.n, visitorSearches:g.visitorSearches}))),
       db.select({ count: sql<number>`count(*)::int` }).from(researchJobs),
       db.select({ summary: agentEvents.summary }).from(agentEvents)
         .where(and(
@@ -1034,7 +1034,7 @@ class ResearchService {
     if (gaps.length > 0) {
       sections.push(
         `TARGET GAPS THIS RUN (most under-served first — rotate through several):\n` +
-        gaps.map((g: any) => `- ${g.category} › ${g.subcategory} (${g.resource_count} existing)`).join('\n'),
+        gaps.map((g: any) => `- ${g.category} › ${g.subcategory} (${g.resource_count} existing)${g.visitorSearches ? `; visitors searched for ${g.visitorSearches.join(', ')} and found too little` : ''}`).join('\n'),
       );
     }
     if (recentQueries.length > 0) {
