@@ -454,6 +454,7 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 - Real gaps: NDI, SDI and RTSP players. They are saved in `server/ai/searchGaps.ts`, and the research brief now lists their two topics first. Each drops off once the site's own search finds enough resources (8, 8 and 10), and loses its priority after three recent runs find nothing.
 - Most other recorded terms, such as "Peanuts" and "Taco Bell", are not video subjects. Both searches say nothing matches and offer categories or a full search. The search page also links to the submit form.
 - "hls", "ffmpeg" and "encoding" now list matching categories in quick search.
+- The review caught searches with small words losing their exact results. Fixed and rechecked: "hls and dash" gives 191, "players for rtsp" 5, "video to mp4" 49 and "over the top" 39, all exact.
 - Still weak: "Merve" and "ott api" show loosely related results labelled as not exact.
 - Unverified: a real research run using the saved gaps, and the live site until Publish 2.
 

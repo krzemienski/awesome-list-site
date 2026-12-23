@@ -11,3 +11,4 @@ Separate the two before touching search: count the term in title, description, U
 - Category names differ between the development and production databases (the RTMP/RTSP/HTTP one has slashes only in production). Use the production name.
 - Search terms are in Replit Analytics page URLs, not in the event data. Quick-search terms are not recorded unless the visitor continues to the search page.
 - An idle `agent-browser` session resets to a blank page between long steps; reopen the page in each step.
+- Postgres turns a lone small word ("for", "the", "s") into an empty query that matches nothing, and drops it from phrases ("over the top" becomes "top"). After any change to how search conditions are combined, try "hls and dash", "players for rtsp", "over the top" and "s3".
