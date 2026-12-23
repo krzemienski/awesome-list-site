@@ -96,7 +96,7 @@ The work is finished when X3 shows current production evidence for every request
 | V3 (#780) | Help Google visitors choose a next resource | nothing | here | done in development Dec 22, on `wave2`; not live |
 | V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | here | done in development Dec 22, on `wave2`; not live |
 | V5 (#782) | Make pages respond faster | nothing | here | done in development Dec 22, on `wave2`; not live |
-| V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | not started |
+| V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | done in development Dec 22, on `wave2`; not live |
 | V7 (#784) | Help searches that currently return nothing useful | Q4 | background | not started |
 | V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | not started |
 | V9 (#786) | Stop page crashes and failed page loads | V3 | background | not started |
@@ -272,6 +272,40 @@ Both builds ran in production mode on one machine with a copy of the 4,229 live 
 - Unchanged: related lists for 40 resources, and the order of resources on a tag, a category and two subcategory pages.
 - Not checked: the live site, where the database is farther away and the server pauses when idle. Real visitor times need Publish 2.
 
+### December 22: V6, content sooner and faster clicks
+
+Commit `414edb260` on `wave2`. Production build, copy of the 4,229 live resources, first visit with no cookie choice, empty browser cache. Phone profile: 390 px, processor slowed 4 times, slow 4G. Seconds until the largest content appears:
+
+| Page | Before | After |
+|---|---|---|
+| Home | 2.63 | 2.10 |
+| Media Tools category | 2.94 | 1.76 |
+| Encoding Tools subcategory | 2.39 | 1.69 |
+| HLS tag | 2.56 | 1.74 |
+| Resource page | 1.85 | 1.69 |
+| Search | 4.25 | 1.72 |
+| About | 2.10 | 1.75 |
+
+- Page content was the largest item in every load, never the cookie message. That covers these pages and sign-in, categories and journeys on the phone, and eight pages at 1366 and 1920 px (sign-in and subcategory were not loaded at laptop size). The laptop runs came before the last small edits.
+- Cause of the slow start: the browser fetched data, fonts and scripts ahead of the style sheets that hold back the first paint.
+- Home on the same phone profile, time from tap to the next frame:
+
+| Action | Before (ms) | After (ms) |
+|---|---|---|
+| Open a link | 224–504 | 24–40 |
+| Submit the Home search | 240 | 16–40 |
+| Open search again | 192–224 | 48–56 |
+| Open the menu | 152 | 104–144 |
+| Type filters | 24–48 | 32–48 |
+| Account menu | 152 | 64–128 |
+
+- Cause of the slow taps: the next page was built inside the tap itself. The tapped link now dims first and the page follows. The new page still takes as long to build.
+- Taps made as soon as the page loaded also worked. Double tap, Enter, Ctrl+Enter, Back with its scroll position, and heading focus behave as before.
+- Also found: opening Search froze the page for more than a second on a laptop, because each of thousands of tags searched the whole tag list. Blocking time fell from 1,077 ms to 31.
+- One reading of 544 ms while typing in search came straight after a screenshot. Thirteen later keys took 40–72 ms.
+- Still open: category, subcategory and tag pages have one busy period of about 0.6 to 0.7 seconds while they become interactive on the phone profile. A tap in that moment waits.
+- Unverified until Publish 2: the live site and real visitors' phones.
+
 ### December 22: C2, waiting website submissions
 
 - All 73 waiting submissions were decided in production. The live queue now returns 0.
@@ -294,7 +328,7 @@ Checked on live version `7e6193ea`, signed out in a browser at 390 and 1366 pixe
 | G07 resource pages hang | not seen | 21 of 21 pages answered, first byte in 0.05–0.45 s; no server timing header exists | header added and pages made faster on `wave2` Dec 22 (V5); not live |
 | G08 sign-in autofill | working | Email and current-password hints are set | none |
 | G09 links to `/resource/null` and `/tag/video.j` | not measurable yet | Both answer 404; what creates the links is unknown | V8 |
-| G10 slow category pages | working on a fast connection | Main content in 0.2–0.4 s; slow phone connection not measured | V6 |
+| G10 slow category pages | fixed on `wave2` | Slow phone: main content at 1.8 s, was 2.9; not live | V6 |
 | G11 spoken names differ from visible labels | broken | "+2 more" is read as "Show 2 more tags"; the sort control has the same problem | V10 |
 | G12 analytics gaps | not measurable yet | The code sends the page type; receipt was not checked | V2 |
 | G13 research runs over their limit | broken | Jobs 108, 110 and 115 show 5 of 3, 4 of 3 and 3 of 2 turns | C7 |
@@ -307,7 +341,7 @@ Checked on live version `7e6193ea`, signed out in a browser at 390 and 1366 pixe
 | G20 signed-in and admin screens never audited | not checked | | X2 |
 | G21 visitor results | not measurable yet | Needs a full period after the outage | X4 |
 | G22 old branches | still there | 96 branches | no visitor effect; left alone |
-| G23 unused style rule | still there | | no visitor effect; left alone |
+| G23 unused style rule | fixed on `wave2` | Unused heading styles removed; not live | V6 |
 
 Last week's six workstreams:
 
