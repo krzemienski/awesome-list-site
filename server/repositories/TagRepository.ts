@@ -81,6 +81,7 @@ async function listTagSpellings(): Promise<TagSpellings> {
   for (const row of result.rows) {
     const stored = String(row.tag);
     const tag = normalizeTagFilter(stored);
+    if (!tag) continue;
     const known = spellings.get(tag);
     if (known) known.push(stored);
     else spellings.set(tag, [stored]);
@@ -112,7 +113,7 @@ export async function findTagSpellings(canonicalTags: string[]): Promise<string[
 export async function findTaggedResourceIds(groups: string[][]): Promise<number[][]> {
   const stored = await Promise.all(groups.map((forms) =>
     findTagSpellings(Array.from(new Set(forms.map(normalizeTagFilter))))));
-  const wanted = stored.flat();
+  const wanted = Array.from(new Set(stored.flat()));
   if (wanted.length === 0) return groups.map(() => []);
   const storedTags = sql`CASE WHEN jsonb_typeof(metadata->'tags') = 'array' THEN metadata->'tags' ELSE '[]'::jsonb END`;
   const result = await db.execute<{ id: number; tags: string[] }>(sql`

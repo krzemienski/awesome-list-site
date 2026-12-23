@@ -104,6 +104,11 @@ export function isSearchableQuery(query: string): boolean {
   );
 }
 
+/** A word Postgres full-text search ignores, so no result can be asked to contain it. */
+export function isSearchStopWord(token: string): boolean {
+  return matcherForm(token).split("_").every((part) => !part || POSTGRES_ENGLISH_STOP_WORDS.has(part));
+}
+
 /**
  * Split a raw query into clean match tokens. Downstream matchers apply AND
  * semantics: every token must appear somewhere in the searched fields, so

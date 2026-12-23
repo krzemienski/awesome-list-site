@@ -36,7 +36,7 @@ import {
 } from "@shared/schema";
 import { db, runInTransaction } from "../db";
 import { eq, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from "drizzle-orm";
-import { isLiteralSearchToken, normalizeSearchQuery, tokenizeSearchQuery } from "@shared/searchNormalize";
+import { isLiteralSearchToken, isSearchStopWord, normalizeSearchQuery, tokenizeSearchQuery } from "@shared/searchNormalize";
 import { searchTermGroups } from "@shared/video-search-terms";
 import { decodeResourceTextFields } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
@@ -184,7 +184,13 @@ function compactSearchText(value: string): string {
 
 /** One spelling as a prefix tsquery; a spelling of several words is a phrase. */
 function formTsQuery(form: string): string {
-  const words = form.split(" ").map(wordTsQuery).filter(Boolean);
+  const spoken = form.split(" ");
+  // Postgres drops small words from a phrase, which would leave "over the top"
+  // matching any "top"; its hyphenated spelling is indexed whole.
+  if (spoken.length > 1 && spoken.filter((word) => !isSearchStopWord(word)).length < 2) {
+    return wordTsQuery(spoken.join("-"));
+  }
+  const words = spoken.map(wordTsQuery).filter(Boolean);
   return words.length > 1 ? `(${words.join(" <-> ")})` : words[0] ?? "";
 }
 

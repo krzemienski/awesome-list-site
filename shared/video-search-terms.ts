@@ -4,7 +4,7 @@
  * It only widens matching. The visitor's own wording stays in URLs, inputs and
  * analytics.
  */
-import { tokenizeSearchQuery } from "./searchNormalize";
+import { isLiteralSearchToken, isSearchStopWord, tokenizeSearchQuery } from "./searchNormalize";
 
 interface VideoTerm {
   /** Matched against whole words of the query. */
@@ -65,7 +65,9 @@ export interface SearchTermGroup {
 
 function numberedForms(letters: string, digits: string): string[] {
   const [l, d] = [letters.toLowerCase(), digits];
-  return [`${l}${d}`, `${l}.${d}`, `${l}-${d}`, `${l} ${d}`];
+  const joined = [`${l}${d}`, `${l}.${d}`];
+  // Search ignores "s" and "i" on their own, so "s 3" would match any "3".
+  return isSearchStopWord(l) ? joined : [...joined, `${l}-${d}`, `${l} ${d}`];
 }
 
 /**
@@ -100,6 +102,10 @@ export function searchTermGroups(query: string | null | undefined): SearchTermGr
     found.push({ text, forms, related: term?.related ?? [], topics: term?.topics ?? [], phraseOnly: term?.relatedInPhraseOnly });
     index += text.split(" ").length;
   }
-  return found.map(({ phraseOnly, ...group }) =>
-    phraseOnly && found.length === 1 ? { ...group, related: [] } : group);
+  // "players for rtsp" asks for players and RTSP. Known names are read first, so
+  // "over the top" keeps its small words.
+  const meaningful = found.filter((group) => isLiteralSearchToken(group.text) || !isSearchStopWord(group.text));
+  const groups = meaningful.length > 0 ? meaningful : found;
+  return groups.map(({ phraseOnly, ...group }) =>
+    phraseOnly && groups.length === 1 ? { ...group, related: [] } : group);
 }
