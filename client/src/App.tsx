@@ -7,6 +7,7 @@ import {
   lazy,
   Suspense,
   Component,
+  startTransition,
   type ComponentProps,
   type ComponentType,
   type ReactNode,
@@ -21,6 +22,7 @@ import { findRouteSuggestion } from "./lib/not-found-suggestion";
 import { pendingRouteTitle } from "./lib/pending-route-title";
 import { useAnalytics } from "./hooks/use-analytics";
 import { trackSiteError } from "./lib/analytics";
+import { afterPaint } from "./lib/after-paint";
 import { useCrossTabSync } from "./lib/crossTabSync";
 import { canUseSiteStorage } from "./lib/safeStorage";
 import { hasClerkSessionHint, requestClerk, routeNeedsClerk, useClerkBridge } from "./lib/clerk-bridge";
@@ -210,7 +212,8 @@ function RouteFallback() {
   );
 }
 
-/** Search-palette Suspense fallback. It occupies the same modal layer as the
+/** Search-palette Suspense fallback. It occupies the same modal layer and box
+ * (palette.css, which loads with the palette, so repeated here) as the
  * eventual palette and owns a real input, so keys typed while the chunk loads
  * are kept in `value` and handed to SearchDialog as its initial query instead
  * of landing on the inert page behind. Escape closes it. Enter is ignored
@@ -239,7 +242,7 @@ function SearchDialogFallback({
   }, [onClose]);
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/80 px-4 pt-[15vh]"
+      className="fixed inset-0 z-[200] bg-black/70"
       role="dialog"
       aria-modal="true"
       aria-busy="true"
@@ -249,7 +252,7 @@ function SearchDialogFallback({
         if (event.target === event.currentTarget) onClose();
       }}
     >
-      <div className="w-full max-w-lg border border-border bg-background p-5 shadow-2xl">
+      <div className="fixed left-1/2 top-[12vh] w-[calc(100vw-40px)] max-w-[640px] -translate-x-1/2 rounded-[var(--radius)] border border-border bg-[var(--bg-2)] p-5">
         <Skeleton className="mb-4 h-5 w-32" />
         <input
           type="text"
@@ -269,12 +272,16 @@ function SearchDialogFallback({
   );
 }
 
-/** Mounted only while the palette is open. `draft` lives above the Suspense
+/** Mounted only while the palette is open. The light fallback paints first on
+ * every open, because mounting the full palette inside the tap held the frame
+ * for about 220 ms on a mid-range phone. `draft` lives above the Suspense
  * boundary so what was typed into the fallback survives the swap to the real
  * palette; unmounting on close resets it. */
 function SearchPalette({ setIsOpen }: { setIsOpen: (open: boolean) => void }) {
   const [draft, setDraft] = useState(() => window.__awvPendingPalette?.draft ?? "");
   useEffect(() => clearPendingPalette, []);
+  const [painted, setPainted] = useState(false);
+  useEffect(() => afterPaint(() => startTransition(() => setPainted(true))), []);
   // Captured during this render, before the fallback's autofocused input exists.
   const [opener] = useState<HTMLElement | null>(() =>
     document.activeElement instanceof HTMLElement ? document.activeElement : null,
@@ -284,9 +291,10 @@ function SearchPalette({ setIsOpen }: { setIsOpen: (open: boolean) => void }) {
     // The fallback unmounts with the palette; restore after that commit.
     queueMicrotask(() => focusPaletteOpener(opener));
   }, [setIsOpen, opener]);
+  const fallback = <SearchDialogFallback value={draft} onChange={setDraft} onClose={closeFallback} />;
   return (
-    <Suspense fallback={<SearchDialogFallback value={draft} onChange={setDraft} onClose={closeFallback} />}>
-      <SearchDialog isOpen setIsOpen={setIsOpen} initialQuery={draft} opener={opener} />
+    <Suspense fallback={fallback}>
+      {painted ? <SearchDialog isOpen setIsOpen={setIsOpen} initialQuery={draft} opener={opener} /> : fallback}
     </Suspense>
   );
 }

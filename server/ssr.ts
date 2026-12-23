@@ -33,6 +33,7 @@ let clientManifestPromise: Promise<ClientManifest> | undefined;
 const ROOT_TEMPLATE_MARKER = '<div id="root"><!--app-html--></div>';
 const MODULE_SCRIPT_MARKER = '<script type="module"';
 const HTML_MARKER = "<html ";
+const HEAD_CHARSET_MARKER = '<meta charset="UTF-8" />';
 const HEAD_CLOSE_MARKER = "</head>";
 const HOME_MANIFEST_KEY = "src/pages/Home.tsx";
 
@@ -45,6 +46,7 @@ function assertSsrTemplate(template: string): void {
     countMarker(template, ROOT_TEMPLATE_MARKER) !== 1 ||
     countMarker(template, MODULE_SCRIPT_MARKER) !== 1 ||
     countMarker(template, HTML_MARKER) !== 1 ||
+    countMarker(template, HEAD_CHARSET_MARKER) !== 1 ||
     countMarker(template, HEAD_CLOSE_MARKER) !== 1
   ) {
     throw new Error("Home SSR template replacement marker is missing or ambiguous");
@@ -311,6 +313,18 @@ function homeStylesheetLinks(template: string): Promise<string> {
 }
 
 /**
+ * Home's stylesheet blocks the first paint and its chunk gates hydration, but
+ * the template names neither. The style hints go first in <head>, beside the
+ * entry stylesheet's; the script hints go last.
+ */
+async function homePreloadTags(template: string): Promise<{ styles: string; scripts: string }> {
+  const tags = (await routeChunkPreloadTags(HOME_MANIFEST_KEY)).filter(({ href }) => !template.includes(`"${href}"`));
+  const styles = tags.filter(({ href }) => href.endsWith(".css"));
+  const scripts = tags.filter(({ href }) => href.endsWith(".js"));
+  return { styles: styles.map(({ tag }) => tag).join(""), scripts: scripts.map(({ tag }) => tag).join("") };
+}
+
+/**
  * Validate the compiled document contract without loading request-local data.
  * The audit server uses this before listening so an absent manifest, Home CSS
  * entry, or emitted CSS asset cannot be mistaken for a successful SSR audit.
@@ -388,7 +402,13 @@ export async function handleSSR(req: Request, res: Response, next: NextFunction)
         template(),
       ]);
       assertSsrTemplate(htmlTemplate);
-      return { data, render, htmlTemplate, homeCssLinks: await homeStylesheetLinks(htmlTemplate) };
+      return {
+        data,
+        render,
+        htmlTemplate,
+        homeCssLinks: await homeStylesheetLinks(htmlTemplate),
+        homePreloads: await homePreloadTags(htmlTemplate),
+      };
     })();
     // Preparation keeps running after the deadline so the data load still warms
     // the public cache. A failure before the deadline is logged by the catch
@@ -404,7 +424,7 @@ export async function handleSSR(req: Request, res: Response, next: NextFunction)
       logger.warn(`[home-ssr] not ready ${Date.now() - startedAt}ms into the SSR step; serving the SPA fallback`);
       return next();
     }
-    const { data, render, htmlTemplate, homeCssLinks } = ready;
+    const { data, render, htmlTemplate, homeCssLinks, homePreloads } = ready;
     const boot = homeBoot(req);
     const rendered = render.renderHome({ boot, ...data });
     const state = safeJson({ boot, dehydratedState: rendered.dehydratedState });
@@ -412,7 +432,8 @@ export async function handleSSR(req: Request, res: Response, next: NextFunction)
     const bootstrap = `<script>window.__HOME_SSR__=${state};</script>\n    ${MODULE_SCRIPT_MARKER}`;
     const document = htmlTemplate
       .replace(HTML_MARKER, '<html data-home-ssr="true" ')
-      .replace(HEAD_CLOSE_MARKER, `${homeCssLinks}${HEAD_CLOSE_MARKER}`)
+      .replace(HEAD_CHARSET_MARKER, `${HEAD_CHARSET_MARKER}${homePreloads.styles}`)
+      .replace(HEAD_CLOSE_MARKER, `${homeCssLinks}${homePreloads.scripts}${HEAD_CLOSE_MARKER}`)
       .replace(ROOT_TEMPLATE_MARKER, root)
       .replace(MODULE_SCRIPT_MARKER, bootstrap);
     if (

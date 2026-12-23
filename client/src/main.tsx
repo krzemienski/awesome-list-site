@@ -1,6 +1,6 @@
 import "./lib/translator-dom-guard";
 import "./lib/zod-jitless";
-import type { ComponentType } from "react";
+import { startTransition, type ComponentType } from "react";
 import { hydrateRoot, createRoot } from "react-dom/client";
 import App from "./App";
 import "./index.css";
@@ -328,16 +328,20 @@ if (homeSsr) {
   // tree instead of first suspending on LazyHomeRoute and remounting the SSR
   // boundary.
   void (initialRouteChunk ?? import("./pages/Home")).then(({ default: Home }) => {
-    hydrateRoot(
-      rootElement,
-      <AppProviders
-        queryClient={queryClient}
-        dehydratedState={homeSsr.dehydratedState}
-        homeBoot={homeSsr.boot}
-      >
-        <App homeComponent={Home} />
-      </AppProviders>,
-    );
+    // As a transition, the first render yields between slices. Outside one it
+    // is a single task (550 ms on a throttled phone) that a first tap waits for.
+    startTransition(() => {
+      hydrateRoot(
+        rootElement,
+        <AppProviders
+          queryClient={queryClient}
+          dehydratedState={homeSsr.dehydratedState}
+          homeBoot={homeSsr.boot}
+        >
+          <App homeComponent={Home} />
+        </AppProviders>,
+      );
+    });
   }).catch((error) => {
     // Let the normal route error boundary render its existing failure/retry
     // surface if the SSR hydration chunk cannot be loaded. Keep the error
@@ -355,20 +359,20 @@ if (homeSsr) {
   // would replace. The prerender hold stays on screen meanwhile; a failed
   // chunk falls back to the lazy route and its error/retry surface.
   const render = (ResourceDetail?: ComponentType) =>
-    createRoot(rootElement).render(
+    startTransition(() => createRoot(rootElement).render(
       <AppProviders queryClient={queryClient}>
         <App resourceComponent={ResourceDetail} />
       </AppProviders>,
-    );
+    ));
   import("./pages/ResourceDetail").then(
     ({ default: ResourceDetail }) => render(ResourceDetail),
     () => render(),
   );
 } else {
   // Non-SSR routes retain App's lazy Home route and do not load Home here.
-  createRoot(rootElement).render(
+  startTransition(() => createRoot(rootElement).render(
     <AppProviders queryClient={queryClient}>
       <App />
     </AppProviders>,
-  );
+  ));
 }

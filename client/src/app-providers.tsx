@@ -5,7 +5,9 @@ import {
   QueryClientProvider,
   type DehydratedState,
 } from "@tanstack/react-query";
+import { Router } from "wouter";
 import App from "./App";
+import { navigateAfterFeedback } from "@/lib/link-navigation";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/ui/theme-provider";
@@ -34,7 +36,7 @@ export function AppProviders({
           <ThemeProvider>
             <TooltipProvider>
               <Toaster />
-              {children ?? <App />}
+              <Router aroundNav={navigateAfterFeedback}>{children ?? <App />}</Router>
             </TooltipProvider>
           </ThemeProvider>
         </HomeBootProvider>

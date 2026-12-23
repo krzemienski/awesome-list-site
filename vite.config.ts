@@ -84,6 +84,15 @@ function paintBeforeHydrate(): Plugin {
         }
         const [tag, src] = matches[0];
         const preload = `<link rel="modulepreload" crossorigin href="${src}">`;
+        // The entry stylesheet blocks the first paint but Vite links it last in
+        // <head>, behind the scripts and fonts, so it used to finish last.
+        // Preloading it keeps its place in the cascade and moves the request
+        // to the front.
+        const stylesheet = /<link rel="stylesheet" crossorigin href="(\/assets\/index-[^"]+\.css)">/.exec(html)?.[1];
+        const headAnchor = '<meta charset="UTF-8" />';
+        if (!stylesheet || !html.includes(headAnchor)) {
+          throw new Error("paint-before-hydrate could not find the entry stylesheet or <meta charset> in the built HTML");
+        }
         const loader =
           `<script type="module">(function(){var started=false;var start=function(){if(started)return;started=true;` +
           `var s=document.createElement("script");s.type="module";s.crossOrigin="anonymous";s.src=${JSON.stringify(src)};document.head.appendChild(s);};` +
@@ -92,7 +101,10 @@ function paintBeforeHydrate(): Plugin {
         if (!html.includes("</body>")) {
           throw new Error("paint-before-hydrate could not find </body> in the built HTML");
         }
-        return html.replace(tag, preload).replace("</body>", `  ${loader}\n</body>`);
+        return html
+          .replace(tag, preload)
+          .replace(headAnchor, `${headAnchor}\n    <link rel="preload" as="style" crossorigin href="${stylesheet}">`)
+          .replace("</body>", `  ${loader}\n</body>`);
       },
     },
   };

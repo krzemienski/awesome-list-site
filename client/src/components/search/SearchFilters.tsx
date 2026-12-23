@@ -179,7 +179,8 @@ export function ActiveFilters({ state, facets, onChange, onClear, defaultSort = 
   if (state.sort && state.sort !== defaultSort && !(state.sort in RESOURCE_SEARCH_SORT_LABELS)) {
     chips.push({ key: "sort", value: state.sort, text: `Unsupported sort: ${state.sort}` });
   }
-  state.tags.forEach(tag => chips.push({ key: "tags", value: tag, text: `Tag: ${tagLabel(tag, facets?.tags)}` }));
+  const knownTags = new Set(state.tags.length ? facets?.tags.map(tag => tag.value) : []);
+  state.tags.forEach(tag => chips.push({ key: "tags", value: tag, text: `Tag: ${tagLabel(tag, knownTags)}` }));
   if (!chips.length) return null;
   // Compact chips share Search's existing filter row and wrap (no hidden
   // scroll); a long chip truncates (full text in title and accessible name)

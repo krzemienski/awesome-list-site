@@ -634,13 +634,17 @@ function RecentRail({ recent, featured }: { recent: Resource[]; featured: Resour
 // landers left without a second page. A visible field opens /search directly.
 function HomeSearch() {
   const [, navigate] = useLocation();
+  const cancelSubmitRef = useRef<() => void>(undefined);
+  useEffect(() => () => cancelSubmitRef.current?.(), []);
   // Uncontrolled on purpose: the field is server-rendered and usable before
   // hydration; a controlled value="" would overwrite text typed in that window.
   // action/method let a pre-hydration Enter submit a native GET to /search?q=.
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const q = String(new FormData(event.currentTarget).get("q") ?? "").trim();
-    navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search");
+    // The search page renders inside navigate, so show the press first.
+    cancelSubmitRef.current?.();
+    cancelSubmitRef.current = afterPaint(() => navigate(q ? `/search?q=${encodeURIComponent(q)}` : "/search"));
   };
   return (
     <form role="search" className="home-index-search" action="/search" method="get" onSubmit={submit} data-testid="home-search-form">
