@@ -84,7 +84,7 @@ export function SignInPage() {
           <ClerkSlot fallback={<ClerkUiFallback flow="sign-in" />}>
             <StaleSessionGate flow="sign-in">
               {customForm ? (
-                <Suspense fallback={null}>{customStep}</Suspense>
+                <Suspense fallback={<ClerkUiFallback flow="sign-in" />}>{customStep}</Suspense>
               ) : (
                 <div ref={cardRef} className="contents">
                   <SignIn
