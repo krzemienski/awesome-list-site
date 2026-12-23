@@ -80,7 +80,7 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| Q1 (#772) | Combine duplicate resources | E8 | here | not started |
+| Q1 (#772) | Combine duplicate resources | E8 | here | done in production Dec 23: 64 combined; moving saved items is on `wave2`, not live |
 | Q2 (#773) | Resolve broken and suspect resource links | nothing | here | done in production Dec 22 |
 | Q3 (#774) | Keep categories and subcategories valid | E3 | here | production entries corrected Dec 22; the save rule is checked in development, not live |
 | Q4 (#775) | Make tag pages and tag counts agree | nothing | here | done in development Dec 22 on `wave2`, not live |
@@ -692,6 +692,67 @@ Production, version `36d4cdc66`. Counts after the last run (10:06 UTC):
 - Defect found, not fixed: a tag removed in the admin editor stays in the separate tag table, so the next enrichment puts it back. It happened on 190359 and 191651, which were corrected again after their run. 263 approved resources have a tag in that table that the page does not show; how many are removals is not known.
 - For the owner: about 20 entries approved together on December 18 (between 191407 and 191438) look unrelated to video, such as clinics, a sewer repair company, a fish shop and catering. They were left published. Only the two named under Q2 were read in full.
 - Unverified: the checker could not read eight sources that block automated reading (185091, 185275, 186300, 188979, 189106, 189146, 190122 and 185922; the last was read another way) or the text of three PDFs (185997, 190039, 190726). About 37 of the first 63 pages were opened but not compared with their source. Resources outside the samples were counted, not read.
+
+### December 23: Q1, duplicate resources
+
+All 4,230 published resources were compared by address, final address after redirects, title, repository, paper, draft, standard, archive copy and package. 64 were combined, which leaves 4,166 published. No title alone decided a pair: each source was opened or read first.
+
+| Why they are the same | Retired → kept |
+|---|---|
+| Same page | 190019→189530, 185425→189080, 185448→184989, 190661→185457, 188322→189160 |
+| Archive copy of the same page | 188796→188805 |
+| Same paper | 189785→190062, 189521→184844, 189290→189981, 189285→189875, 189225→190133, 188067→188785, 189964→188380, 188303→190074, 189872→190632 |
+| Same paper, journal page | 188977→188785 |
+| Same RFC | 189360→186367 |
+| Same draft | 188766→186299, 188902→185436 |
+| Older copy of the same specification | 188996→188002 |
+| Older version of the same recommendation | 189542→188757 |
+| Same recommendation | 189541→188763 |
+| Same specification | 189561→190037 |
+| Same standard; its link opened an unrelated one | 186368→186249 |
+| Copy of the same repository | 188684→188463, 189628→191447, 189046→188341, 184918→184917, 190009→189525, 189442→189627, 189340→188387, 189319→185773, 188634→188241, 187968→184963, 186264→186265, 184852→189526, 184851→184829, 189937→186818, 189845→189926 |
+| Archived copy that points to the kept repository | 187995→186374 |
+| Mirror of the same repository | 184907→186372, 186377→184896 |
+| Same podcast | 188415→185847, 189951→188659, 188985→188659 |
+| Same course | 184774→189399 |
+| Same book | 188775→189830 |
+| Same document | 189030→188323 |
+| Same article | 185399→185283 |
+| Same video channel | 190674→186399 |
+| Package page of the same project | 188764→188117, 188765→188251, 188953→189690, 188677→188208, 188676→189676, 188951→190874, 188334→188387, 188925→188647, 189218→186182, 189058→186000, 188916→189428, 185271→185764, 189896→190854 |
+| Unofficial site presented as the official documentation | 190342→190653 |
+
+What was seen in production:
+
+- All 64 retired links were opened in a browser. Each one lands on the kept resource with the right title. The 27 pairs combined in November still lead to a working page too.
+- None of the retired resources was a journey step. All resources used in the five journeys answer 200.
+- The public total and the sitemap both show 4,166 resources, and no retired one is in the sitemap.
+- 186399 now links the working Demuxed channel (`youtube.com/@Demuxed`); its old channel address no longer exists. 184844 was renamed so its title says which paper it links.
+- 190342 was listed as the official MediaMTX documentation, but mediamtx.net is an unofficial site that offers its own download. The project's own pages link only to mediamtx.org (190653).
+- 186368 was listed as the DASH standard, but its link opened a standard about machine vibration.
+
+Recorded as different, so both stay:
+
+- A repository and its project website, a paper and its code, a specification and its overview page (about 82 pairs with matching names, such as Shotcut, Owncast, MediaMTX and WebTorrent).
+- Copies of a repository that have their own work: 189682, 189337, 189299, 189167, 188667, 188647, 188430, 188231, 189901, 189886, 189839, 188119, 188421.
+- Projects with the same name by different authors: 189043/190841/188372, 189157/188692, 188166/188097/188091, 190760/190759, 189096/188102, 188390/188117, 190879/188988, 189639/189250, 191650/188628, 189527/189953, 188250/189848, 189616/186059, 185687/185676, 185600/190771, 185975/185578, 186564/184882, 185999/185574, 188619/188387, 186418/190010.
+- Editions of the DASH standard: 185777 (third), 186249 (fourth), 186298 (fifth). ISO marks all three as withdrawn and lists a 2026 edition.
+- The Media over QUIC working copy (188900) and the published draft (188690), because the entry says it is ahead of the draft.
+- Older threefive code under its former account (185370) and the current code (190854).
+- 189834/186364 (two versions of the EME specification), 185356/185278, 188806/188899, 189673/190730, 189663/186032, 184845/184896 (a page and its parent, or two different pages).
+
+**Saved items.** Bookmark and favorite lists show published resources only, so a member's save on a retired entry is hidden until the next publish. On `wave2`:
+
+- Combining two resources now moves bookmarks (with notes, tags and collections), favorites and journey steps to the kept one. Migration `0065_move_duplicate_saves` does the same for everything combined earlier.
+- Saving a retired resource saves the kept one. Saves on a signed-out visitor's device switch to the kept one too.
+- Seen in development with a test member: the old code hid a bookmark and a favorite; after the migration both were back with the note, and a journey step pointed to the kept resource. A second combination moved the note, collection and favorite at once. The test records were removed.
+
+Unverified:
+
+- How many members have a save on a retired entry. The production database refused the read.
+- Members' bookmarks in production, until Publish 2. Check then that the migration ran.
+- 188437, a repository copy whose comparison was not available. It stays.
+- The Bitmovin, ACM and ISO pages refuse a plain request. They were read through a page reader.
 
 ## What can run in tandem
 
