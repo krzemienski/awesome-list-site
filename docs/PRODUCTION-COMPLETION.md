@@ -108,7 +108,7 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | A1 (#789) | Make it easier to finish a submission | nothing | background | done Dec 23 on `wave2`; not live |
-| A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | not started |
+| A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | done Dec 23 on `wave2`; not live |
 | A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | not started |
 | A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | not started |
 | A5 (#793) | Keep private text out of analytics | V2 | background | not started |
@@ -501,6 +501,20 @@ Started from the production admin screen on version `36d4cdc66`, with Claude Hai
 - Analytics: with consent, `link_duplicate` and `link_saved` were queued for Google Analytics with only the step name and ordinary page details, not the link.
 - Unverified: an ordinary member's sign-in and submission (no member account was available, so the owner's was used), approval of an old suggested edit whose address has since been taken, delivery to the analytics tools, and the live site.
 - Known limit: a reserved address such as example.com passes the signed-out step and is refused only after sign-in.
+
+### December 23: A2, clear sign-in that keeps the visitor's action
+
+- The site's own sign-in form and the wait-for-sign-in clicks were already on `wave2`. This task checked them and closed the gaps below.
+- Fixed: a visitor can now reset a forgotten password inside the site's form: email, 6-digit code, new password, then back to the page they came from. Before, they had to start again on a second form. Saving a new password signs out the account's other devices, and the form says so.
+- Fixed: errors were all shown as one general message with keyboard focus lost. A wrong password, unknown email or wrong code now appears under its own field, with focus in that field.
+- Fixed: on a slow connection the sign-in page could show "Can't check your sign-in status" and stay there after sign-in had loaded. It now says sign-in is slow and continues by itself.
+- Fixed: a click made while sign-in was loading gave no sign that it was received. After 0.6 seconds a notice says the action will continue, and it stays until the action runs. Returning members on slow connections are given 15 seconds, not 5, before being treated as signed out.
+- Fixed in code only: provider buttons could stay disabled after a failed redirect or after pressing Back.
+- Checked in the browser with a test member, at 390 and 1280 pixels: password, email code and new-device code sign-in; reset with a wrong code and a too-short password; return to the original page. Slow 3G was used at both sizes.
+- Checked clicks before sign-in had loaded, on fast or slow 3G: favorite, bookmark, report and starting a journey each completed for a member. A visitor's report, favorite and suggested edit asked for sign-in, and a bookmark was saved on the device. A visitor whose old session had ended was asked to sign in.
+- Recommendation feedback saved for a member. Its buttons appear only after sign-in has loaded, so an early click could not be made.
+- Google, GitHub and Apple opened their own sign-in pages. X was sent to x.com, which did not load in the test browser.
+- Unverified: completing sign-in with any provider; sign-up beyond the "Verify you are human" check; a real password manager (only the field names and types it reads were checked); the live site.
 
 ## What can run in tandem
 
