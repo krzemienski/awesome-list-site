@@ -100,7 +100,7 @@ The work is finished when X3 shows current production evidence for every request
 | V7 (#784) | Help searches that currently return nothing useful | Q4 | background | done in development Dec 22, on `wave2`; not live |
 | V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | done in development Dec 22, on `wave2`; four replacements live |
 | V9 (#786) | Stop page crashes and failed page loads | V3 | background | done in development Dec 22, on `wave2`; not live |
-| V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | not started |
+| V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | done in development Dec 23, on `wave2`; not live |
 | V11 (#788) | Find and reduce database connection failures | V5, E2 | background | cause found Dec 23; tag fix on `main`, reconnect fixes on `wave2`; not live |
 
 ### Accounts and contributing
@@ -596,6 +596,23 @@ To pick up when these tasks start:
 - Left for X2: a member account other than the owner's, and using the buttons on each screen.
 
 This check changed nothing in the catalog. It added one consented visit to the analytics accounts.
+
+### V10 result, Dec 23 (on `wave2`, not live)
+
+Checked in the real app on a production build, at 390 (touch) and 1366 (mouse), and by keyboard.
+
+| Item | Result |
+|---|---|
+| "+N more" tags, search Sort menu, `/advanced` menus | Already fixed on `wave2` by earlier tasks; confirmed, not changed |
+| Card tags | Fixed: "#Color Grading" is read as "#Color Grading: filter by this tag" (or "browse resources with this tag") |
+| Sidebar "+1" | Fixed: read as "+1 nested group in Ads & QoE", with open or closed announced |
+| `/journeys` category menu | Fixed: read as "Filter by category: All Categories", and the chosen value is read after a change |
+| My contributions and bookmarks menus | Same problem, found in this task and fixed; checked signed in as a test member |
+| Page numbers and footer "Conduct" | Left alone: "Go to page 2" and "Code of Conduct" already contain the visible words |
+| "live" label | The sidebar was already right on `wave2`: it says "Catalog unavailable" when the catalog cannot load. The footer kept saying "live" after a failed refresh; fixed |
+| Contact window (G04) | Still works: both buttons reachable and focus returns after Escape |
+
+UNVERIFIED: a real phone and a real screen reader. Touch was emulated in Chrome, and names were read from the browser's accessibility tree. The phone search filter (G02) was not repeated; X1 saw it working live.
 
 ## What can run in tandem
 
