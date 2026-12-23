@@ -1,3 +1,4 @@
+import SubmissionHold, { holdFrom, type Hold } from "@/components/resource/SubmissionHold";
 import { duplicateFrom, DuplicateLink } from "@/components/resource/DuplicateUrl";
 import { useState, useEffect, useRef } from "react";
 import { useForm } from "react-hook-form";
@@ -203,6 +204,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
   const [confirmAnalyze, setConfirmAnalyze] = useState(false);
   // Friendly copy for a failed submit, shown inline next to the dialog's buttons.
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [hold, setHold] = useState<Hold | null>(null);
   const [duplicateId, setDuplicateId] = useState<number | null>(null);
   const submitButtonRef = useRef<HTMLButtonElement>(null);
   // Bumped when a server field error (duplicate URL) renders under the focused field.
@@ -298,6 +300,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
     });
     setClaudeSuggestions(null);
     setSubmitError(null);
+    setHold(null);
     // Deliberately keyed to open + resource identity only: re-running when the
     // same resource's fields refetch mid-edit would wipe the user's typing.
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -480,6 +483,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
     }
     aiAppliedRef.current = true;
     setSubmitError(null);
+    setHold(null);
     trackResourceEditAiSuggestionsApplied(funnelInfo, appliedFieldCount);
     
     toast({
@@ -535,6 +539,11 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
         setFooterNudge(n => n + 1);
         return;
       }
+      const held = holdFrom(error);
+      if (held) {
+        setHold(held);
+        return;
+      }
       // BUG-007 (run14): map raw "STATUS: body" API errors to friendly copy.
       // LG-039: the dialog stays open, and a toast fixed bottom-right sat on
       // top of its Submit button for ~5 s at 1280, so the failure is shown
@@ -567,6 +576,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
     }
 
     setSubmitError(null);
+    setHold(null);
     submitMutation.mutate({ data: resolved, changedFields: Object.keys(proposedChanges) });
   };
 
@@ -956,6 +966,13 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
               </Button>
             </DialogFooter>
           </form>
+          {hold ? (
+            <SubmissionHold
+              hold={hold}
+              submitLabel="Submit Edit Suggestion"
+              onConfirmed={() => setHold({ reason: "confirmed" })}
+            />
+          ) : null}
         </Form>
       </DialogContent>
     </Dialog>

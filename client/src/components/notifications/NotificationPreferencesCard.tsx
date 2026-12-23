@@ -267,7 +267,7 @@ export default function NotificationPreferencesCard() {
             </div>
             {paused ? <p className="flex items-center gap-2 text-xs text-[color:var(--text-2)]"><Clock3 className="h-4 w-4" />Paused until {new Date(values.pausedUntil!).toLocaleDateString()}.</p> : null}
             {needsEmailVerification ? (
-              <EmailVerifyPanel onVerified={() => {
+              <EmailVerifyPanel reason="Email digests need a verified email address." onVerified={() => {
                 setNeedsEmailVerification(false);
                 setSavedMessage("Email verified. Turn on Email digest, then choose Save choices.");
               }} />

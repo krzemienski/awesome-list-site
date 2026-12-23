@@ -82,6 +82,7 @@ import { buildValidationEnvelope } from "../../contracts/envelope";
 import { REJECTION_REASON_MESSAGE, resourceRejectionSchema } from "../../validation/rejection";
 import { deleteClerkIdentity } from "../../lib/clerkAccountDeletion";
 import { linkClerkUserToRow } from "../../lib/clerkAccountLink";
+import { withRelatedGroups } from "../../lib/submissionGroups";
 import type {
   UserRepository,
   ResourceRepository,
@@ -539,9 +540,8 @@ export function registerAdminContentRoutes(
   // GET /api/admin/pending-resources - Get all pending resources for approval
   app.get('/api/admin/pending-resources', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
     try {
-      const result = await resourceRepo.getPendingResources();
-      
-      res.json(result);
+      const { resources, total } = await resourceRepo.getPendingResources();
+      res.json({ resources: withRelatedGroups(resources), total });
     } catch (error) {
       logger.error('Error fetching pending resources:', error);
       res.status(500).json({ message: 'Failed to fetch pending resources' });

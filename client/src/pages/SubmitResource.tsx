@@ -67,6 +67,7 @@ import "@/styles/pages/submit.css";
 // two layers can't drift (visible-char titles, 2048-char URL cap).
 import { NO_HTML_RE as NO_HTML, MAX_URL_LENGTH, hasVisibleChars, isPlausiblePublicUrl, URL_HOSTNAME_MESSAGE, URL_WHITESPACE_MESSAGE } from "@shared/validation";
 import { DuplicateNotice, SubmissionStart, useDuplicateCheck, LINK_DRAFT } from "@/components/resource/SubmissionStart";
+import SubmissionHold, { holdFrom, type Hold } from "@/components/resource/SubmissionHold";
 import { duplicateFrom } from "@/components/resource/DuplicateUrl";
 
 // Form validation schema
@@ -522,6 +523,8 @@ export default function SubmitResource() {
     if (successCount > 0 && successCardRef.current) focusElement(successCardRef.current);
   }, [successCount]);
 
+  const [hold, setHold] = useState<Hold | null>(null);
+
   // Submit mutation
   const submitMutation = useMutation({
     mutationFn: async ({ data, categoryName }: { data: SubmitResourceFormData; categoryName: string; flow?: SubmitAnalyticsFlow }) => {
@@ -594,6 +597,11 @@ export default function SubmitResource() {
       // `fieldErrors` — surface each at its form field (focusing the first)
       // instead of discarding them behind a generic toast.
       trackSubmitResult(submissionFailure(error), flow);
+      const held = holdFrom(error);
+      if (held) {
+        setHold(held);
+        return;
+      }
       const conflict = duplicateFrom(error);
       if (conflict) {
         setDuplicate(conflict);
@@ -643,6 +651,7 @@ export default function SubmitResource() {
       redirectToLogin();
       return;
     }
+    setHold(null);
     startAmplitudeFlow();
     const category = categories.find((item) => String(item.id) === data.category);
     if (!category) {
@@ -1059,6 +1068,13 @@ export default function SubmitResource() {
                   </AlertDialogContent>
                 </AlertDialog>
               </form>}
+              {isAuthenticated && hold ? (
+                <SubmissionHold
+                  hold={hold}
+                  submitLabel="Submit for review"
+                  onConfirmed={() => setHold({ reason: "confirmed" })}
+                />
+              ) : null}
             </Form>
           </CardContent>
         </Card>

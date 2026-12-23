@@ -1,4 +1,4 @@
-import { eq, gte, sql } from 'drizzle-orm';
+import { and, desc, eq, gte, ne, sql } from 'drizzle-orm';
 import { resources, users } from '@shared/schema';
 import type { QueueItem } from '@shared/contribution-review';
 import { db, runInTransaction } from '../db';
@@ -8,7 +8,11 @@ import { registrableDomain } from '../validation/linkChecker';
 const mailProviders = new Set([
   'gmail.com', 'googlemail.com', 'hotmail.com', 'outlook.com', 'live.com',
   'icloud.com', 'me.com', 'yahoo.com', 'proton.me', 'protonmail.com', 'aol.com',
-  'fastmail.com', 'gmx.com', 'qq.com', '163.com', 'yandex.com', 'mail.ru',
+  'outlook.fr', 'outlook.de', 'hotmail.co.uk', 'hotmail.fr', 'live.co.uk',
+  'yahoo.co.uk', 'yahoo.co.in', 'yahoo.co.jp', 'yahoo.fr', 'yahoo.de', 'ymail.com',
+  'mac.com', 'msn.com', 'pm.me', 'hey.com', 'duck.com', 'zoho.com', 'naver.com',
+  'web.de', 'mail.com', 'yandex.ru', '126.com', 'foxmail.com', 'agentmail.to',
+  'fastmail.com', 'gmx.com', 'gmx.de', 'gmx.net', 'qq.com', '163.com', 'yandex.com', 'mail.ru',
 ]);
 function senderKey(email: string) {
   const [local, host] = email.toLowerCase().split('@');
@@ -37,64 +41,90 @@ function siteKey(address: string) {
 }
 
 function submissions() {
-  return db.select({ id: resources.id, url: resources.url, email: users.email, role: users.role })
+  return db.select({ id: resources.id, url: resources.url, createdAt: resources.createdAt, email: users.email, role: users.role })
     .from(resources).innerJoin(users, eq(resources.submittedBy, users.id));
 }
 
-// Count real rows, not request attempts. A short transaction lock serializes
-// check + creation across replicas, including two different accounts.
-export function submitWithinLimit<T>(email: string, url: string, create: () => Promise<T>) {
+const WEEKLY_LIMIT = 3;
+const WEEK_MS = 7 * 24 * 60 * 60_000;
+
+/** The submission was saved, or the time the next one will be accepted. */
+export type LimitedSubmission<T> = { created: T } | { retryAt: Date };
+
+// Count real rows, not request attempts. Approved rows don't count, so a
+// contributor whose work is accepted keeps going. A short transaction lock
+// serializes check + creation across replicas, including two different accounts.
+export function submitWithinLimit<T>(
+  email: string, url: string, create: () => Promise<T>,
+): Promise<LimitedSubmission<T>> {
   return runInTransaction(async () => {
     await db.execute(sql`select pg_advisory_xact_lock(hashtext('catalog:weekly-submissions'))`);
     const sender = senderKey(email);
     const site = siteKey(url);
-    const recent = await submissions().where(gte(resources.createdAt, sql`now() - interval '7 days'`));
-    let fromSender = 0;
-    let forSite = 0;
-    for (const row of recent) {
-      if (row.role === 'admin') continue;
-      if (sender && row.email && sender === senderKey(row.email)) fromSender++;
-      if (site && site === siteKey(row.url)) forSite++;
+    const recent = await submissions()
+      .where(and(gte(resources.createdAt, sql`now() - interval '7 days'`), ne(resources.status, 'approved')))
+      .orderBy(desc(resources.createdAt));
+    const counted = recent.filter(row => row.role !== 'admin');
+    const fromSender = counted.filter(row => sender && row.email && sender === senderKey(row.email));
+    const forSite = counted.filter(row => site && site === siteKey(row.url));
+    // A place opens when the third-newest counted row leaves the window.
+    const blocking = [fromSender, forSite].flatMap(rows => rows[WEEKLY_LIMIT - 1]?.createdAt ?? []);
+    if (blocking.length) {
+      return { retryAt: new Date(Math.max(...blocking.map(date => date.getTime())) + WEEK_MS) };
     }
-    if (fromSender >= 3 || forSite >= 3) return null;
-    return create();
+    return { created: await create() };
+  });
+}
+
+/** Sets of two or more rows connected by sender or website, keyed by each member. */
+function relatedSets<T extends { email: string | null; url: string }>(rows: T[]) {
+  const byKey = new Map<string, Set<T>>();
+  for (const row of rows) {
+    const group = new Set([row]);
+    for (const key of [row.email && senderKey(row.email), siteKey(row.url)]) {
+      if (!key) continue;
+      byKey.get(key)?.forEach(member => group.add(member));
+      byKey.set(key, group);
+    }
+    for (const [key, bucket] of byKey) {
+      if (bucket !== group && [...bucket].some(member => group.has(member))) byKey.set(key, group);
+    }
+  }
+  const sets = new Map<T, Set<T>>();
+  for (const group of byKey.values()) {
+    if (group.size > 1) group.forEach(member => sets.set(member, group));
+  }
+  return sets;
+}
+
+/** Put related rows next to each other, at the place of the first one. */
+function relatedTogether<T>(rows: T[], sets: Map<T, Set<T>>) {
+  return [...new Set(rows.flatMap(row => [...(sets.get(row) ?? [row])]))];
+}
+
+/** The approvals table: related rows are adjacent and share a `relatedGroup`. */
+export function withRelatedGroups<T extends { id: number; url: string; submittedByEmail: string | null }>(pending: T[]) {
+  const rows = pending.map(resource => ({ resource, url: resource.url, email: resource.submittedByEmail }));
+  const sets = relatedSets(rows);
+  return relatedTogether(rows, sets).map(row => {
+    const group = sets.get(row);
+    return { ...row.resource, relatedGroup: group ? Math.min(...[...group].map(member => member.resource.id)) : null };
   });
 }
 
 // Group connected pending entries for display only. Never expose mailbox keys
 // in the response, change a recommendation, or apply a decision to a group.
 export async function groupPendingSubmissions(items: QueueItem[]) {
-  const pending = await submissions().where(eq(resources.status, 'pending'));
-  const rows = new Map(pending.map(row => [row.id, row]));
-  const byKey = new Map<string, Set<QueueItem>>();
-  const groups = new Map<QueueItem, Set<QueueItem>>();
-  for (const item of items) {
-    if (!item.resourceId || !item.key.startsWith('submission-')) continue;
-    const row = rows.get(item.resourceId);
-    if (!row) continue;
-    const keys = [row.email && senderKey(row.email), siteKey(row.url)];
-    const group = new Set([item]);
-    for (const key of keys) {
-      if (!key) continue;
-      const previous = byKey.get(key);
-      if (previous) {
-        previous.forEach(member => group.add(member));
-        for (const [other, bucket] of byKey) if (bucket === previous) byKey.set(other, group);
-      }
-      byKey.set(key, group);
-    }
-    group.forEach(member => groups.set(member, group));
+  const pending = new Map((await submissions().where(eq(resources.status, 'pending'))).map(row => [row.id, row]));
+  const rows = items.flatMap(item => {
+    const row = item.key.startsWith('submission-') && pending.get(item.resourceId ?? 0);
+    return row ? [{ ...row, item }] : [];
+  });
+  const sets = new Map<QueueItem, Set<QueueItem>>();
+  for (const [row, group] of relatedSets(rows)) {
+    sets.set(row.item, new Set([...group].map(member => member.item)));
+    const first = Math.min(...[...group].map(member => member.id));
+    row.item.evidence.unshift(`Group #${first}: ${group.size} linked by sender or website`);
   }
-  const ordered = new Set<QueueItem>();
-  for (const item of items) {
-    const group = groups.get(item);
-    if (!group || group.size < 2) ordered.add(item);
-    else if (!ordered.has(item)) {
-      group.forEach(member => {
-        member.evidence.unshift(`Group #${item.resourceId}: ${group.size} linked by sender or website`);
-        ordered.add(member);
-      });
-    }
-  }
-  items.splice(0, items.length, ...ordered);
+  items.splice(0, items.length, ...relatedTogether(items, sets));
 }

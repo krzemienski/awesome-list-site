@@ -776,6 +776,26 @@ export function registerCatalogContributionsRoutes(
   // POST /api/resources - Submit new resource (authenticated)
   // Mounted on both the canonical path and the /api/submit alias (BUG-019) via a
   // shared handler so both inherit the identical auth + validation chain.
+  // Answers the request and returns true unless the member's email is confirmed.
+  // Admins can publish directly, and an owner-password session has no Clerk identity to check.
+  const refuseUnconfirmedEmail = async (req: Request, res: Response) => {
+    if (req.dbUser?.role === 'admin') return false;
+    const identity = getSessionIdentity(req);
+    const email = req.dbUser?.email;
+    try {
+      if (identity && email && await clerkUserHasVerifiedEmail(identity.clerkUserId, email)) return false;
+    } catch (error) {
+      logger.error('Could not check a contributor email with Clerk:', error);
+      res.status(503).json({ message: 'We could not check your email. Please try again later.' });
+      return true;
+    }
+    res.status(403).json({
+      error: 'email_unconfirmed',
+      message: 'Confirm your email address before you send this for review. Nothing was sent.',
+    });
+    return true;
+  };
+
   const createResourceHandler = async (req: Request, res: Response) => {
     try {
       if (!req.dbUser) return res.status(401).json({ message: "Sign in to submit." });
@@ -882,22 +902,11 @@ export function registerCatalogContributionsRoutes(
         metadata: submitValidation.data.metadata,
       });
 
-      const email: string | null = req.dbUser.email;
-      // Admins can publish directly, and an owner-password session has no Clerk identity to check.
-      if (req.dbUser.role !== "admin") {
-        const identity = getSessionIdentity(req);
-        try {
-          if (!identity || !email || !(await clerkUserHasVerifiedEmail(identity.clerkUserId, email))) {
-            return res.status(403).json({ message: "Confirm your email under Profile → Security → Manage account security, then try again." });
-          }
-        } catch {
-          return res.status(503).json({ message: "We could not check your email. Please try again later." });
-        }
-      }
+      if (await refuseUnconfirmedEmail(req, res)) return;
 
       // BUG-012: unique-constraint safety net (Postgres error code 23505)
       try {
-        const resource = await submitWithinLimit(email ?? "", resourceData.url, () => resourceRepo.createResource({
+        const outcome = await submitWithinLimit(req.dbUser.email ?? "", resourceData.url, () => resourceRepo.createResource({
           ...resourceData,
           ...filedUnder,
           submittedBy: userId,
@@ -906,9 +915,14 @@ export function registerCatalogContributionsRoutes(
           // classifier's answer and an admin can override it on review.
           kind: null,
         }));
-        if (!resource) {
-          return res.status(429).json({ message: "We accept three submissions per sender, organization or website in seven days. Try again later or contact the maintainers through About for a larger contribution." });
+        if ('retryAt' in outcome) {
+          return res.status(429).json({
+            error: 'submission_limit',
+            message: 'We accept three submissions waiting for review or declined per sender, organization or website in seven days. Nothing was sent.',
+            retryAt: outcome.retryAt.toISOString(),
+          });
         }
+        const resource = outcome.created;
 
         // Task #233: server-side conversion event — survives ad blockers.
         // Consent-gated inside trackServerEvent; props mirror the client's
@@ -1282,6 +1296,8 @@ export function registerCatalogContributionsRoutes(
           existingEditId: duplicatePending.id,
         });
       }
+
+      if (await refuseUnconfirmedEmail(req as Request, res)) return;
 
       const edit = await auditRepo.createResourceEdit({
         resourceId,
