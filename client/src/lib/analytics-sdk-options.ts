@@ -105,6 +105,9 @@ export const posthogInitOptions = (apiHost: string): Partial<PostHogConfig> => (
     blockSelector: privateAreas,
     maskAllElementAttributes: true,
     maskTextSelector: '*',
+    // Also applied to the page addresses in the recording: queries can hold
+    // search words or one-time sign-in codes.
+    maskCapturedNetworkRequestFn: (request) => ({ ...request, name: request.name?.replace(/[?#].*$/, '') }),
   },
   // Privacy: automatic events ($pageview, web vitals, ...) carry full URLs,
   // also nested (web-vitals navigationURL / $current_url); query strings can
@@ -235,6 +238,35 @@ const consentGuardedFetch =
     });
   };
 
+// Upload bodies hold each replay event as a JSON string inside JSON: values end
+// at \" and escapes inside them start with two backslashes.
+const REPLAY_VALUE = String.raw`(?:[^\\"]|\\\\(?:\\\\|\\"|[^\\"]))*`;
+const REPLAY_URL_QUERY = new RegExp(String.raw`(\\"href\\":\\"https?:[^"\\?#]*)[?#]${REPLAY_VALUE}`, 'g');
+const REPLAY_LABEL = new RegExp(
+  String.raw`(\\"(?:aria-label|aria-description|title|alt|placeholder)\\":\\")${REPLAY_VALUE}`, 'g');
+
+const throughStream = (data: BlobPart, transform: CompressionStream | DecompressionStream): Response =>
+  new Response(new Blob([data]).stream().pipeThrough(transform));
+
+/**
+ * Amplitude's recorder masks attributes in full snapshots but not on elements
+ * added later, and filters page addresses only when click recording is on.
+ * Clean both, and the X-Client-Url header, before anything is uploaded. The
+ * SDK sends gzip where the browser supports it, and plain JSON on page exit.
+ */
+const scrubReplayUpload = async (
+  request: GuardedRequest & { body: string | Uint8Array },
+): Promise<GuardedRequest> => {
+  const headers = new Headers(request.headers);
+  const page = headers.get('X-Client-Url');
+  if (page) headers.set('X-Client-Url', page.replace(/[?#].*$/, ''));
+  const scrub = (json: string) => json.replace(REPLAY_URL_QUERY, '$1').replace(REPLAY_LABEL, '$1***');
+  if (typeof request.body === 'string') return { ...request, headers, body: scrub(request.body) };
+  const json = await throughStream(new Uint8Array(request.body), new DecompressionStream('gzip')).text();
+  const body = await throughStream(scrub(json), new CompressionStream('gzip')).arrayBuffer();
+  return { ...request, headers, body };
+};
+
 export interface ManagedPlugin {
   name?: string;
   teardown?: () => Promise<void>;
@@ -281,7 +313,7 @@ export const addAmplitudeProducts = async (
         maskSelector: ["*"],
         maskAttributes: ["title", "aria-label", "alt", "value", "placeholder", "aria-description"],
       },
-      handleSendEvents: (request) => guardedFetch({ ...request, signal: undefined }),
+      handleSendEvents: async (request) => guardedFetch(await scrubReplayUpload({ ...request, signal: undefined })),
       handleFetchConfig: (request) =>
         guardedFetch({ url: request.url, method: request.method, headers: request.headers, signal: request.signal }),
     });

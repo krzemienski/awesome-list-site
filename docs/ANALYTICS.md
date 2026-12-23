@@ -786,6 +786,18 @@ views, which carry no `audience`. `page_not_found` is the common missing-page ev
 - Withdrawal clears queues and stops SDKs in open tabs, not just the tab that
   changed the setting. Replit's own page-view opt-out requires browser storage.
   The anonymous, aggregate consent counter is separate from those tools.
-- Deployment verification: inspect actual vendor requests and replay payloads
-  with the development member account and consent before and after withdrawal.
-  Check GA4 Enhanced Measurement and remote replay settings for overrides.
+- Replay page addresses and links carry no query string or hash. PostHog does
+  this through `maskCapturedNetworkRequestFn`. Amplitude has no equivalent
+  without click recording, and leaves labels unmasked on elements added after
+  the first snapshot, so `scrubReplayUpload` cleans each upload (and its
+  `X-Client-Url` header) just before it is sent.
+- Search words are collected on purpose: `search_term`, and the "Search: ..."
+  page title. GA4's automatic `view_search_results` event also sends the search
+  page address with its query.
+- Checked Dec 23, 2026 on a local production build, with marker text as a
+  member's name, API key label, collection name and bookmark note. Decoded
+  events and replay uploads for all four vendors held none of it. PostHog's
+  remote settings allow heatmaps, exceptions and console recording; the local
+  "off" settings won. After withdrawal, no vendor request left either open tab,
+  after a reload or on account pages. Declining on a first visit sent none.
+  Not checked: Replit's own page views, which do not run locally.
