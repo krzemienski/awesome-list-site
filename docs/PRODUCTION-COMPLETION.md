@@ -68,7 +68,7 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| C1 (#806) | Confirm the 9:00 AM contribution review runs itself | nothing | here | not started |
+| C1 (#806) | Confirm the 9:00 AM contribution review runs itself | nothing | here | done Dec 23: the Dec 22 scheduled run worked |
 | C2 (#807) | Decide every waiting website submission | nothing | here | 73 decided Dec 22; 14 new ones waiting Dec 23 |
 | C3 (#808) | Decide every GitHub proposal and research find | nothing | here | done in production Dec 22 |
 | C4 (#809) | Always give contributors a reason for rejection | nothing | background | not started |
@@ -613,6 +613,18 @@ Checked in the real app on a production build, at 390 (touch) and 1366 (mouse), 
 | Contact window (G04) | Still works: both buttons reachable and focus returns after Escape |
 
 UNVERIFIED: a real phone and a real screen reader. Touch was emulated in Chrome, and names were read from the browser's accessibility tree. The phone search filter (G02) was not repeated; X1 saw it working live.
+
+### C1 result, Dec 23
+
+The schedule works. Nothing was changed, and no manual run was started.
+
+| Seen | Result |
+|---|---|
+| GitHub run 51076531109, started by the schedule, Dec 22 9:01 AM New York | Succeeded; the site answered 204 at 9:02 AM |
+| Production admin panel, Approvals, "Digests and run history" | One digest for Dec 22: complete, 9:02 AM New York, 178 contributions, 169 need judgment, 9 recommendations |
+| Three later scheduled catch-up runs that day (10:41 AM, 1:40 PM, 5:41 PM) | Succeeded and added no second digest |
+
+The task said to check the first run after it started. The Dec 22 run was used instead: it was the first 9:00 run after the two manual runs, and it already met the finish line. The Dec 23 run was not due yet, so it is UNVERIFIED. C2 opens the same screen and should show a Dec 23 digest if it starts after 9:00 AM.
 
 ## What can run in tandem
 
