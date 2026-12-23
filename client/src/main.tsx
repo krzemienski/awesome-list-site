@@ -1,3 +1,4 @@
+import "./lib/older-browser-builtins";
 import "./lib/translator-dom-guard";
 import "./lib/zod-jitless";
 import { startTransition, type ComponentType } from "react";
