@@ -393,6 +393,7 @@ export default function MainLayout({ productProfile, nav, isLoading, navError, o
         {!isAdmin && publicConfig?.site ? (
           <AppFooter
             nav={nav}
+            navError={navError}
             site={{
               name: publicConfig.site.title,
               tagline: publicConfig.site.description,

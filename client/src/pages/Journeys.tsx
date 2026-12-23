@@ -272,12 +272,12 @@ export default function Journeys() {
       {/* Filters */}
       <div className="journeys-toolbar">
         <div className="journeys-filter" ref={filterRef}>
-          <span className="journeys-filter__label">Filter by category:</span>
+          <span id="journeys-filter-label" className="journeys-filter__label">Filter by category:</span>
           <Suspense
             fallback={(
               <select
                 className="select journeys-filter__control"
-                aria-label="Filter by category"
+                aria-labelledby="journeys-filter-label"
                 data-testid="select-category-filter"
                 value={selectedCategory}
                 onChange={(event) => handleCategoryChange(event.target.value)}
@@ -292,8 +292,8 @@ export default function Journeys() {
             )}
           >
             <Select value={selectedCategory} onValueChange={handleCategoryChange}>
-              <SelectTrigger className="journeys-filter__control" aria-label="Filter by category" data-testid="select-category-filter">
-                <SelectValue />
+              <SelectTrigger className="journeys-filter__control" aria-labelledby="journeys-filter-label journeys-filter-value" data-testid="select-category-filter">
+                <SelectValue id="journeys-filter-value" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">All Categories</SelectItem>

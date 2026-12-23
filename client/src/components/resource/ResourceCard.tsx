@@ -438,7 +438,7 @@ function ResourceCard({
                     onTagClick(tag);
                   } : () => trackTagInteraction(tag, "card_click", analyticsSurface)}
                   data-testid={`tag-pill-${resource.id}-${tag}`}
-                  aria-label={onTagClick ? `Filter by tag ${tagDisplayName(tag)}` : `Browse resources tagged ${tagDisplayName(tag)}`}
+                  aria-label={`#${tagDisplayName(tag)}: ${onTagClick ? "filter by this tag" : "browse resources with this tag"}`}
                 >
                   <Badge variant="chip" className="resource-card__tag">
                     #{tagDisplayName(tag)}
