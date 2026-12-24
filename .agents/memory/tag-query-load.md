@@ -13,3 +13,5 @@ The same rule holds for any per-page ranking over a whole category: prepare it o
 Test bursts against a freshly started server, with more than 64 different pages opened together by one `curl --parallel-immediate`, one category first and the others after. A warmed cache or a gradual start hides cache-slot deadlocks. A cached value read inside another cached loader must never wait for its own slot.
 
 A crawl keeps the public cache at its byte limit, because page entries live for hours. Judge any cache change with the cache already full (about 4,000 resource pages requested) and wait past the 60-second lifetime. With an empty cache, stale-while-revalidate looks fine even when a full cache defeats it.
+
+Tag counts over the whole approved catalog come from the cached tag vocabulary, never a fresh count. In burst tests, clear the shared rate limiter in the test copy before each run, and measure a suspected cause before fixing it: replacing the SQL tag folding looked right and gained nothing.

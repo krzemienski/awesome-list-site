@@ -40,7 +40,7 @@ import { isLiteralSearchToken, isSearchStopWord, normalizeSearchQuery, tokenizeS
 import { searchTermGroups } from "@shared/video-search-terms";
 import { decodeResourceTextFields } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
-import { findTaggedResourceIds, findTagSpellings } from "./TagRepository";
+import { findTaggedResourceIds, findTagSpellings, loadPublicTagVocabulary } from "./TagRepository";
 import { transitionResourceInTransaction, withResourcePublication } from "./resourcePublication";
 import { resolveCategoryPath } from "./categoryPath";
 import { LearningJourneyRepository } from "./LearningJourneyRepository";
@@ -671,6 +671,10 @@ export class ResourceRepository {
         return facetConditions.length > 0 ? and(...facetConditions)! : sql`true`;
       };
       const has = (kind: ResourceFacetKind) => facetKinds.includes(kind);
+      // With only the approved filter left, the tag counts are the public
+      // vocabulary: read it from the cache instead of recounting every tag.
+      const wholeVocabulary = has("tags") && status === "approved"
+        && buildConditions("tags", facetSearchCondition).length === 1;
       const plainBranch = (
         facet: string,
         valueSql: ReturnType<typeof sql>,
@@ -688,7 +692,7 @@ export class ResourceRepository {
         has("providers") && plainBranch("provider", sql`${resources.provider}`, "provider"),
         has("formats") && plainBranch("resourceFormat", sql`${resources.resourceFormat}`, "resourceFormat"),
         has("skillLevels") && plainBranch("skillLevel", sql`${resources.skillLevel}`, "skillLevel"),
-        has("tags") && sql`
+        has("tags") && !wholeVocabulary && sql`
             SELECT 'tag'::text AS facet, ${canonicalTag} AS value, count(DISTINCT ${resources.id})::int AS count
             FROM ${resources}
             CROSS JOIN LATERAL ${resourceTagSource} AS resource_tag(value)
@@ -699,12 +703,13 @@ export class ResourceRepository {
             -- expressions structurally identical (42803).
             GROUP BY 2`,
       ].filter((branch): branch is ReturnType<typeof sql> => branch !== false);
-      return db.execute(sql`
+      const counted = branches.length === 0 ? { rows: [] } : db.execute(sql`
           SELECT facet, value, count
           FROM (${sql.join(branches, sql` UNION ALL `)}) facet_counts
           WHERE value <> ''
           ORDER BY facet, count DESC, lower(value), value
-        `).then((result) => {
+        `);
+      return Promise.all([counted, wholeVocabulary ? loadPublicTagVocabulary() : undefined]).then(([result, vocabulary]) => {
           const facets: ResourceSearchFacets = {
             categories: [],
             subcategories: [],
@@ -725,6 +730,11 @@ export class ResourceRepository {
               case "skillLevel": facets.skillLevels.push(item); break;
               case "tag": facets.tags.push(item); break;
             }
+          }
+          if (vocabulary) {
+            facets.tags = vocabulary.tags
+              .map(({ tag, count }) => ({ value: tag, count }))
+              .sort((a, b) => b.count - a.count || (a.value < b.value ? -1 : 1));
           }
           return facets;
         });
