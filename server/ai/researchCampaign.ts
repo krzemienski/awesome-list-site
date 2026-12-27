@@ -421,7 +421,7 @@ export async function runCampaign(o: Options) {
       if (reports.length || leads.some((lead) => !o.isKnown(lead.url))) {
         const account = await stage("orchestrator", o.system, JSON.stringify({ context, reports }), true);
         // The next plan gets a short memory; readers get the whole account.
-        prior = account.slice(0, 1600);
+        prior = cutText(account, 1600);
         if (account) progress.conclusion = readableAccount(account);
       }
       if (o.targetReached()) break;
@@ -449,12 +449,19 @@ export async function runCampaign(o: Options) {
 }
 
 const ACCOUNT_LIMIT = 20_000;
-/** The whole account; an oversized one ends at a sentence or line and says so. */
+/** The first `limit` characters, never ending on half of an emoji: Postgres refuses that in JSON. */
+function cutText(text: string, limit: number): string {
+  return text.slice(0, limit).replace(/[\uD800-\uDBFF]$/, "");
+}
+/**
+ * The whole account; an oversized one ends at a sentence or line and says so.
+ * If the last such end would lose more than half the text, it is cut at the limit.
+ */
 export function readableAccount(account: string): string {
   if (account.length <= ACCOUNT_LIMIT) return account;
-  const cut = account.slice(0, ACCOUNT_LIMIT);
-  const whole = /^[\s\S]*(?:[.!?]["')\]”]*(?=\s)|\n)/.exec(cut)?.[0] ?? cut;
-  return `${whole.trimEnd()}\n\n(This account was too long to keep in full. The rest was left out.)`;
+  const cut = cutText(account, ACCOUNT_LIMIT);
+  const whole = /^[\s\S]*(?:[.!?]["')\]”]*(?=\s)|\n)/.exec(cut)?.[0] ?? "";
+  return `${(whole.length > ACCOUNT_LIMIT / 2 ? whole : cut).trimEnd()}\n\n(This account was too long to keep in full. The rest was left out.)`;
 }
 function historySource(hit: import("./webResearch").WebSearchResult) {
   return { ...hit, snippet: hit.snippet.slice(0, 900), readme: hit.readme?.slice(0, 2400) };
