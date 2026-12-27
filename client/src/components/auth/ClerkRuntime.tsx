@@ -59,6 +59,9 @@ const clerkLocalization = {
       subtitle: "Track journeys, bookmarks, and recommendations",
     },
   },
+  unstable__errors: {
+    form_identifier_exists__email_address: "This email already has an account. Sign in instead.",
+  },
 };
 
 /** Publishes Clerk's load/session state and actions to the eager app. */
