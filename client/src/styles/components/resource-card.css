@@ -187,8 +187,11 @@
   margin-bottom: 0.75rem;
 }
 
+/* Positioned after the title, so it paints over the title's stretched link:
+   let the pointer through to it. */
 .resource-card__image-frame {
   position: relative;
+  pointer-events: none;
   height: 8rem;
   margin-bottom: 0.5rem;
   overflow: hidden;
