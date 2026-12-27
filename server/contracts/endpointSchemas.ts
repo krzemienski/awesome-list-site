@@ -311,6 +311,18 @@ const singleResourceResponseSchema = z
   })
   .passthrough();
 
+const namedSlugSchema = z.object({ name: z.string(), slug: z.string() }).nullable();
+
+/** `RemovedResourcePayload` (server/services/removedResource.ts) plus its message. */
+const removedResourceResponseSchema = z.object({
+  message: z.literal("Resource removed"),
+  status: z.literal("archived"),
+  title: z.string(),
+  category: namedSlugSchema,
+  subcategory: namedSlugSchema,
+  related: z.array(z.object({ id: z.number().int(), title: z.string() })).max(3),
+});
+
 // ---------------------------------------------------------------------------
 // GET /api/auth/me  (deprecated alias of /api/auth/user — authenticated only)
 // ---------------------------------------------------------------------------
@@ -654,6 +666,21 @@ export function registerCoreEndpointSchemas(): void {
     description: "Single public resource by ID after field stripping",
     schema: singleResourceResponseSchema,
   });
+  // The plural path and its singular alias share one handler.
+  for (const path of ["/api/resources/:id(\\d+)", "/api/resource/:id(\\d+)"]) {
+    setRouteResponseSchema("get", path, {
+      name: "ArchivedDuplicateRedirect",
+      description:
+        "The resource was archived as a duplicate of a published one (admins get the archived row instead)",
+      headers: { Location: "/api/resources/{id} of the published resource" },
+    }, "301");
+    setRouteResponseSchema("get", path, {
+      name: "RemovedResourceResponse",
+      description:
+        "The resource was published once and is now archived (admins get the archived row instead)",
+      schema: removedResourceResponseSchema,
+    }, "410");
+  }
 
   setRouteResponseSchema("get", "/api/auth/me", {
     name: "AuthMeResponse",
