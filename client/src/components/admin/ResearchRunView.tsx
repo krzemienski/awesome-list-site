@@ -16,7 +16,7 @@ import { ApiError, apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { sanitizeDisplay } from "@/lib/sanitize-display";
 import type { AgentEvent, ResearchDiscovery, ResearchJob } from "@shared/schema";
-import { COST_BASIS_NOTE, formatJobCost, getStatusBadge, humanizeJobError, isActiveJobStatus, isConfigJobError, isTurnCutOff, turnCutOffTitle } from "./researchDisplay";
+import { COST_BASIS_NOTE, formatJobCost, getResearchRunBadge, humanizeJobError, isActiveJobStatus, isConfigJobError, isTurnCutOff, turnCutOffTitle } from "./researchDisplay";
 import { ResearchCoverage } from "./ResearchRunConfigSummary";
 import { OUTCOME_LABEL, STEP_LABEL, deriveRunProgress, type RunOutcome } from "./researchRunProgress";
 import { ResearchPhaseTimeline } from "./ResearchPhaseTimeline";
@@ -263,7 +263,7 @@ export function ResearchRunView({ jobId, focusOnMount, onStartNew, onRelaunchHig
             </p>
           </div>
           <div className="research-run__head-actions">
-            {job ? getStatusBadge(job.status) : !jobQuery.isError && <Skeleton className="research-run__badge-slot" aria-hidden="true" />}
+            {job ? getResearchRunBadge(job) : !jobQuery.isError && <Skeleton className="research-run__badge-slot" aria-hidden="true" />}
             {job && active && (
               <Button size="sm" variant="outline" className="min-h-11" onClick={() => { cancel.reset(); setConfirmCancel(true); }} disabled={cancel.isPending} data-testid="button-cancel-run">
                 <XCircle className="mr-1 h-3 w-3" />{cancel.isPending ? "Cancelling…" : "Cancel run"}
