@@ -2,7 +2,7 @@ import { publicRead } from "../../db/publicRead";
 import { loadHomeNav } from "../../home-ssr-data";
 import { getSessionIdentity } from "../../clerkAuth";
 import { clerkUserHasVerifiedEmail } from "../../lib/clerkAccountLink";
-import { submitWithinLimit } from "../../lib/submissionGroups";
+import { editWithinLimit, submitWithinLimit } from "../../lib/submissionGroups";
 /**
  * ----------------------------------------------------------------------------
  * DOMAIN ROUTER: catalog-contributions
@@ -1299,19 +1299,29 @@ export function registerCatalogContributionsRoutes(
 
       if (await refuseUnconfirmedEmail(req as Request, res)) return;
 
-      const edit = await auditRepo.createResourceEdit({
-        resourceId,
-        submittedBy: userId,
-        status: 'pending',
-        originalResourceUpdatedAt: resource.updatedAt ?? new Date(),
-        proposedChanges: sanitizedChanges,
-        proposedData: sanitizedProposedData,
-      });
+      const outcome = await editWithinLimit(
+        { email: req.dbUser.email ?? "", isAdmin: req.dbUser.role === 'admin' },
+        () => auditRepo.createResourceEdit({
+          resourceId,
+          submittedBy: userId,
+          status: 'pending',
+          originalResourceUpdatedAt: resource.updatedAt ?? new Date(),
+          proposedChanges: sanitizedChanges,
+          proposedData: sanitizedProposedData,
+        }),
+      );
+      if ('retryAt' in outcome) {
+        return res.status(429).json({
+          error: 'edit_limit',
+          message: 'We accept three suggested edits that are not approved per sender or organization in seven days. Nothing was sent.',
+          retryAt: outcome.retryAt.toISOString(),
+        });
+      }
 
       // Manual-only submission: paid analysis is admitted exclusively by the
       // existing admin analysis endpoint, with its authorization/quota/limiter.
 
-      res.status(201).json(edit);
+      res.status(201).json(outcome.created);
     } catch (error) {
       if (error instanceof z.ZodError) {
         return res.status(400).json({ message: 'Invalid edit data', errors: error.issues });

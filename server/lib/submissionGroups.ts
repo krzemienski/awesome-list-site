@@ -1,5 +1,5 @@
 import { and, desc, eq, gte, ne, sql } from 'drizzle-orm';
-import { resources, users } from '@shared/schema';
+import { resourceEdits, resources, users } from '@shared/schema';
 import type { QueueItem } from '@shared/contribution-review';
 import { db, runInTransaction } from '../db';
 import { registrableDomain } from '../validation/linkChecker';
@@ -71,6 +71,27 @@ export function submitWithinLimit<T>(
     const blocking = [fromSender, forSite].flatMap(rows => rows[WEEKLY_LIMIT - 1]?.createdAt ?? []);
     if (blocking.length) {
       return { retryAt: new Date(Math.max(...blocking.map(date => date.getTime())) + WEEK_MS) };
+    }
+    return { created: await create() };
+  });
+}
+
+// Suggested edits have their own count, by sender only: several people may
+// correct one website. Shares the lock and sender key with submissions.
+export function editWithinLimit<T>(
+  contributor: { email: string; isAdmin: boolean }, create: () => Promise<T>,
+): Promise<LimitedSubmission<T>> {
+  return runInTransaction(async () => {
+    if (!contributor.isAdmin) {
+      await db.execute(sql`select pg_advisory_xact_lock(hashtext('catalog:weekly-submissions'))`);
+      const sender = senderKey(contributor.email);
+      const recent = await db.select({ createdAt: resourceEdits.createdAt, email: users.email, role: users.role })
+        .from(resourceEdits).innerJoin(users, eq(resourceEdits.submittedBy, users.id))
+        .where(and(gte(resourceEdits.createdAt, sql`now() - interval '7 days'`), ne(resourceEdits.status, 'approved')))
+        .orderBy(desc(resourceEdits.createdAt));
+      const blocking = recent.filter(row => row.role !== 'admin' && sender && row.email && sender === senderKey(row.email))
+        [WEEKLY_LIMIT - 1];
+      if (blocking) return { retryAt: new Date(blocking.createdAt.getTime() + WEEK_MS) };
     }
     return { created: await create() };
   });

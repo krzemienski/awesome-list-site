@@ -4,7 +4,10 @@ import EmailVerifyPanel from "@/components/notifications/EmailVerifyPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { ApiError } from "@/lib/queryClient";
 
-export type Hold = { reason: "email" } | { reason: "limit"; retryAt: string } | { reason: "confirmed" };
+export type Hold =
+  | { reason: "email" }
+  | { reason: "limit"; of: "submissions" | "edits"; retryAt: string }
+  | { reason: "confirmed" };
 
 /** The two refusals a member can act on; anything else stays an ordinary error. */
 export function holdFrom(error: unknown): Hold | null {
@@ -12,7 +15,8 @@ export function holdFrom(error: unknown): Hold | null {
   try {
     const body = JSON.parse(error.body) as { error?: string; retryAt?: string };
     if (body.error === "email_unconfirmed") return { reason: "email" };
-    if (body.error === "submission_limit" && body.retryAt) return { reason: "limit", retryAt: body.retryAt };
+    if (body.error === "submission_limit" && body.retryAt) return { reason: "limit", of: "submissions", retryAt: body.retryAt };
+    if (body.error === "edit_limit" && body.retryAt) return { reason: "limit", of: "edits", retryAt: body.retryAt };
   } catch {
     // Not JSON: an ordinary error.
   }
@@ -45,7 +49,9 @@ export default function SubmissionHold({ hold, submitLabel, onConfirmed }: {
           <AlertTitle>Weekly limit reached</AlertTitle>
           <AlertDescription>
             <p>
-              We hold up to three submissions from one sender, organization or website in seven days.
+              {hold.of === "edits"
+                ? "We hold up to three suggested edits from one sender or organization in seven days."
+                : "We hold up to three submissions from one sender, organization or website in seven days."}{" "}
               Approved ones don’t count. This one wasn’t sent, and your entries are still here.
             </p>
             <p className="mt-2">
@@ -53,7 +59,7 @@ export default function SubmissionHold({ hold, submitLabel, onConfirmed }: {
               <time dateTime={hold.retryAt}>
                 {new Date(hold.retryAt).toLocaleString(undefined, { dateStyle: "medium", timeStyle: "short" })}
               </time>
-              , or sooner if one is approved. For a larger contribution,{" "}
+              , or sooner if one is approved. For {hold.of === "edits" ? "a larger set of corrections" : "a larger contribution"},{" "}
               <Link href="/about" className="underline">contact the maintainers</Link>.
             </p>
           </AlertDescription>
