@@ -1,6 +1,6 @@
 import { db } from '../db';
 import { retryOnDatabaseDrop } from '../db/retryOnDatabaseDrop';
-import { resources, researchJobs, researchDiscoveries, agentEvents, categories, subcategories, subSubcategories, resourceAuditLog } from '@shared/schema';
+import { resources, researchJobs, researchDiscoveries, agentEvents, categories, subcategories, subSubcategories } from '@shared/schema';
 import { and, eq, inArray, ne, or, sql, getTableColumns } from 'drizzle-orm';
 import type { ResearchJob, ResearchDiscovery, DiscoveryVerification } from '@shared/schema';
 import { deepestCategoryPath } from '../repositories/categoryPath';
@@ -9,6 +9,7 @@ import { transitionResourceInTransaction, withResourcePublication } from '../rep
 import { tool, createSdkMcpServer } from '@anthropic-ai/claude-agent-sdk';
 import { z } from 'zod';
 import { AgentEventEmitter } from './agentEvents';
+import { recordResearchFinished } from './researchAudit';
 import { researchTitle } from '../lib/titleClean';
 
 /** Thrown when an approve/reject targets a discovery id that does not exist. */
@@ -1208,7 +1209,7 @@ class ResearchService {
     )
       .then(async () => {
         try {
-          await this.recordResearchFinished(job.id);
+          await recordResearchFinished(job.id);
         } catch (auditErr: unknown) {
           logger.error({ jobId: job.id }, 'failed to record research_finished audit', auditErr instanceof Error ? auditErr.message : String(auditErr));
         }
@@ -1250,7 +1251,7 @@ class ResearchService {
             logDiscardedResult(job.id, failStatus);
           }
 
-          await this.recordResearchFinished(job.id);
+          await recordResearchFinished(job.id);
         } catch (persistErr: any) {
           logger.error({ jobId: job.id }, `failed to persist failure:`, persistErr?.message);
         }
@@ -1261,40 +1262,6 @@ class ResearchService {
       });
 
     return job.id;
-  }
-
-  private async recordResearchFinished(jobId: number): Promise<void> {
-    const [finished] = await db.select({
-      status: researchJobs.status,
-      model: researchJobs.model,
-      turnsUsed: researchJobs.turnsUsed,
-      estimatedCostUsd: researchJobs.estimatedCostUsd,
-      totalDiscoveries: researchJobs.totalDiscoveries,
-      startedBy: researchJobs.startedBy,
-      startedAt: researchJobs.startedAt,
-      completedAt: researchJobs.completedAt,
-    }).from(researchJobs).where(eq(researchJobs.id, jobId));
-
-    // Mirror every terminal state, including clean successful completion, so
-    // the run's cost and outcome are reviewable next to its launch entry.
-    await db.insert(resourceAuditLog).values({
-      action: 'research_finished',
-      performedBy: finished?.startedBy ?? null,
-      changes: {
-        jobId,
-        model: finished?.model ?? null,
-        status: finished?.status ?? null,
-        turnsUsed: finished?.turnsUsed ?? null,
-        estimatedCostUsd: finished?.estimatedCostUsd ?? null,
-        totalDiscoveries: finished?.totalDiscoveries ?? null,
-        startedAt: finished?.startedAt ?? null,
-        completedAt: finished?.completedAt ?? null,
-        durationMs: finished?.startedAt && finished?.completedAt
-          ? new Date(finished.completedAt).getTime() - new Date(finished.startedAt).getTime()
-          : null,
-      },
-      notes: `Research run #${jobId} finished (${finished?.status ?? 'unknown'})`,
-    });
   }
 
   private async runResearchLoop(
