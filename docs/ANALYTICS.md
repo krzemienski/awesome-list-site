@@ -217,6 +217,10 @@ adds the script, a website id or an env var for it, and `script-src` /
   Custom events also carry the URL they were fired on (captured in
   `replitTrack`, before any queueing), because on Back/Forward the page's
   tracking effect runs before `popstate`, i.e. before the tracker learns the new URL.
+  That URL and the event's referrer keep only campaign parameters
+  (`attributionSafeUrl`) and events carry no page title, so words typed
+  in a search never reach Replit with an event. The tracker's own page views do
+  carry the full address, query included.
 - **Custom events:** every *product* event in the catalog below (the rows
   whose Tools column says "all four" or "product") also goes to Replit
   Analytics via `replitTrack` (`client/src/lib/replit-analytics.ts`) under the

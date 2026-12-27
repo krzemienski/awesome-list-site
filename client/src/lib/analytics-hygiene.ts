@@ -136,7 +136,7 @@ const ATTRIBUTION_PARAM = /^(utm_[a-z_]+|gclid|gbraid|wbraid|dclid)$/i;
 const MAX_ATTRIBUTION_VALUE_LENGTH = 100;
 
 /** Origin + path + only the allowlisted attribution params (no fragment). */
-const attributionSafeUrl = (href: string): string | undefined => {
+export const attributionSafeUrl = (href: string): string | undefined => {
   try {
     const url = new URL(href);
     const kept = new URLSearchParams();
