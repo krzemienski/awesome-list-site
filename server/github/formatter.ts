@@ -1,5 +1,6 @@
 import { Resource } from "@shared/schema";
 import { compareTitles } from "../lib/titleOrder";
+import { keepsLowercaseStart } from "../validation/awesomeLint";
 
 /**
  * Formatter for generating awesome-lint compliant README files
@@ -156,9 +157,7 @@ export class AwesomeListFormatter {
 
       // Add subcategories
       for (const [subcategory, subgroup] of Array.from(group.subcategories)) {
-        // Apply proper capitalization to subcategory heading (e.g., FFMPEG → FFmpeg)
-        const formattedSubcategory = this.ensureProperCapitalization(subcategory);
-        sections.push(`### ${formattedSubcategory}`);
+        sections.push(`### ${subcategory}`);
         sections.push('');
 
         // Add resources directly under the subcategory
@@ -169,9 +168,7 @@ export class AwesomeListFormatter {
 
         // Add sub-subcategories
         for (const [subSubcategory, resources] of Array.from(subgroup.subSubcategories)) {
-          // Apply proper capitalization to sub-subcategory heading
-          const formattedSubSubcategory = this.ensureProperCapitalization(subSubcategory);
-          sections.push(`#### ${formattedSubSubcategory}`);
+          sections.push(`#### ${subSubcategory}`);
           sections.push('');
           sections.push(this.formatResourceList(resources));
           sections.push('');
@@ -204,9 +201,6 @@ export class AwesomeListFormatter {
     // Trim title to remove any inner padding spaces (awesome-lint: no-inline-padding)
     title = title.trim();
     
-    // Ensure proper capitalization in title
-    title = this.ensureProperCapitalization(title);
-    
     // Remove trailing slashes from URLs (awesome-lint requirement)
     let url = resource.url.trim();
     if (url.endsWith('/') && url !== '/') {
@@ -234,15 +228,11 @@ export class AwesomeListFormatter {
       // Use a function to strip leading emoji characters
       description = this.stripLeadingEmojis(description);
       
-      description = description.trim()
+      description = description.trim();
       
-      // Apply proper capitalizations FIRST so title and description have same transformations
-      // This ensures "Wasm" → "WebAssembly" in both title and description before comparison
-      description = this.ensureProperCapitalization(description);
-      
-      // awesome-lint: no-repeat-item-in-description
-      // Description should not start with the item name
-      description = this.removeItemNameFromStart(description, title);
+      // A description that only repeats the title is left out
+      const bare = (text: string) => text.toLowerCase().trim().replace(/[.!?\s…]+$/g, '');
+      if (bare(description) === bare(title)) description = '';
       
       // Replace remaining brackets in description with parentheses
       description = description.replace(/\[/g, '(').replace(/\]/g, ')');
@@ -250,30 +240,14 @@ export class AwesomeListFormatter {
       // Sanitize punctuation issues (awesome-lint requirements)
       description = this.sanitizePunctuation(description);
       
-      // Ensure description starts with capital letter
-      // BUT preserve intentionally lowercase terms (macOS, npm, webpack, etc.)
-      const lowercaseStarters = ['macos', 'npm', 'webpack', 'ios', 'ipod', 'ipad', 'iphone', 'ebook'];
-      const startsWithLowercaseTerm = lowercaseStarters.some(term => 
-        description.toLowerCase().startsWith(term)
-      );
-      // Handle first word containing underscore (tool names like "pmd_tool")
-      const firstWord = description.split(/\s/)[0] || '';
-      const firstWordHasUnderscore = firstWord.includes('_');
-      
-      if (firstWordHasUnderscore && description[0] !== description[0].toUpperCase()) {
-        // Prepend "A tool that" when description starts with underscore-containing lowercase term
-        // This satisfies awesome-lint's "valid casing" requirement
-        const connector = firstWord.toLowerCase().endsWith('is') ? '' : 'A ';
-        if (connector) {
-          description = connector + description;
-        }
-      } else if (description && description[0] !== description[0].toUpperCase() && !startsWithLowercaseTerm) {
+      // Capital first letter, unless the description opens with a lower-case name
+      if (description && description[0] !== description[0].toUpperCase() && !keepsLowercaseStart(description, title)) {
         description = description[0].toUpperCase() + description.slice(1);
       }
       
       // Ensure description ends with a period
       if (!description.endsWith('.') && !description.endsWith('!') && !description.endsWith('?')) {
-        description += '.';
+        description = description.replace(/[,;:]+$/, '') + '.';
       }
       
       // awesome-lint: awesome-list-item - description must be non-empty
@@ -394,160 +368,11 @@ export class AwesomeListFormatter {
     }
     
     // Remove trailing punctuation repetition before final period
-    result = result.replace(/([.!?,;:])\s*\.$/, '.');
+    result = result.replace(/([!?,;:]|(?<!\.)\.)\s*\.$/, '.'); // an ellipsis stays whole
     
     return result;
   }
   
-  /**
-   * Remove item name from the start of description
-   * awesome-lint: no-repeat-item-in-description
-   * "VidCon is a conference" -> "A conference" (when title is "VidCon")
-   */
-  private removeItemNameFromStart(description: string, title: string): string {
-    if (!description || !title) return description;
-    
-    // Normalize both for comparison - strip trailing punctuation/ellipsis/whitespace
-    const normalizeForCompare = (s: string) => s.toLowerCase().trim().replace(/[.!?\s…]+$/g, '').replace(/\.{2,}$/g, '');
-    const descNorm = normalizeForCompare(description);
-    const titleNorm = normalizeForCompare(title);
-    
-    // If description equals title (or is very similar after normalization), return empty to skip description
-    if (descNorm === titleNorm) {
-      return ''; // Will be skipped by the empty check
-    }
-    
-    // Check if description starts with the title (case-insensitive)
-    const descLower = description.toLowerCase().trim();
-    const titleLower = title.toLowerCase().trim();
-    if (descLower.startsWith(titleLower)) {
-      let rest = description.slice(title.length).trimStart();
-      rest = this.cleanDescriptionStart(rest);
-      return rest || description;
-    }
-    
-    // Also check for "The [title]" pattern
-    if (descLower.startsWith('the ' + titleLower)) {
-      let rest = description.slice(4 + title.length).trimStart();
-      rest = this.cleanDescriptionStart(rest);
-      return rest || description;
-    }
-    
-    return description;
-  }
-  
-  /**
-   * Clean the start of a description after removing item name
-   * Removes leading punctuation, connectors, and ensures proper capitalization
-   */
-  private cleanDescriptionStart(text: string): string {
-    let rest = text;
-    
-    // Remove leading punctuation (comma, period, colon, semicolon, dash, etc.)
-    rest = rest.replace(/^[,.:;!?\-–—\s]+/, '').trimStart();
-    
-    // Remove common connecting words
-    const connectors = ['is', 'are', 'was', 'were', 'provides', 'offers', "'s", "'s", 'a', 'an', 'the'];
-    for (const connector of connectors) {
-      if (rest.toLowerCase().startsWith(connector + ' ')) {
-        rest = rest.slice(connector.length).trimStart();
-        break;
-      } else if (rest.toLowerCase().startsWith(connector + '.')) {
-        rest = rest.slice(connector.length).trimStart();
-        break;
-      }
-    }
-    
-    // Remove any remaining leading punctuation after connector removal
-    rest = rest.replace(/^[,.:;!?\-–—\s]+/, '').trimStart();
-    
-    // Capitalize first letter of remaining description
-    if (rest.length > 0 && rest[0] !== rest[0].toUpperCase()) {
-      rest = rest[0].toUpperCase() + rest.slice(1);
-    }
-    
-    return rest;
-  }
-  
-  /**
-   * Ensure proper capitalization for common terms (awesome-lint requirement)
-   */
-  private ensureProperCapitalization(text: string): string {
-    const replacements: { [key: string]: string } = {
-      'nodejs': 'Node.js',
-      'node.js': 'Node.js',
-      'github': 'GitHub',
-      'gitlab': 'GitLab',
-      'typescript': 'TypeScript',
-      'javascript': 'JavaScript',
-      'mongodb': 'MongoDB',
-      'postgresql': 'PostgreSQL',
-      'mysql': 'MySQL',
-      'graphql': 'GraphQL',
-      'api': 'API',
-      'rest': 'REST',
-      'json': 'JSON',
-      'xml': 'XML',
-      'html': 'HTML',
-      'css': 'CSS',
-      'svg': 'SVG',
-      'http': 'HTTP',
-      'https': 'HTTPS',
-      'tcp': 'TCP',
-      'udp': 'UDP',
-      'ios': 'iOS',
-      'macos': 'macOS',
-      'ipv4': 'IPv4',
-      'ipv6': 'IPv6',
-      // Common spelling issues from awesome-lint
-      'stackoverflow': 'Stack Overflow',
-      'Stackoverflow': 'Stack Overflow',
-      'StackOverflow': 'Stack Overflow',
-      'youtube': 'YouTube',
-      'Youtube': 'YouTube',
-      'linkedin': 'LinkedIn',
-      'Linkedin': 'LinkedIn',
-      'devops': 'DevOps',
-      'Devops': 'DevOps',
-      'oauth': 'OAuth',
-      'Oauth': 'OAuth',
-      'webpack': 'webpack',
-      'npm': 'npm',
-      'ffmpeg': 'FFmpeg',
-      'Ffmpeg': 'FFmpeg',
-      'tensorflow': 'TensorFlow',
-      'Tensorflow': 'TensorFlow',
-      'centos': 'CentOS',
-      'Centos': 'CentOS',
-      'MacOS': 'macOS',
-      'Macos': 'macOS',
-      'OS X': 'macOS',
-      'OSX': 'macOS',
-      'WASM': 'WebAssembly',
-      'Wasm': 'WebAssembly',
-      'FFMPEG': 'FFmpeg',
-      'blockchain': 'Blockchain',
-      'Webrtc': 'WebRTC',
-      'webrtc': 'WebRTC',
-      'openai': 'OpenAI',
-      'Openai': 'OpenAI',
-      'python': 'Python',
-      'jasmine': 'Jasmine',
-      'Gimp': 'GIMP',
-      'gimp': 'GIMP'
-    };
-    
-    let result = text;
-    
-    // Apply replacements with word boundary checks
-    for (const [wrong, correct] of Object.entries(replacements)) {
-      const regex = new RegExp(`\\b${wrong}\\b`, 'gi');
-      result = result.replace(regex, correct);
-    }
-    
-    return result;
-  }
-
   /**
    * Normalize URL for deduplication
    * Handles: http/https, www/non-www, trailing slashes, fragments

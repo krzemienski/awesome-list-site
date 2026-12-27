@@ -23,6 +23,31 @@ export interface ValidationResult {
   };
 }
 
+/** Lower-case names that neither their spelling nor the item's title gives away. */
+const LOWERCASE_NAMES = [
+  'datarhei', 'deno', 'esbuild', 'ffmpeg', 'libav', 'libvsd', 'lxml', 'mediasoup', 'mpv', 'netem',
+  'nginx', 'node', 'npm', 'pip', 'rsync', 'vite', 'webpack', 'youtube-dl', 'yt-dlp',
+];
+
+/**
+ * True when a description opens with a name that keeps its lower case: one spelled
+ * with a digit, dot, underscore or inner capital (x265, dav1d.wasm, macOS), a listed
+ * name, or the item's own name from its title (mpv, webrtc-vmaf, wasm-codecs).
+ * The one rule for both the exporter and the validator.
+ */
+export function keepsLowercaseStart(description: string, title: string): boolean {
+  const word = description.split(/\s/, 1)[0].replace(/[^\p{L}\p{N}]+$/u, '');
+  // "libaom: AV1 Codec Library" and "Wasm Media Encoders (beta)" name the item first.
+  const name = title.split(/\s*[:(]|\s+[-–—]\s/, 1)[0].trim();
+  return (
+    // Only up to the first hyphen: "multi-CDN" is not a name.
+    /^.+[\p{Lu}\p{N}._]/u.test(word.split('-')[0]) ||
+    LOWERCASE_NAMES.some(known => word === known || word.startsWith(`${known}-`)) ||
+    word === name ||
+    (word.includes('-') && word === name.toLowerCase().replace(/\s+/g, '-'))
+  );
+}
+
 /**
  * The prose of one Markdown line: link targets, autolinks, bare URLs and
  * code spans are addresses or literals, so wording rules skip them.
@@ -180,9 +205,7 @@ export class AwesomeLintValidator {
 
       // Validate description if present
       if (description) {
-        const lowercaseExceptions = ['macOS', 'iOS', 'iPad', 'iPhone', 'npm', 'webpack', 'ffmpeg', 'x264', 'x265', 'libav', 'youtube-dl', 'yt-dlp', 'esbuild', 'vite', 'deno', 'node', 'jQuery'];
-        const startsWithException = lowercaseExceptions.some(term => description.startsWith(term));
-        if (!startsWithException && description[0] !== description[0].toUpperCase()) {
+        if (description[0] !== description[0].toUpperCase() && !keepsLowercaseStart(description, name)) {
           this.addError(i + 1, 'description-capital', 'Description must start with a capital letter');
         }
 
