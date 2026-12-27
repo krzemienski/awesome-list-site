@@ -460,6 +460,11 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
         c => c.name.toLowerCase() === claudeSuggestions.suggestedCategory.toLowerCase()
       );
       if (matchingCategory) {
+        // A new parent invalidates the levels below it, as when a person picks one.
+        if (form.getValues('category') !== matchingCategory.id.toString()) {
+          form.setValue('subcategory', '');
+          form.setValue('subSubcategory', '');
+        }
         form.setValue('category', matchingCategory.id.toString());
         form.clearErrors(["category", "subcategory", "subSubcategory"]);
         appliedFieldCount += 1;
@@ -469,6 +474,9 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                  s.name.toLowerCase() === claudeSuggestions.suggestedSubcategory!.toLowerCase()
           );
           if (matchingSubcategory) {
+            if (form.getValues('subcategory') !== matchingSubcategory.id.toString()) {
+              form.setValue('subSubcategory', '');
+            }
             form.setValue('subcategory', matchingSubcategory.id.toString());
             appliedFieldCount += 1;
             if (claudeSuggestions.suggestedSubSubcategory) {

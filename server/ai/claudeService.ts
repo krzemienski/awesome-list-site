@@ -52,6 +52,9 @@ const logger = createLogger("claude");
 /** The AI endpoint could not be reached or refused the call: our outage, not the page's. */
 export class AiUnavailableError extends Error {}
 
+/** The most time one link analysis may spend on the AI, retries included. */
+const URL_ANALYSIS_TIMEOUT_MS = 60_000;
+
 /**
  * Model tiers callers may request. Ids are resolved from the environment at
  * call time (ANTHROPIC_DEFAULT_<TIER>_MODEL → first-party default) so a router
@@ -786,6 +789,8 @@ Guidance:
           system: 'You are an expert in video streaming technologies, codecs, protocols, and development tools. Analyze resources accurately.',
           user: prompt,
           maxTokens: 2000,
+          // Someone is waiting in the edit dialog: one limit for all tries together.
+          signal: AbortSignal.timeout(URL_ANALYSIS_TIMEOUT_MS),
         });
         parsed = structured.data;
         this.recordUsage('haiku', structured.usage.inputTokens, structured.usage.outputTokens, structured.model, structured.usage.cacheReadInputTokens, structured.usage.cacheCreationInputTokens);

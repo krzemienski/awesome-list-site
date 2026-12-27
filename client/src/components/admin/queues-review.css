@@ -502,6 +502,12 @@
     white-space: normal;
   }
 
+  /* The column headings are gone, so a cell that needs one names itself. */
+  .queue-review-shell .admin-table-wrap .table tbody td[data-label]::before {
+    color: var(--text-2);
+    content: attr(data-label) ": ";
+  }
+
   .queue-review-shell .admin-table-wrap .table tr:has(> td.queue-review-select-cell) > td:not(.queue-review-select-cell) {
     padding-inline-start: 4rem;
   }

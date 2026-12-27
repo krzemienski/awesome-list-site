@@ -151,15 +151,15 @@ export function RecentResourceEdits() {
                           <Link href={`/resource/${edit.resourceId}`} className="inline-flex min-h-6 max-lg:min-h-11 items-center">{title}</Link>
                         </span>
                       </td>
-                      <td className="mono queue-review-mono">
+                      <td data-label="Field" className="mono queue-review-mono">
                         <span className="queue-review-truncate" title={edit.fields.join(", ")}>
                           {edit.fields.length > 0 ? edit.fields.join(", ") : "—"}
                         </span>
                       </td>
-                      <td className="mono queue-review-mono">
+                      <td data-label="Editor" className="mono queue-review-mono">
                         {edit.submittedByEmail ? maskEmail(edit.submittedByEmail) : "—"}
                       </td>
-                      <td>
+                      <td data-label="Outcome">
                         <span className={outcome.chip} data-testid={`status-recent-edit-${edit.id}`}>
                           {outcome.label}
                         </span>
@@ -167,7 +167,7 @@ export function RecentResourceEdits() {
                           <RejectionReason editId={edit.id} title={title} reason={edit.rejectionReason} />
                         )}
                       </td>
-                      <td className="mono queue-review-mono queue-review-when">
+                      <td data-label="Resolved" className="mono queue-review-mono queue-review-when">
                         <time dateTime={new Date(edit.resolvedAt).toISOString()} title={formatAdminDateTime(edit.resolvedAt)}>
                           {formatRelativeAgo(edit.resolvedAt)}
                         </time>
