@@ -106,16 +106,9 @@ export default function AdminDashboard() {
     return tabFromWindow() ?? "overview";
   });
   const [settingsOpen, setSettingsOpen] = useState(false);
-  // Settings-menu sections that extend a strip tab highlight it; Journeys and
-  // Digests have no parent tab, so each renders its own panel with no strip
-  // tab selected.
   const activeTabId = normalizeTab(activeTab);
-  const visibleTab = ({ subsubcategories: "subcategories" } as Record<string, string>)[activeTab] ?? activeTab;
-  // Journeys and Digests open from the Settings menu with no strip tab
-  // selected, so the Settings trigger names the open section instead.
-  // Sections reached only through the Settings menu: the trigger names the
-  // open one, because no strip tab can (Sub-Subcats also keeps its parent
-  // Subcategories tab highlighted).
+  // Sections reached only through the Settings menu have no strip tab, so no
+  // tab is selected and the Settings trigger alone names the open one.
   const settingsSection = activeTabId && SETTINGS_MENU_SECTIONS.has(activeTabId)
     ? ADMIN_TAB_LABELS[activeTabId]
     : undefined;
@@ -168,7 +161,7 @@ export default function AdminDashboard() {
     if (!scroller || !host) return;
     let released = false;
     const reveal = () => {
-      const trigger = scroller.querySelector<HTMLElement>(`[data-testid="tab-${visibleTab}"]`);
+      const trigger = scroller.querySelector<HTMLElement>(`[data-testid="tab-${activeTab}"]`);
       if (!released && trigger) revealTabTrigger(scroller, trigger);
     };
     const observer = new ResizeObserver(reveal);
@@ -187,7 +180,7 @@ export default function AdminDashboard() {
       release();
       userScrollEvents.forEach((type) => host.removeEventListener(type, release));
     };
-  }, [visibleTab, tabStripMounted]);
+  }, [activeTab, tabStripMounted]);
 
   // The strip overflows at every width below its natural ~1600px and hides
   // its scrollbar, so show an edge fade + chevron wherever tabs are hidden.
@@ -454,14 +447,14 @@ export default function AdminDashboard() {
           (normalizeTab yields a valid id or the "approvals" default), so Radix's
           roving tabindex always makes exactly the active trigger tabbable
           (tabindex=0) and arrow keys move focus between tabs — never all -1. */}
-      {/* Journeys/Digests have no strip trigger. Radix's automatic activation
+      {/* Settings-menu sections have no strip trigger. Radix's automatic activation
           would select the first trigger the moment Tab enters the strip and
           unmount the open panel, so those panels switch to manual activation
           (Enter/Space/click still change tabs). */}
       <Tabs
-        value={visibleTab}
+        value={activeTab}
         onValueChange={handleTabChange}
-        activationMode={CANONICAL_TABS.some(([id]) => id === visibleTab) ? "automatic" : "manual"}
+        activationMode={CANONICAL_TABS.some(([id]) => id === activeTab) ? "automatic" : "manual"}
       >
         {/* Canonical single-row strip. Radix keeps off-screen triggers
             keyboard reachable; extra tools live in the related tab panels. */}
@@ -483,21 +476,9 @@ export default function AdminDashboard() {
                 key={id}
                 value={id}
                 data-testid={`tab-${id}`}
-                onClick={() => {
-                  // Radix suppresses same-value changes. A folded subsection
-                  // still needs to return to its already-selected parent.
-                  if (visibleTab === id && activeTab !== id) handleTabChange(id);
-                }}
                 onFocus={(event) => {
                   const scroller = event.currentTarget.closest<HTMLElement>(".admin-dashboard__tabs");
                   if (scroller) revealTabTrigger(scroller, event.currentTarget);
-                }}
-                onKeyDown={(event) => {
-                  if (visibleTab === id && activeTab !== id &&
-                    (event.key === "Enter" || event.key === " ")) {
-                    event.preventDefault();
-                    handleTabChange(id);
-                  }
                 }}
               >
                 <Icon aria-hidden="true" size={12} />{label}
@@ -574,9 +555,11 @@ export default function AdminDashboard() {
         </TabsContent>
 
         <TabsContent value="subcategories" data-testid="content-subcategories">
-          {activeTab === "subsubcategories"
-            ? <div data-testid="content-subsubcategories"><ErrorBoundary label="Sub-Subcategories tab"><SubSubcategoryManager /></ErrorBoundary></div>
-            : <ErrorBoundary label="Subcategories tab"><SubcategoryManager /></ErrorBoundary>}
+          <ErrorBoundary label="Subcategories tab"><SubcategoryManager /></ErrorBoundary>
+        </TabsContent>
+
+        <TabsContent value="subsubcategories" data-testid="content-subsubcategories" aria-label="Sub-Subcategories">
+          <ErrorBoundary label="Sub-Subcategories tab"><SubSubcategoryManager /></ErrorBoundary>
         </TabsContent>
 
         <TabsContent value="users">
