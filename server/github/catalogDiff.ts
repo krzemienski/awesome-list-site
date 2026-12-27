@@ -179,10 +179,10 @@ export function catalogDiff(
     )
       notes.push('Missing or unsafe link, title, description or taxonomy');
     const others = titles.get(normalizeTitleForDedup(r.title))?.filter((t) => key(t.url) !== k) ?? [];
-    if (others.length)
-      notes.push(
-        `Possible URL change or duplicate title: ${Array.from(new Set(others.map((t) => t.url))).join(', ')}`,
-      );
+    const sameTitle = others.length
+      ? `Possible URL change or duplicate title: ${Array.from(new Set(others.map((t) => t.url))).join(', ')}`
+      : undefined;
+    if (sameTitle) notes.push(sameTitle);
     const duplicate = readme.length > 1 || catalog.get(k)!.length > 1;
     if (duplicate)
       notes.push(
@@ -214,7 +214,9 @@ export function catalogDiff(
         current.text.trimEnd() === formatted ||
         (clean(current.title) === clean(r.title) && clean(current.description) === clean(r.description));
       d.kind = equal ? 'Represented' : 'Edit';
-      if (equal && !notes.length) {
+      // Distinct resources can share a title. An entry that matches at its own path and
+      // address is not a changed address; any other note still blocks.
+      if (equal && notes.every((note) => note === sameTitle)) {
         d.verify = !r.githubSynced;
         continue;
       }
