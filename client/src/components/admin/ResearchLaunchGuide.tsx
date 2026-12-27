@@ -141,7 +141,8 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
   // A preview that lags the typed fields must not unlock a launch.
   const previewCurrent = debouncedKey === overridesKey && !configQuery.isError && !configQuery.isPlaceholderData && !!config;
   const preflightBlocked = !!config && !config.preflight.ok;
-  const overrideCount = config ? Object.entries(config.overrides).filter(([k, v]) => k !== "insecureHttp" && v).length : 0;
+  // Counted from the fields, so a refused value still shows while the step is closed.
+  const overrideCount = [model, scoutModel, baseUrl, authToken].filter((value) => value.trim()).length;
 
   const effectivePrompt = briefMode === "custom" ? prompt : "";
   // A type=number input reports text it cannot parse ("0-1", "e", "-") as value
@@ -284,7 +285,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
   const limitsSummary = [
     target === null ? "no target" : targetInRange(target) ? `stop after ${target}` : "target?",
     isBlank("budget", maxBudget) ? "no budget cap" : budgetInRange(budgetN) ? `$${budgetN.toFixed(2)} cap` : "budget?",
-    isBlank("turns", maxTurns) ? "no turn cap" : turnsInRange(turnsN) ? `${turnsN} turns` : "turns?",
+    isBlank("turns", maxTurns) ? "no turn cap" : turnsInRange(turnsN) ? `${turnsN} ${turnsN === 1 ? "turn" : "turns"}` : "turns?",
     isBlank("minimum-duration", minDurationMinutes) ? "no minimum duration" : minutesValid ? `${minutesN} min minimum` : "minimum?",
   ].join(" · ");
 

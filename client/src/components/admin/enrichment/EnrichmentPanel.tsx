@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { flushSync } from "react-dom";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { Stat, TableShell } from "@/components/admin/AdminOpsPrimitives";
+import { focusElement } from "@/hooks/focus-handoff";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { count, COVERAGE_KEY, isActive, JOBS_KEY, usd, type Coverage, type JobsResponse } from "./enrichmentApi";
 import { EnrichmentHistory } from "./EnrichmentHistory";
@@ -40,6 +42,14 @@ export default function EnrichmentPanel() {
     void queryClient.invalidateQueries({ queryKey: [JOBS_KEY] });
   };
 
+  // Closing a run removes the focused button: go to the start form's first control.
+  const panelRef = useRef<HTMLDivElement>(null);
+  const closeRun = (id: number) => {
+    if (running && running !== id) return setOpen({ id: running, focus: true });
+    flushSync(() => setOpen(null));
+    focusElement(panelRef.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"], button:not(:disabled)'));
+  };
+
   return (
     <div className="queues-agent queues-agent--enrichment">
       <div className="queues-agent__canonical">
@@ -51,14 +61,14 @@ export default function EnrichmentPanel() {
         </div>
         <TableShell title={open ? "Run details" : "Start a run"}
           sub={open ? undefined : "Agents read each page and fill in missing or poor details. Anything a person wrote is kept."}>
-          <div className="p-4">
+          <div ref={panelRef} className="p-4">
             {coverageQuery.isError && !open && (
               <AdminLoadError subject="the resource counts" error={coverageQuery.error} onRetry={() => { void coverageQuery.refetch(); }}
                 retrying={coverageQuery.isFetching} testId="error-enrichment-coverage" retryTestId="button-retry-enrichment-coverage" />
             )}
             {open
               ? <EnrichmentRunView key={open.id} jobId={open.id} focusOnMount={open.focus} blocked={blocked} onStarted={started}
-                  onClose={() => setOpen(running && running !== open.id ? { id: running, focus: true } : null)} />
+                  onClose={() => closeRun(open.id)} />
               : <EnrichmentLauncher coverage={coverage} totalSpentUsd={totalSpentUsd} blocked={blocked} onStarted={started} />}
           </div>
         </TableShell>
