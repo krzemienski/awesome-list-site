@@ -104,6 +104,12 @@ export default function CustomSignIn() {
 
   const run = useCallback(
     async (action: () => Promise<void>) => {
+      // Offline, Clerk returns no error and nothing changes, which reads as an unsupported account.
+      if (!navigator.onLine) {
+        setRedirecting(null);
+        setProblem({ ...NO_PROBLEM, global: OFFLINE_MESSAGE });
+        return;
+      }
       setBusy(true);
       setProblem(NO_PROBLEM);
       try {

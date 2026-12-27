@@ -101,7 +101,7 @@ export function humanizeApiError(error: unknown, fallback = "Something went wron
   const match = raw.match(/^(\d{3}):\s*([\s\S]*)$/);
   if (!match) {
     // Network-level failures ("Failed to fetch") and other non-HTTP errors.
-    if (/failed to fetch|networkerror|load failed/i.test(raw)) {
+    if (/failed to fetch|network ?error|load failed/i.test(raw)) {
       return OFFLINE_MESSAGE;
     }
     return looksHumanReadable(raw) ? raw : fallback;
