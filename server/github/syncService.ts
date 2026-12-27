@@ -49,7 +49,7 @@ import { GithubSyncRepository } from "../repositories/GithubSyncRepository";
 import { Resource, InsertResource, GithubSyncQueue } from "@shared/schema";
 import { getGitHubClient } from "./replitConnection";
 import { validateAwesomeList } from "../validation/awesomeLint";
-import { createLogger } from "../lib/logger";
+import { createLogger, scrubText } from "../lib/logger";
 import { describeDbError, isUniqueViolation } from "../errors/pgErrors";
 
 const logger = createLogger("github-sync");
@@ -400,7 +400,7 @@ async function ensureCategoryHierarchy(
       // May already exist due to race condition, try to fetch again
       category = await findCategory();
       if (!category) {
-        throw new Error(`Failed to create or find category: ${categoryName} - ${e.message}`);
+        throw new Error(`Failed to create or find category: ${categoryName} - ${describeDbError(e)}`);
       }
     }
   }
@@ -425,7 +425,7 @@ async function ensureCategoryHierarchy(
         // May already exist due to race condition
         subcategory = await findSubcategory();
         if (!subcategory) {
-          throw new Error(`Failed to create or find subcategory: ${subcategoryName} - ${e.message}`);
+          throw new Error(`Failed to create or find subcategory: ${subcategoryName} - ${describeDbError(e)}`);
         }
       }
     }
@@ -451,7 +451,7 @@ async function ensureCategoryHierarchy(
         // May already exist due to race condition
         subSubcategory = await findSubSubcategory();
         if (!subSubcategory) {
-          throw new Error(`Failed to create or find sub-subcategory: ${subSubcategoryName} - ${e.message}`);
+          throw new Error(`Failed to create or find sub-subcategory: ${subSubcategoryName} - ${describeDbError(e)}`);
         }
       }
     }
@@ -727,7 +727,7 @@ export class GitHubSyncService {
           }
         } catch (error: any) {
           logger.error(`Error creating hierarchy for ${key}: ${error.message}`);
-          failedHierarchies.set(key, error instanceof Error ? error.message : String(error));
+          failedHierarchies.set(key, describeDbError(error));
         }
       }
       
@@ -765,7 +765,7 @@ export class GitHubSyncService {
           const hierarchyId = hierarchyIds.get(hierarchyKey);
           const hierarchyFailure = failedHierarchies.get(hierarchyKey);
           if (hierarchyFailure !== undefined) {
-            const errorMsg = `Error processing ${resource.title}: Category hierarchy error: ${hierarchyFailure}`;
+            const errorMsg = scrubText(`Error processing ${resource.title}: Category hierarchy error: ${hierarchyFailure}`);
             logger.error(errorMsg);
             result.errors.push(errorMsg);
             continue;
@@ -891,7 +891,7 @@ export class GitHubSyncService {
             logger.warn(warning);
             continue;
           }
-          const errorMsg = `Error processing ${resource.title}: ${describeDbError(error)}`;
+          const errorMsg = scrubText(`Error processing ${resource.title}: ${describeDbError(error)}`);
           result.errors.push(errorMsg);
           logger.error(errorMsg);
         }
@@ -918,7 +918,7 @@ export class GitHubSyncService {
 
       // Add to sync queue for tracking
       if (!options.dryRun) {
-        if (recordQueueRow) await this.syncRepo.addToGithubSyncQueue({
+        const queueRow = recordQueueRow ? await this.syncRepo.addToGithubSyncQueue({
           repositoryUrl: repoUrl,
           branch: result.branch ?? null,
           action: 'import',
@@ -932,7 +932,10 @@ export class GitHubSyncService {
             outcome: importOutcome,
             errorMessages: result.errors,
           }
-        });
+        }) : undefined;
+        if (queueRow && importOutcome === 'failed') {
+          await this.syncRepo.updateGithubSyncStatus(queueRow.id, 'failed', scrubText(result.errors.join('; ')));
+        }
 
         // Persist canonical sync history row (Task #53 step 6)
         try {
@@ -964,22 +967,26 @@ export class GitHubSyncService {
       }
 
     } catch (error: any) {
-      const reason = error instanceof Error ? error.message : String(error);
+      // The reason is stored and shown to admins: no SQL, parameters or secrets.
+      const reason = scrubText(describeDbError(error));
       const errorMsg = `Import failed: ${reason}`;
       result.errors.push(errorMsg);
       result.runError = reason;
-      logger.error('Import failed', { repo: repoUrl, reason: error.message }, error);
+      logger.error('Import failed', { repo: repoUrl, reason }, error);
       
       // Log failed import
       if (!options.dryRun) {
-        if (recordQueueRow) await this.syncRepo.addToGithubSyncQueue({
-          repositoryUrl: repoUrl,
-          branch: result.branch ?? null,
-          action: 'import',
-          status: 'failed',
-          resourceIds: [],
-          metadata: { error: error.message }
-        });
+        if (recordQueueRow) {
+          const queueRow = await this.syncRepo.addToGithubSyncQueue({
+            repositoryUrl: repoUrl,
+            branch: result.branch ?? null,
+            action: 'import',
+            status: 'failed',
+            resourceIds: [],
+            metadata: { error: reason }
+          });
+          await this.syncRepo.updateGithubSyncStatus(queueRow.id, 'failed', reason);
+        }
         try {
           await this.syncRepo.saveSyncHistory({
             repositoryUrl: repoUrl,
@@ -988,7 +995,7 @@ export class GitHubSyncService {
             resourcesUpdated: 0,
             resourcesRemoved: 0,
             totalResources: 0,
-            snapshot: { error: error.message },
+            snapshot: { error: reason },
             metadata: { outcome: 'failed' },
           });
         } catch (historyErr: any) {
@@ -1398,19 +1405,20 @@ export class GitHubSyncService {
 
     } catch (error: any) {
       // Provide user-friendly error messages for common GitHub issues
-      let errorMsg = error.message;
+      // Judge and show the cause only: a failed query's own text carries SQL
+      // and catalog values.
+      const reason = scrubText(describeDbError(error));
+      let errorMsg = `Export failed: ${reason}`;
       
       if (error.status === 404) {
         errorMsg = `Repository not found or you don't have access. Please check the repository URL and your permissions.`;
       } else if (error.status === 403) {
         errorMsg = `Permission denied. You need write access to this repository. Check your GitHub authentication.`;
-      } else if (error.message.includes('branch')) {
-        errorMsg = `Branch error: ${error.message}. The repository may be empty or you may need to create an initial commit.`;
-      } else if (error.message.includes('awesome-lint')) {
-        // awesome-lint errors are already detailed, keep them as-is
-        errorMsg = error.message;
-      } else {
-        errorMsg = `Export failed: ${error.message}`;
+      } else if (reason.startsWith('GitHub export blocked')) {
+        // The lint and link checks already say what to fix, and list addresses.
+        errorMsg = reason;
+      } else if (reason.includes('accessible branch')) {
+        errorMsg = `Branch error: ${reason}. The repository may be empty or you may need to create an initial commit.`;
       }
       
       result.errors.push(errorMsg);
@@ -1557,7 +1565,7 @@ export class GitHubSyncService {
         await this.syncRepo.updateGithubSyncStatus(
           item.id,
           'failed',
-          error.message
+          scrubText(describeDbError(error))
         );
       } finally {
         this.activeQueueIds.delete(item.id);
