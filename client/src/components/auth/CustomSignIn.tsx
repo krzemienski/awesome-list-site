@@ -26,6 +26,8 @@ interface Problem {
 const NO_PROBLEM: Problem = { email: null, password: null, code: null, global: null };
 const UNSUPPORTED_STEP =
   "This account needs another sign-in step. Use “Try another method” below to continue.";
+const PROVIDER_DID_NOT_OPEN = "That sign-in page did not open. Try again, or use “Try another method” below.";
+const PROVIDER_REDIRECT_TIMEOUT_MS = 15_000;
 
 /**
  * App-owned sign-in on Clerk's useSignIn: email + password, email code,
@@ -41,6 +43,7 @@ export default function CustomSignIn() {
   const [problem, setProblem] = useState<Problem>(NO_PROBLEM);
   const [busy, setBusy] = useState(false);
   const [redirecting, setRedirecting] = useState<OAuthProvider | null>(null);
+  const [providerToStart, setProviderToStart] = useState<OAuthProvider | null>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const newPasswordRef = useRef<HTMLInputElement>(null);
@@ -257,11 +260,23 @@ export default function CustomSignIn() {
     return () => window.removeEventListener("pageshow", onPageShow);
   }, []);
 
+  // A failed password or code try leaves an attempt that survives a reload, and
+  // sso() silently does nothing while one exists. reset() swaps in a new signIn
+  // object, so the provider starts from the effect below once that one arrives.
   const startOAuth = (strategy: OAuthProvider) => {
     setRedirecting(strategy);
     void run(async () => {
+      if (signIn.id) await signIn.reset();
+      setProviderToStart(strategy);
+    });
+  };
+
+  useEffect(() => {
+    if (!providerToStart || signIn.id) return;
+    setProviderToStart(null);
+    void run(async () => {
       const { error } = await signIn.sso({
-        strategy,
+        strategy: providerToStart,
         redirectUrl: ssoRedirectUrl(),
         redirectCallbackUrl: ssoCallbackUrl(),
       });
@@ -270,7 +285,18 @@ export default function CustomSignIn() {
         fail(error);
       }
     });
-  };
+  }, [providerToStart, signIn, run, fail]);
+
+  // A redirect leaves this page. If it is still here, say so and free the buttons.
+  useEffect(() => {
+    if (!redirecting) return;
+    const timer = window.setTimeout(() => {
+      setProviderToStart(null);
+      setRedirecting(null);
+      setProblem({ ...NO_PROBLEM, global: PROVIDER_DID_NOT_OPEN });
+    }, PROVIDER_REDIRECT_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [redirecting]);
 
   return (
     <div className="flex w-full max-w-sm flex-col gap-4 px-4" data-testid="custom-sign-in">
