@@ -67,7 +67,7 @@ function endingCopy(outcome: RunOutcome, saved: number, job: ResearchJob): strin
         : `${cap} before the run saved a discovery. Relaunch with a higher cap.`;
     }
     case "turn_stopped": {
-      const cap = `Turn cap reached (${job.maxTurns ?? "?"} turns)`;
+      const cap = `Turn cap reached (${job.maxTurns ?? "?"} ${job.maxTurns === 1 ? "turn" : "turns"})`;
       return saved > 0
         ? `${cap} — review the ${found}, or relaunch with a higher cap.`
         : `${cap} before the run saved a discovery. Relaunch with a higher cap.`;
