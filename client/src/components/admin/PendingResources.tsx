@@ -749,7 +749,7 @@ export default function PendingResources() {
                         </div>
                       )}
                     </td>
-                    <td>
+                    <td data-label="Category">
                       <span className="queue-review-truncate" title={resource.category}>{resource.category}</span>
                       {resource.subcategory && (
                         <span className="queue-review-truncate queue-review-sub" title={resource.subcategory}>
@@ -757,10 +757,10 @@ export default function PendingResources() {
                         </span>
                       )}
                     </td>
-                    <td className="mono queue-review-mono">
+                    <td data-label="Submitted by" className="mono queue-review-mono">
                       <span className="queue-review-truncate" title={submitter ?? undefined}>{submitter ?? "—"}</span>
                     </td>
-                    <td className="mono queue-review-mono queue-review-when">
+                    <td data-label="When" className="mono queue-review-mono queue-review-when">
                       <time
                         dateTime={resource.createdAt ? new Date(resource.createdAt).toISOString() : undefined}
                         title={formatDate(resource.createdAt)}

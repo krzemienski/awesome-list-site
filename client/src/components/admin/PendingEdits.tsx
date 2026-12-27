@@ -498,12 +498,12 @@ export default function PendingEdits() {
                         </span>
                       )}
                     </td>
-                    <td className="mono queue-review-mono">
+                    <td data-label="Field" className="mono queue-review-mono">
                       <span className="queue-review-truncate" title={fields.join(', ')}>
                         {fields.length > 0 ? fields.join(', ') : '—'}
                       </span>
                     </td>
-                    <td className="mono queue-review-mono">
+                    <td data-label="Editor" className="mono queue-review-mono">
                       {/* C3-V5A-03: name the editor by (masked) email like the
                           other admin queues; the raw user id is only a fallback. */}
                       <span
@@ -514,7 +514,7 @@ export default function PendingEdits() {
                         {edit.submittedByEmail ? maskEmail(edit.submittedByEmail) : edit.submittedBy}
                       </span>
                     </td>
-                    <td className="mono queue-review-mono queue-review-when">
+                    <td data-label="When" className="mono queue-review-mono queue-review-when">
                       <time dateTime={new Date(edit.createdAt).toISOString()} title={formatDate(edit.createdAt)}>
                         {formatRelativeAgo(edit.createdAt)}
                       </time>
