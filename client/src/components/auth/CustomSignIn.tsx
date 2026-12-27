@@ -173,6 +173,15 @@ export default function CustomSignIn() {
     setProblem({ ...NO_PROBLEM, global: UNSUPPORTED_STEP });
   }, [signIn, finish, sendTrustCode]);
 
+  // An invitation cut off by a dropped connection is tried again on reconnect,
+  // once per reconnect.
+  const [ticketRound, setTicketRound] = useState(0);
+  const retryTicket = useCallback(() => {
+    ticketTried.current = false;
+    setTicketRound((round) => round + 1);
+  }, []);
+  useEffect(() => () => window.removeEventListener("online", retryTicket), [retryTicket]);
+
   // Invitation link: __clerk_ticket signs an existing account in directly. A
   // link for a new account (__clerk_status=sign_up) belongs to the sign-up page.
   useEffect(() => {
@@ -185,11 +194,15 @@ export default function CustomSignIn() {
       setLocation(standardFormHref("/sign-up"));
       return;
     }
+    const retryWhenOnline = () => {
+      if (!navigator.onLine) window.addEventListener("online", retryTicket, { once: true });
+    };
+    retryWhenOnline();
     void run(async () => {
-      if (await stopped(() => signIn.ticket({ ticket }))) return;
+      if (await stopped(() => signIn.ticket({ ticket }))) return retryWhenOnline();
       await advance();
     });
-  }, [signIn, run, stopped, advance, setLocation]);
+  }, [signIn, run, stopped, advance, setLocation, retryTicket, ticketRound]);
 
   const submitPassword = (event: FormEvent) => {
     event.preventDefault();
