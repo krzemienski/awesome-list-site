@@ -40,7 +40,6 @@ interface PendingResponse {
 interface UserSummary {
   id: string;
   role?: string | null;
-  updatedAt?: string | null;
 }
 
 interface UserPage {
@@ -53,7 +52,6 @@ interface CategorySummary {
 }
 
 const PAGE_SIZE = 100;
-const ACTIVE_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
 const getDate = (value: string | null | undefined) => {
   if (!value) return null;
   const timestamp = new Date(value).getTime();
@@ -96,8 +94,8 @@ function oldestPendingAge(resources: PendingResource[] | undefined): string {
 
 /**
  * Canonical four-card admin metric strip:
- * approved resources, canonical subcategories, users active in the existing
- * 30-day updatedAt window, and pending approvals plus their oldest age.
+ * approved resources, canonical subcategories, user accounts split by role,
+ * and pending approvals plus their oldest age.
  */
 export default function AdminStats({
   stats,
@@ -149,16 +147,11 @@ export default function AdminStats({
   const pendingCount = polledPendingTotal
     ?? pending.data?.total
     ?? pending.data?.resources?.length;
-  // The stats route intentionally does not forward the repository's
-  // all-users count. Keep this card tied to the sequential user pages so its
-  // value and role split use the same 30-day updatedAt definition.
-  const activeSince = Date.now() - ACTIVE_WINDOW_MS;
-  const activeUserList = users.data?.filter(
-    (user) => (getDate(user.updatedAt) ?? 0) > activeSince,
-  );
-  const activeUsers = activeUserList?.length;
-  const activeAdmins = activeUserList?.filter((user) => user.role === "admin").length ?? 0;
-  const activeContributors = activeUserList?.filter((user) => user.role !== "admin").length ?? 0;
+  // Accounts, not activity: nothing records sign-ins or use (a user row's
+  // updatedAt moves only when the row is edited). Counted from the same list
+  // the Users tab pages through.
+  const userCount = users.data?.length;
+  const adminCount = users.data?.filter((user) => user.role === "admin").length ?? 0;
   const categoryCount = categories.data?.length;
   const subcategoryCount = subcategories.data?.length;
   const pendingUnavailable = pending.isError;
@@ -166,7 +159,7 @@ export default function AdminStats({
     number === undefined ? "—" : number.toLocaleString()
   );
   const subcategoryValue = subcategories.isError ? "Error" : value(subcategoryCount);
-  const activeUserValue = users.isError && activeUsers === undefined ? "Error" : value(activeUsers);
+  const userValue = users.isError && userCount === undefined ? "Error" : value(userCount);
   const pendingValue = pendingUnavailable && pendingCount === undefined
     ? "Error"
     : value(pendingCount);
@@ -179,7 +172,7 @@ export default function AdminStats({
     { failed: Boolean(statsError), label: "dashboard totals", error: statsError, fetching: statsRetrying, retry: () => onRetryStats?.() },
     { failed: categories.isError, label: "categories", error: categories.error, fetching: categories.isFetching, retry: () => categories.refetch() },
     { failed: subcategories.isError, label: "subcategories", error: subcategories.error, fetching: subcategories.isFetching, retry: () => subcategories.refetch() },
-    { failed: users.isError, label: "active users", error: users.error, fetching: users.isFetching, retry: () => users.refetch() },
+    { failed: users.isError, label: "users", error: users.error, fetching: users.isFetching, retry: () => users.refetch() },
     { failed: pending.isError, label: "pending approvals", error: pending.error, fetching: pending.isFetching, retry: () => pending.refetch() },
   ].filter((part) => part.failed);
 
@@ -220,18 +213,18 @@ export default function AdminStats({
         testId="stat-card-subcategories"
       />
       <Stat
-        label="Active users"
-        value={activeUserValue}
+        label="Users"
+        value={userValue}
         sub={
           users.isError
             ? "unavailable"
             : users.data
-            ? `${activeAdmins} admins · ${activeContributors} contributors · updated in 30 days`
-            : "updated within 30 days"
+            ? `${adminCount} ${adminCount === 1 ? "admin" : "admins"} · ${value(users.data.length - adminCount)} others`
+            : "all accounts"
         }
         loading={usersLoading}
         onNavigate={onNavigate ? () => onNavigate("users") : undefined}
-        navigateLabel="Active users — open the users tab"
+        navigateLabel="Users — open the users tab"
         titleTestId="stat-title-users"
         testId="stat-card-users"
       />
