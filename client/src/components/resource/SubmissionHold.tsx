@@ -30,7 +30,11 @@ export default function SubmissionHold({ hold, submitLabel, onConfirmed }: {
   onConfirmed: () => void;
 }) {
   const box = useRef<HTMLDivElement>(null);
-  useEffect(() => box.current?.scrollIntoView({ block: "nearest" }), [hold]);
+  // Braces matter: newer browsers return a Promise from scrollIntoView, and React
+  // would call an effect's return value as its cleanup and crash the page.
+  useEffect(() => {
+    void box.current?.scrollIntoView({ block: "nearest" });
+  }, [hold]);
 
   return (
     <div ref={box} className="mt-4" data-testid={`submission-hold-${hold.reason}`}>
