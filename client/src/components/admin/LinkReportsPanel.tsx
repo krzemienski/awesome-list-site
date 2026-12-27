@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "wouter";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Flag } from "lucide-react";
@@ -50,10 +50,15 @@ export default function LinkReportsPanel() {
   const queryClient = useQueryClient();
   const [status, setStatus] = useState<ReportStatus>("open");
   const [actionError, setActionError] = useState<string | null>(null);
+  const listRef = useRef<HTMLUListElement>(null);
+  const statusRef = useRef<HTMLButtonElement>(null);
   const reportsQuery = useQuery<LinkReportsResponse>({
     queryKey: ["/api/admin/link-reports", status],
     queryFn: () => apiRequest(`/api/admin/link-reports?status=${status}`),
   });
+
+  const reports = reportsQuery.data?.reports ?? [];
+  const openCount = reportsQuery.data?.openCount;
 
   const handle = useMutation({
     mutationFn: (args: { report: AdminLinkReport; status: "resolved" | "dismissed" }) =>
@@ -62,19 +67,25 @@ export default function LinkReportsPanel() {
         { method: "PATCH", body: JSON.stringify({ status: args.status }) },
       ),
     onMutate: () => setActionError(null),
-    onSuccess: (_data, vars) => {
-      void queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] });
+    onSuccess: async (_data, vars) => {
+      const index = reports.findIndex((r) => r.resourceId === vars.report.resourceId && r.userId === vars.report.userId);
       toast({
         title: vars.status === "resolved" ? "Link report resolved" : "Link report dismissed",
         description: `"${vars.report.resourceTitle}" was marked ${vars.status}.`,
+      });
+      await queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] });
+      // The handled row leaves the list with the focused button in it: go on to
+      // the report that took its place, or to the status filter when none is left.
+      requestAnimationFrame(() => {
+        if (document.activeElement && document.activeElement !== document.body) return;
+        const rows = Array.from(listRef.current?.children ?? []);
+        const next = rows[Math.min(Math.max(index, 0), rows.length - 1)]?.querySelector<HTMLElement>("a");
+        (next ?? statusRef.current)?.focus();
       });
     },
     onError: (error) =>
       setActionError(describeWriteError(error, { fallback: "The report could not be updated.", outcome: NOTHING_CHANGED_OUTCOME })),
   });
-
-  const reports = reportsQuery.data?.reports ?? [];
-  const openCount = reportsQuery.data?.openCount;
 
   return (
     <Card className="ops-link-health__reports-card" data-testid="link-reports-panel">
@@ -90,7 +101,7 @@ export default function LinkReportsPanel() {
             )}
           </span>
           <Select value={status} onValueChange={(value) => setStatus(value as ReportStatus)}>
-            <SelectTrigger className="w-[140px]" aria-label="Report status" data-testid="select-link-report-status">
+            <SelectTrigger ref={statusRef} className="w-[140px]" aria-label="Report status" data-testid="select-link-report-status">
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
@@ -124,7 +135,7 @@ export default function LinkReportsPanel() {
             {status === "open" ? "No open reports." : `No ${status} reports.`}
           </p>
         ) : (
-          <ul className="divide-y divide-border" aria-label={`${status} member reports`}>
+          <ul ref={listRef} className="divide-y divide-border" aria-label={`${status} member reports`}>
             {reports.map((report) => {
               const key = `${report.resourceId}-${report.userId}`;
               const pending = handle.isPending && handle.variables?.report === report;
