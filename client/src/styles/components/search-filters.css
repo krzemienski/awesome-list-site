@@ -43,6 +43,16 @@
   padding: 0 0.75rem;
   border-radius: var(--radius-pill);
   font-size: 0.75rem;
+  /* A long tag or search wraps, so the remove icon stays on screen. */
+  max-width: 100%;
+  padding-block: 0.25rem;
+  text-align: left;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.btn.search-filter-chip svg {
+  flex-shrink: 0;
 }
 
 /* Clipped facet lists: keep the scrollbar visible where the browser allows
