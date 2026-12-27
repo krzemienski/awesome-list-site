@@ -292,10 +292,10 @@ export default function CategoryExplorer({ categories, resources, className }: C
                 <Tag className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">Filter by tags:</span>
               </div>
-              {/* The expanded list scrolls in whole rows: 246px is five 44px touch
-                  rows or six 36px pointer rows plus gaps, padding and border, and
-                  snapping keeps a row from resting half cut. */}
-              <div className={cn("flex flex-wrap gap-1", showAllTags && "max-h-[246px] snap-y snap-mandatory scroll-py-1 overflow-y-auto rounded-md border p-1")} role="group" aria-label="Filter by tags">
+              {/* The expanded list scrolls in whole rows: 15.25rem is five touch rows
+                  or six pointer rows plus gaps and padding, 2px the border. In rem it
+                  grows with the text, and snapping keeps a row from resting half cut. */}
+              <div className={cn("flex flex-wrap gap-1", showAllTags && "max-h-[calc(15.25rem+2px)] snap-y snap-mandatory scroll-py-1 overflow-y-auto rounded-md border p-1")} role="group" aria-label="Filter by tags">
                 {visibleTags.map(tag => (
                   <ChipButton
                     key={tag}
