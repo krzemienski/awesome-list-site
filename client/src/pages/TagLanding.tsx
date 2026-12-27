@@ -219,8 +219,10 @@ export default function TagLanding() {
   // isPending, not isLoading: offline the fetch is paused (isLoading false),
   // which fell through to the no-data 404 below.
   if (listing.isPending || pastLastPage) {
+    // The key keeps React from reusing the skeleton grid's element as the Browse
+    // row, which sits 260px higher and would count as a layout shift.
     return (
-      <div className="taxonomy-page taxonomy-page--tag" aria-busy="true">
+      <div key="loading" className="taxonomy-page taxonomy-page--tag" aria-busy="true">
         <div className="taxonomy-loading-header"><PageHeaderSkeleton /></div>
         <div className="taxonomy-grid">
           {Array.from({ length: 9 }).map((_, index) => <ResourceCardSkeleton key={index} />)}

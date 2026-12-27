@@ -555,6 +555,9 @@ export default function Home({ nav, navLoading }: HomeProps) {
     staleTime: 1000 * 60,
   });
   const { data: kindCounts } = kindCountsQuery;
+  // Chips drawn before their counts wrap to an extra line when the counts land
+  // and push the page down. Wait for the first attempt only, not for retries.
+  const kindCountsLoading = kindCountsQuery.isLoading && kindCountsQuery.failureCount === 0;
 
   // C4-V1-03: a fetch started offline is paused, not failed (no loading, no
   // error, no data), so Home rendered zero kind counts, an empty Recently
@@ -778,6 +781,7 @@ export default function Home({ nav, navLoading }: HomeProps) {
     navLoading ||
     layoutLoading ||
     homeLoading ||
+    kindCountsLoading ||
     (corpusFilterActive && !awesomeList && corpusLoading);
 
   // On phones the filtered groups sit far below the chip strip, so a chip tap
