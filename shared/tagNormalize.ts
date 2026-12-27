@@ -170,11 +170,16 @@ export function tagDisplayName(tag: string): string {
   const slug = normalizeTagFilter(tag);
   const branded = TAG_BRAND_CASING.get(raw) ?? TAG_BRAND_CASING.get(slug);
   if (branded) return branded;
-  return slug
-    .split("-")
-    .filter(Boolean)
-    .map((words) => words.split("/").map(displayWord).join("/"))
-    .join(" ");
+  const words = slug.split("-").filter(Boolean);
+  return words
+    .map((word, i) => {
+      const label = word.split("/").map(displayWord).join("/");
+      if (i === 0) return label;
+      // A standard's part number stays attached: "ISO/IEC 23009-1", "BT.2100-2".
+      const isPart = /^\d{1,2}$/.test(word) && /^(?:[a-z]+\.)?\d{2,}$/.test(words[i - 1]);
+      return (isPart ? "-" : " ") + label;
+    })
+    .join("");
 }
 
 /**
