@@ -85,7 +85,8 @@ export const DEFAULT_RESEARCH_TURNS = 40;
 
 /**
  * How a run's estimated_cost_usd was obtained.
- * - reported: the Agent SDK result's total_cost_usd.
+ * - reported: the Agent SDK result's total_cost_usd, which the SDK computes
+ *   from its own price table: an estimate, not the provider's bill.
  * - lower_bound: no result arrived (cancel, abort), so the cost is priced from
  *   the agents' streamed per-model usage. It leaves out model calls made inside
  *   tools (WebSearch) and any model without a known price, so the real cost is
@@ -93,6 +94,9 @@ export const DEFAULT_RESEARCH_TURNS = 40;
  * - unknown: tokens were used but no model that ran had a known price.
  */
 export type CostBasis = "reported" | "lower_bound" | "unknown";
+
+/** Marks a computed AI cost. No cost in this app is a billed figure; limits and caps take no mark. */
+export const asEstimate = (amount: string): string => `${amount} est.`;
 
 export const RESEARCH_PHASES = ["planning", "scouting", "verifying", "saving", "finishing"] as const;
 export type ResearchPhase = (typeof RESEARCH_PHASES)[number];

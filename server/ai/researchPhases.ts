@@ -18,7 +18,7 @@ import type { DelegationEnded, DelegationStarted } from "./delegationTracker";
 export class ResearchPhaseTracker {
   private phase: ResearchPhase | null = null;
   private scoutsStarted = 0;
-  private readonly running = new Map<string, { scoutIndex: number; toolUseId: string | null; startedAt: number }>();
+  private readonly running = new Map<string, { scoutIndex: number; toolUseId: string | null; startedAt: number; webSearches: number; candidateUrls: number }>();
 
   constructor(private readonly emitter: AgentEventEmitter) {}
 
@@ -41,7 +41,7 @@ export class ResearchPhaseTracker {
 
   async scoutStarted(e: DelegationStarted): Promise<void> {
     const scoutIndex = ++this.scoutsStarted;
-    this.running.set(e.taskId, { scoutIndex, toolUseId: e.toolUseId, startedAt: Date.now() });
+    this.running.set(e.taskId, { scoutIndex, toolUseId: e.toolUseId, startedAt: Date.now(), webSearches: 0, candidateUrls: 0 });
     const detail: ScoutStartEventDetail = {
       scoutIndex,
       taskId: e.taskId,
@@ -60,6 +60,12 @@ export class ResearchPhaseTracker {
     await this.enter("scouting", "scout_started");
   }
 
+  /** What a running scout has done so far, kept in case the run stops before it ends. */
+  scoutProgress(taskId: string, done: { webSearches?: number; candidateUrls?: number }): void {
+    const run = this.running.get(taskId);
+    if (run) Object.assign(run, done);
+  }
+
   async scoutEnded(e: DelegationEnded, candidateUrls: number): Promise<void> {
     const run = this.running.get(e.taskId);
     if (!run) return;
@@ -71,7 +77,7 @@ export class ResearchPhaseTracker {
   async abortRunningScouts(): Promise<void> {
     for (const [taskId, run] of [...this.running]) {
       this.running.delete(taskId);
-      await this.emitEnd(taskId, run, "aborted", Date.now() - run.startedAt, 0, 0, null);
+      await this.emitEnd(taskId, run, "aborted", Date.now() - run.startedAt, run.webSearches, run.candidateUrls, null);
     }
   }
 

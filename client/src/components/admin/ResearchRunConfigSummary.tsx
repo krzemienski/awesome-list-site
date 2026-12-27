@@ -1,7 +1,7 @@
 import { AlertCircle } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { Badge } from "@/components/ui/badge";
-import type { ResolvedResearchConfig } from "@shared/researcherContract";
+import { asEstimate, type ResolvedResearchConfig } from "@shared/researcherContract";
 
 const OVERRIDE_BADGE = "ml-1.5 h-4 px-1 text-[10px] uppercase tracking-wide border-[var(--status-warn)]/60 text-[var(--status-warn)]"; // DS-OK: status warn
 
@@ -118,7 +118,7 @@ export function ResearchCoverage({ config }: { config: ResolvedResearchConfig })
       {progress.usage.length === 0 && <p>Waiting for the first stage to report usage.</p>}
       {progress.usage.map(u => (
         <p key={`${u.role}/${u.model}`} className="break-words text-muted-foreground">
-          {u.role} · {u.model} · {u.turns} turns · {u.basis === 'unknown' ? 'cost unknown' : `${u.basis === 'lower_bound' ? 'at least ' : ''}$${u.usd.toFixed(4)}`}
+          {u.role} · {u.model} · {u.turns} turns · {u.basis === 'unknown' ? 'cost unknown' : `${u.basis === 'lower_bound' ? 'at least ' : ''}${asEstimate(`$${u.usd.toFixed(4)}`)}`}
         </p>
       ))}
     </section>

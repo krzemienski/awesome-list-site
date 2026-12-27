@@ -18,7 +18,7 @@ import { useToast } from "@/hooks/use-toast";
 import { ApiError, apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { plainHttpHost } from "@shared/validation";
-import { DEFAULT_RESEARCH_BUDGET_USD, DEFAULT_RESEARCH_TURNS } from "@shared/researcherContract";
+import { asEstimate, DEFAULT_RESEARCH_BUDGET_USD, DEFAULT_RESEARCH_TURNS } from "@shared/researcherContract";
 import { WARN_OUTLINE, WARN_TEXT, type CheapestSavingRun } from "./researchDisplay";
 import { apiFetch } from "@/lib/api-fetch";
 import { budgetInRange, minutesInRange, targetInRange, turnsInRange } from "./research-launch-limits";
@@ -398,7 +398,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
             {budgetInRange(budgetN) && budgetN < Math.max(cheapestSavingRun?.costUsd ?? 0, LOW_BUDGET_USD) && (
               <p className={hint(true)} data-testid="text-budget-low">
                 {cheapestSavingRun !== null && budgetN < cheapestSavingRun.costUsd
-                  ? `No run in the job history saved a discovery for less than ${cheapestSavingRun.costBasis === "reported" ? "" : "about "}$${cheapestSavingRun.costUsd.toFixed(2)}.`
+                  ? `No run in the job history saved a discovery for less than ${asEstimate(`$${cheapestSavingRun.costUsd.toFixed(2)}`)}`
                   : `Under $${LOW_BUDGET_USD.toFixed(2)} a run may stop before it saves anything.`}{" "}
                 Each turn costs about $0.10–$0.15, and $0.30 caps ended after 3 turns with no searches.
               </p>
@@ -430,8 +430,8 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
         <p className="mt-2 text-xs text-muted-foreground">
           {costRange
             ? costRange.min === costRange.max
-              ? `The last run with a cost spent $${costRange.min.toFixed(2)}.`
-              : `Past runs cost $${costRange.min.toFixed(2)}–$${costRange.max.toFixed(2)}.`
+              ? `The last run with a cost spent ${asEstimate(`$${costRange.min.toFixed(2)}`)}`
+              : `Past runs cost ${asEstimate(`$${costRange.min.toFixed(2)}–$${costRange.max.toFixed(2)}`)}`
             : "Cost depends on scope — check the jobs table after your first run."}{" "}
           Discoveries are deduplicated against {catalogSize ? `the ${catalogSize.toLocaleString()} catalog resources` : "the catalog"}.
         </p>

@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { Badge } from "@/components/ui/badge";
 import { Activity, AlertCircle, Archive, CheckCircle2, Clock, Star, ThumbsDown, ThumbsUp, XCircle } from "lucide-react";
-import type { CostBasis } from "@shared/researcherContract";
+import { asEstimate, type CostBasis } from "@shared/researcherContract";
 import type { ResearchDiscovery } from "@shared/schema";
 
 export const INFO_STATUS_BADGE = "bg-[var(--status-info)]/20 text-[var(--status-info)] border-[var(--status-info)]/30"; // DS-OK: cyan info (DS chart/info constant)
@@ -106,7 +106,7 @@ export function isConfigJobError(msg: string): boolean {
 // NB-033 (run18): one cost formatter — always $X.XXXX (4 decimals) so the cost
 // column/detail never mixes $0.00 / $0.0000 / $12.3801 representations.
 export function formatCost(value: string | number | null | undefined): string {
-  return `$${Number(value ?? 0).toFixed(4)}`;
+  return asEstimate(`$${Number(value ?? 0).toFixed(4)}`);
 }
 
 /** A finished run that stored no usage has an unknown cost, not a free one. */
@@ -116,13 +116,13 @@ export function formatJobCost(job: { status: string; estimatedCostUsd?: string |
   return formatCost(job.estimatedCostUsd);
 }
 
-/** Short qualifier for a cost that is not the Agent SDK's reported total. */
 /** Cheapest run that ended on its own and saved a discovery; costBasis null means an estimated cost. */
 export interface CheapestSavingRun {
   costUsd: number;
   costBasis: CostBasis | null;
 }
 
+/** Short qualifier for a cost that is not the Agent SDK's reported total. */
 export const COST_BASIS_NOTE: Record<CostBasis, string | null> = {
   reported: null,
   lower_bound: "lower bound",

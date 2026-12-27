@@ -41,7 +41,7 @@ import { KnownUrls, knownInDb, normalizeUrl } from './researchDedup';
 import { ResearchEvidence } from './researchEvidence';
 import { ResearchPhaseTracker } from './researchPhases';
 import { describeResearchRunConfig, researchPreflightMessage } from './researchRunConfig';
-import type { CostBasis, ResolvedResearchConfig } from '@shared/researcherContract';
+import { asEstimate, type CostBasis, type ResolvedResearchConfig } from '@shared/researcherContract';
 import { LinkChecker } from '../validation/linkChecker';
 import { isPlausiblePublicUrl } from '@shared/validation';
 import { invalidatePublicCache } from '../cache/publicCache';
@@ -283,7 +283,7 @@ const TARGET_STOP_GRACE_MS = 90_000;
 const STALL_PIVOT_NUDGE = 'Skip duplicates and report a different search angle for the next round.';
 
 const COST_BASIS_LABEL: Record<CostBasis, string> = {
-  reported: 'reported by the Agent SDK',
+  reported: 'from the Agent SDK',
   lower_bound: 'lower bound priced from streamed usage — no SDK result after abort; excludes tool-internal model calls',
   unknown: 'unknown — no model had a known price',
 };
@@ -1456,10 +1456,11 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
 
     // Timeout-guarded with an in-memory fallback: a wedged pool at run end
     // must not hang the finalization path before the status is persisted.
-    let finalJob: { totalDiscoveries: number | null; duplicatesSkipped: number | null } | undefined;
+    let finalJob: { status?: string; totalDiscoveries: number | null; duplicatesSkipped: number | null } | undefined;
     try {
       [finalJob] = await withTimeout(
         db.select({
+          status: researchJobs.status,
           totalDiscoveries: researchJobs.totalDiscoveries,
           duplicatesSkipped: researchJobs.duplicatesSkipped,
         }).from(researchJobs).where(eq(researchJobs.id, jobId)),
@@ -1472,10 +1473,12 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
     }
 
     const reached = targetDiscoveries !== null && (finalJob?.totalDiscoveries ?? runCtx.discoveriesSaved) >= targetDiscoveries;
-    const finalStatus = reached ? 'completed' : runError ? errorStatusOf(runError) : targetDiscoveries !== null ? 'exhausted' : 'completed';
-    const errorMessage = finalStatus === 'completed' ? null : runError?.message ?? 'Discovery target was not reached.';
+    // Only an admin writes 'cancelled'; the abort it causes would otherwise read as a stall or a failure.
+    const cancelled = finalJob?.status === 'cancelled';
+    const finalStatus = cancelled ? 'cancelled' : reached ? 'completed' : runError ? errorStatusOf(runError) : targetDiscoveries !== null ? 'exhausted' : 'completed';
+    const errorMessage = cancelled || finalStatus === 'completed' ? null : runError?.message ?? 'Discovery target was not reached.';
     await phases.enter('finishing', runError ? 'run_error' : 'run_ended', finalStatus);
-    await addLog('system', `Research ${finalStatus}: ${errorMessage ?? (reached ? 'Discovery target reached' : 'Pass complete')}. Turns: ${result.numTurns}/${maxTurns ?? '∞'}, saved: ${finalJob?.totalDiscoveries ?? 0}, cost: $${result.totalCostUsd.toFixed(4)} (${COST_BASIS_LABEL[result.costBasis]})`);
+    await addLog('system', `Research ${finalStatus}: ${cancelled ? 'Stopped by an admin' : errorMessage?.replace(/\.$/, '') ?? (reached ? 'Discovery target reached' : 'Pass complete')}. Turns: ${result.numTurns}/${maxTurns ?? '∞'}, saved: ${finalJob?.totalDiscoveries ?? 0}, cost: ${asEstimate(`$${result.totalCostUsd.toFixed(4)}`)} (${COST_BASIS_LABEL[result.costBasis]})`);
     const usageFields: ResearchJobUpdate = {
       resolvedConfig: resolved,
       turnsUsed: result.numTurns, totalInputTokens: result.tokensIn, totalOutputTokens: result.tokensOut,

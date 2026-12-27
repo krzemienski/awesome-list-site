@@ -4,7 +4,7 @@ import { AgentEventEmitter } from "./agentEvents";
 import { confirmProviderModel } from "./anthropicConfig";
 import { DelegationTracker, type DelegationEvent } from "./delegationTracker";
 import { StreamedUsage, estimateUsageCost } from "./usageCost";
-import type { CostBasis } from "@shared/researcherContract";
+import { asEstimate, type CostBasis } from "@shared/researcherContract";
 
 /**
  * Shared driver for both multi-agent flows (Researcher + Enrichment). It wraps
@@ -900,7 +900,7 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
             model,
             summary: msg.is_error === true
               ? `Run error: ${preview(result.errorMessage ?? result.subtype ?? "unknown")}${result.terminalReason ? ` (reason: ${result.terminalReason})` : ""}`
-              : `Run ${msg.subtype} — ${result.numTurns} turns, $${result.totalCostUsd.toFixed(4)}`,
+              : `Run ${msg.subtype} — ${result.numTurns} turns, ${asEstimate(`$${result.totalCostUsd.toFixed(4)}`)}`,
             costUsd: result.totalCostUsd.toFixed(4),
             tokensIn: result.tokensIn,
             tokensOut: result.tokensOut,
@@ -958,7 +958,7 @@ export async function runAgentQuery(params: RunAgentQueryParams): Promise<RunAge
       result.subtype = result.subtype || "cancelled";
       // No result message after an abort: turns, tokens and cost come from the stream.
       const estimate = sawResultMessage ? null : applyStreamedUsage();
-      const usageNote = `${result.numTurns} turns, $${result.totalCostUsd.toFixed(4)} ${result.costBasis}`;
+      const usageNote = `${result.numTurns} turns, ${asEstimate(`$${result.totalCostUsd.toFixed(4)}`)}${result.costBasis === "reported" ? "" : ` ${result.costBasis}`}`;
       await emitter.emit({
         actor: "orchestrator",
         actorType: "system",

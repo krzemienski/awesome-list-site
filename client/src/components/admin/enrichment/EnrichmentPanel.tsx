@@ -9,6 +9,7 @@ import { EnrichmentLauncher } from "./EnrichmentLauncher";
 import { EnrichmentRunView } from "./EnrichmentRunView";
 import "@/components/admin/queues-agent.css";
 import "@/components/admin/research-run.css";
+import { asEstimate } from "@shared/researcherContract";
 
 /** The admin's Enrichment tab: start a run or watch one, with the history below. */
 export default function EnrichmentPanel() {
@@ -46,7 +47,7 @@ export default function EnrichmentPanel() {
           <Stat className="queues-agent__stat" label="Complete" value={coverage ? count(coverage.complete) : "—"}
             sub={coverage ? `of ${count(coverage.approvedTotal)} published resources` : coverageQuery.isError ? "unavailable" : "Loading…"} />
           <Stat className="queues-agent__stat" label="Unfinished" value={coverage ? count(coverage.remaining) : "—"} sub="have no complete result yet" />
-          <Stat className="queues-agent__stat" label="Total spent" value={totalSpentUsd === undefined ? "—" : usd(totalSpentUsd)} sub="on all enrichment runs" />
+          <Stat className="queues-agent__stat" label="Total spent" value={totalSpentUsd === undefined ? "—" : asEstimate(usd(totalSpentUsd))} sub="on all enrichment runs" />
         </div>
         <TableShell title={open ? "Run details" : "Start a run"}
           sub={open ? undefined : "Agents read each page and fill in missing or poor details. Anything a person wrote is kept."}>

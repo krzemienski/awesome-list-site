@@ -1,7 +1,7 @@
 import { and, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { researchJobs } from "@shared/schema";
-import type { ResolvedResearchConfig } from "@shared/researcherContract";
+import { asEstimate, type ResolvedResearchConfig } from "@shared/researcherContract";
 import { db } from "../db";
 import { AgentEventEmitter, type EmitInput } from "./agentEvents";
 import {
@@ -102,7 +102,7 @@ export async function runCampaign(o: Options) {
     if (o.maxBudgetUsd !== null && usual && usage.totalCostUsd + usual > o.maxBudgetUsd)
       throw new ResearchStop(
         "budget_stopped",
-        `Stopped at $${usage.totalCostUsd.toFixed(2)}: the next step usually costs $${usual.toFixed(2)} and would pass the $${o.maxBudgetUsd.toFixed(2)} cap.`,
+        `Stopped at ${asEstimate(`$${usage.totalCostUsd.toFixed(2)}`)}: the next step usually costs ${asEstimate(`$${usual.toFixed(2)}`)} and would pass the $${o.maxBudgetUsd.toFixed(2)} cap.`,
       );
   }
   async function stage(role: Role, systemPrompt: string, prompt: string, evaluate = false) {
@@ -308,6 +308,7 @@ export async function runCampaign(o: Options) {
           history.queries.add(key);
           searches++;
           coverage.searches++;
+          phases.scoutProgress(taskId, { webSearches: searches });
           await emitter.emit({
             actor: "scout",
             actorType: "subagent",
@@ -379,6 +380,7 @@ export async function runCampaign(o: Options) {
             }),
           );
           accepted = o.evidence.recordReport(output, new Set(sources.keys()));
+          phases.scoutProgress(taskId, { candidateUrls: accepted });
           for (const hit of raw) {
             const citation = o.evidence.citation(hit.url);
             if (!citation) continue;
