@@ -9,7 +9,7 @@ export function focusElement(
   if (!el || !el.isConnected) return false;
   if (
     !el.hasAttribute("tabindex") &&
-    !el.matches("a[href], button, input, select, textarea, [contenteditable]")
+    !el.matches("a[href], button, input, select, textarea, summary, [contenteditable]")
   ) {
     el.setAttribute("tabindex", "-1");
   }
