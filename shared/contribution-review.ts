@@ -65,6 +65,8 @@ export interface ReviewRun {
   retryAt?: string;
   at: string;
   summary: string;
+  /** Contributions with no approve or reject decision. Absent on runs recorded before it was counted. */
+  undecided?: number;
   items?: Pick<QueueItem, 'key' | 'href' | 'recommendation' | 'evidence'>[];
 }
 export interface ReviewStatus {

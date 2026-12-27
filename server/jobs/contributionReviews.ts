@@ -170,7 +170,16 @@ export async function runDueReview(manual?: Manual) {
       recommendation,
       evidence: evidence.slice(0, 10).map((e) => e.slice(0, 240)),
     }));
-    const flagged = items.filter((i) => i.recommendation === "Needs judgment").length;
+    // The README comparison is not a contribution and nobody can decide it. A deferred
+    // contribution has a previous action too, but still waits for a decision.
+    const contributions = queue.items.filter((i) => i.key !== "readme");
+    const open = contributions.filter((i) => !/^(approve|reject):/.test(i.previous ?? ""));
+    const flagged = open.filter((i) => i.recommendation === "Needs judgment").length;
+    const counts = [
+      `${open.length} undecided${open.length ? ` (${flagged} need judgment, ${open.length - flagged} recommendations)` : ""}`,
+      `${contributions.length - open.length} already decided`,
+      ...(contributions.length < items.length ? ["README comparison listed separately"] : []),
+    ].join(" · ");
     return Boolean(
       await record(day, manual, {
         claim,
@@ -179,10 +188,11 @@ export async function runDueReview(manual?: Manual) {
           state: queue.warnings.length ? "incomplete" : "complete",
           at: new Date().toISOString(),
           items,
+          undecided: open.length,
           summary: queue.warnings.length
-            ? `${items.length} contributions · ${queue.warnings.length} comparison warnings. Inspect GitHub sync and retry. Decisions disabled.`
+            ? `${counts} · ${queue.warnings.length} comparison warnings. Inspect GitHub sync and retry. Decisions disabled.`
             : items.length
-            ? `${items.length} contributions · ${flagged} need judgment · ${items.length - flagged} recommendations`
+            ? counts
             : "No pending contributions",
         },
       }),
