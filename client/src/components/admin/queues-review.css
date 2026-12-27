@@ -450,6 +450,97 @@
   }
 }
 
+/* Phones: the fixed columns left the title about one word wide and put the row
+   actions off screen, so each row stacks into one readable block. */
+@media (max-width: 48rem) {
+  .queue-review-shell .admin-table-wrap .table,
+  .queue-review-shell .admin-table-wrap .table :is(thead, tbody, tr, th, td) {
+    display: block;
+  }
+
+  .queue-review-shell .admin-table-wrap .queue-review-table:is(.queue-review-table--resources, .queue-review-table--edits) {
+    min-inline-size: 0;
+  }
+
+  /* The page scrolls; a 600px box inside it showed little more than one row. */
+  .queue-review-table-wrap {
+    max-height: none;
+  }
+
+  .queue-review-shell .admin-table-wrap .table thead th.queue-review-select-cell {
+    align-items: center;
+    display: flex;
+    gap: 0.75rem;
+    padding-inline: 0.5rem;
+  }
+
+  .queue-review-shell .admin-table-wrap .table thead th.queue-review-select-cell [role="checkbox"] {
+    margin-inline: 0;
+  }
+
+  .queue-review-shell .admin-table-wrap .table thead th.queue-review-select-cell::after {
+    content: "Select all" / "";
+  }
+
+  /* Only the select-all box and the group labels remain as headings. */
+  .queue-review-shell .admin-table-wrap .table thead th:not(.queue-review-select-cell) {
+    display: none;
+  }
+
+  .queue-review-shell .admin-table-wrap .table tbody tr:not(.queue-review-group) {
+    border-block-end: var(--hairline-w) solid var(--border);
+    padding-block: 0.5rem;
+    position: relative;
+  }
+
+  .queue-review-shell .admin-table-wrap .table tbody td {
+    border: 0;
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+    padding: 0.25rem 0.875rem;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .queue-review-shell .admin-table-wrap .table tr:has(> td.queue-review-select-cell) > td:not(.queue-review-select-cell) {
+    padding-inline-start: 4rem;
+  }
+
+  .queue-review-shell .admin-table-wrap .table tbody td.queue-review-select-cell {
+    inset-block-start: 0.5rem;
+    inset-inline-start: 0.5rem;
+    padding: 0;
+    position: absolute;
+  }
+
+  .queue-review-item-title {
+    flex-wrap: wrap;
+  }
+
+  .queue-review-item-desc {
+    -webkit-line-clamp: 6;
+  }
+
+  .queue-review-item-tags > * {
+    max-inline-size: 100%;
+    overflow-wrap: anywhere;
+    white-space: normal;
+  }
+
+  .queue-review-truncate {
+    white-space: normal;
+  }
+
+  .queue-review-row-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .queue-review-row-actions .btn {
+    min-height: 44px;
+  }
+}
+
 @media print {
   .queue-review-table-wrap {
     max-height: none;
