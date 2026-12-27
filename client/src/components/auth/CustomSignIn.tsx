@@ -135,22 +135,32 @@ export default function CustomSignIn() {
     [],
   );
 
-  // True when the step cannot go on. A connection that drops mid-request also
-  // ends in "no error, nothing changed", so offline counts as not done.
+  // True when the step cannot go on: the request failed, or the connection
+  // dropped and Clerk's attempt did not move. A dropped request reports no error,
+  // and an accepted one must be kept even if the browser is offline by now.
   const stopped = useCallback(
-    (error: ClerkErrorLike | null) => {
-      if (!error && navigator.onLine) return false;
+    async (request: () => Promise<{ error: ClerkErrorLike | null }>) => {
+      const attemptState = () => [
+        signIn.id,
+        signIn.status,
+        signIn.firstFactorVerification.strategy,
+        signIn.firstFactorVerification.status,
+        signIn.secondFactorVerification.strategy,
+        signIn.secondFactorVerification.status,
+      ].join();
+      const before = attemptState();
+      const { error } = await request();
+      if (!error && (navigator.onLine || attemptState() !== before)) return false;
       setRedirecting(null);
       if (error) fail(error);
       else showPageNotice();
       return true;
     },
-    [fail],
+    [signIn, fail],
   );
 
   const sendTrustCode = useCallback(async () => {
-    const { error } = await signIn.mfa.sendEmailCode();
-    if (stopped(error)) return;
+    if (await stopped(() => signIn.mfa.sendEmailCode())) return;
     setStep("client-trust");
   }, [signIn, stopped]);
 
@@ -176,8 +186,7 @@ export default function CustomSignIn() {
       return;
     }
     void run(async () => {
-      const { error } = await signIn.ticket({ ticket });
-      if (stopped(error)) return;
+      if (await stopped(() => signIn.ticket({ ticket }))) return;
       await advance();
     });
   }, [signIn, run, stopped, advance, setLocation]);
@@ -197,8 +206,7 @@ export default function CustomSignIn() {
       return;
     }
     void run(async () => {
-      const { error } = await signIn.password({ identifier: trimmed, password: secret });
-      if (stopped(error)) return;
+      if (await stopped(() => signIn.password({ identifier: trimmed, password: secret }))) return;
       await advance();
     });
   };
@@ -213,12 +221,10 @@ export default function CustomSignIn() {
       return;
     }
     void run(async () => {
-      const created = await signIn.create({ identifier: trimmed });
-      if (stopped(created.error)) return;
-      const sent = next === "reset-code"
-        ? await signIn.resetPasswordEmailCode.sendCode()
-        : await signIn.emailCode.sendCode();
-      if (stopped(sent.error)) return;
+      if (await stopped(() => signIn.create({ identifier: trimmed }))) return;
+      const sendCode = () =>
+        next === "reset-code" ? signIn.resetPasswordEmailCode.sendCode() : signIn.emailCode.sendCode();
+      if (await stopped(sendCode)) return;
       setStep(next);
     });
   };
@@ -226,28 +232,25 @@ export default function CustomSignIn() {
   const verifyCode = (code: string) =>
     void run(async () => {
       if (step === "reset-code") {
-        const { error } = await signIn.resetPasswordEmailCode.verifyCode({ code });
-        if (stopped(error)) return;
+        if (await stopped(() => signIn.resetPasswordEmailCode.verifyCode({ code }))) return;
         setStep("new-password");
         return;
       }
-      const { error } =
-        step === "client-trust"
-          ? await signIn.mfa.verifyEmailCode({ code })
-          : await signIn.emailCode.verifyCode({ code });
-      if (stopped(error)) return;
+      const verify = () =>
+        step === "client-trust" ? signIn.mfa.verifyEmailCode({ code }) : signIn.emailCode.verifyCode({ code });
+      if (await stopped(verify)) return;
       await advance();
     });
 
   const resendCode = () =>
     void run(async () => {
-      const { error } =
+      await stopped(() =>
         step === "client-trust"
-          ? await signIn.mfa.sendEmailCode()
+          ? signIn.mfa.sendEmailCode()
           : step === "reset-code"
-            ? await signIn.resetPasswordEmailCode.sendCode()
-            : await signIn.emailCode.sendCode();
-      stopped(error);
+            ? signIn.resetPasswordEmailCode.sendCode()
+            : signIn.emailCode.sendCode(),
+      );
     });
 
   const submitNewPassword = (event: FormEvent) => {
@@ -260,11 +263,9 @@ export default function CustomSignIn() {
     }
     void run(async () => {
       // A reset often follows a leaked password, so other devices are signed out.
-      const { error } = await signIn.resetPasswordEmailCode.submitPassword({
-        password: secret,
-        signOutOfOtherSessions: true,
-      });
-      if (stopped(error)) return;
+      const save = () =>
+        signIn.resetPasswordEmailCode.submitPassword({ password: secret, signOutOfOtherSessions: true });
+      if (await stopped(save)) return;
       await advance();
     });
   };
@@ -302,12 +303,13 @@ export default function CustomSignIn() {
     if (!providerToStart || signIn.id) return;
     setProviderToStart(null);
     void run(async () => {
-      const { error } = await signIn.sso({
-        strategy: providerToStart,
-        redirectUrl: ssoRedirectUrl(),
-        redirectCallbackUrl: ssoCallbackUrl(),
-      });
-      stopped(error);
+      await stopped(() =>
+        signIn.sso({
+          strategy: providerToStart,
+          redirectUrl: ssoRedirectUrl(),
+          redirectCallbackUrl: ssoCallbackUrl(),
+        }),
+      );
     });
   }, [providerToStart, signIn, run, stopped]);
 
