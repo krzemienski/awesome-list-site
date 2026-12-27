@@ -489,21 +489,26 @@ export default function Contributions() {
   }, [query.data?.pagination.page, query.isPlaceholderData, state.page]);
 
   const withdrawnRef = useRef<{ kind: string; id: number | string } | null>(null);
+  // The dialog stays open until the list has refetched, so its close handoff
+  // sees whether the withdrawn row survived the current filter.
+  const closeWithdrawOnceRefreshed = async () => {
+    await queryClient.invalidateQueries({
+      queryKey: ["/api/user/contributions"],
+    });
+    setWithdrawTarget(null);
+  };
   const withdrawMutation = useMutation({
     mutationFn: (item: ContributionItem) =>
       apiRequest(
         `/api/user/contributions/${item.kind}/${item.id}/withdraw`,
         { method: "POST" },
       ),
-    onSuccess: (_, item) => {
+    onSuccess: async (_, item) => {
       // C6-VX-02: the row's Withdraw button disappears with the withdraw, so
       // the dialog's close hands focus to the row (or the timeline heading).
       withdrawnRef.current = { kind: item.kind, id: item.id };
       trackContributionWithdrawn(item.kind, item.id);
-      setWithdrawTarget(null);
-      void queryClient.invalidateQueries({
-        queryKey: ["/api/user/contributions"],
-      });
+      await closeWithdrawOnceRefreshed();
       toast({
         title: "Contribution withdrawn",
         description:
@@ -512,15 +517,19 @@ export default function Contributions() {
             : "Your edit suggestion remains in your history as Withdrawn.",
       });
     },
-    onError: (error: Error, item) => {
+    onError: async (error: Error, item) => {
       const conflict = error instanceof ApiError && error.status === 409;
       // A 409 refetch can drop the row (and its Withdraw button) from the
       // filtered list, so the dialog's close needs the same handoff as success.
-      if (conflict) withdrawnRef.current = { kind: item.kind, id: item.id };
-      setWithdrawTarget(null);
-      void queryClient.invalidateQueries({
-        queryKey: ["/api/user/contributions"],
-      });
+      if (conflict) {
+        withdrawnRef.current = { kind: item.kind, id: item.id };
+        await closeWithdrawOnceRefreshed();
+      } else {
+        setWithdrawTarget(null);
+        void queryClient.invalidateQueries({
+          queryKey: ["/api/user/contributions"],
+        });
+      }
       toast({
         title: conflict
           ? "This contribution has already changed"
