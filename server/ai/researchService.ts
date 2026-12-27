@@ -1071,7 +1071,8 @@ class ResearchService {
    * leaves a window where starts 409 on a dead run.
    */
   private async admitResearchJob(values: Omit<typeof researchJobs.$inferInsert, 'workerId' | 'heartbeatAt'>): Promise<ResearchJob> {
-    return await db.transaction(async (tx) => {
+    const reclaimedIds: number[] = [];
+    const job = await db.transaction(async (tx) => {
       await tx.execute(sql`SELECT pg_advisory_xact_lock(hashtext('research_job_admission'))`);
       const activeRows = await tx
         .select({
@@ -1099,6 +1100,7 @@ class ResearchService {
           .returning({ id: researchJobs.id });
         if (reclaimed) {
           logger.info(`🧹 Research admission reclaimed orphaned job #${orphan.id} (worker gone)`);
+          reclaimedIds.push(orphan.id);
           continue;
         }
         // No match: it finished meanwhile (fine), or its worker just
@@ -1115,6 +1117,16 @@ class ResearchService {
         .returning();
       return job;
     });
+    // Only after the commit: a rolled-back reclaim ended nothing, and a failed
+    // audit write must not refuse the new run.
+    for (const id of reclaimedIds) {
+      try {
+        await recordResearchFinished(id);
+      } catch (err) {
+        logger.error({ jobId: id, err }, 'failed to record research_finished audit for a reclaimed run');
+      }
+    }
+    return job;
   }
 
   async startResearchJob(options: {
