@@ -1,6 +1,7 @@
 import { db } from "../db";
 import { githubSyncQueue, researchJobs } from "@shared/schema";
 import { and, eq, inArray, notInArray, lt, sql } from "drizzle-orm";
+import { recordResearchFinished } from "../ai/researchAudit";
 import { isJobOrphaned, livenessUnchangedSince, ORPHANED_BY_RESTART_MESSAGE } from "../ai/jobLiveness";
 import { createLogger } from "../lib/logger";
 import { retryOnDatabaseDrop } from "../db/retryOnDatabaseDrop";
@@ -166,7 +167,13 @@ export async function sweepOrphanedJobs(
         livenessUnchangedSince(researchJobs, row),
       ))
       .returning({ id: researchJobs.id });
-    if (hit) researchFailed++;
+    if (!hit) continue;
+    researchFailed++;
+    try {
+      await recordResearchFinished(row.id);
+    } catch (err) {
+      logger.error({ jobId: row.id, err }, "failed to record research_finished audit for an orphaned run");
+    }
   }
 
   return {

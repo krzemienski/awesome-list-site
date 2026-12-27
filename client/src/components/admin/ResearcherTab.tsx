@@ -950,7 +950,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
           )}
           {selectedJob && (
             <div className="space-y-4">
-              <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3">
                 <div className="text-center p-2 border rounded">
                   <div className="text-lg font-bold">{selectedJob.totalDiscoveries || 0}</div>
                   <div className="text-xs text-muted-foreground">Discovered</div>
@@ -958,6 +958,10 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                 <div className="text-center p-2 border rounded">
                   <div className={`text-lg font-bold ${OK_TEXT}`}>{selectedJob.approvedDiscoveries || 0}</div>
                   <div className="text-xs text-muted-foreground">Approved</div>
+                </div>
+                <div className="text-center p-2 border rounded">
+                  <div className="text-lg font-bold">{selectedJob.rejectedDiscoveries ?? 0}</div>
+                  <div className="text-xs text-muted-foreground">Rejected</div>
                 </div>
                 <div className="text-center p-2 border rounded">
                   <div className="text-lg font-bold">{selectedJob.duplicatesSkipped || 0}</div>

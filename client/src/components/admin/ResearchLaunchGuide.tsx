@@ -141,7 +141,8 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
   // A preview that lags the typed fields must not unlock a launch.
   const previewCurrent = debouncedKey === overridesKey && !configQuery.isError && !configQuery.isPlaceholderData && !!config;
   const preflightBlocked = !!config && !config.preflight.ok;
-  const overrideCount = config ? Object.entries(config.overrides).filter(([k, v]) => k !== "insecureHttp" && v).length : 0;
+  // Counted from the fields, so a refused value still shows while the step is closed.
+  const overrideCount = [model, scoutModel, baseUrl, authToken].filter((value) => value.trim()).length;
 
   const effectivePrompt = briefMode === "custom" ? prompt : "";
   // A type=number input reports text it cannot parse ("0-1", "e", "-") as value
