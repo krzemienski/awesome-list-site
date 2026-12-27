@@ -43,10 +43,6 @@ export class ResearchEvidence {
     return accepted.size;
   }
 
-  readme(url: string) {
-    return this.results.get(url)?.readme;
-  }
-
   citation(url: string) {
     return this.reports.get(url);
   }
