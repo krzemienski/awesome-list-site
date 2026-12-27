@@ -121,7 +121,8 @@ export async function prepareBatch(ctx: AgentContext, claimed: EnrichmentQueueIt
       }
       ready.push({
         queueItemId: item.id, resource, page, linkCheck,
-        tags: cleanTags([...(Array.isArray(metadata.tags) ? metadata.tags as string[] : []), ...(known.tags ?? [])]),
+        // The resource's own list wins, even when empty: a person removed those tags.
+        tags: cleanTags(Array.isArray(metadata.tags) ? metadata.tags : known.tags ?? []),
         wantsTitle: titleNeedsWork(resource.title) && !known.title_by_person,
         wantsDescription: descriptionNeedsWork(resource.description) && (!resource.description.trim() || !known.description_by_person),
         evidence: evidenceText(resource, page),

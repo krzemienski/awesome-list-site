@@ -1,4 +1,4 @@
-import { and, eq, inArray, or, sql } from "drizzle-orm";
+import { and, eq, inArray, notInArray, or, sql } from "drizzle-orm";
 import { enrichmentQueue, resourceAuditLog, resources, resourceTags, tags as tagTable, type InsertResource, type Resource } from "@shared/schema";
 import type { EnrichmentField, FieldOutcome } from "@shared/enrichmentContract";
 import { db } from "../db";
@@ -25,7 +25,7 @@ export interface BatchItem {
   queueItemId: number;
   /** The row as read before the page was fetched; a later edit makes the save fail and retry. */
   resource: Resource;
-  /** Tags from both places a resource can hold them. */
+  /** The resource's own tags, or the tag table's when it has no list. */
   tags: string[];
   /** Set when the field is empty or poor and no person wrote it. */
   wantsTitle: boolean;
@@ -125,8 +125,10 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
     fields[level] = hierarchy[level] ? "saved" : resource[level]?.trim() ? "kept" : "not_determinable";
   }
 
-  const finalTags = item.tags.length ? item.tags : suggestedTags;
-  fields.tags = item.tags.length ? "kept" : "saved";
+  // An empty list on the resource is a person's choice; do not refill it.
+  const keepTags = Array.isArray(metadata.tags) || item.tags.length > 0;
+  const finalTags = keepTags ? item.tags : suggestedTags;
+  fields.tags = keepTags ? "kept" : "saved";
   const scraped = buildScrapedFields(page, metadata);
   fields.image = scraped.ogImage ? "saved" : metadata.ogImage ? "kept" : "not_determinable";
   fields.link = item.linkCheck?.state === "unknown" ? "not_determinable" : item.linkCheck ? "saved" : metadata.linkCheck ? "kept" : "not_determinable";
@@ -215,12 +217,18 @@ const sameTag = (a: string, b: string) => {
 };
 
 /**
- * Tags are kept on the resource and in their own table, which the developer API
- * and search read. Save them to the table and return the list for the resource,
- * so both hold the same names. A spelling variant takes the existing tag's name.
+ * Pages and APIs read the resource's own tag list; the tag table is a copy that
+ * enrichment falls back to when a resource has no list. Make the table hold
+ * exactly these names and return the list for the resource, so both match. A
+ * spelling variant takes the existing tag's name.
  */
 async function saveTags(tx: Tx, resourceId: number, names: string[]): Promise<string[]> {
-  if (!names.length) return [];
+  const unlinkOthers = (keep: number[]) => tx.delete(resourceTags).where(and(
+    eq(resourceTags.resourceId, resourceId), keep.length ? notInArray(resourceTags.tagId, keep) : undefined));
+  if (!names.length) {
+    await unlinkOthers([]);
+    return [];
+  }
   const slugOf = (name: string) => generateSlug(name) || name;
   const wanted = names.map(name => name.toLowerCase());
   const known = await tx.select().from(tagTable).where(or(inArray(tagTable.name, wanted), inArray(tagTable.slug, wanted.map(slugOf))));
@@ -241,6 +249,7 @@ async function saveTags(tx: Tx, resourceId: number, names: string[]): Promise<st
     if (!tag) throw new Error(REASONS.notSaved);
     if (!saved.has(tag.id)) saved.set(tag.id, tag.name === wanted[index] ? name : tag.name);
   });
+  await unlinkOthers([...saved.keys()]);
   await tx.insert(resourceTags).values([...saved.keys()].map(tagId => ({ resourceId, tagId }))).onConflictDoNothing();
   return [...saved.values()];
 }
