@@ -8,7 +8,7 @@ import { retryOnDatabaseDrop } from '../db/retryOnDatabaseDrop';
 import { holdInstance } from '../ops/requestHold';
 import { createLogger } from "../lib/logger";
 import { logDatabaseError } from "../db/errors";
-import { RETAINED_SCANS, endsElsewhere, linkHealthArchivedFilter } from "./linkRemediation";
+import { RETAINED_SCANS, comparableUrl, endsElsewhere, sameUrl, linkHealthArchivedFilter } from "./linkRemediation";
 
 const logger = createLogger("link-health");
 
@@ -150,11 +150,14 @@ export const linkHealthService = {
       .select({
         check: linkHealthChecks,
         resource: { id: resourcesTable.id, title: resourcesTable.title, category: resourcesTable.category },
+        currentUrl: resourcesTable.url,
       })
       .from(linkHealthChecks)
       .innerJoin(resourcesTable, eq(resourcesTable.id, linkHealthChecks.resourceId))
       .where(and(...conditions));
     return rows
+      // The scan tested an address that has been replaced since: not a problem any more.
+      .filter(({ check, currentUrl }) => sameUrl(check.url, currentUrl))
       .map(({ check, resource }) => ({
         ...checkRowToApi(check),
         redirected: endsElsewhere(check.url, check.finalUrl),
@@ -332,6 +335,20 @@ export const linkHealthService = {
         return;
       }
 
+      // How many completed scans in a row each address has now failed.
+      const [lastCompleted] = await db
+        .select({ id: linkHealthJobs.id })
+        .from(linkHealthJobs)
+        .where(eq(linkHealthJobs.status, 'completed'))
+        .orderBy(desc(linkHealthJobs.id))
+        .limit(1);
+      const failedBefore = new Map((lastCompleted
+        ? await db
+          .select({ resourceId: linkHealthChecks.resourceId, url: linkHealthChecks.url, failures: linkHealthChecks.consecutiveFailures })
+          .from(linkHealthChecks)
+          .where(and(eq(linkHealthChecks.jobId, lastCompleted.id), ne(linkHealthChecks.status, 'healthy')))
+        : []).map((c) => [`${c.resourceId} ${comparableUrl(c.url)}`, c.failures]));
+
       const checkRows = report.results.map(result => {
         const status = statuses.get(result)!;
         const verdict = verdicts.get(result);
@@ -347,7 +364,7 @@ export const linkHealthService = {
           errorMessage: verdict
             ? [verdict, result.error].filter(Boolean).join(' | ')
             : (result.suspicionDetail || result.error),
-          consecutiveFailures: status === 'healthy' ? 0 : 1,
+          consecutiveFailures: status === 'healthy' ? 0 : (failedBefore.get(`${result.resourceId ?? 0} ${comparableUrl(result.url)}`) ?? 0) + 1,
           flaggedForReview: status === 'broken' || status === 'dns_failure' || status === 'suspect',
           lastCheckedAt: new Date(),
         };

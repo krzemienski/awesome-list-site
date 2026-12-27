@@ -203,6 +203,7 @@ export class AuditRepository {
           sql`replace(replace(${resourceAuditLog.action}, '_', ' '), '.', ' ') ILIKE ${like}`,
           labelled.length > 0 ? inArray(resourceAuditLog.action, labelled) : undefined,
           sql`${resourceAuditLog.notes} ILIKE ${like}`,
+          sql`${resourceAuditLog.changes}->>'reason' ILIKE ${like}`,
           sql`${resourceAuditLog.changes}->>'title' ILIKE ${like}`,
           sql`${resourceAuditLog.changes}->'resource'->>'title' ILIKE ${like}`,
           sql`${resourceAuditLog.changes}->'target'->>'label' ILIKE ${like}`,

@@ -41,6 +41,14 @@ interface AuditLogsResponse {
   total: number;
 }
 
+/** The entry's note, with the recorded rejection reason when the note leaves it out. */
+const entryNote = ({ notes, changes }: AuditLogEntry): string => {
+  const reason = typeof changes?.reason === "string" ? changes.reason.trim() : "";
+  const note = notes ?? "";
+  if (!reason || note.includes(reason)) return note;
+  return note ? `${note}: ${reason}` : reason;
+};
+
 /* User-management and journey entries carry their own target identity in
    `changes.target` (copied at write time so it survives deletion). User
    targets are emails, so they follow the same mask as the actor column. */
@@ -382,8 +390,8 @@ export default function AuditTab() {
                     </TableCell>
                     <TableCell className="text-sm">
                       {auditActionInfo(log.action).label}
-                      {log.notes && log.notes !== targetLabel(log) && (
-                        <span className="admin-ops-audit-note" title={maskEmails(log.notes)}>{maskEmails(log.notes)}</span>
+                      {entryNote(log) && entryNote(log) !== targetLabel(log) && (
+                        <span className="admin-ops-audit-note" title={maskEmails(entryNote(log))}>{maskEmails(entryNote(log))}</span>
                       )}
                     </TableCell>
                     <TableCell className="text-sm" title={targetLabel(log)}>
@@ -519,7 +527,7 @@ export default function AuditTab() {
                 <div>
                   <div className="text-muted-foreground mb-1">Notes</div>
                   <p className="whitespace-pre-wrap break-words" data-testid="text-audit-detail-notes">
-                    {selectedLog.notes ? maskEmails(selectedLog.notes) : "—"}
+                    {maskEmails(entryNote(selectedLog)) || "—"}
                   </p>
                 </div>
                 <div>
