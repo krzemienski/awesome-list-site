@@ -16,7 +16,8 @@ export function useDuplicateCheck(url: string) {
   useEffect(() => {
     setDuplicate(null);
     setCheckedUrl(undefined);
-    if (delayed !== url || !url.trim().startsWith('https://')) return;
+    // http is refused later, but a listed address should be named either way.
+    if (delayed !== url || !/^https?:\/\//i.test(url.trim())) return;
     let cancelled = false;
     void apiFetch(`/api/resources/check-url?url=${encodeURIComponent(url.trim())}`, { signal: AbortSignal.timeout(5000) })
       .then(async response => {
