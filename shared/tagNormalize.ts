@@ -159,8 +159,12 @@ export function tagLandingPath(tag: string): string {
 }
 
 function displayWord(word: string): string {
-  return TAG_BRAND_CASING.get(word)
-    ?? (TAG_DISPLAY_ACRONYMS.has(word) ? word.toUpperCase() : word.charAt(0).toUpperCase() + word.slice(1));
+  // Brackets and "&" join words rather than belong to one: "(h.264)", "r&d".
+  return word
+    .split(/([()&])/)
+    .map((part) => TAG_BRAND_CASING.get(part)
+      ?? (TAG_DISPLAY_ACRONYMS.has(part) ? part.toUpperCase() : part.charAt(0).toUpperCase() + part.slice(1)))
+    .join("");
 }
 
 /** Human-readable label for a canonical tag slug. */

@@ -62,7 +62,12 @@ import {
  */
 const routeImportResets = new Set<() => void>();
 
+// A chunk that failed offline was never stale, whichever boundary meets the
+// cached rejection later, so it is retried in place rather than by a reload.
+let routeImportFailedOffline = false;
+
 function retryFailedRouteImports(): void {
+  routeImportFailedOffline = false;
   routeImportResets.forEach((reset) => reset());
 }
 
@@ -81,6 +86,7 @@ function lazyRoute<T extends ComponentType<any>>(factory: () => Promise<{ defaul
       },
       (error: unknown) => {
         rejected = true;
+        if (navigator.onLine === false) routeImportFailedOffline = true;
         throw error;
       },
     );
@@ -381,6 +387,13 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
   }
 
   componentDidCatch(error: Error) {
+    // Failed offline, met once the connection is back (ErrorPage held the
+    // screen meanwhile): retry now instead of reloading the document.
+    if (routeImportFailedOffline && navigator.onLine !== false && isChunkLoadError(error)) {
+      this.setState({ failedOffline: true });
+      this.handleRetry();
+      return;
+    }
     if (navigator.onLine !== false) {
       if (isChunkLoadError(error)) trackSiteError("chunk_load_failed", { kind: "chunk", error });
       else trackSiteError("route_crash", { kind: "error", error });
@@ -582,6 +595,8 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
         <div
           className="flex flex-col items-center justify-center gap-4 py-24 px-4 text-center"
           role="alert"
+          // Still loading: focus hand-offs wait for the page, not this card.
+          aria-busy={reconnected || undefined}
           data-testid="route-error-boundary"
         >
           <h1 className="display-h text-xl">

@@ -24,12 +24,16 @@ export default function ErrorPage({ error, onRetry, retrying }: ErrorPageProps) 
   const [stillOffline, setStillOffline] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const wasOffline = useRef(offline);
+  // A network failure with a refetch retries itself on `online`; until that
+  // attempt answers, the offline copy stays rather than flash the server one.
+  const retriesItself = useRef(false);
+  retriesItself.current = Boolean(onRetry) && isNetworkFailure(error);
   useEffect(() => {
     const updateConnection = () => {
       const disconnected = navigator.onLine === false;
       if (disconnected) wasOffline.current = true;
       else setStillOffline(false);
-      setOffline(disconnected);
+      if (disconnected || !retriesItself.current) setOffline(disconnected);
     };
     updateConnection();
     window.addEventListener("online", updateConnection);
@@ -128,6 +132,8 @@ export default function ErrorPage({ error, onRetry, retrying }: ErrorPageProps) 
     else window.location.reload();
   };
   useEffect(() => {
+    // A new error is a finished attempt: say what the connection is now.
+    setOffline(navigator.onLine === false);
     if (!onRetryRef.current || !isNetworkFailure(error)) return;
     const retry = () => {
       if (navigator.onLine !== false) onRetryRef.current?.();
@@ -159,7 +165,7 @@ export default function ErrorPage({ error, onRetry, retrying }: ErrorPageProps) 
         title={offline ? "You're offline" : "Something went wrong"}
         headingLevel={1}
         testId="error-page"
-        actions={<RetryButton onRetry={handleManualRetry} handoffFocus={!wasOffline.current} busy={retrying && !offline} testId="button-error-page-retry" />}
+        actions={<RetryButton onRetry={handleManualRetry} handoffFocus={!wasOffline.current} busy={retrying && navigator.onLine !== false} testId="button-error-page-retry" />}
       >
         {offline
           ? "The catalog couldn't load because your device has no connection. It will load on its own when you reconnect."
