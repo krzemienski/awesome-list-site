@@ -1,6 +1,6 @@
 import type { Resource } from "@shared/schema";
 import { getPublicCacheValue } from "../cache/publicCache";
-import { normalizeTagFilter, uniqueTags } from "@shared/tagNormalize";
+import { normalizeTagFilter, tagDisplayName, uniqueTags } from "@shared/tagNormalize";
 import { stripInternalResourceFields } from "../lib/publicResource";
 
 /**
@@ -218,7 +218,7 @@ export function buildRelatedResources(
     if (sharedTags.length > 0) {
       related = true;
       rawScore += Math.min(TAG_SCORE_CAP, sharedTags.reduce((sum, t) => sum + t.weight, 0) * TAG_SCORE_PER_WEIGHT);
-      reasons.push(`Shared tags: ${sharedTags.slice(0, MAX_TAG_REASONS).map((t) => currentTags.get(t.tag)).join(", ")}`);
+      reasons.push(`Shared tags: ${sharedTags.slice(0, MAX_TAG_REASONS).map((t) => tagDisplayName(currentTags.get(t.tag)!)).join(", ")}`);
     }
 
     const shared = r.terms
