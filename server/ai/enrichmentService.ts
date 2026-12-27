@@ -13,6 +13,7 @@ import { failedItemsMessage, MAX_BATCHES_WITHOUT_SAVES, REASONS, retryRead, safe
 import { EnrichmentRun } from "./enrichmentRun";
 import { isJobOrphaned, startJobHeartbeat } from "./jobLiveness";
 import { BUDGET_STOPPED_STATUS } from "./runAgentQuery";
+import { asEstimate } from "@shared/researcherContract";
 
 const logger = createLogger("enrichment");
 const AGENTS = Array.from({ length: ENRICHMENT_AGENTS }, (_, index) => `agent-${index + 1}`);
@@ -139,7 +140,7 @@ class EnrichmentService {
     else if (run.stopped === "no_saves") await this.finish(run, "failed", REASONS.noSaves);
     else if (failed && !totals?.successfulResources) await this.finish(run, "failed", failedItemsMessage(failed));
     else await this.finish(run, "completed", failed ? failedItemsMessage(failed) : null);
-    await say("lifecycle", `Finished: ${totals?.successfulResources ?? 0} saved, ${totals?.skippedResources ?? 0} skipped, ${failed} failed, $${run.spentUsd.toFixed(4)} spent`);
+    await say("lifecycle", `Finished: ${totals?.successfulResources ?? 0} saved, ${totals?.skippedResources ?? 0} skipped, ${failed} failed, ${asEstimate(`$${run.spentUsd.toFixed(4)}`)} spent`);
   }
 
   /** One agent: take a batch, read the pages, send it, give back what was not saved, repeat. */

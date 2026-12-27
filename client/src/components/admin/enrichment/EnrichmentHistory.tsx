@@ -7,6 +7,7 @@ import { useHorizontalScrollCue } from "@/hooks/use-horizontal-scroll-cue";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { formatAdminDateTime } from "@/lib/utils";
 import { count, shownStatus, usd, type JobsResponse } from "./enrichmentApi";
+import { asEstimate } from "@shared/researcherContract";
 
 const FIRST_ROWS = 6;
 
@@ -34,7 +35,7 @@ export function EnrichmentHistory({ query, openId, onOpen }: { query: UseQueryRe
                   <td className="mono queues-agent__cell-mono queues-agent__cell-muted whitespace-nowrap">{job.completedAt ? formatAdminDateTime(job.completedAt) : "—"}</td>
                   <td className="mono queues-agent__cell-mono whitespace-nowrap">{count(job.successfulResources ?? 0)} of {count(job.totalResources ?? 0)}</td>
                   <td className="mono queues-agent__cell-mono">{count(job.failedResources ?? 0)}</td>
-                  <td className="mono queues-agent__cell-mono">{spent === undefined ? "—" : usd(Number(spent))}</td>
+                  <td className="mono queues-agent__cell-mono">{spent === undefined ? "—" : asEstimate(usd(Number(spent)))}</td>
                   <td className="actions">
                     <button type="button" className="btn ghost" onClick={() => onOpen(job.id)} disabled={job.id === openId} aria-label={`Open run #${job.id}`} data-testid={`button-open-enrichment-${job.id}`}>
                       {job.id === openId ? "Open above" : "Open"}

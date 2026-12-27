@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { describeLoadError } from "@/lib/apiError";
 import { useAgentEvents } from "./useAgentEvents";
 import "./queues-agent.css";
+import { asEstimate } from "@shared/researcherContract";
 
 /**
  * Agent actors and event kinds use the global DS status/info constants.
@@ -202,7 +203,7 @@ export function AgentEventLog({ jobType, jobId, isActive, height = "360px" }: Ag
                         </span>
                       )}
                       {ev.tokensOut != null && <span>out {ev.tokensOut.toLocaleString()}</span>}
-                      {ev.costUsd && <span>${ev.costUsd}</span>}
+                      {ev.costUsd && <span>{asEstimate(`$${ev.costUsd}`)}</span>}
                       {ev.durationMs != null && <span>{ev.durationMs}ms</span>}
                     </div>
                   )}

@@ -13,6 +13,7 @@ import { ENRICHMENT_AGENTS, type EnrichmentScope } from "@shared/enrichmentContr
 import { count, limitProblem, resources, suggestedLimit, usd, type Coverage } from "./enrichmentApi";
 import { DEFAULT_ENDPOINT, EndpointFields, endpointProblem } from "./EndpointFields";
 import { ResourcePicker, type PickedResource } from "./ResourcePicker";
+import { asEstimate } from "@shared/researcherContract";
 
 interface Props {
   coverage: Coverage | undefined;
@@ -81,7 +82,7 @@ export function EnrichmentLauncher({ coverage, totalSpentUsd, blocked, onStarted
           aria-describedby={`enrich-limit-help${limitError ? " enrich-limit-error" : ""}`} data-testid="input-enrich-limit" />
         <p id="enrich-limit-help" className="text-xs text-muted-foreground">
           The run stops sending work before it passes this amount.
-          {totalSpentUsd !== undefined && ` All runs so far: ${usd(totalSpentUsd)}.`}
+          {totalSpentUsd !== undefined && ` All runs so far: ${asEstimate(usd(totalSpentUsd))}`}
         </p>
         {limitError && <p id="enrich-limit-error" role="alert" className="text-xs font-medium text-destructive">{limitError}</p>}
       </div>

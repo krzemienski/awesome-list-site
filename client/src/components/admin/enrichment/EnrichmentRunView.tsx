@@ -21,6 +21,7 @@ import { count, COVERAGE_KEY, isActive, JOBS_KEY, resources, shownStatus, usd, t
 import { EnrichmentAgents, EnrichmentTimeline, FailedResources, RecentSaves } from "./EnrichmentRunActivity";
 import { ResumeRun } from "./ResumeRun";
 import "@/components/admin/research-run.css";
+import { asEstimate } from "@shared/researcherContract";
 
 const SCOPE_LABEL: Record<string, string> = { all: "Everything", unenriched: "Only unfinished", selected: "Chosen resources" };
 /** The last events and the cost of interrupted requests arrive just after a run ends, so polling goes on briefly. */
@@ -154,12 +155,12 @@ export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onC
             </div>
             <div>
               <dt className="text-xs text-muted-foreground">Spend</dt>
-              <dd className="text-sm font-medium">{usd(spend.usd)}{spend.limitUsd !== null && ` of ${usd(spend.limitUsd)}`}</dd>
+              <dd className="text-sm font-medium">{asEstimate(usd(spend.usd))}{spend.limitUsd !== null && ` of ${usd(spend.limitUsd)}`}</dd>
               {spend.limitUsd ? <Progress value={Math.min(100, (spend.usd / spend.limitUsd) * 100)} className="mt-1 h-1.5" aria-label="Spend against the limit" /> : null}
               <dd className="mt-1 text-xs text-muted-foreground">
                 {[
                   active && spend.reservedUsd > 0 && `${usd(spend.reservedUsd)} held for running requests`,
-                  spend.assumedUsd > 0 && `includes ${usd(spend.assumedUsd)} estimated, because the service did not report it`,
+                  spend.assumedUsd > 0 && `includes ${usd(spend.assumedUsd)} counted at the held amount, because the service did not report it`,
                   spend.assumedUsd === 0 && spend.basis !== "reported" && settled > 0 && "the service did not report the full cost",
                 ].filter(Boolean).join(" · ")}
               </dd>
