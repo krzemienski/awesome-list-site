@@ -355,8 +355,39 @@
    (overflow: hidden) anything above it. */
 .av-sidebar-shell .av-sidebar-l3-all {
   margin-block: -4px -9px;
-  padding: 4px 11px 4px 0;
+  /* One line fits the 44px box; a wrapped label grows it instead of running into the next row. */
+  padding: 10.5px 11px 10.5px 0;
   position: relative;
+}
+
+/* With a fine pointer the 44px boxes overlap, so a ring on the box runs through
+   the neighbouring labels. Draw it around the painted row instead. */
+@media (hover: hover) and (pointer: fine) {
+  .av-sidebar-shell .av-sidebar-all-category { --row-overhang: 3px 0; }
+  .av-sidebar-shell :is(.av-sidebar-leaf, .av-sidebar-l2-toggle) { --row-overhang: 8.5px 0; }
+  .av-sidebar-shell .av-sidebar-l2-link { --row-overhang: 8.5px -4px 8.5px 0; }
+  .av-sidebar-shell .av-sidebar-l3-row { --row-overhang: 9.5px 2px; }
+  .av-sidebar-shell .av-sidebar-l3-all { --row-overhang: 4px 2px 9px; }
+
+  .av-sidebar-shell :is(.av-sidebar-all-category, .av-sidebar-leaf, .av-sidebar-l2-link, .av-sidebar-l2-toggle, .av-sidebar-l3-all, .av-sidebar-l3-row):focus-visible {
+    box-shadow: none;
+    outline: none !important; /* Overrides the shared ring in app-bridge.css. */
+  }
+  .av-sidebar-shell :is(.av-sidebar-all-category, .av-sidebar-leaf, .av-sidebar-l2-link, .av-sidebar-l2-toggle, .av-sidebar-l3-all, .av-sidebar-l3-row):focus-visible::after {
+    border-radius: var(--radius-sm);
+    content: "";
+    inset: var(--row-overhang);
+    outline: 2px solid var(--accent);
+    pointer-events: none;
+    position: absolute;
+  }
+}
+
+/* Forced colours frame some rows at rest; the ring needs a colour of its own. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: active) {
+  .av-sidebar-shell :is(.av-sidebar-all-category, .av-sidebar-leaf, .av-sidebar-l2-link, .av-sidebar-l2-toggle, .av-sidebar-l3-all, .av-sidebar-l3-row):focus-visible::after {
+    outline-color: Highlight;
+  }
 }
 
 @media not all and (hover: hover) and (pointer: fine) {
