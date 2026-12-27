@@ -549,7 +549,9 @@ export default function ResourceDetail() {
           url: url
         });
       } catch (err) {
-        // User cancelled or share failed - fall back to clipboard
+        // Closing the share sheet is a choice, not a failure: change nothing.
+        if ((err as Error).name === 'AbortError') return;
+        // The share failed: fall back to the clipboard.
         try {
           await navigator.clipboard.writeText(url);
           toast({
