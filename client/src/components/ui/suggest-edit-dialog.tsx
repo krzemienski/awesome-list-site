@@ -110,6 +110,9 @@ function analyzeFailureToast(error: unknown): { title: string; description: stri
         : error.message,
     };
   }
+  if (error.status === 503) {
+    return { title: "AI analysis is unavailable", description: error.message };
+  }
   if (error.status >= 400 && error.status < 500) {
     return { title: "Can't analyze this URL", description: error.message };
   }
