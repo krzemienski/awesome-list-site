@@ -70,7 +70,7 @@ function normalizePath(path: string): string {
   return path.toLowerCase().replace(/\/index\.(html?|php)$/, "").replace(/\/+$/, "") || "/";
 }
 
-function sameUrl(a: string, b: string): boolean {
+export function sameUrl(a: string, b: string): boolean {
   const norm = (u: string) => u.replace(/#.*$/, "").replace(/\/+$/, "");
   return norm(a) === norm(b);
 }
