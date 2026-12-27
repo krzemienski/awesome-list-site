@@ -727,7 +727,7 @@ export class GitHubSyncService {
           }
         } catch (error: any) {
           logger.error(`Error creating hierarchy for ${key}: ${error.message}`);
-          failedHierarchies.set(key, error instanceof Error ? error.message : String(error));
+          failedHierarchies.set(key, describeDbError(error));
         }
       }
       
@@ -765,7 +765,7 @@ export class GitHubSyncService {
           const hierarchyId = hierarchyIds.get(hierarchyKey);
           const hierarchyFailure = failedHierarchies.get(hierarchyKey);
           if (hierarchyFailure !== undefined) {
-            const errorMsg = `Error processing ${resource.title}: Category hierarchy error: ${hierarchyFailure}`;
+            const errorMsg = scrubText(`Error processing ${resource.title}: Category hierarchy error: ${hierarchyFailure}`);
             logger.error(errorMsg);
             result.errors.push(errorMsg);
             continue;
@@ -891,7 +891,7 @@ export class GitHubSyncService {
             logger.warn(warning);
             continue;
           }
-          const errorMsg = `Error processing ${resource.title}: ${describeDbError(error)}`;
+          const errorMsg = scrubText(`Error processing ${resource.title}: ${describeDbError(error)}`);
           result.errors.push(errorMsg);
           logger.error(errorMsg);
         }
@@ -1405,22 +1405,22 @@ export class GitHubSyncService {
 
     } catch (error: any) {
       // Provide user-friendly error messages for common GitHub issues
-      let errorMsg = error.message;
+      // Judge and show the cause only: a failed query's own text carries SQL
+      // and catalog values, which can contain any of the words tested below.
+      const reason = scrubText(describeDbError(error));
+      let errorMsg = `Export failed: ${reason}`;
       
       if (error.status === 404) {
         errorMsg = `Repository not found or you don't have access. Please check the repository URL and your permissions.`;
       } else if (error.status === 403) {
         errorMsg = `Permission denied. You need write access to this repository. Check your GitHub authentication.`;
-      } else if (error.message.includes('branch')) {
-        errorMsg = `Branch error: ${error.message}. The repository may be empty or you may need to create an initial commit.`;
-      } else if (error.message.includes('awesome-lint')) {
+      } else if (reason.includes('branch')) {
+        errorMsg = `Branch error: ${reason}. The repository may be empty or you may need to create an initial commit.`;
+      } else if (reason.includes('awesome-lint')) {
         // awesome-lint errors are already detailed, keep them as-is
-        errorMsg = error.message;
-      } else {
-        errorMsg = `Export failed: ${describeDbError(error)}`;
+        errorMsg = reason;
       }
       
-      errorMsg = scrubText(errorMsg);
       result.errors.push(errorMsg);
       logger.error('Export failed', {
         repo: repoUrl,

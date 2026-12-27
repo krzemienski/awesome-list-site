@@ -515,7 +515,7 @@ export function registerExportLinkHealthRoutes(
           commitSha: landedCommit ?? undefined,
           errorMessage: landedCommit
             ? `Commit ${landedCommit.slice(0, 7)} landed on GitHub; only the bookkeeping after the commit failed${q.errorMessage ? ` (${q.errorMessage})` : ''}.`
-            : q.errorMessage ?? (errorMessages.length ? errorMessages.join('; ') : typeof md.error === 'string' ? md.error : null),
+            : q.errorMessage ?? (errorMessages.length ? errorMessages.join('; ') : typeof md.error === 'string' ? scrubText(md.error) : null),
           importResult: q.action === 'import' && q.status !== 'pending' && q.status !== 'processing'
             ? {
                 imported: count(md.imported),
@@ -602,7 +602,7 @@ export function registerExportLinkHealthRoutes(
             errorMessage: q.status === 'failed' && q.action === 'export' && md.commitSha
               ? null
               : q.status === 'failed'
-              ? (q.errorMessage || md.error || 'No reason was recorded for this failure.')
+              ? (q.errorMessage ?? (typeof md.error === 'string' ? scrubText(md.error) : 'No reason was recorded for this failure.'))
               : md.outcome === 'partial'
                 ? (Array.isArray(md.errorMessages) ? md.errorMessages.join('; ') : (q.errorMessage || null))
                 : null,
