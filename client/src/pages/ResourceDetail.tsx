@@ -957,12 +957,15 @@ export default function ResourceDetail() {
               </Button>
             )}
           />
-          <ReportLinkAction
-            resourceId={resource.id}
-            resourceTitle={resource.title}
-            isAuthenticated={isAuthenticated}
-            signInAction={signInAction}
-          />
+          {/* The server takes reports on published resources only. */}
+          {resource.status === "approved" && (
+            <ReportLinkAction
+              resourceId={resource.id}
+              resourceTitle={resource.title}
+              isAuthenticated={isAuthenticated}
+              signInAction={signInAction}
+            />
+          )}
       </div>
 
       {/* BUG-021 (run25): saved bookmark notes render here too (parity with
