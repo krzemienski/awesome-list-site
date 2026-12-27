@@ -121,6 +121,8 @@ type ActionRequest = {
   body?: unknown;
   success: string | ((data: any) => string);
   after?: (data: any) => void;
+  /** Runs on success while the pre-refresh list is still on screen. */
+  beforeRefresh?: () => void;
   /** Analytics for the confirmed action; runs first in onSuccess, once. */
   analytics?: (data: ActionResponse | undefined) => void;
 };
@@ -186,6 +188,7 @@ export default function Bookmarks() {
       }),
     onSuccess: async (data, request) => {
       request.analytics?.(data as ActionResponse | undefined);
+      request.beforeRefresh?.();
       await refreshLibrary();
       request.after?.(data);
       toast({
@@ -1027,10 +1030,16 @@ export default function Bookmarks() {
                           method: "PATCH",
                           body: { queueStatus: value },
                           success: "Queue status updated",
+                          // The new status can drop the card from a filtered view.
+                          // Here, not on change: Radix has by now returned focus to the trigger.
+                          beforeRefresh: () => {
+                            const trigger = document.getElementById(`queue-status-${resource.id}`);
+                            if (trigger) handoffFocusToSiblingControl(trigger, "[data-card-status]");
+                          },
                         })
                       }
                     >
-                      <SelectTrigger id={`queue-status-${resource.id}`} className="w-[9.5rem]" aria-label={`Queue status for ${resource.title}`} aria-labelledby={`queue-status-${resource.id} queue-status-${resource.id}-value`}>
+                      <SelectTrigger data-card-status id={`queue-status-${resource.id}`} className="w-[9.5rem]" aria-label={`Queue status for ${resource.title}`} aria-labelledby={`queue-status-${resource.id} queue-status-${resource.id}-value`}>
                         <SelectValue id={`queue-status-${resource.id}-value`} />
                       </SelectTrigger>
                       <SelectContent>
