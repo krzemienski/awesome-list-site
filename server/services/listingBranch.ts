@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { resources } from "@shared/schema";
+import { resources, type Resource } from "@shared/schema";
 import type { CatalogNavNode } from "@shared/catalog-nav";
 import { db } from "../db";
 import { loadHomeNav } from "../home-ssr-data";
@@ -125,7 +125,7 @@ export function selectBranches<C extends TaxonomyBranch>(categories: C[], filter
 export function filterCatalog(data: AwesomeListData, filter: CatalogFilter): AwesomeListData {
   const categories = selectBranches(data.categories, filter);
   const kept = new Set(
-    categories.flatMap((cat) => flattenListingResources(cat, "category")).map((row) => row.id),
+    categories.flatMap((cat) => flattenListingResources(cat, "category") as Resource[]).map((row) => row.id),
   );
   // The flat list keeps its own (title) order.
   return { ...data, resources: data.resources.filter((row) => kept.has(row.id)), categories };
