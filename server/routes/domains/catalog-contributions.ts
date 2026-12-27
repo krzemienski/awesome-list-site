@@ -1299,8 +1299,9 @@ export function registerCatalogContributionsRoutes(
 
       if (await refuseUnconfirmedEmail(req as Request, res)) return;
 
+      const contributor = (req as Request).dbUser;
       const outcome = await editWithinLimit(
-        { email: req.dbUser.email ?? "", isAdmin: req.dbUser.role === 'admin' },
+        { email: contributor?.email ?? "", isAdmin: contributor?.role === 'admin' },
         () => auditRepo.createResourceEdit({
           resourceId,
           submittedBy: userId,
