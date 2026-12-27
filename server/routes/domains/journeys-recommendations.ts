@@ -829,7 +829,7 @@ export function registerRecommendationRoutes(
         }
       }
       const target = await resourceRepo.getResource(rid);
-      if (!target) {
+      if (target?.status !== 'approved') {
         return res.status(404).json({ message: 'Resource not found' });
       }
 
@@ -895,7 +895,7 @@ export function registerRecommendationRoutes(
         });
       }
       const target = await resourceRepo.getResource(resourceId);
-      if (!target || target.status !== 'approved') {
+      if (target?.status !== 'approved') {
         return res.status(404).json({ message: 'Resource not found' });
       }
       await recommendationEngine.setFeedbackState(
@@ -936,7 +936,7 @@ export function registerRecommendationRoutes(
       }
 
       const target = await resourceRepo.getResource(resourceId);
-      if (!target) {
+      if (target?.status !== 'approved') {
         return res.status(404).json({ message: 'Resource not found' });
       }
 

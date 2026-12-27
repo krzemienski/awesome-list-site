@@ -1080,7 +1080,9 @@ export function registerCatalogContributionsRoutes(
       }
       
       const resource = await resourceRepo.getResource(resourceId);
-      if (!resource) {
+      // The edit stores and returns the current values, so an unpublished row
+      // answers like a missing one, as GET /api/resources/:id does.
+      if (!resource || (resource.status !== 'approved' && (req as Request).dbUser?.role !== 'admin')) {
         return res.status(404).json({ message: 'Resource not found' });
       }
       
