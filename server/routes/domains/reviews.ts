@@ -53,7 +53,7 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
           : status.overdue
             ? "Contribution review overdue"
             : (run?.undecided ?? run?.items?.length)
-              ? run!.summary
+              ? run.summary
               : null;
       res.set("Cache-Control", "private, no-store").json({ alert });
     }),

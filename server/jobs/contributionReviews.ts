@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { resourceAuditLog as log } from "@shared/schema";
-import type { ReviewRun, ReviewStatus } from "@shared/contribution-review";
+import { splitByDecision, type ReviewRun, type ReviewStatus } from "@shared/contribution-review";
 import { db, runInTransaction } from "../db";
 import { decisions, reviewQueue } from "../github/reviewQueue";
 import { ReviewPaused } from "../github/reviewLimits";
@@ -170,15 +170,12 @@ export async function runDueReview(manual?: Manual) {
       recommendation,
       evidence: evidence.slice(0, 10).map((e) => e.slice(0, 240)),
     }));
-    // The README comparison is not a contribution and nobody can decide it. A deferred
-    // contribution has a previous action too, but still waits for a decision.
-    const contributions = queue.items.filter((i) => i.key !== "readme");
-    const open = contributions.filter((i) => !/^(approve|reject):/.test(i.previous ?? ""));
+    const { undecided: open, decided, readme } = splitByDecision(queue.items);
     const flagged = open.filter((i) => i.recommendation === "Needs judgment").length;
     const counts = [
       `${open.length} undecided${open.length ? ` (${flagged} need judgment, ${open.length - flagged} recommendations)` : ""}`,
-      `${contributions.length - open.length} already decided`,
-      ...(contributions.length < items.length ? ["README comparison listed separately"] : []),
+      `${decided} already decided`,
+      ...(readme ? ["README comparison listed separately"] : []),
     ].join(" · ");
     return Boolean(
       await record(day, manual, {
