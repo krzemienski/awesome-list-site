@@ -920,11 +920,18 @@ export default function Contributions() {
             if (!withdrawn) return;
             event.preventDefault();
             withdrawnRef.current = null;
-            focusElement(
-              document.querySelector<HTMLElement>(
-                `[data-testid="contribution-${withdrawn.kind}-${withdrawn.id}"]`,
-              ) ?? document.getElementById("timeline-heading"),
-            );
+            // The refetch may still be pending. The row survives it only under
+            // All statuses, on the page its new change time sorts it to.
+            const staysListed =
+              state.status === "all" &&
+              state.page ===
+                (state.sort === "newest" ? 1 : query.data?.pagination.totalPages);
+            const row = staysListed
+              ? document.querySelector<HTMLElement>(
+                  `[data-testid="contribution-${withdrawn.kind}-${withdrawn.id}"]`,
+                )
+              : null;
+            focusElement(row ?? document.getElementById("timeline-heading"));
           }}
         >
           <AlertDialogHeader>
