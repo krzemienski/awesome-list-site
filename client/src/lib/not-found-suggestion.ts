@@ -44,10 +44,12 @@ function nodesAtLevel(nav: AwesomeListNav, level: ListingLevel): AwesomeListNavN
 
 /**
  * "Did you mean …?" for a mistyped taxonomy slug: the closest real slug at
- * the same level, matched on the full slug and each hyphen token so
- * "comunity" still finds "community-events". When `search` is given, the
- * visitor's destination-supported discovery state (discoveryRedirect's
- * allowlist: search/q, filters, tags, sort, kind, page, view) rides along.
+ * the same level. A close match on the whole slug beats any one-word match
+ * ("codec" is codecs, not video-codec-specifications); otherwise hyphen words
+ * count too, so "comunity" still finds "community-events". When `search` is
+ * given, the visitor's destination-supported discovery state
+ * (discoveryRedirect's allowlist: search/q, filters, tags, sort, kind, page,
+ * view) rides along.
  */
 export function findTaxonomySuggestion(
   nav: AwesomeListNav | undefined,
@@ -57,12 +59,20 @@ export function findTaxonomySuggestion(
 ): { label: string; href: string } | undefined {
   if (!nav || !slug) return undefined;
   const needle = slug.toLowerCase();
-  let best: { node: AwesomeListNavNode; dist: number } | undefined;
+  // Two edits turn a short word into an unrelated one ("video", "audio").
+  const closeDistance = needle.length >= 8 ? MAX_DISTANCE : 1;
+  let best: { node: AwesomeListNavNode; rank: number } | undefined;
   for (const node of nodesAtLevel(nav, level)) {
     if (!node.slug) continue;
-    const candidates = [node.slug, ...node.slug.split("-")];
-    const dist = Math.min(...candidates.map((c) => levenshtein(needle, c)));
-    if (dist <= MAX_DISTANCE && (!best || dist < best.dist)) best = { node, dist };
+    const whole = levenshtein(needle, node.slug);
+    const word = Math.min(...node.slug.split("-").map((c) => levenshtein(needle, c)));
+    const dist = Math.min(whole, word);
+    if (dist > MAX_DISTANCE) continue;
+    // Close whole-slug matches rank first; then distance, whole before word.
+    const rank = whole <= closeDistance
+      ? whole
+      : MAX_DISTANCE + 1 + dist * 2 + (whole === dist ? 0 : 1);
+    if (!best || rank < best.rank) best = { node, rank };
   }
   return best
     ? { label: `Did you mean ${best.node.name}?`, href: discoveryRedirect(`/${level}/${best.node.slug}`, search) }
