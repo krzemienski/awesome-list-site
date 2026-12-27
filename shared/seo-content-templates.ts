@@ -2,6 +2,7 @@ import {
   RESOURCE_FORMAT_LABELS,
   type ResourceFormat,
 } from "./resourceFacets-core";
+import { tagDisplayName } from "./tagNormalize";
 
 export type TaxonomyLevel = "category" | "subcategory" | "sub-subcategory";
 
@@ -113,7 +114,7 @@ export function tagScopeIntro(input: TagIntroInput): string {
 
 export function resourceFactsSummary(input: ResourceFactsInput): string {
   const taxonomy = list(input.taxonomy, 3);
-  const tags = list(input.tags ?? [], 5);
+  const tags = list((input.tags ?? []).map(tagDisplayName), 5);
   const classification = [
     `Provider: ${input.provider}.`,
     `Format: ${input.format}.`,
