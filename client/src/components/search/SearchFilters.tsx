@@ -27,6 +27,8 @@ type Props = {
   onSheetOpenChange?: (open: boolean) => void;
   /** Search places its active chips in this component's existing rows. */
   showActiveFilters?: boolean;
+  /** An active kind the surface shows as a chip, so the panel counts it too. */
+  kind?: ResourceKind | null;
 };
 
 /**
@@ -97,7 +99,7 @@ function FacetList({ title, items, value, onSelect, testid, collapseInert = fals
   </FacetGroup>;
 }
 
-export default function SearchFilters({ state, facets, onChange, onClear, hideTaxonomyFacets = false, otherControls, onSheetOpenChange, showActiveFilters = false }: Props) {
+export default function SearchFilters({ state, facets, onChange, onClear, hideTaxonomyFacets = false, otherControls, onSheetOpenChange, showActiveFilters = false, kind }: Props) {
   const tagSearchId = useId();
   const [open, setOpenState] = useState(false);
   const setOpen = (next: boolean) => { setOpenState(next); onSheetOpenChange?.(next); };
@@ -112,7 +114,7 @@ export default function SearchFilters({ state, facets, onChange, onClear, hideTa
   // in place; the Done button (or the close control) is the only way out.
   const applyChange = onChange;
   const clear = onClear;
-  const activeCount = [state.category, state.subcategory, state.subSubcategory, state.provider, state.format, state.skillLevel].filter(Boolean).length + state.tags.length;
+  const activeCount = [state.category, state.subcategory, state.subSubcategory, state.provider, state.format, state.skillLevel, kind].filter(Boolean).length + state.tags.length;
   // Task #379: selected tags sort first so a deep-linked selection is never cut
   // off by TAG_LIMIT and always stays removable from the panel.
   const allTags = useMemo(() => options(facets?.tags, state.tags, undefined, tagLabel, normalizeTag), [facets?.tags, state.tags]);
