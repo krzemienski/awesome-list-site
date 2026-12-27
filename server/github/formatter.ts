@@ -28,6 +28,9 @@ interface SubcategoryGroup {
   directResources: Resource[];
 }
 
+/** A list entry is one line: each run of line breaks, with its spaces, becomes one space. */
+const oneLine = (text: string) => text.replace(/\s*[\r\n]\s*/g, ' ');
+
 export class AwesomeListFormatter {
   private resources: Resource[];
   private options: FormatterOptions;
@@ -78,12 +81,8 @@ export class AwesomeListFormatter {
   private generateHeader(): string {
     const lines: string[] = [];
 
-    // Title with Awesome prefix (awesome-lint requires "Awesome" prefix)
     // Badge must be NEXT TO the main heading on the same line
-    const title = this.options.title.startsWith('Awesome') 
-      ? this.options.title 
-      : `Awesome ${this.options.title}`;
-    lines.push(`# ${title} [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)`);
+    lines.push(`# ${this.headingTitle()} [![Awesome](https://awesome.re/badge.svg)](https://awesome.re)`);
     
     // Add additional badges on next line
     if (this.options.repoUrl) {
@@ -114,6 +113,13 @@ export class AwesomeListFormatter {
     return lines.join('\n');
   }
 
+  /** Title with the "Awesome" prefix that awesome-lint requires */
+  private headingTitle(): string {
+    return this.options.title.startsWith('Awesome')
+      ? this.options.title
+      : `Awesome ${this.options.title}`;
+  }
+
   /**
    * Generate table of contents
    */
@@ -122,15 +128,22 @@ export class AwesomeListFormatter {
     lines.push('## Contents');
     lines.push('');
 
-    for (const [category, group] of Array.from(categoryGroups)) {
-      const anchor = this.toAnchor(category);
-      lines.push(`- [${category}](#${anchor})`);
+    // GitHub numbers a repeated heading in document order, so every heading up to
+    // the last linked one is counted here, in the order it is written. The badge
+    // leaves a space after the title text. "Contributing" follows all links.
+    const used = new Set<string>();
+    this.uniqueAnchor(`${this.headingTitle()} `, used);
+    this.uniqueAnchor('Contents', used);
 
-      // Add subcategories if they exist
-      if (group.subcategories.size > 0) {
-        for (const [subcategory] of Array.from(group.subcategories)) {
-          const subAnchor = this.toAnchor(subcategory);
-          lines.push(`  - [${subcategory}](#${subAnchor})`);
+    for (const [category, group] of Array.from(categoryGroups)) {
+      lines.push(`- [${category}](#${this.uniqueAnchor(category, used)})`);
+
+      for (const [subcategory, subgroup] of Array.from(group.subcategories)) {
+        lines.push(`  - [${subcategory}](#${this.uniqueAnchor(subcategory, used)})`);
+
+        // Not listed in the contents, but their headings take anchors too
+        for (const subSubcategory of Array.from(subgroup.subSubcategories.keys())) {
+          this.uniqueAnchor(subSubcategory, used);
         }
       }
     }
@@ -196,7 +209,7 @@ export class AwesomeListFormatter {
   formatResource(resource: Pick<Resource, "title" | "url" | "description">): string {
     // Replace brackets in title with parentheses to avoid breaking markdown link syntax
     // Titles with brackets break the [title](url) pattern in awesome-lint validator
-    let title = resource.title.replace(/\[/g, '(').replace(/\]/g, ')');
+    let title = oneLine(resource.title).replace(/\[/g, '(').replace(/\]/g, ')');
     
     // Trim title to remove any inner padding spaces (awesome-lint: no-inline-padding)
     title = title.trim();
@@ -214,7 +227,7 @@ export class AwesomeListFormatter {
     let line = `- [${title}](${url})`;
     
     if (resource.description && resource.description.trim()) {
-      let description = resource.description.trim();
+      let description = oneLine(resource.description).trim();
       
       // Remove raw HTML/shortcodes from descriptions (e.g., [vc_row...])
       // These break markdown parsing and are not useful in README
@@ -476,6 +489,15 @@ export class AwesomeListFormatter {
       .replace(/[^\w\s-]/g, '') // Remove special characters (& becomes empty, leaving spaces)
       .replace(/\s/g, '-')       // Replace EACH space with a hyphen (not \s+ which collapses)
       .trim();
+  }
+
+  /** The anchor GitHub gives this heading: a repeat gets -1, -2, ... */
+  private uniqueAnchor(text: string, used: Set<string>): string {
+    const base = this.toAnchor(text);
+    let anchor = base;
+    for (let n = 1; used.has(anchor); n++) anchor = `${base}-${n}`;
+    used.add(anchor);
+    return anchor;
   }
 
   /**
