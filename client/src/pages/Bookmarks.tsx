@@ -297,6 +297,9 @@ export default function Bookmarks() {
     setCollectionFilter(value);
     writeFilterParams({ collection: value === "all" ? null : value });
   };
+  // Read when a save resolves, which can be after the filter has changed.
+  const statusFilterRef = useRef(statusFilter);
+  statusFilterRef.current = statusFilter;
   const chooseStatus = (value: StatusFilter) => {
     setStatusFilter(value);
     writeFilterParams({ status: value === "all" ? null : value });
@@ -1002,6 +1005,7 @@ export default function Bookmarks() {
                   key={resource.id}
                   id={`bookmark-${resource.id}`}
                   tabIndex={-1}
+                  data-focus-card
                   className="account-bookmark-card scroll-mt-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   data-testid={`bookmark-card-${resource.id}`}
                 >
@@ -1030,11 +1034,14 @@ export default function Bookmarks() {
                           method: "PATCH",
                           body: { queueStatus: value },
                           success: "Queue status updated",
-                          // The new status can drop the card from a filtered view.
+                          // A status the filter excludes drops the card from this view.
                           // Here, not on change: Radix has by now returned focus to the trigger.
                           beforeRefresh: () => {
+                            const shown = statusFilterRef.current;
+                            if (shown === "all" || shown === value) return;
                             const trigger = document.getElementById(`queue-status-${resource.id}`);
-                            if (trigger) handoffFocusToSiblingControl(trigger, "[data-card-status]");
+                            const card = trigger?.closest("article");
+                            if (trigger && card) handoffFocusToSiblingControl(trigger, "[data-card-status]", card);
                           },
                         })
                       }
@@ -1078,7 +1085,7 @@ export default function Bookmarks() {
                       data-card-archive
                       onClick={(event) => {
                         // C6-V4-03: archiving can drop the card from this view.
-                        handoffFocusToSiblingControl(event.currentTarget, "[data-card-archive]");
+                        handoffFocusToSiblingControl(event.currentTarget, "[data-card-archive]", event.currentTarget.closest("article") ?? undefined);
                         actionMutation.mutate({
                           url: `/api/bookmarks/${resource.id}/state`,
                           method: "PATCH",

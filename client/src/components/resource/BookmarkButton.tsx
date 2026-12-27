@@ -179,7 +179,8 @@ function BookmarkButton({
     e.preventDefault();
     e.stopPropagation();
     // C6-VX-03: removing from a list card unmounts this button with the card.
-    if (isBookmarked) handoffFocusToSiblingControl(e.currentTarget as HTMLElement, '[data-testid="button-bookmark"]');
+    const button = e.currentTarget as HTMLElement;
+    if (isBookmarked) handoffFocusToSiblingControl(button, '[data-testid="button-bookmark"]', button.closest<HTMLElement>("[data-focus-card]") ?? undefined);
     // Activating with the notes dialog enabled opens the dialog instead of
     // firing the request immediately (rapid in-flight toggles skip the
     // dialog inside the hook; notes can be added afterwards).
