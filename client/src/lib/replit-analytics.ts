@@ -75,9 +75,21 @@ const pageUrl = (href: string) => {
   return excludeQuery ? url.split('?')[0] : url;
 };
 
+// The tracker fills in the previous page's full address and the page title, which
+// names the search on the search page: events carry neither as is.
+const cleanReferrer = (referrer: unknown) =>
+  typeof referrer === 'string' && referrer ? attributionSafeUrl(new URL(referrer, window.location.origin).href) ?? '' : '';
+
 const send = (name: string, data: UmamiData, url: string) => {
   try {
-    window.umami?.track((props) => ({ ...props, name, data, url }));
+    window.umami?.track((props) => ({
+      ...props,
+      name,
+      data,
+      url,
+      referrer: cleanReferrer(props.referrer),
+      title: '',
+    }));
   } catch {
     // Analytics must never break the app or the other tools.
   }
