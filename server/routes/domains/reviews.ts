@@ -52,7 +52,7 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
           ? "Contribution review failed"
           : status.overdue
             ? "Contribution review overdue"
-            : run?.items?.length
+            : (run?.undecided ?? run?.items?.length)
               ? run.summary
               : null;
       res.set("Cache-Control", "private, no-store").json({ alert });

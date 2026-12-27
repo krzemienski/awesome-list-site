@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import type { Decision, QueueItem, ReviewStatus } from "@shared/contribution-review";
+import { splitByDecision, type Decision, type QueueItem, type ReviewStatus } from "@shared/contribution-review";
 import { apiRequest } from "@/lib/queryClient";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -274,7 +274,7 @@ export default function ReviewInbox() {
           <>
             <p role="status">
               {items.length
-                ? `${items.length} open · Preview only. Nothing is decided automatically.`
+                ? `${splitByDecision(items).undecided.length} undecided · ${splitByDecision(items).decided} already decided · Preview only. Nothing is decided automatically.`
                 : selected
                   ? "This contribution is no longer open."
                   : "No pending submissions, edits or open PRs."}

@@ -1,7 +1,7 @@
 import { createRemoteJWKSet, errors, jwtVerify } from "jose";
 import { and, desc, eq, sql } from "drizzle-orm";
 import { resourceAuditLog as log } from "@shared/schema";
-import type { ReviewRun, ReviewStatus } from "@shared/contribution-review";
+import { splitByDecision, type ReviewRun, type ReviewStatus } from "@shared/contribution-review";
 import { db, runInTransaction } from "../db";
 import { decisions, reviewQueue } from "../github/reviewQueue";
 import { ReviewPaused } from "../github/reviewLimits";
@@ -170,7 +170,13 @@ export async function runDueReview(manual?: Manual) {
       recommendation,
       evidence: evidence.slice(0, 10).map((e) => e.slice(0, 240)),
     }));
-    const flagged = items.filter((i) => i.recommendation === "Needs judgment").length;
+    const { undecided: open, decided, readme } = splitByDecision(queue.items);
+    const flagged = open.filter((i) => i.recommendation === "Needs judgment").length;
+    const counts = [
+      `${open.length} undecided${open.length ? ` (${flagged} need judgment, ${open.length - flagged} recommendations)` : ""}`,
+      `${decided} already decided`,
+      ...(readme ? ["README comparison listed separately"] : []),
+    ].join(" · ");
     return Boolean(
       await record(day, manual, {
         claim,
@@ -179,10 +185,11 @@ export async function runDueReview(manual?: Manual) {
           state: queue.warnings.length ? "incomplete" : "complete",
           at: new Date().toISOString(),
           items,
+          undecided: open.length,
           summary: queue.warnings.length
-            ? `${items.length} contributions · ${queue.warnings.length} comparison warnings. Inspect GitHub sync and retry. Decisions disabled.`
+            ? `${counts} · ${queue.warnings.length} comparison warnings. Inspect GitHub sync and retry. Decisions disabled.`
             : items.length
-            ? `${items.length} contributions · ${flagged} need judgment · ${items.length - flagged} recommendations`
+            ? counts
             : "No pending contributions",
         },
       }),
