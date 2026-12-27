@@ -280,7 +280,7 @@ Automatically enrich resources with metadata using Claude AI.
    - **Only unfinished**: resources without a complete result
    - **Choose resources**: search and pick up to 500
 3. Check the spending limit. It is filled in for the number of resources chosen.
-4. Click **Start enrichment**
+4. Click **Start enrichment** and confirm the number of resources and the spending limit
 
 The run continues on the server if you leave the page, and after a server restart.
 The model, endpoint and batch size are optional settings. If **Start enrichment** is

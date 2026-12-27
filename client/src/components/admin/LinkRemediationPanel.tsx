@@ -132,19 +132,19 @@ export default function LinkRemediationPanel() {
         )}
         <div className="flex flex-wrap items-center gap-2" data-testid="remediation-counts">
           {(Object.keys(KIND_LABEL) as RemediationKind[]).map((k) => (
-            <Badge key={k} variant="outline">{KIND_LABEL[k]}: {data?.plan.counts[k] ?? 0}</Badge>
+            <Badge key={k} variant="outline">{KIND_LABEL[k]}: {data ? data.plan.counts[k] ?? 0 : "…"}</Badge>
           ))}
           <AlertDialog>
             <AlertDialogTrigger asChild>
               <Button className="ml-auto" disabled={!changes || apply.isPending} data-testid="button-apply-remediation">
-                {apply.isPending ? "Applying…" : changes ? `Apply ${changes} change${changes === 1 ? "" : "s"}` : "No changes to apply"}
+                {apply.isPending ? "Applying…" : changes ? `Apply ${changes} change${changes === 1 ? "" : "s"}` : data ? "No changes to apply" : "Loading plan…"}
               </Button>
             </AlertDialogTrigger>
             <AlertDialogContent>
               <AlertDialogHeader>
                 <AlertDialogTitle>Apply the remediation plan?</AlertDialogTitle>
                 <AlertDialogDescription>
-                  {`${data?.plan.counts.archive ?? 0} dead links will be hidden (refused if more than 2% of the catalog at once), ${data?.plan.counts.restore ?? 0} restored and ${data?.plan.counts["rewrite-url"] ?? 0} URLs updated. ${data?.plan.counts.duplicate ?? 0} duplicate listings are not touched. Nothing is deleted, and every change is logged in the resource audit log with its previous value.`}
+                  {`Dead links to hide: ${data?.plan.counts.archive ?? 0} (refused if more than 2% of the catalog at once). Links to restore: ${data?.plan.counts.restore ?? 0}. Addresses to update: ${data?.plan.counts["rewrite-url"] ?? 0}. Duplicate listings are not touched (${data?.plan.counts.duplicate ?? 0}). Nothing is deleted, and every change is logged in the resource audit log with its previous value.`}
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
