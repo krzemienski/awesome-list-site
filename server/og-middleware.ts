@@ -319,7 +319,7 @@ interface ResolvedRoute {
   meta: RouteMeta;
   /** false → unknown route / missing entity → soft-404 (HTTP 404 + noindex). */
   found: boolean;
-  /** true → the entity existed publicly and was removed. */
+  /** true → the entity existed publicly and was removed → HTTP 410 instead of 404. */
   gone?: boolean;
   /** Archived resource: the removed page body with a way back into the catalog. */
   goneBodyHtml?: string;
@@ -1789,7 +1789,7 @@ function homeShellChrome(): string {
           }
         }
         // B10: an archived resource was public and then removed, so it answers
-        // a 404 with related links; rejected rows were never public and stay a plain 404.
+        // 410 Gone with related links; rejected rows were never public and stay a plain 404.
         gone = resource?.status === "archived";
         if (resource && gone) {
           try {
@@ -2694,6 +2694,7 @@ export function ogInjectionMiddleware() {
 
     let meta: RouteMeta;
     let notFound = false;
+    let gone = false;
     let goneBodyHtml: string | undefined;
     // Task 592 V20: set when route resolution hit a bounded dependency failure
     // for a non-navigation HTML client — the SPA shell is still served (with
@@ -2735,6 +2736,7 @@ export function ogInjectionMiddleware() {
       } else {
         meta = resolved.meta;
         notFound = !resolved.found;
+        gone = resolved.gone === true;
         goneBodyHtml = resolved.goneBodyHtml;
         bodyHtml = resolved.bodyHtml;
         if (resolved.found && bodyHtml && /^\/resource\/\d+$/.test(urlPath)) {
@@ -2835,7 +2837,7 @@ export function ogInjectionMiddleware() {
       // (which already runs before the SPA fallback and owns the HTML rewrite)
       // rather than in the framework-managed server/vite.ts.
       if (notFound && checkHtml() && !res.headersSent) {
-        res.statusCode = 404;
+        res.statusCode = gone ? 410 : 404;
       }
       if (dependencyUnavailable && checkHtml() && !res.headersSent) {
         res.statusCode = 503;
