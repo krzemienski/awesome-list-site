@@ -2,7 +2,6 @@ import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { AlertCircle, Play } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
-import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -12,6 +11,7 @@ import { describeWriteError } from "@/lib/apiError";
 import { apiRequest } from "@/lib/queryClient";
 import { ENRICHMENT_AGENTS, type EnrichmentScope } from "@shared/enrichmentContract";
 import { count, limitProblem, resources, suggestedLimit, usd, type Coverage } from "./enrichmentApi";
+import { ConfirmPaidRun } from "./ConfirmPaidRun";
 import { DEFAULT_ENDPOINT, EndpointFields, endpointProblem } from "./EndpointFields";
 import { ResourcePicker, type PickedResource } from "./ResourcePicker";
 import { asEstimate } from "@shared/researcherContract";
@@ -63,7 +63,7 @@ export function EnrichmentLauncher({ coverage, totalSpentUsd, blocked, onStarted
   const cannotStart = blocked ?? (size === 0 ? (scope === "selected" ? "Choose at least one resource." : "Every resource already has a complete result.") : null);
 
   return (
-    <form className="research-guide" data-testid="enrichment-launcher" onSubmit={event => { event.preventDefault(); setConfirming(true); }}>
+    <form className="research-guide" data-testid="enrichment-launcher" onSubmit={event => { event.preventDefault(); if (!start.isPending) setConfirming(true); }}>
       <fieldset className="research-guide__step">
         <legend className="mb-2 text-sm font-semibold">What to enrich</legend>
         <RadioGroup value={scope} onValueChange={value => setScope(value as EnrichmentScope)}>
@@ -108,27 +108,18 @@ export function EnrichmentLauncher({ coverage, totalSpentUsd, blocked, onStarted
           </Alert>
         )}
         <Button ref={startRef} type="submit" className="min-h-11" data-testid="button-start-enrichment"
-          disabled={!!cannotStart || size === undefined || !!limitError || !!endpointProblem(endpoint) || start.isPending}
+          disabled={!!cannotStart || size === undefined || !!limitError || !!endpointProblem(endpoint)}
+          // Not natively disabled while starting: focus returns here as the dialog closes.
+          aria-disabled={start.isPending || undefined}
           aria-describedby={cannotStart ? "enrich-blocked" : undefined}>
           <Play className="mr-2 h-4 w-4" aria-hidden="true" />{start.isPending ? "Starting…" : "Start enrichment"}
         </Button>
         {cannotStart && <p id="enrich-blocked" className="text-xs text-muted-foreground">{cannotStart}</p>}
       </div>
 
-      <AlertDialog open={confirming} onOpenChange={setConfirming}>
-        <AlertDialogContent onCloseAutoFocus={event => { event.preventDefault(); startRef.current?.focus(); }}>
-          <AlertDialogHeader>
-            <AlertDialogTitle>Start enrichment?</AlertDialogTitle>
-            <AlertDialogDescription>
-              This starts a paid run on {resources(size ?? 0)}{scope === "all" ? ", including finished ones" : ""}. It stops before it passes {usd(Number(limit))}.
-            </AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel data-testid="button-cancel-start-enrichment">Cancel</AlertDialogCancel>
-            <AlertDialogAction onClick={() => start.mutate()} data-testid="button-confirm-start-enrichment">Start run</AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmPaidRun open={confirming} onOpenChange={setConfirming} title="Start enrichment?" confirmLabel="Start run"
+        returnFocus={startRef} onConfirm={() => start.mutate()} testId="start-enrichment"
+        scope={`${resources(size ?? 0)}${scope === "all" ? ", including finished ones" : ""}`} limit={Number(limit)} />
     </form>
   );
 }
