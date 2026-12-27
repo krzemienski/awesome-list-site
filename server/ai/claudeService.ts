@@ -49,6 +49,9 @@ import { messageCost } from "./usageCost";
 
 const logger = createLogger("claude");
 
+/** The AI endpoint could not be reached or refused the call: our outage, not the page's. */
+export class AiUnavailableError extends Error {}
+
 /**
  * Model tiers callers may request. Ids are resolved from the environment at
  * call time (ANTHROPIC_DEFAULT_<TIER>_MODEL → first-party default) so a router
@@ -787,7 +790,7 @@ Guidance:
           logger.error('Anthropic rejected the credentials (401) - disabling Claude service');
           this.anthropic = null;
         }
-        throw error;
+        throw new AiUnavailableError(error instanceof Error ? error.message : String(error), { cause: error });
       }
 
       // SANITIZE Claude response before caching/returning
@@ -809,8 +812,12 @@ Guidance:
       return sanitizedResult;
 
     } catch (error) {
-      // Retrieval failures are the caller's to report (they map to a 4xx with
-      // a "fill it in manually" hint); only model-side failures degrade to null.
+      // Retrieval failures and an unavailable AI endpoint are the caller's to
+      // report; only an unusable model answer degrades to null.
+      if (error instanceof AiUnavailableError) {
+        logger.error('AI endpoint unavailable for URL analysis:', error.message);
+        throw error;
+      }
       const msg = error instanceof Error ? error.message : String(error);
       if (msg === 'Request timeout' || msg.startsWith('URL fetch failed') || msg.includes('Content too large')) {
         throw error;

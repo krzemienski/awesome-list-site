@@ -75,7 +75,7 @@ import { sendCategoryPathError } from "../../repositories/categoryPath";
 import { isDatabaseUnavailableError } from "../../db/errors";
 import { runInTransaction } from "../../db";
 import { isUniqueViolation } from "../../errors/pgErrors";
-import { claudeService } from "../../ai/claudeService";
+import { claudeService, AiUnavailableError } from "../../ai/claudeService";
 import { send429 } from "../../middleware/rateLimit";
 import { ConflictError } from "../../middleware/errors";
 import { buildValidationEnvelope } from "../../contracts/envelope";
@@ -1337,6 +1337,7 @@ export function registerAdminContentRoutes(
   // Counted in the shared rate_limit_hits table, so a restart or a second
   // server instance does not hand out a fresh allowance.
   const claudeAnalyzeQuota = new PgRateLimitStore('claude-analyze-daily', DAY_MS);
+  const AI_UNAVAILABLE_MESSAGE = "AI analysis is unavailable right now. Try again later, or fill in the details manually.";
   app.post('/api/claude/analyze', isAuthenticated, isAdmin, aiLimiter, asyncHandler(async (req: any, res) => {
     try {
       const { url } = req.body ?? {};
@@ -1361,7 +1362,7 @@ export function registerAdminContentRoutes(
 
       if (!claudeService.isAvailable()) {
         return res.status(503).json({ 
-          message: 'Claude AI service is not available',
+          message: AI_UNAVAILABLE_MESSAGE,
           available: false
         });
       }
@@ -1391,7 +1392,11 @@ export function registerAdminContentRoutes(
       res.json(analysis);
     } catch (error: any) {
       // R5-030 (run24): caller-side failures are 4xx, never 500 — an
-      // unreachable-but-valid URL is not a server outage.
+      // unreachable-but-valid URL is not a server outage. An AI endpoint that
+      // is down or refuses us is one, so it says so with a 503.
+      if (error instanceof AiUnavailableError) {
+        return res.status(503).json({ message: AI_UNAVAILABLE_MESSAGE, available: false });
+      }
       const msg = String(error?.message ?? '');
       if (
         msg === 'Invalid URL format' ||
