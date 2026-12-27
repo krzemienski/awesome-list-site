@@ -78,27 +78,31 @@ const BODY_METHODS = new Set<HttpMethod>(["post", "put", "patch", "delete"]);
  * endpoint; when called after registration, the override map is still checked
  * on every future call to `inferredResponsesFor` for any new registration.
  */
-const routeResponseOverrideMap = new Map<string, import("./registry").NamedResponseSchema>();
+const routeResponseOverrideMap = new Map<string, import("./registry").ResponseSchemaMap>();
 const routeQueryOverrideMap = new Map<
   string,
   { name: string; schema: ZodTypeAny; guard?: ZodTypeAny }
 >();
 
 /**
- * Register a structural 200 response schema for a specific endpoint. Must be
+ * Register a structural response schema for a specific endpoint and status
+ * (200 unless given). Must be
  * called before `installApiContractRegistration` (i.e. before any route with
  * this path+method is registered on the app).
  *
  * @param method  Lowercase HTTP method ("get", "post", …)
  * @param path    Express-style path, e.g. "/api/auth/user"
  * @param schema  Named response schema entry (name + description + zod schema)
+ * @param status  Response status the entry describes
  */
 export function setRouteResponseSchema(
   method: string,
   path: string,
   schema: import("./registry").NamedResponseSchema,
+  status = "200",
 ): void {
-  routeResponseOverrideMap.set(`${method.toLowerCase()} ${path}`, schema);
+  const key = `${method.toLowerCase()} ${path}`;
+  routeResponseOverrideMap.set(key, { ...routeResponseOverrideMap.get(key), [status]: schema });
 }
 
 /** Register an exact query-string schema for a route that cannot use the
@@ -182,7 +186,8 @@ function inferredResponsesFor(
   path: string,
   explicitStatuses: number[],
 ): import("./registry").ResponseSchemaMap {
-  const override = routeResponseOverrideMap.get(`${method} ${path}`);
+  const overrides = routeResponseOverrideMap.get(`${method} ${path}`);
+  const override = overrides?.["200"];
   const success: import("./registry").ResponseSchemaMap =
     path === "/api/docs"
       ? { "200": { name: "HtmlResponse", description: "HTML API documentation" } }
@@ -205,6 +210,7 @@ function inferredResponsesFor(
     ...success,
     ...inferredErrors,
     ...(path.startsWith("/api/public/") ? { "503": publicUnavailableResponse } : {}),
+    ...overrides,
   };
 }
 

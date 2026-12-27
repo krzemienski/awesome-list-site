@@ -1,15 +1,17 @@
 import { and, eq } from "drizzle-orm";
-import { resources } from "@shared/schema";
+import { resources, type Resource } from "@shared/schema";
 import type { CatalogNavNode } from "@shared/catalog-nav";
 import { db } from "../db";
 import { loadHomeNav } from "../home-ssr-data";
 import { getPublicCacheValue } from "../cache/publicCache";
 import { titleOrderAsc } from "../lib/titleOrder";
 import { stripInternalResourceFields } from "../lib/publicResource";
+import type { AwesomeListData } from "../repositories/LegacyRepository";
 import {
   findCategory,
   findSubcategory,
   findSubSubcategory,
+  flattenListingResources,
   type ListingLevel,
 } from "../seo-content";
 
@@ -81,4 +83,50 @@ export async function loadListingBranch(level: ListingLevel, slug: string) {
           }
         : populate(node, rows),
   };
+}
+
+export interface CatalogFilter {
+  category?: unknown;
+  subcategory?: unknown;
+  subSubcategory?: unknown;
+}
+
+interface TaxonomyBranch {
+  name: string;
+  slug: string;
+  resources?: unknown[];
+  subcategories?: TaxonomyBranch[];
+  subSubcategories?: TaxonomyBranch[];
+}
+
+/** The branches a filter names, each value being a node's slug or title. A given
+ * parent constrains its child; without one, every node of that name matches. A
+ * parent of a matching lower level keeps that branch alone, with no resources of
+ * its own. Builds copies: the cached tree is never mutated. */
+export function selectBranches<C extends TaxonomyBranch>(categories: C[], filter: CatalogFilter): C[] {
+  const { category, subcategory, subSubcategory } = filter;
+  const named = (node: TaxonomyBranch, value: unknown) =>
+    !value || node.slug === value || node.name === value;
+  return categories.flatMap((cat) => {
+    if (!named(cat, category)) return [];
+    if (!subcategory && !subSubcategory) return [cat];
+    const subcategories = (cat.subcategories ?? []).flatMap((sub) => {
+      if (!named(sub, subcategory)) return [];
+      if (!subSubcategory) return [sub];
+      const leaves = (sub.subSubcategories ?? []).filter((leaf) => named(leaf, subSubcategory));
+      return leaves.length ? [{ ...sub, resources: [], subSubcategories: leaves }] : [];
+    });
+    return subcategories.length ? [{ ...cat, resources: [], subcategories }] : [];
+  });
+}
+
+/** The complete catalog narrowed to the selected branches, so each node's
+ * subtree total equals what the answer holds. */
+export function filterCatalog(data: AwesomeListData, filter: CatalogFilter): AwesomeListData {
+  const categories = selectBranches(data.categories, filter);
+  const kept = new Set(
+    categories.flatMap((cat) => flattenListingResources(cat, "category") as Resource[]).map((row) => row.id),
+  );
+  // The flat list keeps its own (title) order.
+  return { ...data, resources: data.resources.filter((row) => kept.has(row.id)), categories };
 }

@@ -311,6 +311,18 @@ const singleResourceResponseSchema = z
   })
   .passthrough();
 
+const namedSlugSchema = z.object({ name: z.string(), slug: z.string() }).nullable();
+
+/** `RemovedResourcePayload` (server/services/removedResource.ts) plus its message. */
+const removedResourceResponseSchema = z.object({
+  message: z.literal("Resource removed"),
+  status: z.literal("archived"),
+  title: z.string(),
+  category: namedSlugSchema,
+  subcategory: namedSlugSchema,
+  related: z.array(z.object({ id: z.number().int(), title: z.string() })).max(3),
+});
+
 // ---------------------------------------------------------------------------
 // GET /api/auth/me  (deprecated alias of /api/auth/user — authenticated only)
 // ---------------------------------------------------------------------------
@@ -654,6 +666,21 @@ export function registerCoreEndpointSchemas(): void {
     description: "Single public resource by ID after field stripping",
     schema: singleResourceResponseSchema,
   });
+  // The plural path and its singular alias share one handler.
+  for (const path of ["/api/resources/:id(\\d+)", "/api/resource/:id(\\d+)"]) {
+    setRouteResponseSchema("get", path, {
+      name: "ArchivedDuplicateRedirect",
+      description:
+        "The resource was archived as a duplicate of a published one (admins get the archived row instead)",
+      headers: { Location: "/api/resources/{id} of the published resource" },
+    }, "301");
+    setRouteResponseSchema("get", path, {
+      name: "RemovedResourceResponse",
+      description:
+        "The resource was published once and is now archived (admins get the archived row instead)",
+      schema: removedResourceResponseSchema,
+    }, "410");
+  }
 
   setRouteResponseSchema("get", "/api/auth/me", {
     name: "AuthMeResponse",
@@ -677,6 +704,15 @@ export function registerCoreEndpointSchemas(): void {
     name: "JourneysListResponse",
     description: "Full journey list with per-journey step and enrolment counts",
     schema: journeysListResponseSchema,
+  });
+
+  setRouteResponseSchema("get", "/api/awesome-list", {
+    name: "AwesomeListResponse",
+    description:
+      "The catalog: a flat resources list and the category tree. With category, subcategory or subSubcategory, resources holds only the matches and categories only their branch (a parent of a matching lower level stays, holding that branch alone); both are empty when nothing matches.",
+    schema: z
+      .object({ resources: z.array(z.unknown()), categories: z.array(z.unknown()) })
+      .passthrough(),
   });
 
   setRouteResponseSchema("get", "/api/awesome-list/listing", {
@@ -786,9 +822,9 @@ function registerDocumentedHandlerQueries(): void {
       subcategoryId: digits("Only sub-subcategories of this subcategory id"),
     }],
     ["get", "/api/awesome-list", "AwesomeListQuery", {
-      category: text("Category display name"),
-      subcategory: text("Subcategory display name"),
-      subSubcategory: text("Sub-subcategory display name"),
+      category: text("Category slug or display name"),
+      subcategory: text("Subcategory slug or display name; matches under every category unless category is given"),
+      subSubcategory: text("Sub-subcategory slug or display name; matches under every parent unless one is given"),
     }],
     ["get", "/api/journeys", "JourneysQuery", {
       category: text("Only journeys in this category"),

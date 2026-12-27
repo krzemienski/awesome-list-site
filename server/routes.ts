@@ -145,84 +145,6 @@ async function getPublicCatalogResources(): Promise<Resource[]> {
   return out;
 }
 
-function getCategoryTitleFromSlug(slug: string): string {
-  const titles: Record<string, string> = {
-    "community-events": "Community & Events",
-    "encoding-codecs": "Encoding & Codecs",
-    "general-tools": "General Tools",
-    "infrastructure-delivery": "Infrastructure & Delivery",
-    "intro-learning": "Intro & Learning",
-    "media-tools": "Media Tools",
-    "players-clients": "Players & Clients",
-    "protocols-transport": "Protocols & Transport",
-    "standards-industry": "Standards & Industry",
-  };
-  return titles[slug] || slug;
-}
-
-function getSubcategoryTitleFromSlug(slug: string): string {
-  const titles: Record<string, string> = {
-    "community-groups": "Community Groups",
-    "events-conferences": "Events & Conferences",
-    codecs: "Codecs",
-    "encoding-tools": "Encoding Tools",
-    drm: "DRM",
-    "ffmpeg-tools": "FFMPEG & Tools",
-    "cloud-cdn": "Cloud & CDN",
-    "streaming-servers": "Streaming Servers",
-    introduction: "Introduction",
-    "learning-resources": "Learning Resources",
-    "tutorials-case-studies": "Tutorials & Case Studies",
-    "ads-qoe": "Ads & QoE",
-    "audio-subtitles": "Audio & Subtitles",
-    "hardware-players": "Hardware Players",
-    "mobile-web-players": "Mobile & Web Players",
-    "adaptive-streaming": "Adaptive Streaming",
-    "transport-protocols": "Transport Protocols",
-    "specs-standards": "Specs & Standards",
-    "vendors-hdr": "Vendors & HDR",
-  };
-  return titles[slug] || slug;
-}
-
-function getSubSubcategoryTitleFromSlug(slug: string): string {
-  const titles: Record<string, string> = {
-    "online-forums": "Online Forums",
-    "slack-meetups": "Slack & Meetups",
-    conferences: "Conferences",
-    "podcasts-webinars": "Podcasts & Webinars",
-    av1: "AV1",
-    hevc: "HEVC",
-    vp9: "VP9",
-    ffmpeg: "FFMPEG",
-    "other-encoders": "Other Encoders",
-    "cdn-integration": "CDN Integration",
-    "cloud-platforms": "Cloud Platforms",
-    "origin-servers": "Origin Servers",
-    "storage-solutions": "Storage Solutions",
-    advertising: "Advertising",
-    "quality-testing": "Quality & Testing",
-    audio: "Audio",
-    "subtitles-captions": "Subtitles & Captions",
-    chromecast: "Chromecast",
-    roku: "Roku",
-    "smart-tv": "Smart TVs",
-    android: "Android",
-    "ios-tvos": "iOS/tvOS",
-    "web-players": "Web Players",
-    dash: "DASH",
-    hls: "HLS",
-    rist: "RIST",
-    rtmp: "RTMP",
-    srt: "SRT",
-    "mpeg-forums": "MPEG & Forums",
-    "official-specs": "Official Specs",
-    "hdr-guidelines": "HDR Guidelines",
-    "vendor-docs": "Vendor Docs",
-  };
-  return titles[slug] || slug;
-}
-
 export async function registerRoutes(app: Express): Promise<Server> {
   // Patch concrete /api registrations once. Each registrar keeps its existing
   // signature while gaining one named request/response contract and validation
@@ -363,9 +285,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
     legacyRepo,
     sendOperationalFailure,
     getPublicCatalogResources,
-    getCategoryTitleFromSlug,
-    getSubcategoryTitleFromSlug,
-    getSubSubcategoryTitleFromSlug,
   };
   registerExportLinkHealthRoutes(app, exportContext);
   registerAiJobsRoutes(app, {
