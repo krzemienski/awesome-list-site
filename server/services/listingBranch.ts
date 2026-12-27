@@ -91,23 +91,39 @@ export interface CatalogFilter {
   subSubcategory?: unknown;
 }
 
-/** The complete catalog narrowed by a taxonomy filter: the matching resources
- * and only the branch holding them. A parent of a matching lower level keeps
- * that branch alone, so its subtree total equals what the answer holds. Builds
- * copies: the cached tree is never mutated. */
-export function filterCatalog(data: AwesomeListData, filter: CatalogFilter): AwesomeListData {
+interface TaxonomyBranch {
+  name: string;
+  slug: string;
+  resources?: unknown[];
+  subcategories?: TaxonomyBranch[];
+  subSubcategories?: TaxonomyBranch[];
+}
+
+/** The branches a filter names, each value being a node's slug or title. A given
+ * parent constrains its child; without one, every node of that name matches. A
+ * parent of a matching lower level keeps that branch alone, with no resources of
+ * its own. Builds copies: the cached tree is never mutated. */
+export function selectBranches<C extends TaxonomyBranch>(categories: C[], filter: CatalogFilter): C[] {
   const { category, subcategory, subSubcategory } = filter;
-  const categories = data.categories.flatMap((cat) => {
-    if (category && cat.name !== category) return [];
+  const named = (node: TaxonomyBranch, value: unknown) =>
+    !value || node.slug === value || node.name === value;
+  return categories.flatMap((cat) => {
+    if (!named(cat, category)) return [];
     if (!subcategory && !subSubcategory) return [cat];
-    const subcategories = cat.subcategories.flatMap((sub) => {
-      if (subcategory && sub.name !== subcategory) return [];
+    const subcategories = (cat.subcategories ?? []).flatMap((sub) => {
+      if (!named(sub, subcategory)) return [];
       if (!subSubcategory) return [sub];
-      const subSubcategories = sub.subSubcategories.filter((leaf) => leaf.name === subSubcategory);
-      return subSubcategories.length ? [{ ...sub, resources: [], subSubcategories }] : [];
+      const leaves = (sub.subSubcategories ?? []).filter((leaf) => named(leaf, subSubcategory));
+      return leaves.length ? [{ ...sub, resources: [], subSubcategories: leaves }] : [];
     });
     return subcategories.length ? [{ ...cat, resources: [], subcategories }] : [];
   });
+}
+
+/** The complete catalog narrowed to the selected branches, so each node's
+ * subtree total equals what the answer holds. */
+export function filterCatalog(data: AwesomeListData, filter: CatalogFilter): AwesomeListData {
+  const categories = selectBranches(data.categories, filter);
   const kept = new Set(
     categories.flatMap((cat) => flattenListingResources(cat, "category")).map((row) => row.id),
   );

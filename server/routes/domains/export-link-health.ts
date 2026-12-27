@@ -1,4 +1,4 @@
-import { filterCatalog, loadListingBranch } from "../../services/listingBranch";
+import { filterCatalog, loadListingBranch, selectBranches } from "../../services/listingBranch";
 import { registerReviews } from "./reviews";
 import { ReviewPaused, sendPause } from "../../github/reviewLimits";
 import { repository, ReviewConflict } from "../../github/contributions";
@@ -97,7 +97,7 @@ import {
 } from "../../seo-content";
 import { normalizeTagFilter } from "@shared/tagNormalize";
 import { corpusTotalCount } from "@shared/catalog-counts";
-import { loadCatalogNavPayload } from "../../home-ssr-data";
+import { loadCatalogNavPayload, loadHomeNav } from "../../home-ssr-data";
 import { resolveResourceKind } from "../../lib/resourceKinds";
 import { isDatabaseUnavailableError } from "../../db/errors";
 import { ServiceUnavailableError } from "../../middleware/errors";
@@ -153,9 +153,6 @@ export interface ExportLinkHealthContext {
     fallbackMessage: string,
   ) => void;
   getPublicCatalogResources: () => Promise<Resource[]>;
-  getCategoryTitleFromSlug: (slug: string) => string;
-  getSubcategoryTitleFromSlug: (slug: string) => string;
-  getSubSubcategoryTitleFromSlug: (slug: string) => string;
 }
 
 /**
@@ -1511,9 +1508,6 @@ export function registerAwesomeListDiscoveryRoutes(
     resourceReadLimiter,
     legacyRepo,
     sendOperationalFailure,
-    getCategoryTitleFromSlug,
-    getSubcategoryTitleFromSlug,
-    getSubSubcategoryTitleFromSlug,
   } = ctx;
 
   // --- Database-Driven Routes ---
@@ -1560,41 +1554,14 @@ export function registerAwesomeListDiscoveryRoutes(
         return res.type('application/json').send(payload.body);
       }
 
-      // Task #327: filtered variants used to bypass the server cache entirely
-      // — every request re-fetched the tree, re-filtered it, and paid a full
-      // multi-MB JSON.stringify + weak-ETag digest. The taxonomy is a small
-      // fixed set, so any variant whose every provided slug resolves through
-      // the static slug→title maps is cached under a filter-aware key with
-      // the same generation/TTL/coalescing machinery as the unfiltered body.
-      // Slugs OUTSIDE the maps (typos, probes, array-shaped params) would
-      // hand attackers an unbounded cache-key space, so they keep the
-      // uncached legacy path below.
-      const categorySlug = typeof category === 'string' ? category : undefined;
-      const subcategorySlug = typeof subcategory === 'string' ? subcategory : undefined;
-      const subSubcategorySlug =
-        typeof subSubcategory === 'string' ? subSubcategory : undefined;
-
-      // The slug→title helpers return their input verbatim when it is not in
-      // the map, so `resolved !== slug` doubles as a membership test. A
-      // hypothetical identity mapping would merely leave that variant
-      // uncached — a safe degradation.
-      const categoryTitle = categorySlug ? getCategoryTitleFromSlug(categorySlug) : undefined;
-      const subcategoryTitle = subcategorySlug
-        ? getSubcategoryTitleFromSlug(subcategorySlug)
-        : undefined;
-      const subSubcategoryTitle = subSubcategorySlug
-        ? getSubSubcategoryTitleFromSlug(subSubcategorySlug)
-        : undefined;
-
-      const allProvidedSlugsKnown = Boolean(
-        (!category || (categorySlug && categoryTitle !== categorySlug)) &&
-          (!subcategory || (subcategorySlug && subcategoryTitle !== subcategorySlug)) &&
-          (!subSubcategory ||
-            (subSubcategorySlug && subSubcategoryTitle !== subSubcategorySlug)),
-      );
-
-      if (allProvidedSlugsKnown) {
-        const variantKey = `filtered:${categorySlug ?? ''}|${subcategorySlug ?? ''}|${subSubcategorySlug ?? ''}`;
+      // Task #327: filtered variants share the cache machinery of the
+      // unfiltered body. Values are resolved against the live taxonomy (the
+      // slugs the listing pages use; titles are accepted too), and only a
+      // filter naming a real branch is cached: anything else would hand
+      // callers an unbounded cache-key space, so it stays uncached below.
+      const filter = { category, subcategory, subSubcategory };
+      if (selectBranches((await loadHomeNav()).categories, filter).length) {
+        const variantKey = `filtered:${JSON.stringify([category || null, subcategory || null, subSubcategory || null])}`;
         const payload = await getPublicCacheValue({
           namespace: 'catalog-body',
           key: variantKey,
@@ -1606,11 +1573,7 @@ export function registerAwesomeListDiscoveryRoutes(
             if (!data?.resources?.length) {
               throw new Error('No awesome list data available');
             }
-            const filtered = filterCatalog(data, {
-              category: categoryTitle,
-              subcategory: subcategoryTitle,
-              subSubcategory: subSubcategoryTitle,
-            });
+            const filtered = filterCatalog(data, filter);
             // The legacy res.json path below serializes the same value, so
             // cached and uncached bodies are byte-identical for a filter set.
             const body = JSON.stringify(filtered);
@@ -1631,21 +1594,15 @@ export function registerAwesomeListDiscoveryRoutes(
         return res.type('application/json').send(payload.body);
       }
 
-      // Variants outside the known taxonomy are request-specific and
-      // deliberately not server-cached (unbounded key space).
+      // Filters naming no branch are request-specific and deliberately not
+      // server-cached (unbounded key space).
       const data = await legacyRepo.getAwesomeListFromDatabase();
       if (!data?.resources?.length) {
         logger.warn('⚠️ No resources in database - database may need seeding');
         return res.status(500).json({ message: 'No awesome list data available' });
       }
 
-      // Slugs become titles; a value outside the maps is compared as a title.
-      const filteredData = filterCatalog(data, {
-        category: category && getCategoryTitleFromSlug(category as string),
-        subcategory: subcategory && getSubcategoryTitleFromSlug(subcategory as string),
-        subSubcategory: subSubcategory && getSubSubcategoryTitleFromSlug(subSubcategory as string),
-      });
-
+      const filteredData = filterCatalog(data, filter);
       logger.info(`📊 /api/awesome-list: ${filteredData.resources.length} resources, ${filteredData.categories.length} categories`);
       // Task #327 cache contract: see server/http-cache-policy.ts.
       res.set('Cache-Control', UNCACHED_CATALOG_CACHE_CONTROL);

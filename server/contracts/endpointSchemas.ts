@@ -795,9 +795,9 @@ function registerDocumentedHandlerQueries(): void {
       subcategoryId: digits("Only sub-subcategories of this subcategory id"),
     }],
     ["get", "/api/awesome-list", "AwesomeListQuery", {
-      category: text("Category display name"),
-      subcategory: text("Subcategory display name"),
-      subSubcategory: text("Sub-subcategory display name"),
+      category: text("Category slug or display name"),
+      subcategory: text("Subcategory slug or display name; matches under every category unless category is given"),
+      subSubcategory: text("Sub-subcategory slug or display name; matches under every parent unless one is given"),
     }],
     ["get", "/api/journeys", "JourneysQuery", {
       category: text("Only journeys in this category"),
