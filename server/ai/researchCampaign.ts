@@ -418,11 +418,12 @@ export async function runCampaign(o: Options) {
           accepted,
         );
       }
-      if (reports.length || leads.some((lead) => !o.isKnown(lead.url)))
-        prior = (
-          await stage("orchestrator", o.system, JSON.stringify({ context, reports }), true)
-        ).slice(0, 1600);
-      if (prior) progress.conclusion = prior;
+      if (reports.length || leads.some((lead) => !o.isKnown(lead.url))) {
+        const account = await stage("orchestrator", o.system, JSON.stringify({ context, reports }), true);
+        // The next plan gets a short memory; readers get the whole account.
+        prior = account.slice(0, 1600);
+        if (account) progress.conclusion = readableAccount(account);
+      }
       if (o.targetReached()) break;
       checkLimits();
       if (
@@ -447,6 +448,14 @@ export async function runCampaign(o: Options) {
   }
 }
 
+const ACCOUNT_LIMIT = 20_000;
+/** The whole account; an oversized one ends at a sentence or line and says so. */
+export function readableAccount(account: string): string {
+  if (account.length <= ACCOUNT_LIMIT) return account;
+  const cut = account.slice(0, ACCOUNT_LIMIT);
+  const whole = /^[\s\S]*(?:[.!?]["')\]”]*(?=\s)|\n)/.exec(cut)?.[0] ?? cut;
+  return `${whole.trimEnd()}\n\n(This account was too long to keep in full. The rest was left out.)`;
+}
 function historySource(hit: import("./webResearch").WebSearchResult) {
   return { ...hit, snippet: hit.snippet.slice(0, 900), readme: hit.readme?.slice(0, 2400) };
 }
