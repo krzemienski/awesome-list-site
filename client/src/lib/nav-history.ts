@@ -1,22 +1,13 @@
 import { useEffect, useRef } from "react";
 import { focusElement } from "@/hooks/focus-handoff";
 
-// BUG-013 (run14): window.history.length is useless for "did the user
-// navigate inside the app?" — a fresh tab already has about:blank (and the
-// browser new-tab page) in its history, so length > 1 sends deep-linked
-// visitors to a blank page when they press the in-app Back button.
-// Instead, App counts wouter location changes here; only when at least one
-// in-app navigation has happened is history.back() guaranteed to land on an
-// in-app page.
-let locationChanges = 0;
-// The same observer records the in-app path the visitor came from, so
-// telemetry can name the page whose link led somewhere (document.referrer
+// App reports each wouter location here. It records the in-app path the visitor
+// came from, so telemetry can name the page whose link led somewhere (document.referrer
 // only describes how the first document was loaded).
 let currentPath: string | null = null;
 let previousPath: string | null = null;
 
 export function noteLocationChange(path: string): void {
-  locationChanges += 1;
   if (path !== currentPath) {
     previousPath = currentPath;
     currentPath = path;
@@ -50,9 +41,31 @@ export function readJourneyStepOrigin(state: unknown): JourneyStepOrigin["journe
     : null;
 }
 
+function navigationApi() {
+  return (window as { navigation?: { canGoBack?: boolean; currentEntry?: { key?: string } | null } }).navigation;
+}
+
+// Without the Navigation API, the pushState/replaceState wrappers below keep
+// this mark on every entry that has a page of this site before it.
+const IN_APP_BEFORE = "inAppBefore";
+
+function hasInAppMark(): boolean {
+  return (window.history.state as Record<string, unknown> | null)?.[IN_APP_BEFORE] === true;
+}
+
+function withInAppMark(state: unknown): unknown {
+  if (navigationApi() || (typeof state !== "object" && state !== undefined)) return state;
+  return { ...state, [IN_APP_BEFORE]: true };
+}
+
+/**
+ * Whether history.back() stays on this site. history.length cannot tell (BUG-013:
+ * it counts about:blank and other sites), and counting location changes counts
+ * Back too. The browser's own answer covers only this site's entries, so it
+ * holds after Back, Forward, reload, replaced entries and a cached restore.
+ */
 export function hasInAppHistory(): boolean {
-  // The first "change" is the initial mount, not a navigation.
-  return locationChanges > 1;
+  return navigationApi()?.canGoBack ?? hasInAppMark();
 }
 
 // Run17 BUG-052: browser-native scroll restoration can't work in this SPA —
@@ -76,8 +89,7 @@ const NO_SCROLL_KEY_PATHS = /^\/(sign-in|sign-up|forgot-password|reset-password|
 // handlers and effects, never during render or at module load.
 function currentEntryKey(): string {
   if (typeof window === "undefined") return "";
-  const key = (window as { navigation?: { currentEntry?: { key?: string } | null } }).navigation
-    ?.currentEntry?.key;
+  const key = navigationApi()?.currentEntry?.key;
   return key ? key + ":" : "";
 }
 
@@ -268,10 +280,13 @@ let lastPathname = typeof window !== "undefined" ? window.location.pathname : ""
 // listener below runs after it and can only key the new entry.
 if (typeof window !== "undefined") {
   const push = window.history.pushState.bind(window.history);
-  window.history.pushState = (...args: Parameters<History["pushState"]>) => {
+  window.history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
     if (!pendingPop && !restoringScroll) saveScroll();
-    return push(...args);
+    return push(withInAppMark(state), unused, url);
   };
+  const replace = window.history.replaceState.bind(window.history);
+  window.history.replaceState = (state: unknown, unused: string, url?: string | URL | null) =>
+    replace(hasInAppMark() ? withInAppMark(state) : state, unused, url);
 }
 
 if (typeof window !== "undefined") {
