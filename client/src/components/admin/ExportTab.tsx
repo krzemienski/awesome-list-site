@@ -625,7 +625,7 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
                 {isLinkJobActive
                   ? `${(linkJob.checkedLinks || 0).toLocaleString()} of ${(linkJob.totalLinks || 0).toLocaleString()} links checked (started ${linkJob.startedAt ? formatAdminDateTime(linkJob.startedAt) : formatAdminDateTime(linkJob.createdAt)}).`
                   : linkJob.status === "completed"
-                    ? `Scan #${linkJob.id} completed ${linkJob.completedAt ? formatAdminDateTime(linkJob.completedAt) : ""}. At scan time: ${(linkJob.healthyLinks ?? 0).toLocaleString()} healthy, ${(linkJob.brokenLinks ?? 0).toLocaleString()} broken, ${(linkJob.redirectLinks ?? 0).toLocaleString()} redirects, ${(linkJob.timeoutLinks ?? 0).toLocaleString()} timeouts, ${(linkJob.suspectLinks ?? 0).toLocaleString()} suspect of ${(linkJob.totalLinks ?? 0).toLocaleString()}.`
+                    ? `Scan #${linkJob.id} completed ${linkJob.completedAt ? formatAdminDateTime(linkJob.completedAt) : ""}. At scan time: ${(linkJob.healthyLinks ?? 0).toLocaleString()} healthy, ${(linkJob.brokenLinks ?? 0).toLocaleString()} broken, ${(linkJob.timeoutLinks ?? 0).toLocaleString()} timeouts, ${(linkJob.suspectLinks ?? 0).toLocaleString()} suspect of ${(linkJob.totalLinks ?? 0).toLocaleString()}.${linkJob.redirectLinks ? ` Of those, ${linkJob.redirectLinks.toLocaleString()} redirect to a different address.` : ""}`
                     : `${linkJob.status === "failed" ? "Failed" : "Cancelled"}${linkJob.completedAt ? ` ${formatAdminDateTime(linkJob.completedAt)}` : ""}: ${linkJob.errorMessage || "No reason was recorded."}`}
               </p>
               {isLinkJobError ? (

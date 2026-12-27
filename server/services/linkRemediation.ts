@@ -75,6 +75,14 @@ function sameUrl(a: string, b: string): boolean {
   return norm(a) === norm(b);
 }
 
+/**
+ * The one meaning of "redirect": the link ends at a different address. A
+ * fragment or trailing slash is not a difference; http to https is one.
+ */
+export function endsElsewhere(url: string, finalUrl: string | null | undefined): boolean {
+  return !!finalUrl && !sameUrl(finalUrl, url);
+}
+
 // First path segments on github.com that are site sections, not repo owners.
 const GITHUB_RESERVED = new Set([
   "about", "account", "advisories", "apps", "codespaces", "collections", "contact", "copilot",
@@ -112,7 +120,7 @@ export function observe(check: CheckSnapshot): LinkObservation {
   if (check.status === "broken" || check.status === "dns_failure") return "dead";
   if (check.status === "suspect") return "suspect";
   if (check.status !== "healthy") return "unknown";
-  if (!check.finalUrl || sameUrl(check.finalUrl, check.url)) return "ok";
+  if (!check.finalUrl || !endsElsewhere(check.url, check.finalUrl)) return "ok";
   try {
     const from = new URL(check.url);
     const to = new URL(check.finalUrl);

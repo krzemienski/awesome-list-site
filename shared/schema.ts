@@ -1842,7 +1842,8 @@ export interface LinkHealthJob {
   checkedLinks: number;
   healthyLinks: number;
   brokenLinks: number;
-  redirectLinks: number;
+  /** Null when the scan did not count them: before December 27, 2026 every scan saved 0. */
+  redirectLinks: number | null;
   timeoutLinks: number;
   /** 200-OK responses flagged by takeover/intent-flip/parked heuristics (R4-001/023 class) */
   suspectLinks?: number;

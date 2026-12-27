@@ -8,7 +8,7 @@ import { retryOnDatabaseDrop } from '../db/retryOnDatabaseDrop';
 import { holdInstance } from '../ops/requestHold';
 import { createLogger } from "../lib/logger";
 import { logDatabaseError } from "../db/errors";
-import { RETAINED_SCANS, linkHealthArchivedFilter } from "./linkRemediation";
+import { RETAINED_SCANS, endsElsewhere, linkHealthArchivedFilter } from "./linkRemediation";
 
 const logger = createLogger("link-health");
 
@@ -18,6 +18,8 @@ const STALE_JOB_MINUTES = 90;
 const RETRY_AFTER_FAILURE_MINUTES = 60;
 
 export type BrokenLinkCheck = LinkHealthCheck & {
+  /** Ends at a different address, whatever its status. */
+  redirected: boolean;
   resource?: { id: number; title: string; category: string };
 };
 
@@ -40,7 +42,7 @@ function jobRowToApi(row: LinkHealthJobRow): LinkHealthJob {
     checkedLinks: row.checkedLinks,
     healthyLinks: row.healthyLinks,
     brokenLinks: row.brokenLinks,
-    redirectLinks: row.redirectLinks,
+    redirectLinks: row.redirectLinks || null,
     timeoutLinks: row.timeoutLinks,
     suspectLinks: row.suspectLinks,
     errorMessage: row.errorMessage ?? undefined,
@@ -133,10 +135,11 @@ export const linkHealthService = {
     // restored when it recovers) but is no longer a problem to act on here.
     const conditions = [
       eq(linkHealthChecks.jobId, latestCompleted.id),
-      ne(linkHealthChecks.status, 'healthy'),
+      // A redirecting link can be healthy, so those rows are listed too.
+      or(ne(linkHealthChecks.status, 'healthy'), ne(linkHealthChecks.finalUrl, linkHealthChecks.url)),
       eq(resourcesTable.status, 'approved'),
     ];
-    if (filter && filter !== 'all') {
+    if (filter && filter !== 'all' && filter !== 'redirect') {
       conditions.push(eq(linkHealthChecks.status, filter));
     }
     // Carry the resource title/category so the admin list names the failing
@@ -151,10 +154,13 @@ export const linkHealthService = {
       .from(linkHealthChecks)
       .innerJoin(resourcesTable, eq(resourcesTable.id, linkHealthChecks.resourceId))
       .where(and(...conditions));
-    return rows.map(({ check, resource }) => ({
-      ...checkRowToApi(check),
-      resource,
-    }));
+    return rows
+      .map(({ check, resource }) => ({
+        ...checkRowToApi(check),
+        redirected: endsElsewhere(check.url, check.finalUrl),
+        resource,
+      }))
+      .filter((c) => (filter === 'redirect' ? c.redirected : c.redirected || c.status !== 'healthy'));
   },
 
   /** Start a scan when the newest one is older than the interval. Concurrent callers are serialized by startCheck's lock. */
@@ -366,7 +372,8 @@ export const linkHealthService = {
       const healthyCount = countBy('healthy');
       const suspectCount = countBy('suspect');
       const brokenCount = countBy('broken') + countBy('dns_failure');
-      const redirectCount = countBy('redirect');
+      // Overlaps the status counts: a redirecting link is also healthy, suspect or broken.
+      const redirectCount = checkRows.filter(r => endsElsewhere(r.url, r.finalUrl)).length;
       const timeoutCount = countBy('timeout');
       await tx
         .update(linkHealthJobs)

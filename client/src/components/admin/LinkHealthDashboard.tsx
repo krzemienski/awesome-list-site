@@ -47,6 +47,7 @@ interface LinkHealthHistoryResponse {
 }
 
 type CheckWithResource = LinkHealthCheck & {
+  redirected: boolean;
   resource?: {
     id: number;
     title: string;
@@ -245,7 +246,10 @@ export default function LinkHealthDashboard() {
   // summary counters tally the same API array. The recent-failures table
   // includes problem statuses and review flags, while the residual problem
   // table intentionally keeps every problem record available to its filters.
-  const allProblemLinks = brokenLinksData?.checks ?? [];
+  const listedLinks = brokenLinksData?.checks ?? [];
+  // A healthy link is listed only for redirecting, which is not a problem.
+  const allProblemLinks = listedLinks.filter((c) => c.status !== 'healthy');
+  const redirectedLinks = listedLinks.filter((c) => c.redirected);
   const recentFailures = allProblemLinks.filter(
     (check) =>
       check.flaggedForReview ||
@@ -258,6 +262,8 @@ export default function LinkHealthDashboard() {
   const problemLinksUnverified = statusError || linksError;
   const brokenLinks = statusFilter === 'all'
     ? allProblemLinks
+    : statusFilter === 'redirect'
+    ? redirectedLinks
     : allProblemLinks.filter((c) =>
         statusFilter === 'broken'
           ? c.status === 'broken' || c.status === 'dns_failure'
@@ -292,13 +298,13 @@ export default function LinkHealthDashboard() {
     ...(countsFromListedLinks && brokenLinksData
       ? {
           broken: countByStatus(['broken', 'dns_failure']),
-          redirect: countByStatus(['redirect']),
+          redirect: redirectedLinks.length,
           timeout: countByStatus(['timeout']),
           suspect: countByStatus(['suspect']),
         }
       : {
           broken: summaryJob?.brokenLinks || 0,
-          redirect: summaryJob?.redirectLinks || 0,
+          redirect: summaryJob?.redirectLinks ?? null,
           timeout: summaryJob?.timeoutLinks || 0,
           suspect: summaryJob?.suspectLinks || 0,
         }),
@@ -310,7 +316,7 @@ export default function LinkHealthDashboard() {
   const unlistedLinks = Math.max(
     0,
     summaryCounts.total -
-      (summaryCounts.healthy + summaryCounts.broken + summaryCounts.redirect + summaryCounts.timeout + summaryCounts.suspect),
+      (summaryCounts.healthy + summaryCounts.broken + summaryCounts.timeout + summaryCounts.suspect),
   );
 
   useEffect(() => {
@@ -375,7 +381,7 @@ export default function LinkHealthDashboard() {
     date: trendNeedsTime ? formatAdminDateTime(trendTimes[i]) : trendDates[i],
     healthy: ((job.healthyLinks || 0) / (job.totalLinks || 1)) * 100,
     broken: ((job.brokenLinks || 0) / (job.totalLinks || 1)) * 100,
-    redirect: ((job.redirectLinks || 0) / (job.totalLinks || 1)) * 100,
+    redirect: job.redirectLinks === null ? null : (job.redirectLinks / (job.totalLinks || 1)) * 100,
     timeout: ((job.timeoutLinks || 0) / (job.totalLinks || 1)) * 100,
   }));
 
@@ -473,7 +479,7 @@ export default function LinkHealthDashboard() {
             <div className="mono ops-link-health__stat-label">{label}</div>
             <div>{countsLoading
               ? <><span className="skeleton inline-block h-[1em] w-16 align-middle" aria-hidden="true" /><span className="sr-only">Loading</span></>
-              : !lastCompletedJob ? <span aria-label="No result yet">—</span> : typeof value === "number" ? value.toLocaleString() : value}</div>
+              : !lastCompletedJob ? <span aria-label="No result yet">—</span> : value === null ? <span aria-label="Not counted">—</span> : typeof value === "number" ? value.toLocaleString() : value}</div>
           </div>
         ))}
       </div>
@@ -484,12 +490,12 @@ export default function LinkHealthDashboard() {
       ) : lastCompletedJob ? (
         <p className="text-xs text-muted-foreground" data-testid="text-link-health-count-source">
           {countsFromListedLinks && brokenLinksData
-            ? `Counts are from scan #${latestJob?.id} (${formatAdminDateTime(checkTime(latestJob ?? lastCompletedJob).at)}). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the five cards can add up to slightly more than the live catalog.${
+            ? `Counts are from scan #${latestJob?.id} (${formatAdminDateTime(checkTime(latestJob ?? lastCompletedJob).at)}). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.${
                 (latestJob?.brokenLinks ?? 0) !== summaryCounts.broken
                   ? ` When it finished, the scan recorded ${(latestJob?.brokenLinks ?? 0).toLocaleString()} broken; ${summaryCounts.broken.toLocaleString()} of those resources are still listed.`
                   : ""
               }`
-            : `Counts are the totals saved when scan #${lastCompletedJob.id} finished (${formatAdminDateTime(checkTime(lastCompletedJob).at)}).`}
+            : `Counts are the totals saved when scan #${lastCompletedJob.id} finished (${formatAdminDateTime(checkTime(lastCompletedJob).at)}). Redirect links are also counted in another card.`}
         </p>
       ) : null}
 
@@ -577,7 +583,7 @@ export default function LinkHealthDashboard() {
                   Broken {summaryCounts.broken.toLocaleString()}
                 </span>
                 <span className={TONE_TEXT_CLASS[statusTone('redirect')]} data-testid="counter-redirect-links">
-                  Redirects {summaryCounts.redirect.toLocaleString()}
+                  Redirects {summaryCounts.redirect?.toLocaleString() ?? "not counted"}
                 </span>
                 <span className={TONE_TEXT_CLASS[statusTone('timeout')]} data-testid="counter-timeout-links">
                   Timeouts {summaryCounts.timeout.toLocaleString()}
@@ -796,7 +802,7 @@ export default function LinkHealthDashboard() {
             </span>
             {brokenLinks.length > 0 && (
               <Badge variant="outline">
-                {brokenLinks.length} issues
+                {brokenLinks.length} {statusFilter === 'redirect' ? 'redirects' : 'issues'}
               </Badge>
             )}
           </CardTitle>
@@ -892,6 +898,11 @@ export default function LinkHealthDashboard() {
                         >
                           <span className="min-w-0 truncate">{check.url}</span>
                         </a>
+                        {check.redirected && (
+                          <div className="text-xs text-muted-foreground truncate" title={check.finalUrl}>
+                            Ends at {check.finalUrl}
+                          </div>
+                        )}
                         {/* Suspicion detail (why the heuristic fired) or fetch error */}
                         {check.errorMessage && (
                           <div className="text-xs text-muted-foreground truncate" title={check.errorMessage}>

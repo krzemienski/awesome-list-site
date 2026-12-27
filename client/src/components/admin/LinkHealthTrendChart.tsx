@@ -9,7 +9,8 @@ export interface LinkHealthTrendPoint {
   date: string;
   healthy: number;
   broken: number;
-  redirect: number;
+  /** Null leaves a gap: the scan did not count redirects. */
+  redirect: number | null;
   timeout: number;
 }
 
