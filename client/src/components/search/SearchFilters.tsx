@@ -10,6 +10,7 @@ import {
   RESOURCE_SKILL_LEVEL_LABELS, type ResourceFormat, type ResourceProvider,
   type ResourceSearchSort, type ResourceSkillLevel, type ResourceSearchFacets,
 } from "@shared/resourceFacets-core";
+import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
 import { normalizeTag } from "@/lib/tags";
 import { label, offeredFacets, options, orList, tagLabel, type FilterState } from "./facet-options";
 
@@ -26,6 +27,8 @@ type Props = {
   onSheetOpenChange?: (open: boolean) => void;
   /** Search places its active chips in this component's existing rows. */
   showActiveFilters?: boolean;
+  /** An active kind the surface shows as a chip, so the panel counts it too. */
+  kind?: ResourceKind | null;
 };
 
 /**
@@ -96,7 +99,7 @@ function FacetList({ title, items, value, onSelect, testid, collapseInert = fals
   </FacetGroup>;
 }
 
-export default function SearchFilters({ state, facets, onChange, onClear, hideTaxonomyFacets = false, otherControls, onSheetOpenChange, showActiveFilters = false }: Props) {
+export default function SearchFilters({ state, facets, onChange, onClear, hideTaxonomyFacets = false, otherControls, onSheetOpenChange, showActiveFilters = false, kind }: Props) {
   const tagSearchId = useId();
   const [open, setOpenState] = useState(false);
   const setOpen = (next: boolean) => { setOpenState(next); onSheetOpenChange?.(next); };
@@ -111,7 +114,7 @@ export default function SearchFilters({ state, facets, onChange, onClear, hideTa
   // in place; the Done button (or the close control) is the only way out.
   const applyChange = onChange;
   const clear = onClear;
-  const activeCount = [state.category, state.subcategory, state.subSubcategory, state.provider, state.format, state.skillLevel].filter(Boolean).length + state.tags.length;
+  const activeCount = [state.category, state.subcategory, state.subSubcategory, state.provider, state.format, state.skillLevel, kind].filter(Boolean).length + state.tags.length;
   // Task #379: selected tags sort first so a deep-linked selection is never cut
   // off by TAG_LIMIT and always stays removable from the panel.
   const allTags = useMemo(() => options(facets?.tags, state.tags, undefined, tagLabel, normalizeTag), [facets?.tags, state.tags]);
@@ -172,8 +175,9 @@ export default function SearchFilters({ state, facets, onChange, onClear, hideTa
   </>;
 }
 
-export function ActiveFilters({ state, facets, onChange, onClear, defaultSort = "relevance", compact = false }: { state: FilterState; facets?: ResourceSearchFacets; onChange: (key: keyof FilterState, value: string | string[]) => void; onClear: () => void; defaultSort?: string; compact?: boolean }) {
-  const chips: { key: keyof FilterState; value: string; text: string }[] = [];
+export function ActiveFilters({ state, facets, onChange, onClear, kind, onRemoveKind, defaultSort = "relevance", compact = false }: { state: FilterState; facets?: ResourceSearchFacets; onChange: (key: keyof FilterState, value: string | string[]) => void; onClear: () => void; kind?: ResourceKind | null; onRemoveKind?: () => void; defaultSort?: string; compact?: boolean }) {
+  const chips: { key: keyof FilterState | "kind"; value: string; text: string }[] = [];
+  if (kind) chips.push({ key: "kind", value: kind, text: `Kind: ${RESOURCE_KIND_LABELS[kind]}` });
   const chipLabels: Partial<Record<keyof FilterState, Record<string, string>>> = { provider: RESOURCE_PROVIDER_LABELS, format: RESOURCE_FORMAT_LABELS, skillLevel: RESOURCE_SKILL_LEVEL_LABELS };
   (["category", "subcategory", "subSubcategory", "provider", "format", "skillLevel"] as const).forEach(key => { if (state[key]) { const value = state[key] as string; chips.push({ key, value, text: `${fieldLabel(key)}: ${chipLabels[key]?.[value] ?? label(value)}` }); } });
   if (state.sort && state.sort !== defaultSort && !(state.sort in RESOURCE_SEARCH_SORT_LABELS)) {
@@ -183,10 +187,10 @@ export function ActiveFilters({ state, facets, onChange, onClear, defaultSort = 
   state.tags.forEach(tag => chips.push({ key: "tags", value: tag, text: `Tag: ${tagLabel(tag, knownTags)}` }));
   if (!chips.length) return null;
   // Compact chips share Search's existing filter row and wrap (no hidden
-  // scroll); a long chip truncates (full text in title and accessible name)
-  // so it and "Clear all" stay on screen. The default layout is used by
+  // scroll); a long label wraps inside its chip so the chip and "Clear all"
+  // stay on screen. The default layout is used by
   // Search's desktop sidebar, its too-long-query state, and taxonomy pages.
-  return <div className={cn("flex items-center gap-2", compact ? "min-w-0 flex-1" : "mb-4", (!compact || chips.length > 1) && "flex-wrap")} data-testid="active-filter-chips">{chips.map(chip => <button type="button" key={`${chip.key}-${chip.value}`} title={chip.text} onClick={() => onChange(chip.key, chip.key === "tags" ? state.tags.filter(t => t.toLowerCase() !== chip.value.toLowerCase()) : chip.key === "sort" ? defaultSort : "")} className={cn("btn ghost search-filter-chip max-w-full", compact && "min-w-0")} aria-label={`Remove ${chip.text}`}><span className="truncate">{chip.text}</span><X className="h-3.5 w-3.5 shrink-0" /></button>)}<div className={compact ? "shrink-0" : "max-sm:basis-full"}><Button variant="link" size="sm" onClick={onClear} data-testid="button-clear-all-filters">Clear all</Button></div></div>;
+  return <div className={cn("flex flex-wrap items-center gap-2", compact ? "min-w-0 flex-1" : "mb-4")} data-testid="active-filter-chips">{chips.map(chip => <button type="button" key={`${chip.key}-${chip.value}`} title={chip.text} onClick={() => chip.key === "kind" ? onRemoveKind?.() : onChange(chip.key, chip.key === "tags" ? state.tags.filter(t => t.toLowerCase() !== chip.value.toLowerCase()) : chip.key === "sort" ? defaultSort : "")} className={cn("btn ghost search-filter-chip max-w-full", compact && "min-w-0")} aria-label={`Remove ${chip.text}`}><span className="min-w-0">{chip.text}</span><X className="h-3.5 w-3.5 shrink-0" /></button>)}<div className={compact ? "shrink-0" : "max-sm:basis-full"}><Button variant="link" size="sm" onClick={onClear} data-testid="button-clear-all-filters">Clear all</Button></div></div>;
 }
 
 export const sortLabels = RESOURCE_SEARCH_SORT_LABELS as Record<string, string>;

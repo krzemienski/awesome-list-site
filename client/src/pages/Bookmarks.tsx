@@ -121,6 +121,8 @@ type ActionRequest = {
   body?: unknown;
   success: string | ((data: any) => string);
   after?: (data: any) => void;
+  /** Runs on success while the pre-refresh list is still on screen. */
+  beforeRefresh?: () => void;
   /** Analytics for the confirmed action; runs first in onSuccess, once. */
   analytics?: (data: ActionResponse | undefined) => void;
 };
@@ -186,6 +188,7 @@ export default function Bookmarks() {
       }),
     onSuccess: async (data, request) => {
       request.analytics?.(data as ActionResponse | undefined);
+      request.beforeRefresh?.();
       await refreshLibrary();
       request.after?.(data);
       toast({
@@ -294,6 +297,9 @@ export default function Bookmarks() {
     setCollectionFilter(value);
     writeFilterParams({ collection: value === "all" ? null : value });
   };
+  // Read when a save resolves, which can be after the filter has changed.
+  const statusFilterRef = useRef(statusFilter);
+  statusFilterRef.current = statusFilter;
   const chooseStatus = (value: StatusFilter) => {
     setStatusFilter(value);
     writeFilterParams({ status: value === "all" ? null : value });
@@ -999,6 +1005,7 @@ export default function Bookmarks() {
                   key={resource.id}
                   id={`bookmark-${resource.id}`}
                   tabIndex={-1}
+                  data-focus-card
                   className="account-bookmark-card scroll-mt-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
                   data-testid={`bookmark-card-${resource.id}`}
                 >
@@ -1027,10 +1034,19 @@ export default function Bookmarks() {
                           method: "PATCH",
                           body: { queueStatus: value },
                           success: "Queue status updated",
+                          // A status the filter excludes drops the card from this view.
+                          // Here, not on change: Radix has by now returned focus to the trigger.
+                          beforeRefresh: () => {
+                            const shown = statusFilterRef.current;
+                            if (shown === "all" || shown === value) return;
+                            const trigger = document.getElementById(`queue-status-${resource.id}`);
+                            const card = trigger?.closest("article");
+                            if (trigger && card) handoffFocusToSiblingControl(trigger, "[data-card-status]", card);
+                          },
                         })
                       }
                     >
-                      <SelectTrigger id={`queue-status-${resource.id}`} className="w-[9.5rem]" aria-label={`Queue status for ${resource.title}`} aria-labelledby={`queue-status-${resource.id} queue-status-${resource.id}-value`}>
+                      <SelectTrigger data-card-status id={`queue-status-${resource.id}`} className="w-[9.5rem]" aria-label={`Queue status for ${resource.title}`} aria-labelledby={`queue-status-${resource.id} queue-status-${resource.id}-value`}>
                         <SelectValue id={`queue-status-${resource.id}-value`} />
                       </SelectTrigger>
                       <SelectContent>
@@ -1069,7 +1085,7 @@ export default function Bookmarks() {
                       data-card-archive
                       onClick={(event) => {
                         // C6-V4-03: archiving can drop the card from this view.
-                        handoffFocusToSiblingControl(event.currentTarget, "[data-card-archive]");
+                        handoffFocusToSiblingControl(event.currentTarget, "[data-card-archive]", event.currentTarget.closest("article") ?? undefined);
                         actionMutation.mutate({
                           url: `/api/bookmarks/${resource.id}/state`,
                           method: "PATCH",
