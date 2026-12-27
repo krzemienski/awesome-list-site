@@ -1164,7 +1164,9 @@ export default function ResourceDetail() {
         <div>
           <Card className="resource-detail-content">
             {ogImage && (
-              <div className="relative w-full h-48 md:h-64 overflow-hidden bg-gradient-to-b from-primary/10 to-transparent">
+              // Share pictures are about 1.91:1. The box reserves that shape before
+              // the picture loads; other shapes fit inside it, uncropped.
+              <div className="relative w-full aspect-[1.91/1] overflow-hidden bg-gradient-to-b from-primary/10 to-transparent">
                 {metadata?.ogImageBlurhash && loadedImage !== ogImage && (
                   <div className="absolute inset-0">
                     <Blurhash
@@ -1180,7 +1182,7 @@ export default function ResourceDetail() {
                 <img
                   src={ogImage}
                   alt={resource.title}
-                  className="w-full h-full object-cover relative z-10"
+                  className="w-full h-full object-contain relative z-10"
                   loading="lazy"
                   onLoad={(e) => setLoadedImage(e.currentTarget.getAttribute("src"))}
                   onError={(e) => setFailedImage(e.currentTarget.getAttribute("src"))}
