@@ -51,6 +51,7 @@ export default function CustomSignIn() {
   stepRef.current = step;
   const finishing = useRef(false);
   const ticketTried = useRef(false);
+  const returning = useRef(false);
 
   const finish = useCallback(async () => {
     finishing.current = true;
@@ -78,12 +79,15 @@ export default function CustomSignIn() {
     if (fieldMessage) setAttempt((n) => n + 1);
   }, [problem, fieldMessage]);
 
-  // Focus the first invalid field after a failed attempt.
+  // Focus the first invalid field after a failed attempt, or the email field on
+  // the way back from a later step: it only exists once that step has rendered.
   useEffect(() => {
     if (step === "new-password") newPasswordRef.current?.focus();
     if (step !== "credentials") return;
     if (problem.email) emailRef.current?.focus();
     else if (problem.password) passwordRef.current?.focus();
+    else if (returning.current) emailRef.current?.focus();
+    returning.current = false;
   }, [problem, step]);
 
   const fail = useCallback(
@@ -108,9 +112,10 @@ export default function CustomSignIn() {
   const run = useCallback(
     async (action: () => Promise<void>) => {
       // Offline, Clerk returns no error and nothing changes, which reads as an unsupported account.
+      // The page's offline notice already says why, so the form adds no second box.
       if (!navigator.onLine) {
         setRedirecting(null);
-        setProblem({ ...NO_PROBLEM, global: OFFLINE_MESSAGE });
+        setProblem(NO_PROBLEM);
         return;
       }
       setBusy(true);
@@ -251,9 +256,9 @@ export default function CustomSignIn() {
   const startOver = () =>
     void run(async () => {
       await signIn.reset();
+      returning.current = true;
       setStep("credentials");
       setPassword("");
-      requestAnimationFrame(() => emailRef.current?.focus());
     });
 
   // Back from the provider can restore this page exactly as it was left, with
