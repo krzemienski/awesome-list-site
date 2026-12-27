@@ -355,7 +355,8 @@
    (overflow: hidden) anything above it. */
 .av-sidebar-shell .av-sidebar-l3-all {
   margin-block: -4px -9px;
-  padding: 4px 11px 4px 0;
+  /* One line fits the 44px box; a wrapped label grows it instead of running into the next row. */
+  padding: 10.5px 11px 10.5px 0;
   position: relative;
 }
 
@@ -379,6 +380,13 @@
     outline: 2px solid var(--accent);
     pointer-events: none;
     position: absolute;
+  }
+}
+
+/* Forced colours frame some rows at rest; the ring needs a colour of its own. */
+@media (hover: hover) and (pointer: fine) and (forced-colors: active) {
+  .av-sidebar-shell :is(.av-sidebar-all-category, .av-sidebar-leaf, .av-sidebar-l2-link, .av-sidebar-l2-toggle, .av-sidebar-l3-all, .av-sidebar-l3-row):focus-visible::after {
+    outline-color: Highlight;
   }
 }
 
