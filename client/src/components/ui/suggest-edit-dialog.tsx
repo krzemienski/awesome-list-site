@@ -40,7 +40,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { ApiError, apiRequest, queryClient } from "@/lib/queryClient";
-import { humanizeApiError } from "@/lib/apiError";
+import { extractFieldErrors, humanizeApiError } from "@/lib/apiError";
 import {
   trackResourceEditAiAnalysisRequested,
   trackResourceEditAiSuggestionsApplied,
@@ -544,6 +544,22 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
         setHold(held);
         return;
       }
+      // A refused category level belongs on its own select; a level with no
+      // options has no select on screen, so it stays in the inline message.
+      const fieldErrors = extractFieldErrors(error);
+      const shown = {
+        category: true,
+        subcategory: filteredSubcategories.length > 0,
+        subSubcategory: filteredSubSubcategories.length > 0,
+      };
+      const level = (["category", "subcategory", "subSubcategory"] as const).find(
+        (name) => shown[name] && fieldErrors?.[name],
+      );
+      if (level) {
+        form.setError(level, { type: "server", message: fieldErrors?.[level] }, { shouldFocus: true });
+        setFooterNudge(n => n + 1);
+        return;
+      }
       // BUG-007 (run14): map raw "STATUS: body" API errors to friendly copy.
       // LG-039: the dialog stays open, and a toast fixed bottom-right sat on
       // top of its Submit button for ~5 s at 1280, so the failure is shown
@@ -745,7 +761,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                     value={field.value}
                   >
                     <FormControl>
-                      <SelectTrigger data-testid="select-edit-category">
+                      <SelectTrigger ref={field.ref} data-testid="select-edit-category">
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                     </FormControl>
@@ -777,7 +793,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                       value={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger data-testid="select-edit-subcategory">
+                        <SelectTrigger ref={field.ref} data-testid="select-edit-subcategory">
                           <SelectValue placeholder="Select subcategory" />
                         </SelectTrigger>
                       </FormControl>
@@ -804,7 +820,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                     <FormLabel>Sub-subcategory (Optional)</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
-                        <SelectTrigger data-testid="select-edit-subsubcategory">
+                        <SelectTrigger ref={field.ref} data-testid="select-edit-subsubcategory">
                           <SelectValue placeholder="Select sub-subcategory" />
                         </SelectTrigger>
                       </FormControl>
