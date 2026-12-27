@@ -112,9 +112,10 @@ export default function CustomSignIn() {
   const run = useCallback(
     async (action: () => Promise<void>) => {
       // Offline, Clerk returns no error and nothing changes, which reads as an unsupported account.
+      // The page's offline notice already says why, so the form adds no second box.
       if (!navigator.onLine) {
         setRedirecting(null);
-        setProblem({ ...NO_PROBLEM, global: OFFLINE_MESSAGE });
+        setProblem(NO_PROBLEM);
         return;
       }
       setBusy(true);
