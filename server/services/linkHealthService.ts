@@ -42,7 +42,7 @@ function jobRowToApi(row: LinkHealthJobRow): LinkHealthJob {
     checkedLinks: row.checkedLinks,
     healthyLinks: row.healthyLinks,
     brokenLinks: row.brokenLinks,
-    redirectLinks: row.redirectLinks,
+    redirectLinks: row.redirectLinks || null,
     timeoutLinks: row.timeoutLinks,
     suspectLinks: row.suspectLinks,
     errorMessage: row.errorMessage ?? undefined,

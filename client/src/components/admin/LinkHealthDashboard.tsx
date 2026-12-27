@@ -304,7 +304,7 @@ export default function LinkHealthDashboard() {
         }
       : {
           broken: summaryJob?.brokenLinks || 0,
-          redirect: summaryJob?.redirectLinks || 0,
+          redirect: summaryJob?.redirectLinks ?? null,
           timeout: summaryJob?.timeoutLinks || 0,
           suspect: summaryJob?.suspectLinks || 0,
         }),
@@ -381,7 +381,7 @@ export default function LinkHealthDashboard() {
     date: trendNeedsTime ? formatAdminDateTime(trendTimes[i]) : trendDates[i],
     healthy: ((job.healthyLinks || 0) / (job.totalLinks || 1)) * 100,
     broken: ((job.brokenLinks || 0) / (job.totalLinks || 1)) * 100,
-    redirect: ((job.redirectLinks || 0) / (job.totalLinks || 1)) * 100,
+    redirect: job.redirectLinks === null ? null : (job.redirectLinks / (job.totalLinks || 1)) * 100,
     timeout: ((job.timeoutLinks || 0) / (job.totalLinks || 1)) * 100,
   }));
 
@@ -479,7 +479,7 @@ export default function LinkHealthDashboard() {
             <div className="mono ops-link-health__stat-label">{label}</div>
             <div>{countsLoading
               ? <><span className="skeleton inline-block h-[1em] w-16 align-middle" aria-hidden="true" /><span className="sr-only">Loading</span></>
-              : !lastCompletedJob ? <span aria-label="No result yet">—</span> : typeof value === "number" ? value.toLocaleString() : value}</div>
+              : !lastCompletedJob ? <span aria-label="No result yet">—</span> : value === null ? <span aria-label="Not counted">—</span> : typeof value === "number" ? value.toLocaleString() : value}</div>
           </div>
         ))}
       </div>
@@ -583,7 +583,7 @@ export default function LinkHealthDashboard() {
                   Broken {summaryCounts.broken.toLocaleString()}
                 </span>
                 <span className={TONE_TEXT_CLASS[statusTone('redirect')]} data-testid="counter-redirect-links">
-                  Redirects {summaryCounts.redirect.toLocaleString()}
+                  Redirects {summaryCounts.redirect?.toLocaleString() ?? "not counted"}
                 </span>
                 <span className={TONE_TEXT_CLASS[statusTone('timeout')]} data-testid="counter-timeout-links">
                   Timeouts {summaryCounts.timeout.toLocaleString()}
