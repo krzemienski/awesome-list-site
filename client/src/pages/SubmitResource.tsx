@@ -506,19 +506,18 @@ export default function SubmitResource() {
   // unsaved edits — a second safety net alongside the draft above.
   useEffect(() => {
     const handler = (e: BeforeUnloadEvent) => {
-      if (!isDirty || showSuccess) return;
+      if (!isDirty) return;
       e.preventDefault();
       e.returnValue = "";
     };
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
-  }, [isDirty, showSuccess]);
+  }, [isDirty]);
 
   // C8-VX-01: hand focus to the confirmation once per successful submit, so
   // the last edited (now empty) field isn't left ringed and a keyboard submit
-  // doesn't strand focus on <body>. Keyed on successCount (showSuccess stays
-  // true across submits), not on a ref callback, so later re-renders never
-  // pull focus back from the form.
+  // doesn't strand focus on <body>. Keyed on successCount, not on a ref callback,
+  // so later re-renders never pull focus back from the form.
   useEffect(() => {
     if (successCount > 0 && successCardRef.current) focusElement(successCardRef.current);
   }, [successCount]);
@@ -652,6 +651,8 @@ export default function SubmitResource() {
       return;
     }
     setHold(null);
+    // The confirmation belongs to the previous entry, not to this one.
+    setShowSuccess(false);
     startAmplitudeFlow();
     const category = categories.find((item) => String(item.id) === data.category);
     if (!category) {
