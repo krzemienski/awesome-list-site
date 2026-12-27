@@ -43,6 +43,8 @@ export function describeNewPasswordError(error: ClerkErrorLike): string {
  * An unmapped code falls through to Clerk's own message in the form alert.
  */
 export function describeSignInError(error: ClerkErrorLike): AuthErrorView {
+  // A failed request reaches us as "ClerkJS: Network error at <url>", without the network_error code.
+  if (error.message?.startsWith("ClerkJS: Network error")) return { target: "global", message: OFFLINE_MESSAGE };
   switch (error.code) {
     case "form_identifier_not_found":
       return { target: "email", message: "No account uses this email. Check it, or create an account." };
