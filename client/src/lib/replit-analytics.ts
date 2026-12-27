@@ -1,4 +1,5 @@
 import { getAnalyticsConsent } from "./analytics";
+import { attributionSafeUrl } from "./analytics-hygiene";
 // Replit Analytics half of the shared dispatcher (analytics-dispatch.ts is its
 // only caller). The platform injects the Umami tracker
 // (https://i.replit.com/script.js, async) into the published site's HTML and
@@ -8,14 +9,14 @@ import { getAnalyticsConsent } from "./analytics";
 // - Consent: the tracker is cookie-free and carries no identifiers, so events
 //   flow while the visitor has not answered the banner. An explicit Decline
 //   stops them: queued events are re-checked at flush and dropped on Decline.
-// - Free-form text typed by visitors (search terms) is never sent here.
+// - Free-form text typed by visitors (search terms) is never sent here, in the
+//   properties or in the event's URL, which keeps only campaign parameters.
 // - Shape: Umami takes flat string/number/boolean values. Props arrive already
 //   cleaned by analytics-hygiene; arrays become comma-separated strings (as
 //   GA4 receives them) and anything else non-primitive is dropped.
 // - URL: the tracker stamps events with the URL it last saw, and on Back/Forward
 //   that lags the page's own tracking effect, so each event carries the URL it
-//   was fired on (snapshotted in track(), before this chunk loads), normalized
-//   like the tracker's own (pageUrl below).
+//   was fired on (snapshotted in track(), before this chunk loads).
 // - No tracker (dev, analytics disabled in Publishing settings, blocked
 //   script) is a silent no-op. While the injected script is still loading,
 //   events wait in a small bounded queue and flush on its load event.
@@ -67,14 +68,11 @@ const toUmamiData = (props: Record<string, unknown>): UmamiData => {
   return data;
 };
 
-// Mirrors the tracker's URL normalization: it drops the query or hash only when
-// its script tag sets data-exclude-search / data-exclude-hash.
 const pageUrl = (href: string) => {
-  const url = new URL(href);
-  const tracker = document.querySelector(TRACKER_SELECTOR);
-  if (tracker?.getAttribute('data-exclude-search') === 'true') url.search = '';
-  if (tracker?.getAttribute('data-exclude-hash') === 'true') url.hash = '';
-  return url.toString();
+  const url = attributionSafeUrl(href) ?? window.location.origin;
+  // The tracker drops the query only when its script tag asks for it.
+  const excludeQuery = document.querySelector(TRACKER_SELECTOR)?.getAttribute('data-exclude-search') === 'true';
+  return excludeQuery ? url.split('?')[0] : url;
 };
 
 const send = (name: string, data: UmamiData, url: string) => {
