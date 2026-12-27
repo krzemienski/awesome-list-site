@@ -644,15 +644,10 @@ export class ClaudeService {
   }
 
   /**
-   * Analyze a URL and extract metadata for video streaming resources
-   * Uses domain allowlist for SSRF protection
+   * Refuse an address analyzeURL will not fetch. Throws before any paid call,
+   * so the route can reject it without using up the caller's daily quota.
    */
-  public async analyzeURL(url: string): Promise<UrlAnalysis | null> {
-    if (!this.isAvailable()) {
-      logger.info('Claude service not available for URL analysis');
-      return null;
-    }
-
+  public assertAnalyzableUrl(url: string): void {
     // Parse and validate URL format
     let parsedUrl: URL;
     try {
@@ -681,6 +676,19 @@ export class ClaudeService {
         `Allowed domains include: ${ALLOWED_DOMAINS.slice(0, 5).join(', ')}, etc.`
       );
     }
+  }
+
+  /**
+   * Analyze a URL and extract metadata for video streaming resources
+   * Uses domain allowlist for SSRF protection
+   */
+  public async analyzeURL(url: string): Promise<UrlAnalysis | null> {
+    if (!this.isAvailable()) {
+      logger.info('Claude service not available for URL analysis');
+      return null;
+    }
+
+    this.assertAnalyzableUrl(url);
 
     // Check cache
     const cached = this.getCachedAnalysis(url);

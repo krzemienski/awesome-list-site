@@ -1367,6 +1367,9 @@ export function registerAdminContentRoutes(
         });
       }
 
+      // A refused address never reaches the paid call, so it is not counted.
+      claudeService.assertAnalyzableUrl(url.trim());
+
       // Count the attempt BEFORE the paid call — a failed/aborted analysis
       // still consumed a Claude request.
       const quota = await claudeAnalyzeQuota.increment(quotaUserId);
