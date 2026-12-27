@@ -29,6 +29,7 @@ const showPageNotice = () =>
   document.querySelector('[data-testid="auth-offline-notice"]')?.scrollIntoView({ block: "nearest" });
 const UNSUPPORTED_STEP =
   "This account needs another sign-in step. Use “Try another method” below to continue.";
+const START_AGAIN = "This sign-in has to be started again. Enter your email to continue.";
 const PROVIDER_DID_NOT_OPEN = "That sign-in page did not open. Try again, or use “Try another method” below.";
 const PROVIDER_REDIRECT_TIMEOUT_MS = 15_000;
 
@@ -98,6 +99,14 @@ export default function CustomSignIn() {
       const error = clerkReason(failure);
       if (isAlreadySignedIn(error)) {
         setLocation(requestedReturnPath() ?? "/");
+        return;
+      }
+      // Clerk no longer holds this attempt, so no later step of it can succeed.
+      if (error.code === "client_state_invalid") {
+        returning.current = true;
+        setStep("credentials");
+        setPassword("");
+        setProblem({ ...NO_PROBLEM, global: START_AGAIN });
         return;
       }
       if (stepRef.current === "new-password") {
