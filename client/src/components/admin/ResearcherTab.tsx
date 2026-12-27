@@ -27,10 +27,11 @@ import {
   TURN_CUT_OFF_NOTE,
   formatJobCost,
   getDiscoveryStatusBadge,
-  getStatusBadge,
+  getResearchRunBadge,
   getVerificationBadges,
   humanizeJobError,
   isActiveJobStatus,
+  isBelowTarget,
   isTurnCutOff,
   turnCutOffTitle,
 } from "@/components/admin/researchDisplay";
@@ -48,7 +49,7 @@ import {
 } from "lucide-react";
 import { formatAdminDate } from "@/lib/utils";
 import { fetchStaticAwesomeList } from "@/lib/static-data";
-import { focusElement } from "@/hooks/focus-handoff";
+import { focusElement, handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAiDefaults } from "@/hooks/useAiDefaults";
 import { apiRequest, ApiError } from "@/lib/queryClient";
@@ -492,7 +493,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
               <tbody>
                 {visibleJobs.map((job) => (
                   <tr key={job.id} aria-current={job.id === historyJobId ? "true" : undefined} className={job.id === historyJobId ? "bg-muted/50" : undefined}>
-                    <td><StatusChip status={job.status}>{job.status === 'usage_unavailable' ? 'usage unavailable' : job.status === 'completed' && job.targetDiscoveries && (job.totalDiscoveries ?? 0) < job.targetDiscoveries ? 'below target' : undefined}</StatusChip></td>
+                    <td><StatusChip status={job.status}>{job.status === 'usage_unavailable' ? 'usage unavailable' : isBelowTarget(job) ? 'below target' : undefined}</StatusChip></td>
                     <td className="prompt">{job.categoryFocus && <strong className="block">{job.categoryFocus}</strong>}{briefSummary(job.prompt)}</td>
                     <td className="mono queues-agent__cell-mono">{job.totalDiscoveries ?? 0}{job.targetDiscoveries && ` / ${job.targetDiscoveries}`}</td>
                     <td className="mono queues-agent__cell-mono">{job.approvedDiscoveries || 0}/{job.rejectedDiscoveries || 0}</td>
@@ -778,7 +779,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                           data-state={job.id === historyJobId ? "selected" : undefined}
                         >
                           <TableCell className="font-medium">#{job.id}</TableCell>
-                          <TableCell>{getStatusBadge(job.status)}</TableCell>
+                          <TableCell>{getResearchRunBadge(job)}</TableCell>
                           <TableCell className="max-w-[200px] truncate text-xs">{job.categoryFocus && <strong className="block">{job.categoryFocus}</strong>}{briefSummary(job.prompt)}</TableCell>
                           {/* NB-031 (run18): a cancelled run can't have accrued
                               metrics it never reached — show "—" for zeroed
@@ -901,7 +902,11 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => setJobsLimit((l) => Math.min(l + 20, 200))}
+                    onClick={(event) => {
+                      // The last page removes this button.
+                      handoffFocusOnUnmount(event.currentTarget, () => historyRegionRef.current);
+                      setJobsLimit((l) => Math.min(l + 20, 200));
+                    }}
                     aria-label={`Load more (${jobs.length} of ${jobsTotal}) in Job History`}
                     data-testid="button-load-more-jobs"
                   >
@@ -919,7 +924,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               Research Job #{selectedJob?.id ?? selectedJobId}
-              {selectedJob && getStatusBadge(selectedJob.status)}
+              {selectedJob && getResearchRunBadge(selectedJob)}
               {selectedJob?.isActive && (
                 <Badge variant="outline" className="text-[10px]">
                   <RefreshCw className="w-3 h-3 mr-1 animate-spin" />

@@ -37,6 +37,24 @@ export function turnCutOffTitle(maxTurns: number): string {
   return `Cap ${maxTurns}; the last turn was cut off by the stop`;
 }
 
+interface FinishedRun {
+  status: string;
+  targetDiscoveries?: number | null;
+  totalDiscoveries?: number | null;
+}
+
+/** A run that finished normally with fewer discoveries than it was asked for. */
+export function isBelowTarget(job: FinishedRun): boolean {
+  return job.status === "completed" && !!job.targetDiscoveries && (job.totalDiscoveries ?? 0) < job.targetDiscoveries;
+}
+
+/** A research run's badge: every list and view names the same outcome. */
+export function getResearchRunBadge(job: FinishedRun) {
+  return isBelowTarget(job)
+    ? <Badge variant="outline" className={WARN_OUTLINE}>Below target</Badge>
+    : getStatusBadge(job.status);
+}
+
 export function getStatusBadge(status: string) {
   const statusClass =
     status === "completed" || status === "approved"
