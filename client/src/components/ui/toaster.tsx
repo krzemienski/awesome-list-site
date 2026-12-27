@@ -1,4 +1,6 @@
+import { useEffect, useRef } from "react";
 import { useToast } from "@/hooks/use-toast";
+import { focusElement, focusPageHeading, handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import {
   Toast,
   ToastClose,
@@ -8,8 +10,88 @@ import {
   ToastViewport,
 } from "@/components/ui/toast";
 
+const CONTROLS = "a[href], button:not([disabled]), input:not([disabled]), select, textarea";
+
+/** The first visible control beside one that is gone; null once that means "the whole page". */
+function controlNear(ancestors: HTMLElement[]) {
+  const box = ancestors.find((el) => el.isConnected);
+  if (!box || box.contains(document.getElementById("main"))) return null;
+  return Array.from(box.querySelectorAll<HTMLElement>(CONTROLS)).find(
+    (el) => el.getClientRects().length > 0,
+  );
+}
+
+/**
+ * A toast that closes while it holds focus leaves it on Radix's viewport, and
+ * the next Tab restarts at the top of the page. Send it back to the control the
+ * person entered the notifications from. Focus outside them is never moved.
+ */
+function useToastFocusReturn(toasts: ReturnType<typeof useToast>["toasts"]) {
+  const viewportRef = useRef<HTMLOListElement>(null);
+  const originRef = useRef<HTMLElement[]>([]); // that control, then its ancestors
+  const openIdsRef = useRef<string[]>([]);
+
+  useEffect(() => {
+    // The region around the list also holds Radix's Tab proxies.
+    const region = viewportRef.current?.parentElement;
+    if (!region) return;
+    const outside = (el: EventTarget | null): el is HTMLElement =>
+      el instanceof HTMLElement && !region.contains(el);
+    const enter = ({ relatedTarget }: FocusEvent) => {
+      if (!outside(relatedTarget)) return;
+      originRef.current = [];
+      for (let el: HTMLElement | null = relatedTarget; el; el = el.parentElement) {
+        originRef.current.push(el);
+      }
+    };
+    // Leaving for another control forgets the way back. A window blur has no
+    // relatedTarget, so switching tabs keeps it.
+    const leave = ({ relatedTarget }: FocusEvent) => {
+      if (outside(relatedTarget)) originRef.current = [];
+    };
+    // So does a click elsewhere, including one on nothing focusable.
+    const press = ({ target }: PointerEvent) => {
+      if (target instanceof Node && !region.contains(target)) originRef.current = [];
+    };
+    region.addEventListener("focusin", enter);
+    region.addEventListener("focusout", leave);
+    document.addEventListener("pointerdown", press, true);
+    return () => {
+      region.removeEventListener("focusin", enter);
+      region.removeEventListener("focusout", leave);
+      document.removeEventListener("pointerdown", press, true);
+    };
+  }, []);
+
+  useEffect(() => {
+    const open = toasts.filter((t) => t.open !== false).map((t) => t.id);
+    const before = openIdsRef.current;
+    openIdsRef.current = open;
+    const viewport = viewportRef.current;
+    if (before.every((id) => open.includes(id))) return;
+    if (!viewport?.parentElement?.contains(document.activeElement)) return;
+    const quiet = { preventScroll: true };
+    // Another toast that was already up stays: keep the person among the
+    // notifications. One that replaces the closed toast does not count, or
+    // Undo would park focus on "Bookmark restored".
+    if (before.some((id) => open.includes(id))) {
+      focusElement(viewport.querySelector<HTMLElement>('li[data-state="open"]'), quiet);
+      return;
+    }
+    const [from, ...around] = originRef.current;
+    if (focusElement(from, quiet)) {
+      handoffFocusOnUnmount(from, () => controlNear(around), quiet);
+    } else if (!focusElement(controlNear(around), quiet)) {
+      focusPageHeading(quiet);
+    }
+  }, [toasts]);
+
+  return viewportRef;
+}
+
 export function Toaster() {
   const { toasts } = useToast();
+  const viewportRef = useToastFocusReturn(toasts);
 
   return (
     <ToastProvider>
@@ -38,7 +120,7 @@ export function Toaster() {
           </Toast>
         );
       })}
-      <ToastViewport />
+      <ToastViewport ref={viewportRef} />
     </ToastProvider>
   );
 }
