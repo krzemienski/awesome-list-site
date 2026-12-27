@@ -400,7 +400,7 @@ async function ensureCategoryHierarchy(
       // May already exist due to race condition, try to fetch again
       category = await findCategory();
       if (!category) {
-        throw new Error(`Failed to create or find category: ${categoryName} - ${e.message}`);
+        throw new Error(`Failed to create or find category: ${categoryName} - ${describeDbError(e)}`);
       }
     }
   }
@@ -425,7 +425,7 @@ async function ensureCategoryHierarchy(
         // May already exist due to race condition
         subcategory = await findSubcategory();
         if (!subcategory) {
-          throw new Error(`Failed to create or find subcategory: ${subcategoryName} - ${e.message}`);
+          throw new Error(`Failed to create or find subcategory: ${subcategoryName} - ${describeDbError(e)}`);
         }
       }
     }
@@ -451,7 +451,7 @@ async function ensureCategoryHierarchy(
         // May already exist due to race condition
         subSubcategory = await findSubSubcategory();
         if (!subSubcategory) {
-          throw new Error(`Failed to create or find sub-subcategory: ${subSubcategoryName} - ${e.message}`);
+          throw new Error(`Failed to create or find sub-subcategory: ${subSubcategoryName} - ${describeDbError(e)}`);
         }
       }
     }
@@ -1406,7 +1406,7 @@ export class GitHubSyncService {
     } catch (error: any) {
       // Provide user-friendly error messages for common GitHub issues
       // Judge and show the cause only: a failed query's own text carries SQL
-      // and catalog values, which can contain any of the words tested below.
+      // and catalog values.
       const reason = scrubText(describeDbError(error));
       let errorMsg = `Export failed: ${reason}`;
       
@@ -1414,11 +1414,11 @@ export class GitHubSyncService {
         errorMsg = `Repository not found or you don't have access. Please check the repository URL and your permissions.`;
       } else if (error.status === 403) {
         errorMsg = `Permission denied. You need write access to this repository. Check your GitHub authentication.`;
-      } else if (reason.includes('branch')) {
-        errorMsg = `Branch error: ${reason}. The repository may be empty or you may need to create an initial commit.`;
-      } else if (reason.includes('awesome-lint')) {
-        // awesome-lint errors are already detailed, keep them as-is
+      } else if (reason.startsWith('GitHub export blocked')) {
+        // The lint and link checks already say what to fix, and list addresses.
         errorMsg = reason;
+      } else if (reason.includes('accessible branch')) {
+        errorMsg = `Branch error: ${reason}. The repository may be empty or you may need to create an initial commit.`;
       }
       
       result.errors.push(errorMsg);
