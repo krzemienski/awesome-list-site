@@ -1,4 +1,4 @@
-import { loadListingBranch } from "../../services/listingBranch";
+import { filterCatalog, loadListingBranch } from "../../services/listingBranch";
 import { registerReviews } from "./reviews";
 import { ReviewPaused, sendPause } from "../../github/reviewLimits";
 import { repository, ReviewConflict } from "../../github/contributions";
@@ -1606,28 +1606,16 @@ export function registerAwesomeListDiscoveryRoutes(
             if (!data?.resources?.length) {
               throw new Error('No awesome list data available');
             }
-            let filteredResources = data.resources;
-            if (categoryTitle) {
-              filteredResources = filteredResources.filter(
-                (resource: any) => resource.category === categoryTitle,
-              );
-            }
-            if (subcategoryTitle) {
-              filteredResources = filteredResources.filter(
-                (resource: any) => resource.subcategory === subcategoryTitle,
-              );
-            }
-            if (subSubcategoryTitle) {
-              filteredResources = filteredResources.filter(
-                (resource: any) => resource.subSubcategory === subSubcategoryTitle,
-              );
-            }
-            // Key order matches the legacy res.json path below: the spread
-            // keeps `resources` in its original position, so cached and
-            // uncached bodies are byte-identical for the same filter set.
-            const body = JSON.stringify({ ...data, resources: filteredResources });
+            const filtered = filterCatalog(data, {
+              category: categoryTitle,
+              subcategory: subcategoryTitle,
+              subSubcategory: subSubcategoryTitle,
+            });
+            // The legacy res.json path below serializes the same value, so
+            // cached and uncached bodies are byte-identical for a filter set.
+            const body = JSON.stringify(filtered);
             logger.info(
-              `📊 /api/awesome-list rebuild [${variantKey}]: ${filteredResources.length} resources, ${data.categories.length} categories`,
+              `📊 /api/awesome-list rebuild [${variantKey}]: ${filtered.resources.length} resources, ${filtered.categories.length} categories`,
             );
             return {
               body,
@@ -1651,43 +1639,14 @@ export function registerAwesomeListDiscoveryRoutes(
         return res.status(500).json({ message: 'No awesome list data available' });
       }
 
-      let filteredResources = data.resources;
+      // Slugs become titles; a value outside the maps is compared as a title.
+      const filteredData = filterCatalog(data, {
+        category: category && getCategoryTitleFromSlug(category as string),
+        subcategory: subcategory && getSubcategoryTitleFromSlug(subcategory as string),
+        subSubcategory: subSubcategory && getSubSubcategoryTitleFromSlug(subSubcategory as string),
+      });
 
-      // Apply filtering based on query parameters
-      if (category) {
-        // Convert category slug back to title for filtering
-        const categoryTitle = getCategoryTitleFromSlug(category as string);
-        filteredResources = filteredResources.filter((resource: any) => 
-          resource.category === categoryTitle
-        );
-        logger.info(`📁 Filtered by category "${categoryTitle}": ${filteredResources.length} resources`);
-      }
-
-      if (subcategory) {
-        // Convert subcategory slug back to title for filtering
-        const subcategoryTitle = getSubcategoryTitleFromSlug(subcategory as string);
-        filteredResources = filteredResources.filter((resource: any) => 
-          resource.subcategory === subcategoryTitle
-        );
-        logger.info(`📂 Filtered by subcategory "${subcategoryTitle}": ${filteredResources.length} resources`);
-      }
-
-      if (subSubcategory) {
-        // Convert sub-subcategory slug back to title for filtering
-        const subSubcategoryTitle = getSubSubcategoryTitleFromSlug(subSubcategory as string);
-        filteredResources = filteredResources.filter((resource: any) => 
-          resource.subSubcategory === subSubcategoryTitle
-        );
-        logger.info(`🎯 Filtered by sub-subcategory "${subSubcategoryTitle}": ${filteredResources.length} resources`);
-      }
-
-      // Return filtered data
-      const filteredData = {
-        ...data,
-        resources: filteredResources
-      };
-      
-      logger.info(`📊 /api/awesome-list: ${filteredResources.length} resources, ${data.categories.length} categories`);
+      logger.info(`📊 /api/awesome-list: ${filteredData.resources.length} resources, ${filteredData.categories.length} categories`);
       // Task #327 cache contract: see server/http-cache-policy.ts.
       res.set('Cache-Control', UNCACHED_CATALOG_CACHE_CONTROL);
       res.json(filteredData);

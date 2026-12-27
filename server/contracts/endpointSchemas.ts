@@ -679,6 +679,15 @@ export function registerCoreEndpointSchemas(): void {
     schema: journeysListResponseSchema,
   });
 
+  setRouteResponseSchema("get", "/api/awesome-list", {
+    name: "AwesomeListResponse",
+    description:
+      "The catalog: a flat resources list and the category tree. With category, subcategory or subSubcategory, resources holds only the matches and categories only their branch (a parent of a matching lower level stays, holding that branch alone); both are empty when nothing matches.",
+    schema: z
+      .object({ resources: z.array(z.unknown()), categories: z.array(z.unknown()) })
+      .passthrough(),
+  });
+
   setRouteResponseSchema("get", "/api/awesome-list/listing", {
     name: "AwesomeListListingResponse",
     description: "One deterministic, tree-ordered taxonomy page with metadata for browse controls",
