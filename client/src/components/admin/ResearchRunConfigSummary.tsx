@@ -118,7 +118,7 @@ export function ResearchCoverage({ config }: { config: ResolvedResearchConfig })
       {progress.usage.length === 0 && <p>Waiting for the first stage to report usage.</p>}
       {progress.usage.map(u => (
         <p key={`${u.role}/${u.model}`} className="break-words text-muted-foreground">
-          {u.role} · {u.model} · {u.turns} turns · {u.basis === 'unknown' ? 'cost unknown' : `${u.basis === 'lower_bound' ? 'at least ' : ''}${asEstimate(`$${u.usd.toFixed(4)}`)}`}
+          {u.role} · {u.model} · {u.turns} {u.turns === 1 ? 'turn' : 'turns'} · {u.basis === 'unknown' ? 'cost unknown' : `${u.basis === 'lower_bound' ? 'at least ' : ''}${asEstimate(`$${u.usd.toFixed(4)}`)}`}
         </p>
       ))}
     </section>

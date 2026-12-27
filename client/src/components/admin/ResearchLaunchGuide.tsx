@@ -284,7 +284,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
   const limitsSummary = [
     target === null ? "no target" : targetInRange(target) ? `stop after ${target}` : "target?",
     isBlank("budget", maxBudget) ? "no budget cap" : budgetInRange(budgetN) ? `$${budgetN.toFixed(2)} cap` : "budget?",
-    isBlank("turns", maxTurns) ? "no turn cap" : turnsInRange(turnsN) ? `${turnsN} turns` : "turns?",
+    isBlank("turns", maxTurns) ? "no turn cap" : turnsInRange(turnsN) ? `${turnsN} ${turnsN === 1 ? "turn" : "turns"}` : "turns?",
     isBlank("minimum-duration", minDurationMinutes) ? "no minimum duration" : minutesValid ? `${minutesN} min minimum` : "minimum?",
   ].join(" · ");
 
