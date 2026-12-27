@@ -13,9 +13,10 @@ export function useMissingRouteTelemetry(missing: boolean): void {
     if (!missing || reported.current === pathname) return;
     reported.current = pathname;
     const previous = previousInAppPath(pathname);
-    // Client-side navigation: document.referrer still names how the first
-    // document loaded, so the page that linked here is the previous route.
-    reportDeadLink(pathname, previous ? `${window.location.origin}${previous}` : document.referrer);
+    // document.referrer only names how the first document loaded, so it counts
+    // for that route alone: a push was linked from the previous route, and
+    // Back/Forward was linked from nowhere.
+    reportDeadLink(pathname, previous === undefined ? document.referrer : previous && `${window.location.origin}${previous}`);
   }, [missing, pathname]);
 }
 
@@ -38,13 +39,13 @@ function withoutQuery(url: string): string | null {
  * both render <NotFound />, which calls this on mount), we report the dead
  * link so broken inbound/internal links surface in monitoring. The referrer
  * is the previous in-app page when the 404 was reached by client-side
- * navigation, and document.referrer when it is the first route of the
- * document (an external or typed entry).
+ * navigation, document.referrer when it is the first route of the document
+ * (an external or typed entry), and null when it was reached by Back/Forward.
  *
  * Dev → console only. Production → fire-and-forget POST to
  * /api/telemetry/dead-link (keepalive so it survives quick navigations).
  */
-function reportDeadLink(path: string, referrer: string): void {
+function reportDeadLink(path: string, referrer: string | null): void {
   const payload = {
     path,
     referrer: referrer ? withoutQuery(referrer) : null,
