@@ -49,7 +49,7 @@ import { GithubSyncRepository } from "../repositories/GithubSyncRepository";
 import { Resource, InsertResource, GithubSyncQueue } from "@shared/schema";
 import { getGitHubClient } from "./replitConnection";
 import { validateAwesomeList } from "../validation/awesomeLint";
-import { createLogger } from "../lib/logger";
+import { createLogger, scrubText } from "../lib/logger";
 import { describeDbError, isUniqueViolation } from "../errors/pgErrors";
 
 const logger = createLogger("github-sync");
@@ -918,7 +918,7 @@ export class GitHubSyncService {
 
       // Add to sync queue for tracking
       if (!options.dryRun) {
-        if (recordQueueRow) await this.syncRepo.addToGithubSyncQueue({
+        const queueRow = recordQueueRow ? await this.syncRepo.addToGithubSyncQueue({
           repositoryUrl: repoUrl,
           branch: result.branch ?? null,
           action: 'import',
@@ -932,7 +932,10 @@ export class GitHubSyncService {
             outcome: importOutcome,
             errorMessages: result.errors,
           }
-        });
+        }) : undefined;
+        if (queueRow && importOutcome === 'failed') {
+          await this.syncRepo.updateGithubSyncStatus(queueRow.id, 'failed', scrubText(result.errors.join('; ')));
+        }
 
         // Persist canonical sync history row (Task #53 step 6)
         try {
@@ -964,22 +967,26 @@ export class GitHubSyncService {
       }
 
     } catch (error: any) {
-      const reason = error instanceof Error ? error.message : String(error);
+      // The reason is stored and shown to admins: no SQL, parameters or secrets.
+      const reason = scrubText(describeDbError(error));
       const errorMsg = `Import failed: ${reason}`;
       result.errors.push(errorMsg);
       result.runError = reason;
-      logger.error('Import failed', { repo: repoUrl, reason: error.message }, error);
+      logger.error('Import failed', { repo: repoUrl, reason }, error);
       
       // Log failed import
       if (!options.dryRun) {
-        if (recordQueueRow) await this.syncRepo.addToGithubSyncQueue({
-          repositoryUrl: repoUrl,
-          branch: result.branch ?? null,
-          action: 'import',
-          status: 'failed',
-          resourceIds: [],
-          metadata: { error: error.message }
-        });
+        if (recordQueueRow) {
+          const queueRow = await this.syncRepo.addToGithubSyncQueue({
+            repositoryUrl: repoUrl,
+            branch: result.branch ?? null,
+            action: 'import',
+            status: 'failed',
+            resourceIds: [],
+            metadata: { error: reason }
+          });
+          await this.syncRepo.updateGithubSyncStatus(queueRow.id, 'failed', reason);
+        }
         try {
           await this.syncRepo.saveSyncHistory({
             repositoryUrl: repoUrl,
@@ -988,7 +995,7 @@ export class GitHubSyncService {
             resourcesUpdated: 0,
             resourcesRemoved: 0,
             totalResources: 0,
-            snapshot: { error: error.message },
+            snapshot: { error: reason },
             metadata: { outcome: 'failed' },
           });
         } catch (historyErr: any) {
@@ -1410,9 +1417,10 @@ export class GitHubSyncService {
         // awesome-lint errors are already detailed, keep them as-is
         errorMsg = error.message;
       } else {
-        errorMsg = `Export failed: ${error.message}`;
+        errorMsg = `Export failed: ${describeDbError(error)}`;
       }
       
+      errorMsg = scrubText(errorMsg);
       result.errors.push(errorMsg);
       logger.error('Export failed', {
         repo: repoUrl,
@@ -1557,7 +1565,7 @@ export class GitHubSyncService {
         await this.syncRepo.updateGithubSyncStatus(
           item.id,
           'failed',
-          error.message
+          scrubText(describeDbError(error))
         );
       } finally {
         this.activeQueueIds.delete(item.id);
