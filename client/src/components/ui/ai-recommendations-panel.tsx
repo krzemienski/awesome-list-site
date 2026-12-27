@@ -443,11 +443,11 @@ export default function AIRecommendationsPanel({
 
       {hiddenStates.length > 0 ? (
         <details className="no-print rounded-lg border bg-card p-4">
-          <summary className="cursor-pointer font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-            <span className="inline-flex items-center gap-2">
-              <EyeOff className="h-4 w-4" />
-              Hidden and dismissed recommendations ({hiddenStates.length})
-            </span>
+          {/* Inline content only: an inline-flex wrapper is one atomic box, which
+              drops below the disclosure triangle when the label wraps. */}
+          <summary className="cursor-pointer font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-lg:min-h-11 max-lg:py-2.5">
+            <EyeOff className="mr-2 inline h-4 w-4 align-text-bottom" />
+            Hidden and dismissed recommendations ({hiddenStates.length})
           </summary>
           <ul className="mt-3 space-y-2">
             {hiddenStates.map((state) => (

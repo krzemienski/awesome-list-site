@@ -147,6 +147,15 @@ export default function ApiKeysCard() {
     onSuccess: (_, id) => {
       trackApiKeyRevoked();
       revokedKeyIdRef.current = id;
+      // The server has revoked it: move the row now, so closing the dialog
+      // and restoring focus never wait on the list refetch.
+      queryClient.setQueryData<{ apiKeys: ApiKeySummary[] }>(API_KEYS_QUERY_KEY, (old) =>
+        old && {
+          apiKeys: old.apiKeys.map((key) =>
+            key.id === id ? { ...key, revokedAt: new Date().toISOString() } : key,
+          ),
+        },
+      );
       setKeyToRevoke(null);
       setRevokeError(null);
       void queryClient.invalidateQueries({ queryKey: API_KEYS_QUERY_KEY });
@@ -185,6 +194,63 @@ export default function ApiKeysCard() {
   };
 
   const keys = keysQuery.data?.apiKeys ?? [];
+  const revokedKeys = keys.filter((key) => keyStatus(key) === "revoked");
+  // Active keys first, then expired ones (still revocable, so never collapsed).
+  const currentKeys = [
+    ...keys.filter((key) => keyStatus(key) === "active"),
+    ...keys.filter((key) => keyStatus(key) === "expired"),
+  ];
+
+  const renderKey = (key: ApiKeySummary) => {
+    const status = keyStatus(key);
+    return (
+      <li
+        key={key.id}
+        className="flex flex-col gap-2 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:flex-row sm:items-center sm:justify-between"
+        data-testid={`row-api-key-${key.id}`}
+        data-status={status}
+      >
+        <div className="min-w-0 space-y-1">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="min-w-0 break-words font-medium">{key.name}</span>
+            <Badge
+              variant={status === "active" ? "secondary" : "outline"}
+              data-testid={`status-api-key-${key.id}`}
+            >
+              {status === "active" ? "Active" : status === "expired" ? "Expired" : "Revoked"}
+            </Badge>
+          </div>
+          <p className="text-xs text-muted-foreground">
+            Created {relative(key.createdAt)}
+            {" · "}
+            {status === "revoked"
+              ? `Revoked ${relative(key.revokedAt)}`
+              : key.expiresAt
+                ? `${status === "expired" ? "Expired" : "Expires"} ${relative(key.expiresAt)}`
+                : "Never expires"}
+            {" · "}
+            {key.lastUsedAt ? `Last used ${relative(key.lastUsedAt)}` : "Never used"}
+          </p>
+        </div>
+        {status !== "revoked" && (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="min-h-[44px] self-start sm:self-auto"
+            onClick={() => {
+              setRevokeError(null);
+              setKeyToRevoke(key);
+            }}
+            aria-label={`Revoke API key ${key.name}`}
+            data-testid={`button-revoke-api-key-${key.id}`}
+          >
+            Revoke
+          </Button>
+        )}
+      </li>
+    );
+  };
 
   return (
     <Card data-testid="card-api-keys">
@@ -326,58 +392,23 @@ export default function ApiKeysCard() {
               You haven&apos;t created any API keys.
             </p>
           ) : (
-            <ul className="divide-y divide-border rounded-md border" data-testid="list-api-keys">
-              {keys.map((key) => {
-                const status = keyStatus(key);
-                return (
-                  <li
-                    key={key.id}
-                    className="flex flex-col gap-2 p-3 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 sm:flex-row sm:items-center sm:justify-between"
-                    data-testid={`row-api-key-${key.id}`}
-                    data-status={status}
-                  >
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="min-w-0 break-words font-medium">{key.name}</span>
-                        <Badge
-                          variant={status === "active" ? "secondary" : "outline"}
-                          data-testid={`status-api-key-${key.id}`}
-                        >
-                          {status === "active" ? "Active" : status === "expired" ? "Expired" : "Revoked"}
-                        </Badge>
-                      </div>
-                      <p className="text-xs text-muted-foreground">
-                        Created {relative(key.createdAt)}
-                        {" · "}
-                        {status === "revoked"
-                          ? `Revoked ${relative(key.revokedAt)}`
-                          : key.expiresAt
-                            ? `${status === "expired" ? "Expired" : "Expires"} ${relative(key.expiresAt)}`
-                            : "Never expires"}
-                        {" · "}
-                        {key.lastUsedAt ? `Last used ${relative(key.lastUsedAt)}` : "Never used"}
-                      </p>
-                    </div>
-                    {status !== "revoked" && (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="min-h-[44px] self-start sm:self-auto"
-                        onClick={() => {
-                          setRevokeError(null);
-                          setKeyToRevoke(key);
-                        }}
-                        aria-label={`Revoke API key ${key.name}`}
-                        data-testid={`button-revoke-api-key-${key.id}`}
-                      >
-                        Revoke
-                      </Button>
-                    )}
-                  </li>
-                );
-              })}
-            </ul>
+            <>
+              {currentKeys.length > 0 && (
+                <ul className="divide-y divide-border rounded-md border" data-testid="list-api-keys">
+                  {currentKeys.map(renderKey)}
+                </ul>
+              )}
+              {revokedKeys.length > 0 && (
+                <details data-testid="disclosure-revoked-api-keys">
+                  <summary className="min-h-11 cursor-pointer content-center rounded-sm text-sm font-medium focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    Revoked keys ({revokedKeys.length})
+                  </summary>
+                  <ul className="mt-2 divide-y divide-border rounded-md border" data-testid="list-revoked-api-keys">
+                    {revokedKeys.map(renderKey)}
+                  </ul>
+                </details>
+              )}
+            </>
           )}
         </section>
       </CardContent>
@@ -395,12 +426,15 @@ export default function ApiKeysCard() {
           data-testid="dialog-revoke-api-key"
           onCloseAutoFocus={(event) => {
             // The row's Revoke button unmounts once the key is revoked, so
-            // Radix's return target is gone; focus the revoked key's row.
+            // Radix's return target is gone; focus the revoked key's row, or
+            // the closed "Revoked keys" control that now holds it.
             const id = revokedKeyIdRef.current;
             if (!id) return;
             revokedKeyIdRef.current = null;
             event.preventDefault();
-            focusElement(document.querySelector<HTMLElement>(`[data-testid="row-api-key-${CSS.escape(id)}"]`));
+            const row = document.querySelector<HTMLElement>(`[data-testid="row-api-key-${CSS.escape(id)}"]`);
+            const group = row?.closest("details");
+            focusElement(group && !group.open ? group.querySelector("summary") : row);
           }}
         >
           <AlertDialogHeader>
