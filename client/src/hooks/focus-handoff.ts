@@ -41,7 +41,7 @@ export function handoffFocusOnUnmount(
   resolveTarget?: () => HTMLElement | null | undefined,
   options?: FocusOptions,
 ): void {
-  if (!trigger || !trigger.contains(document.activeElement)) return;
+  if (!trigger?.contains(document.activeElement)) return;
   let settle: number | undefined;
   const finish = () => {
     observer.disconnect();
