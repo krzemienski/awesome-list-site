@@ -306,7 +306,7 @@ export class AwesomeListFormatter {
   
   /**
    * Sanitize punctuation to comply with awesome-lint
-   * - Fix unmatched quotes (convert curly quotes to straight, remove unmatched)
+   * - Convert curly quotes to straight
    * - Remove repeated periods
    * - Fix other punctuation issues
    */
@@ -342,30 +342,6 @@ export class AwesomeListFormatter {
     
     // Remove repeated commas
     result = result.replace(/,{2,}/g, ',');
-    
-    // Handle single quotes: distinguish apostrophes from actual quotes
-    // Apostrophes (contractions/possessives) should NOT be counted as quotes
-    // Pattern: letter + ' + letter = apostrophe (don't, it's, program's)
-    const apostrophePattern = /\w'\w/g;
-    const apostrophes = result.match(apostrophePattern) || [];
-    
-    // Count only non-apostrophe single quotes
-    const allSingleQuotes = (result.match(/'/g) || []).length;
-    const apostropheCount = apostrophes.length;
-    const actualQuoteCount = allSingleQuotes - apostropheCount;
-    
-    if (actualQuoteCount % 2 !== 0 && actualQuoteCount > 0) {
-      // Only remove actual quote marks, not apostrophes in words
-      // Remove quotes that are NOT between word characters
-      result = result.replace(/(?<!\w)'(?!\w)/g, '');
-    }
-    
-    // Fix unmatched double quotes
-    const doubleQuoteCount = (result.match(/"/g) || []).length;
-    if (doubleQuoteCount % 2 !== 0) {
-      // Remove trailing unmatched quote
-      result = result.replace(/"([^"]*$)/, '$1');
-    }
     
     // Remove trailing punctuation repetition before final period
     result = result.replace(/([!?,;:]|(?<!\.)\.)\s*\.$/, '.'); // an ellipsis stays whole
