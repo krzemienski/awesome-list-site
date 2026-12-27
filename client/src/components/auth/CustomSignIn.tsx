@@ -27,6 +27,7 @@ const NO_PROBLEM: Problem = { email: null, password: null, code: null, global: n
 /** Offline, the page's own notice says why, so the form adds no second box: bring that one into view. */
 const showPageNotice = () =>
   document.querySelector('[data-testid="auth-offline-notice"]')?.scrollIntoView({ block: "nearest" });
+const reloadPage = () => window.location.reload();
 const UNSUPPORTED_STEP =
   "This account needs another sign-in step. Use “Try another method” below to continue.";
 const START_AGAIN = "This sign-in has to be started again. Enter your email to continue.";
@@ -182,14 +183,7 @@ export default function CustomSignIn() {
     setProblem({ ...NO_PROBLEM, global: UNSUPPORTED_STEP });
   }, [signIn, finish, sendTrustCode]);
 
-  // An invitation cut off by a dropped connection is tried again on reconnect,
-  // once per reconnect.
-  const [ticketRound, setTicketRound] = useState(0);
-  const retryTicket = useCallback(() => {
-    ticketTried.current = false;
-    setTicketRound((round) => round + 1);
-  }, []);
-  useEffect(() => () => window.removeEventListener("online", retryTicket), [retryTicket]);
+  useEffect(() => () => window.removeEventListener("online", reloadPage), []);
 
   // Invitation link: __clerk_ticket signs an existing account in directly. A
   // link for a new account (__clerk_status=sign_up) belongs to the sign-up page.
@@ -203,15 +197,17 @@ export default function CustomSignIn() {
       setLocation(standardFormHref("/sign-up"));
       return;
     }
+    // An invitation cut off by a dropped connection is tried again on reconnect.
+    // A full load, so that Clerk picks up a session whose reply was lost.
     const retryWhenOnline = () => {
-      if (!navigator.onLine) window.addEventListener("online", retryTicket, { once: true });
+      if (!navigator.onLine) window.addEventListener("online", reloadPage, { once: true });
     };
     retryWhenOnline();
     void run(async () => {
       if (await stopped(() => signIn.ticket({ ticket }))) return retryWhenOnline();
       await advance();
     });
-  }, [signIn, run, stopped, advance, setLocation, retryTicket, ticketRound]);
+  }, [signIn, run, stopped, advance, setLocation]);
 
   const submitPassword = (event: FormEvent) => {
     event.preventDefault();
