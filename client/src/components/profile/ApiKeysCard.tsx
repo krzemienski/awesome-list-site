@@ -144,14 +144,21 @@ export default function ApiKeysCard() {
   const revokeMutation = useMutation({
     mutationFn: async (id: string) =>
       apiRequest(`/api/user/api-keys/${encodeURIComponent(id)}`, { method: "DELETE" }),
-    onSuccess: async (_, id) => {
+    onSuccess: (_, id) => {
       trackApiKeyRevoked();
       revokedKeyIdRef.current = id;
-      // The row moves to the revoked list: refetch before closing the dialog
-      // so focus is restored against the updated lists.
-      await queryClient.invalidateQueries({ queryKey: API_KEYS_QUERY_KEY });
+      // The server has revoked it: move the row now, so closing the dialog
+      // and restoring focus never wait on the list refetch.
+      queryClient.setQueryData<{ apiKeys: ApiKeySummary[] }>(API_KEYS_QUERY_KEY, (old) =>
+        old && {
+          apiKeys: old.apiKeys.map((key) =>
+            key.id === id ? { ...key, revokedAt: new Date().toISOString() } : key,
+          ),
+        },
+      );
       setKeyToRevoke(null);
       setRevokeError(null);
+      void queryClient.invalidateQueries({ queryKey: API_KEYS_QUERY_KEY });
     },
     onError: (error: Error) => {
       setRevokeError(describeKeyError(error, "Couldn't revoke the key. Try again."));
