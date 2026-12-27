@@ -24,6 +24,9 @@ interface Problem {
 }
 
 const NO_PROBLEM: Problem = { email: null, password: null, code: null, global: null };
+/** Offline, the page's own notice says why, so the form adds no second box: bring that one into view. */
+const showPageNotice = () =>
+  document.querySelector('[data-testid="auth-offline-notice"]')?.scrollIntoView({ block: "nearest" });
 const UNSUPPORTED_STEP =
   "This account needs another sign-in step. Use “Try another method” below to continue.";
 const PROVIDER_DID_NOT_OPEN = "That sign-in page did not open. Try again, or use “Try another method” below.";
@@ -112,10 +115,10 @@ export default function CustomSignIn() {
   const run = useCallback(
     async (action: () => Promise<void>) => {
       // Offline, Clerk returns no error and nothing changes, which reads as an unsupported account.
-      // The page's offline notice already says why, so the form adds no second box.
       if (!navigator.onLine) {
         setRedirecting(null);
         setProblem(NO_PROBLEM);
+        showPageNotice();
         return;
       }
       setBusy(true);
@@ -132,11 +135,24 @@ export default function CustomSignIn() {
     [],
   );
 
+  // True when the step cannot go on. A connection that drops mid-request also
+  // ends in "no error, nothing changed", so offline counts as not done.
+  const stopped = useCallback(
+    (error: ClerkErrorLike | null) => {
+      if (!error && navigator.onLine) return false;
+      setRedirecting(null);
+      if (error) fail(error);
+      else showPageNotice();
+      return true;
+    },
+    [fail],
+  );
+
   const sendTrustCode = useCallback(async () => {
     const { error } = await signIn.mfa.sendEmailCode();
-    if (error) return fail(error);
+    if (stopped(error)) return;
     setStep("client-trust");
-  }, [signIn, fail]);
+  }, [signIn, stopped]);
 
   // After a password or code attempt: finish, ask for the device-trust code, or
   // say the account needs something this form cannot do.
@@ -161,10 +177,10 @@ export default function CustomSignIn() {
     }
     void run(async () => {
       const { error } = await signIn.ticket({ ticket });
-      if (error) return fail(error);
+      if (stopped(error)) return;
       await advance();
     });
-  }, [signIn, run, fail, advance, setLocation]);
+  }, [signIn, run, stopped, advance, setLocation]);
 
   const submitPassword = (event: FormEvent) => {
     event.preventDefault();
@@ -182,7 +198,7 @@ export default function CustomSignIn() {
     }
     void run(async () => {
       const { error } = await signIn.password({ identifier: trimmed, password: secret });
-      if (error) return fail(error);
+      if (stopped(error)) return;
       await advance();
     });
   };
@@ -198,11 +214,11 @@ export default function CustomSignIn() {
     }
     void run(async () => {
       const created = await signIn.create({ identifier: trimmed });
-      if (created.error) return fail(created.error);
+      if (stopped(created.error)) return;
       const sent = next === "reset-code"
         ? await signIn.resetPasswordEmailCode.sendCode()
         : await signIn.emailCode.sendCode();
-      if (sent.error) return fail(sent.error);
+      if (stopped(sent.error)) return;
       setStep(next);
     });
   };
@@ -211,7 +227,7 @@ export default function CustomSignIn() {
     void run(async () => {
       if (step === "reset-code") {
         const { error } = await signIn.resetPasswordEmailCode.verifyCode({ code });
-        if (error) return fail(error);
+        if (stopped(error)) return;
         setStep("new-password");
         return;
       }
@@ -219,7 +235,7 @@ export default function CustomSignIn() {
         step === "client-trust"
           ? await signIn.mfa.verifyEmailCode({ code })
           : await signIn.emailCode.verifyCode({ code });
-      if (error) return fail(error);
+      if (stopped(error)) return;
       await advance();
     });
 
@@ -231,7 +247,7 @@ export default function CustomSignIn() {
           : step === "reset-code"
             ? await signIn.resetPasswordEmailCode.sendCode()
             : await signIn.emailCode.sendCode();
-      if (error) fail(error);
+      stopped(error);
     });
 
   const submitNewPassword = (event: FormEvent) => {
@@ -248,7 +264,7 @@ export default function CustomSignIn() {
         password: secret,
         signOutOfOtherSessions: true,
       });
-      if (error) return fail(error);
+      if (stopped(error)) return;
       await advance();
     });
   };
@@ -291,12 +307,9 @@ export default function CustomSignIn() {
         redirectUrl: ssoRedirectUrl(),
         redirectCallbackUrl: ssoCallbackUrl(),
       });
-      if (error) {
-        setRedirecting(null);
-        fail(error);
-      }
+      stopped(error);
     });
-  }, [providerToStart, signIn, run, fail]);
+  }, [providerToStart, signIn, run, stopped]);
 
   // A redirect leaves this page. If it is still here, say so and free the buttons.
   useEffect(() => {
