@@ -792,7 +792,7 @@ class ResearchService {
         // Every save path (direct, retry queue flush) gets its title rule here.
         // Task #248: LLM output can arrive entity-escaped ("A &amp; B") —
         // decode at this choke point so "&amp;" never reaches storage.
-        title: researchTitle(decodeHtmlEntities(input.title), input.url),
+        title: researchTitle(decodeHtmlEntities(input.title), input.url, ctx.evidence.readme(input.url)),
         url: input.url,
         description: decodeHtmlEntities(input.description || ''),
         suggestedCategory: taxonomy.category || '',
