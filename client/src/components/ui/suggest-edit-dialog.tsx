@@ -40,7 +40,7 @@ import { ToastAction } from "@/components/ui/toast";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
 import { ApiError, apiRequest, queryClient } from "@/lib/queryClient";
-import { humanizeApiError } from "@/lib/apiError";
+import { extractFieldErrors, humanizeApiError } from "@/lib/apiError";
 import {
   trackResourceEditAiAnalysisRequested,
   trackResourceEditAiSuggestionsApplied,
@@ -461,6 +461,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
       );
       if (matchingCategory) {
         form.setValue('category', matchingCategory.id.toString());
+        form.clearErrors(["category", "subcategory", "subSubcategory"]);
         appliedFieldCount += 1;
         if (claudeSuggestions.suggestedSubcategory) {
           const matchingSubcategory = subcategories.find(
@@ -545,6 +546,22 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
       const held = holdFrom(error);
       if (held) {
         setHold(held);
+        return;
+      }
+      // A refused category level belongs on its own select; a level with no
+      // options has no select on screen, so it stays in the inline message.
+      const fieldErrors = extractFieldErrors(error);
+      const shown = {
+        category: true,
+        subcategory: filteredSubcategories.length > 0,
+        subSubcategory: filteredSubSubcategories.length > 0,
+      };
+      const level = (["category", "subcategory", "subSubcategory"] as const).find(
+        (name) => shown[name] && fieldErrors?.[name],
+      );
+      if (level) {
+        form.setError(level, { type: "server", message: fieldErrors?.[level] }, { shouldFocus: true });
+        setFooterNudge(n => n + 1);
         return;
       }
       // BUG-007 (run14): map raw "STATUS: body" API errors to friendly copy.
@@ -742,13 +759,14 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                       if (value !== field.value) {
                         form.setValue("subcategory", "");
                         form.setValue("subSubcategory", "");
+                        form.clearErrors(["subcategory", "subSubcategory"]);
                       }
                       field.onChange(value);
                     }}
                     value={field.value}
                   >
                     <FormControl>
-                      <SelectTrigger data-testid="select-edit-category">
+                      <SelectTrigger ref={field.ref} data-testid="select-edit-category">
                         <SelectValue placeholder="Select category" />
                       </SelectTrigger>
                     </FormControl>
@@ -774,13 +792,16 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                     <FormLabel>Subcategory (Optional)</FormLabel>
                     <Select
                       onValueChange={(value) => {
-                        if (value !== field.value) form.setValue("subSubcategory", "");
+                        if (value !== field.value) {
+                          form.setValue("subSubcategory", "");
+                          form.clearErrors("subSubcategory");
+                        }
                         field.onChange(value);
                       }}
                       value={field.value}
                     >
                       <FormControl>
-                        <SelectTrigger data-testid="select-edit-subcategory">
+                        <SelectTrigger ref={field.ref} data-testid="select-edit-subcategory">
                           <SelectValue placeholder="Select subcategory" />
                         </SelectTrigger>
                       </FormControl>
@@ -807,7 +828,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                     <FormLabel>Sub-subcategory (Optional)</FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
-                        <SelectTrigger data-testid="select-edit-subsubcategory">
+                        <SelectTrigger ref={field.ref} data-testid="select-edit-subsubcategory">
                           <SelectValue placeholder="Select sub-subcategory" />
                         </SelectTrigger>
                       </FormControl>

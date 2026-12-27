@@ -120,7 +120,14 @@ const kindSelectValue = (resource: Pick<AdminResource, "kind" | "inferredKind">)
   resource.kind && resource.kind !== resource.inferredKind ? resource.kind : "";
 const featuredValue = (resource: AdminResource) => resource.metadata?.featured === true;
 
-type ResourceFormField = "title" | "url" | "description" | "category" | "rejectionReason";
+type ResourceFormField =
+  | "title"
+  | "url"
+  | "description"
+  | "category"
+  | "rejectionReason"
+  | "subcategory"
+  | "subSubcategory";
 type ResourceFieldErrors = Partial<Record<ResourceFormField, string>>;
 
 /** The dialogs' validated fields in visual order. */
@@ -130,10 +137,15 @@ const RESOURCE_FORM_FIELDS: readonly ResourceFormField[] = [
   "description",
   "category",
   "rejectionReason",
+  "subcategory",
+  "subSubcategory",
 ];
 
+const isResourceFormField = (field: string): field is ResourceFormField =>
+  (RESOURCE_FORM_FIELDS as readonly string[]).includes(field);
+
 const resourceFieldId = (mode: "edit" | "create", field: ResourceFormField) =>
-  field === "rejectionReason" ? "edit-rejection-reason" : `${mode}-${field}`;
+  field === "rejectionReason" ? "edit-rejection-reason" : `${mode}-${field.toLowerCase()}`;
 
 /**
  * A failed submit left focus on the submit button, or on the dialog once a
@@ -505,7 +517,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
     const inline: ResourceFieldErrors = {};
     const other: string[] = [];
     for (const [field, message] of Object.entries(serverFieldErrors)) {
-      if (field === "title" || field === "url" || field === "description" || field === "rejectionReason") inline[field] = message;
+      if (isResourceFormField(field)) inline[field] = message;
       else other.push(`${field}: ${message}`);
     }
     setFieldErrors(inline);
@@ -1023,6 +1035,21 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
     if (field === "url") setDuplicateId(null);
     setFieldErrors(prev => (prev[field] ? { ...prev, [field]: undefined } : prev));
   };
+
+  // A new parent choice resets the levels under it, so their errors go too.
+  const clearCategoryPathErrors = (...fields: ResourceFormField[]) => fields.forEach(clearFieldError);
+
+  const selectErrorProps = (mode: 'edit' | 'create', field: ResourceFormField) => ({
+    'aria-invalid': !!fieldErrors[field],
+    'aria-describedby': fieldErrors[field] ? `${resourceFieldId(mode, field)}-error` : undefined,
+  });
+
+  const selectError = (mode: 'edit' | 'create', field: ResourceFormField) =>
+    fieldErrors[field] && (
+      <p id={`${resourceFieldId(mode, field)}-error`} className="text-sm text-destructive" data-testid={`error-${resourceFieldId(mode, field)}`}>
+        {fieldErrors[field]}
+      </p>
+    );
 
   const handleSaveEdit = () => {
     if (!selectedResource) return;
@@ -1918,13 +1945,13 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
               )}
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="edit-category">Category</Label>
                 <Select 
                   value={editForm.category} 
-                  onValueChange={(v) => setEditForm(f => ({ ...f, category: v, subcategory: "", subSubcategory: "" }))}
+                  onValueChange={(v) => { clearCategoryPathErrors('category', 'subcategory', 'subSubcategory'); setEditForm(f => ({ ...f, category: v, subcategory: "", subSubcategory: "" })); }}
                 >
-                  <SelectTrigger id="edit-category" data-testid="select-edit-category">
+                  <SelectTrigger id="edit-category" {...selectErrorProps('edit', 'category')} data-testid="select-edit-category">
                     <SelectValue placeholder="Select category" />
                   </SelectTrigger>
                   <SelectContent>
@@ -1933,6 +1960,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                     ))}
                   </SelectContent>
                 </Select>
+                {selectError('edit', 'category')}
               </div>
               <div className="grid gap-2">
                 <Label htmlFor="edit-status">Status</Label>
@@ -1972,14 +2000,14 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
               </div>
             )}
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="edit-subcategory">Subcategory</Label>
                 <Select 
                   value={editForm.subcategory} 
-                  onValueChange={(v) => setEditForm(f => ({ ...f, subcategory: v, subSubcategory: "" }))}
-                  disabled={!editForm.category || filteredSubcategories.length === 0}
+                  onValueChange={(v) => { clearCategoryPathErrors('subcategory', 'subSubcategory'); setEditForm(f => ({ ...f, subcategory: v, subSubcategory: "" })); }}
+                  disabled={!fieldErrors.subcategory && (!editForm.category || filteredSubcategories.length === 0)}
                 >
-                  <SelectTrigger id="edit-subcategory" data-testid="select-edit-subcategory">
+                  <SelectTrigger id="edit-subcategory" {...selectErrorProps('edit', 'subcategory')} data-testid="select-edit-subcategory">
                     <SelectValue placeholder={filteredSubcategories.length ? "Select subcategory" : "Select category first"} />
                   </SelectTrigger>
                   <SelectContent>
@@ -1988,15 +2016,16 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                     ))}
                   </SelectContent>
                 </Select>
+                {selectError('edit', 'subcategory')}
               </div>
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="edit-subsubcategory">Sub-subcategory</Label>
                 <Select 
                   value={editForm.subSubcategory} 
-                  onValueChange={(v) => setEditForm(f => ({ ...f, subSubcategory: v }))}
-                  disabled={!editForm.subcategory || filteredSubSubcategories.length === 0}
+                  onValueChange={(v) => { clearFieldError('subSubcategory'); setEditForm(f => ({ ...f, subSubcategory: v })); }}
+                  disabled={!fieldErrors.subSubcategory && (!editForm.subcategory || filteredSubSubcategories.length === 0)}
                 >
-                  <SelectTrigger id="edit-subsubcategory" data-testid="select-edit-subsubcategory">
+                  <SelectTrigger id="edit-subsubcategory" {...selectErrorProps('edit', 'subSubcategory')} data-testid="select-edit-subsubcategory">
                     <SelectValue placeholder={filteredSubSubcategories.length ? "Select sub-subcategory" : "Select subcategory first"} />
                   </SelectTrigger>
                   <SelectContent>
@@ -2005,6 +2034,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                     ))}
                   </SelectContent>
                 </Select>
+                {selectError('edit', 'subSubcategory')}
               </div>
             </div>
             <p className="text-xs text-[var(--text-2)]">Kind and featured: Changes save immediately.</p>
@@ -2237,7 +2267,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                 <Label htmlFor="create-category">Category *</Label>
                 <Select 
                   value={editForm.category} 
-                  onValueChange={(v) => { clearFieldError('category'); setEditForm(f => ({ ...f, category: v, subcategory: "", subSubcategory: "" })); }}
+                  onValueChange={(v) => { clearCategoryPathErrors('category', 'subcategory', 'subSubcategory'); setEditForm(f => ({ ...f, category: v, subcategory: "", subSubcategory: "" })); }}
                 >
                   <SelectTrigger
                     id="create-category"
@@ -2278,14 +2308,14 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="create-subcategory">Subcategory</Label>
                 <Select 
                   value={editForm.subcategory} 
-                  onValueChange={(v) => setEditForm(f => ({ ...f, subcategory: v, subSubcategory: "" }))}
-                  disabled={!editForm.category || filteredSubcategories.length === 0}
+                  onValueChange={(v) => { clearCategoryPathErrors('subcategory', 'subSubcategory'); setEditForm(f => ({ ...f, subcategory: v, subSubcategory: "" })); }}
+                  disabled={!fieldErrors.subcategory && (!editForm.category || filteredSubcategories.length === 0)}
                 >
-                  <SelectTrigger id="create-subcategory" data-testid="select-create-subcategory">
+                  <SelectTrigger id="create-subcategory" {...selectErrorProps('create', 'subcategory')} data-testid="select-create-subcategory">
                     <SelectValue placeholder={filteredSubcategories.length ? "Select subcategory" : "Select category first"} />
                   </SelectTrigger>
                   <SelectContent>
@@ -2294,15 +2324,16 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                     ))}
                   </SelectContent>
                 </Select>
+                {selectError('create', 'subcategory')}
               </div>
-              <div className="grid gap-2">
+              <div className="grid content-start gap-2">
                 <Label htmlFor="create-subsubcategory">Sub-subcategory</Label>
                 <Select 
                   value={editForm.subSubcategory} 
-                  onValueChange={(v) => setEditForm(f => ({ ...f, subSubcategory: v }))}
-                  disabled={!editForm.subcategory || filteredSubSubcategories.length === 0}
+                  onValueChange={(v) => { clearFieldError('subSubcategory'); setEditForm(f => ({ ...f, subSubcategory: v })); }}
+                  disabled={!fieldErrors.subSubcategory && (!editForm.subcategory || filteredSubSubcategories.length === 0)}
                 >
-                  <SelectTrigger id="create-subsubcategory" data-testid="select-create-subsubcategory">
+                  <SelectTrigger id="create-subsubcategory" {...selectErrorProps('create', 'subSubcategory')} data-testid="select-create-subsubcategory">
                     <SelectValue placeholder={filteredSubSubcategories.length ? "Select sub-subcategory" : "Select subcategory first"} />
                   </SelectTrigger>
                   <SelectContent>
@@ -2311,6 +2342,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
                     ))}
                   </SelectContent>
                 </Select>
+                {selectError('create', 'subSubcategory')}
               </div>
             </div>
             <div className="grid gap-4 sm:grid-cols-2">
