@@ -594,7 +594,7 @@ export default function LinkHealthDashboard() {
               </div>
               {unlistedLinks > 0 && (
                 <p className="text-xs text-muted-foreground" data-testid="text-linkhealth-unlisted">
-                  Checked is every link the scan covered. {unlistedLinks.toLocaleString()} of them belong to resources that are no longer listed, so Healthy plus the problem counts adds up to {(summaryCounts.total - unlistedLinks).toLocaleString()}.
+                  Checked is every link the scan covered. {unlistedLinks.toLocaleString()} of them have since been removed or given a new address, so Healthy plus the problem counts adds up to {(summaryCounts.total - unlistedLinks).toLocaleString()}.
                 </p>
               )}
 

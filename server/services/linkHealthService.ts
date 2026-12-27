@@ -8,7 +8,7 @@ import { retryOnDatabaseDrop } from '../db/retryOnDatabaseDrop';
 import { holdInstance } from '../ops/requestHold';
 import { createLogger } from "../lib/logger";
 import { logDatabaseError } from "../db/errors";
-import { RETAINED_SCANS, endsElsewhere, sameUrl, linkHealthArchivedFilter } from "./linkRemediation";
+import { RETAINED_SCANS, comparableUrl, endsElsewhere, sameUrl, linkHealthArchivedFilter } from "./linkRemediation";
 
 const logger = createLogger("link-health");
 
@@ -347,7 +347,7 @@ export const linkHealthService = {
           .select({ resourceId: linkHealthChecks.resourceId, url: linkHealthChecks.url, failures: linkHealthChecks.consecutiveFailures })
           .from(linkHealthChecks)
           .where(and(eq(linkHealthChecks.jobId, lastCompleted.id), ne(linkHealthChecks.status, 'healthy')))
-        : []).map((c) => [`${c.resourceId} ${c.url}`, c.failures]));
+        : []).map((c) => [`${c.resourceId} ${comparableUrl(c.url)}`, c.failures]));
 
       const checkRows = report.results.map(result => {
         const status = statuses.get(result)!;
@@ -364,7 +364,7 @@ export const linkHealthService = {
           errorMessage: verdict
             ? [verdict, result.error].filter(Boolean).join(' | ')
             : (result.suspicionDetail || result.error),
-          consecutiveFailures: status === 'healthy' ? 0 : (failedBefore.get(`${result.resourceId ?? 0} ${result.url}`) ?? 0) + 1,
+          consecutiveFailures: status === 'healthy' ? 0 : (failedBefore.get(`${result.resourceId ?? 0} ${comparableUrl(result.url)}`) ?? 0) + 1,
           flaggedForReview: status === 'broken' || status === 'dns_failure' || status === 'suspect',
           lastCheckedAt: new Date(),
         };
