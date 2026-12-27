@@ -1,12 +1,11 @@
-import { and, eq, inArray, or, sql } from "drizzle-orm";
-import { enrichmentQueue, resourceAuditLog, resources, resourceTags, tags as tagTable, type InsertResource, type Resource } from "@shared/schema";
+import { and, eq, sql } from "drizzle-orm";
+import { enrichmentQueue, resourceAuditLog, resources, type InsertResource, type Resource } from "@shared/schema";
 import type { EnrichmentField, FieldOutcome } from "@shared/enrichmentContract";
 import { db } from "../db";
 import { classifyKindForStorage } from "../lib/resourceKinds";
 import { CategoryRepository } from "../repositories/CategoryRepository";
 import { countSettled, lockOwnedJob } from "../repositories/EnrichmentRepository";
-import { generateSlug } from "../repositories/ensureSubSubcategory";
-import { transitionResourceInTransaction, withResourcePublication } from "../repositories/resourcePublication";
+import { syncResourceTags, transitionResourceInTransaction, withResourcePublication } from "../repositories/resourcePublication";
 import type { SingleLinkCheck } from "../services/linkRemediation";
 import { decodeHtmlEntities } from "../github/importHygiene";
 import {
@@ -25,7 +24,7 @@ export interface BatchItem {
   queueItemId: number;
   /** The row as read before the page was fetched; a later edit makes the save fail and retry. */
   resource: Resource;
-  /** Tags from both places a resource can hold them. */
+  /** The resource's own tags, or the tag table's when it has no list. */
   tags: string[];
   /** Set when the field is empty or poor and no person wrote it. */
   wantsTitle: boolean;
@@ -125,8 +124,10 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
     fields[level] = hierarchy[level] ? "saved" : resource[level]?.trim() ? "kept" : "not_determinable";
   }
 
-  const finalTags = item.tags.length ? item.tags : suggestedTags;
-  fields.tags = item.tags.length ? "kept" : "saved";
+  // An empty list on the resource is a person's choice; do not refill it.
+  const keepTags = Array.isArray(metadata.tags) || item.tags.length > 0;
+  const finalTags = keepTags ? item.tags : suggestedTags;
+  fields.tags = keepTags ? "kept" : "saved";
   const scraped = buildScrapedFields(page, metadata);
   fields.image = scraped.ogImage ? "saved" : metadata.ogImage ? "kept" : "not_determinable";
   fields.link = item.linkCheck?.state === "unknown" ? "not_determinable" : item.linkCheck ? "saved" : metadata.linkCheck ? "kept" : "not_determinable";
@@ -150,9 +151,9 @@ export async function applyEnrichment(jobId: number, item: BatchItem, answer: Ag
       .where(and(eq(enrichmentQueue.id, item.queueItemId), eq(enrichmentQueue.jobId, jobId)));
     if (previous?.status === "completed" && previous.data?.savedAt === savedAt && previous.data.agent === by.agent) return;
     await assertUnchanged(tx, resource);
-    const savedTags = await saveTags(tx, resource.id, finalTags);
+    const savedTags = await syncResourceTags(tx, resource.id, finalTags);
     updates.metadata = { ...updates.metadata, tags: savedTags };
-    await transitionResourceInTransaction(tx, resource.id, updates, undefined, { audit: false, expectedStatus: "approved" });
+    await transitionResourceInTransaction(tx, resource.id, updates, undefined, { audit: false, expectedStatus: "approved", tagsSynced: true });
     const replaced: Record<string, unknown> = Object.fromEntries((["title", "description"] as const).filter(key => updates[key]).map(key => [key, resource[key]]));
     if (Array.isArray(metadata.tags) && JSON.stringify(metadata.tags) !== JSON.stringify(savedTags)) replaced.tags = metadata.tags;
     await tx.insert(resourceAuditLog).values({
@@ -206,41 +207,4 @@ async function placementProblems(
   const second = placed.subcategory && await categoryRepo.getSubcategoryByName(placed.subcategory, parent.id);
   const problem = second && missingThird && choose(missingThird, second.name, await categoryRepo.listSubSubcategories(second.id));
   return problem ? { subSubcategory: `subSubcategory ${problem}` } : {};
-}
-
-/** Same tag apart from spacing and punctuation: "node.js" and "nodejs", but not "c" and "c++". */
-const sameTag = (a: string, b: string) => {
-  const letters = (name: string) => name.replace(/[^\p{L}\p{N}+#]/gu, "");
-  return letters(a) === letters(b);
-};
-
-/**
- * Tags are kept on the resource and in their own table, which the developer API
- * and search read. Save them to the table and return the list for the resource,
- * so both hold the same names. A spelling variant takes the existing tag's name.
- */
-async function saveTags(tx: Tx, resourceId: number, names: string[]): Promise<string[]> {
-  if (!names.length) return [];
-  const slugOf = (name: string) => generateSlug(name) || name;
-  const wanted = names.map(name => name.toLowerCase());
-  const known = await tx.select().from(tagTable).where(or(inArray(tagTable.name, wanted), inArray(tagTable.slug, wanted.map(slugOf))));
-  const find = (name: string) => known.find(tag => tag.name === name) ?? known.find(tag => tag.slug === slugOf(name) && sameTag(tag.name, name));
-  for (const name of [...wanted].sort()) {
-    if (find(name)) continue;
-    // Another tag can own the plain slug: "c++" has "c".
-    for (const slug of [slugOf(name), name, `${name}-tag`]) {
-      await tx.insert(tagTable).values({ name, slug }).onConflictDoNothing();
-      const rows = await tx.select().from(tagTable).where(or(eq(tagTable.name, name), eq(tagTable.slug, slug)));
-      known.push(...rows);
-      if (find(name)) break;
-    }
-  }
-  const saved = new Map<number, string>();
-  names.forEach((name, index) => {
-    const tag = find(wanted[index]);
-    if (!tag) throw new Error(REASONS.notSaved);
-    if (!saved.has(tag.id)) saved.set(tag.id, tag.name === wanted[index] ? name : tag.name);
-  });
-  await tx.insert(resourceTags).values([...saved.keys()].map(tagId => ({ resourceId, tagId }))).onConflictDoNothing();
-  return [...saved.values()];
 }

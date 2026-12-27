@@ -1,10 +1,12 @@
-import { resources, resourceAuditLog, type InsertResource, type Resource } from "@shared/schema";
-import { eq, sql } from "drizzle-orm";
+import { resources, resourceAuditLog, resourceTags, tags as tagTable, type InsertResource, type Resource } from "@shared/schema";
+import { and, eq, inArray, notInArray, or, sql } from "drizzle-orm";
+import { cleanTags } from "../ai/enrichmentFields";
 import { db } from "../db";
 import { ensureMinDescription } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
 import { resolveDuplicateTarget } from "../lib/duplicateTarget";
 import { resolveCategoryPath } from "./categoryPath";
+import { generateSlug } from "./ensureSubSubcategory";
 
 type ResourceTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
@@ -56,6 +58,49 @@ async function moveSavesToKeptResource(tx: ResourceTransaction, fromId: number, 
   await tx.execute(sql`UPDATE journey_steps SET resource_id = ${keptId} WHERE resource_id = ${fromId}`);
 }
 
+/** Same tag apart from spacing and punctuation: "node.js" and "nodejs", but not "c" and "c++". */
+const sameTag = (a: string, b: string) => {
+  const letters = (name: string) => name.replace(/[^\p{L}\p{N}+#]/gu, "");
+  return letters(a) === letters(b);
+};
+
+/**
+ * Tags are kept on the resource and in their own table, which the developer API
+ * reads. Make the table hold exactly these names, adding and removing links, and
+ * return the list for the resource. A spelling variant takes the existing tag's name.
+ */
+export async function syncResourceTags(tx: ResourceTransaction, resourceId: number, names: string[]): Promise<string[]> {
+  const unlinkOthers = (keep: number[]) => tx.delete(resourceTags).where(and(
+    eq(resourceTags.resourceId, resourceId), keep.length ? notInArray(resourceTags.tagId, keep) : undefined));
+  if (!names.length) {
+    await unlinkOthers([]);
+    return [];
+  }
+  const slugOf = (name: string) => generateSlug(name) || name;
+  const wanted = names.map(name => name.toLowerCase());
+  const known = await tx.select().from(tagTable).where(or(inArray(tagTable.name, wanted), inArray(tagTable.slug, wanted.map(slugOf))));
+  const find = (name: string) => known.find(tag => tag.name === name) ?? known.find(tag => tag.slug === slugOf(name) && sameTag(tag.name, name));
+  for (const name of [...wanted].sort()) {
+    if (find(name)) continue;
+    // Another tag can own the plain slug: "c++" has "c".
+    for (const slug of [slugOf(name), name, `${name}-tag`]) {
+      await tx.insert(tagTable).values({ name, slug }).onConflictDoNothing();
+      const rows = await tx.select().from(tagTable).where(or(eq(tagTable.name, name), eq(tagTable.slug, slug)));
+      known.push(...rows);
+      if (find(name)) break;
+    }
+  }
+  const saved = new Map<number, string>();
+  names.forEach((name, index) => {
+    const tag = find(wanted[index]);
+    if (!tag) throw new Error(`Tag "${name}" could not be saved`);
+    if (!saved.has(tag.id)) saved.set(tag.id, tag.name === wanted[index] ? name : tag.name);
+  });
+  await unlinkOthers([...saved.keys()]);
+  await tx.insert(resourceTags).values([...saved.keys()].map(tagId => ({ resourceId, tagId }))).onConflictDoNothing();
+  return [...saved.values()];
+}
+
 /**
  * Shared publication/status transition, compatible with an enclosing transaction.
  * Caller MUST use withResourcePublication (or invalidate after its own commit).
@@ -75,6 +120,8 @@ export async function transitionResourceInTransaction(
      * read the row earlier cannot drop keys another writer (enrichment) set since.
      */
     mergeMetadata?: Record<string, unknown>;
+    /** The caller already called syncResourceTags for this save. */
+    tagsSynced?: boolean;
   } = {},
 ): Promise<Resource> {
   const [before] = await tx.select().from(resources).where(eq(resources.id, id)).for('update');
@@ -130,6 +177,11 @@ export async function transitionResourceInTransaction(
       : data)
     .where(eq(resources.id, id))
     .returning();
+  // Saving metadata or publishing brings the tag table in line with the resource's list.
+  const tagList = (updated.metadata as { tags?: unknown } | null)?.tags;
+  if (!options.tagsSynced && ('metadata' in patch || (changed && status === 'approved')) && Array.isArray(tagList)) {
+    await syncResourceTags(tx, id, cleanTags(tagList));
+  }
   if (data.duplicateOf != null) {
     const keptId = await resolveDuplicateTarget(updated, async (rid) => {
       const [row] = await tx.select().from(resources).where(eq(resources.id, rid));

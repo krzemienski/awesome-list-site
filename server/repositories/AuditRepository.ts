@@ -38,6 +38,8 @@ import {
 } from "@shared/schema";
 import { auditActionsMatching } from "@shared/auditActions";
 import { resolveCategoryPath } from "./categoryPath";
+import { syncResourceTags } from "./resourcePublication";
+import { cleanTags } from "../ai/enrichmentFields";
 import { db } from "../db";
 import {
   resourceFormatSchema,
@@ -820,6 +822,7 @@ export class AuditRepository {
         .update(resources)
         .set({ ...updates, updatedAt: now })
         .where(eq(resources.id, edit.resourceId));
+      if ('tags' in values) await syncResourceTags(tx, edit.resourceId, cleanTags(values.tags as string[]));
       await tx
         .update(resourceEdits)
         .set({
