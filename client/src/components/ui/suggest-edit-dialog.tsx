@@ -458,6 +458,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
       );
       if (matchingCategory) {
         form.setValue('category', matchingCategory.id.toString());
+        form.clearErrors(["category", "subcategory", "subSubcategory"]);
         appliedFieldCount += 1;
         if (claudeSuggestions.suggestedSubcategory) {
           const matchingSubcategory = subcategories.find(
@@ -755,6 +756,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                       if (value !== field.value) {
                         form.setValue("subcategory", "");
                         form.setValue("subSubcategory", "");
+                        form.clearErrors(["subcategory", "subSubcategory"]);
                       }
                       field.onChange(value);
                     }}
@@ -787,7 +789,10 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                     <FormLabel>Subcategory (Optional)</FormLabel>
                     <Select
                       onValueChange={(value) => {
-                        if (value !== field.value) form.setValue("subSubcategory", "");
+                        if (value !== field.value) {
+                          form.setValue("subSubcategory", "");
+                          form.clearErrors("subSubcategory");
+                        }
                         field.onChange(value);
                       }}
                       value={field.value}
