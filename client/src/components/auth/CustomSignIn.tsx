@@ -67,7 +67,7 @@ export default function CustomSignIn() {
   // A visitor who is already signed in has nothing to do here (the prebuilt
   // form redirects them itself). Skipped while this form completes a sign-in.
   useEffect(() => {
-    if (isSignedIn && !finishing.current) setLocation(requestedReturnPath() ?? "/");
+    if (isSignedIn && !finishing.current) setLocation(requestedReturnPath() ?? "/", { replace: true });
   }, [isSignedIn, setLocation]);
 
   // The one live region for field errors. Each failed attempt bumps the key so
@@ -94,7 +94,7 @@ export default function CustomSignIn() {
     (failure: ClerkErrorLike) => {
       const error = clerkReason(failure);
       if (isAlreadySignedIn(error)) {
-        setLocation(requestedReturnPath() ?? "/");
+        setLocation(requestedReturnPath() ?? "/", { replace: true });
         return;
       }
       if (stepRef.current === "new-password") {

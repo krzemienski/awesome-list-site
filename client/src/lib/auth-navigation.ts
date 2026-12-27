@@ -29,11 +29,12 @@ function stripBase(path: string): string {
  * Where a completed sign-in goes: a pending session task first, else the
  * validated ?redirect_url=, else the fallback. Clerk's decorateUrl may return
  * an absolute URL (cookie sync across origins), which needs a real navigation;
- * a relative one stays inside the SPA like the prebuilt form's routerPush.
+ * a relative one stays inside the SPA. It replaces the sign-in entry: that page
+ * sends signed-in visitors on, so Back could never get past it.
  */
 export function navigateAfterAuth(
   { session, decorateUrl }: FinalizeNavigateArgs,
-  setLocation: (to: string) => void,
+  setLocation: (to: string, options?: { replace?: boolean }) => void,
   fallbackPath = "/",
 ): void {
   const task = session.currentTask;
@@ -45,7 +46,7 @@ export function navigateAfterAuth(
     window.location.assign(decorated);
     return;
   }
-  setLocation(stripBase(decorated));
+  setLocation(stripBase(decorated), { replace: true });
 }
 
 /**
