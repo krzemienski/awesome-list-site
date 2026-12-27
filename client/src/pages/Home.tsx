@@ -82,6 +82,9 @@ function FilterControlsFallback() {
   );
 }
 
+/** Longest the page stays a skeleton for the type counts alone. */
+const KIND_COUNTS_MAX_WAIT_MS = 2000;
+
 interface HomeProps {
   nav?: AwesomeListNav;
   navLoading: boolean;
@@ -556,8 +559,15 @@ export default function Home({ nav, navLoading }: HomeProps) {
   });
   const { data: kindCounts } = kindCountsQuery;
   // Chips drawn before their counts wrap to an extra line when the counts land
-  // and push the page down. Wait for the first attempt only, not for retries.
-  const kindCountsLoading = kindCountsQuery.isLoading && kindCountsQuery.failureCount === 0;
+  // and push the page down. Wait for the first attempt, but only briefly: a
+  // retry or refetch must never hide a page that is already on screen.
+  const [kindCountsWaitOver, setKindCountsWaitOver] = useState(false);
+  useEffect(() => {
+    const timer = window.setTimeout(() => setKindCountsWaitOver(true), KIND_COUNTS_MAX_WAIT_MS);
+    return () => window.clearTimeout(timer);
+  }, []);
+  const kindCountsLoading = !kindCountsWaitOver && kindCountsQuery.isLoading
+    && !kindCountsQuery.isFetched && kindCountsQuery.failureCount === 0;
 
   // C4-V1-03: a fetch started offline is paused, not failed (no loading, no
   // error, no data), so Home rendered zero kind counts, an empty Recently
