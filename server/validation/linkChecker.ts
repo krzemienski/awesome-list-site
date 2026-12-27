@@ -525,7 +525,8 @@ export class LinkChecker {
  * scan over-flags by ~100x because sites bot-block HEAD/bot-UA requests with
  * 403/429/connect-timeouts. Only classify as dead:
  *   - DNS ENOTFOUND
- *   - ECONNREFUSED
+ *   - ECONNREFUSED (except from web.archive.org, which refuses when asked
+ *     too often)
  *   - browser-UA-confirmed HTTP 404/410
  *   - SSL certificate failures (browsers block those for humans too)
  * Everything else (403/401/429/999, 5xx, timeouts, resets) is treated as
@@ -547,10 +548,12 @@ export interface BrowserVerification {
   verdict: string;
 }
 
-export function classifyBrowserVerification(status: number | string): Pick<BrowserVerification, 'confirmedDead' | 'confirmedAlive' | 'verdict'> {
+export function classifyBrowserVerification(status: number | string, url: string): Pick<BrowserVerification, 'confirmedDead' | 'confirmedAlive' | 'verdict'> {
   if (typeof status === 'string') {
     if (status.includes('ENOTFOUND')) return { confirmedDead: true, confirmedAlive: false, verdict: 'dead: DNS not found (browser-UA verified)' };
-    if (status.includes('ECONNREFUSED')) return { confirmedDead: true, confirmedAlive: false, verdict: 'dead: connection refused (browser-UA verified)' };
+    // web.archive.org refuses connections when asked too often, so a refusal
+    // says nothing about the snapshot: it falls through to "could not verify".
+    if (status.includes('ECONNREFUSED') && new URL(url).hostname !== 'web.archive.org') return { confirmedDead: true, confirmedAlive: false, verdict: 'dead: connection refused (browser-UA verified)' };
     // Note: missing-intermediate chains (UNABLE_TO_VERIFY_LEAF_SIGNATURE /
     // UNABLE_TO_GET_ISSUER_CERT*) are given an AIA chain-completion retry in
     // browserVerifyLink BEFORE reaching this classifier — browsers recover
@@ -853,7 +856,7 @@ export async function browserVerifyLink(url: string, timeoutMs = 15000, signal?:
     });
     // Drain/cancel the body so sockets are released promptly.
     try { (r.body as any)?.destroy?.(); } catch { /* ignore */ }
-    return { status: r.status, finalUrl: r.url, ...classifyBrowserVerification(r.status) };
+    return { status: r.status, finalUrl: r.url, ...classifyBrowserVerification(r.status, url) };
   } catch (e: any) {
     signal?.throwIfAborted();
     const rawCode = String(e?.cause?.code || e?.code || e?.name || 'unknown');
@@ -873,7 +876,7 @@ export async function browserVerifyLink(url: string, timeoutMs = 15000, signal?:
       }
       // No recovery: fall through to the strict SSL-failure classification.
     }
-    return { status: code, ...classifyBrowserVerification(code) };
+    return { status: code, ...classifyBrowserVerification(code, url) };
   } finally {
     clearTimeout(t);
   }

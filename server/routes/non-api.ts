@@ -543,11 +543,13 @@ ${urls.join('\n')}
           font-size="25" font-weight="800" fill="#ff3d52"
           text-anchor="middle" letter-spacing="-0.7">AV</text>
 
-    <!-- Brand wordmark: bold Inter + Fraunces italic ".video" accent -->
+    <!-- Brand wordmark: bold Inter + Fraunces italic ".video" accent. One text
+         element, so ".video" follows "awesome" at whatever width the
+         renderer's font gives it. -->
     <text x="76" y="26" font-family="'Inter','Helvetica Neue',sans-serif"
-          font-size="22" font-weight="700" fill="#f4f3ee" letter-spacing="-0.5">awesome</text>
-    <text x="180" y="26" font-family="'Fraunces','Times New Roman',serif"
-          font-size="22" font-style="italic" font-weight="600" fill="#ff3d52">.video</text>
+          font-size="22" font-weight="700" fill="#f4f3ee" letter-spacing="-0.5">awesome<tspan
+          font-family="'Fraunces','Times New Roman',serif" font-style="italic"
+          font-weight="600" fill="#ff3d52" letter-spacing="0">.video</tspan></text>
     <text x="76" y="50" font-family="'Inter','Helvetica Neue',sans-serif"
           font-size="14" font-weight="500" fill="#a8a4a0"
           letter-spacing="1">awesome.video</text>

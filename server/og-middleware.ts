@@ -2395,6 +2395,30 @@ export function ogInjectionMiddleware() {
         return res.redirect(301, withQuery(target, listingQuery));
       }
     }
+    // Tolerant redirects for URL shapes that circulate but were never routes.
+    const aliasTarget = (path: string) => discoveryRedirect(path, path === "/search" ? rawQuery : listingQuery);
+    // Nested /category/:cat/:sub and /category/:cat/:sub/:topic deep links 301
+    // to the flat page of their last segment when it exists; unknown ones fall through
+    // to the normal resolver and get the standard 404 treatment. Legacy
+    // double-hyphen slugs are tidied the same way as the single-level block.
+    // Any letter case and a trailing slash are accepted here, ahead of the
+    // generic shape redirect, so every spelling takes one hop.
+    const nestedSubMatch = trimmedPath.match(/^\/category\/[^\/]+(\/[^\/]+)?\/([^\/]+)$/i);
+    if (nestedSubMatch) {
+      const subSlug = safeDecode(nestedSubMatch[2]).toLowerCase();
+      try {
+        const found = findBySlugOrTidied(
+          subSlug,
+          (nestedSubMatch[1] ? findSubSubcategory : findSubcategory).bind(null, await loadHomeNav()),
+        );
+        if (found) {
+          return res.redirect(301, aliasTarget(found.path));
+        }
+      } catch {
+        // tree lookup failed — fall through to the resolver's fail-open path
+      }
+      logger.warn("[og-middleware] unresolvable nested category path:", urlPath);
+    }
     {
       const trimmed =
         urlPath.length > 1 ? urlPath.replace(/\/+$/, "") || "/" : urlPath;
@@ -2417,8 +2441,6 @@ export function ogInjectionMiddleware() {
       }
     }
 
-    // Tolerant redirects for URL shapes that circulate but were never routes.
-    const aliasTarget = (path: string) => discoveryRedirect(path, path === "/search" ? rawQuery : listingQuery);
     const searchPath = /^\/search\/([^/]+)$/.exec(urlPath);
     if (searchPath) {
       const searchParams = new URLSearchParams(rawQuery);
@@ -2430,26 +2452,6 @@ export function ogInjectionMiddleware() {
     }
     if (urlPath === "/collections") {
       return res.redirect(301, withQuery("/bookmarks"));
-    }
-    // Nested /category/:cat/:sub and /category/:cat/:sub/:topic deep links 301
-    // to the flat page of their last segment when it exists; unknown ones fall through
-    // to the normal resolver and get the standard 404 treatment. Legacy
-    // double-hyphen slugs are tidied the same way as the single-level block.
-    const nestedSubMatch = urlPath.match(/^\/category\/[^\/]+(\/[^\/]+)?\/([^\/]+)$/);
-    if (nestedSubMatch) {
-      const subSlug = safeDecode(nestedSubMatch[2]).toLowerCase();
-      try {
-        const found = findBySlugOrTidied(
-          subSlug,
-          (nestedSubMatch[1] ? findSubSubcategory : findSubcategory).bind(null, await loadHomeNav()),
-        );
-        if (found) {
-          return res.redirect(301, aliasTarget(found.path));
-        }
-      } catch {
-        // tree lookup failed — fall through to the resolver's fail-open path
-      }
-      logger.warn("[og-middleware] unresolvable nested category path:", urlPath);
     }
     // Slug tolerance for single-level /category/:slug where the slug actually
     // belongs to a subcategory or sub-subcategory — 301 to the canonical page
