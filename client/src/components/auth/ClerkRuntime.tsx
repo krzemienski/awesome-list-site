@@ -60,7 +60,7 @@ const clerkLocalization = {
     },
   },
   unstable__errors: {
-    form_identifier_exists__email_address: "This email already has an account. Sign in instead.",
+    form_identifier_exists__email_address: "This email already belongs to an account. Sign in with it, or use a different email.",
   },
 };
 
