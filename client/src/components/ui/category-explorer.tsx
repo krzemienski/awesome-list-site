@@ -292,12 +292,15 @@ export default function CategoryExplorer({ categories, resources, className }: C
                 <Tag className="h-4 w-4 text-muted-foreground" />
                 <span className="text-sm text-muted-foreground">Filter by tags:</span>
               </div>
-              <div className={cn("flex flex-wrap gap-1 overflow-y-auto", showAllTags ? "max-h-64" : "max-h-28")} role="group" aria-label="Filter by tags">
+              {/* The expanded list scrolls in whole rows: 246px is five 44px touch
+                  rows or six 36px pointer rows plus gaps, padding and border, and
+                  snapping keeps a row from resting half cut. */}
+              <div className={cn("flex flex-wrap gap-1", showAllTags && "max-h-[246px] snap-y snap-mandatory scroll-py-1 overflow-y-auto rounded-md border p-1")} role="group" aria-label="Filter by tags">
                 {visibleTags.map(tag => (
                   <ChipButton
                     key={tag}
                     aria-pressed={selectedTags.includes(tag)}
-                    className="text-xs max-lg:min-h-11"
+                    className="snap-start text-xs max-lg:min-h-11"
                     onClick={() => toggleTag(tag)}
                     data-testid={`button-explorer-tag-${tag}`}
                   >
@@ -306,8 +309,7 @@ export default function CategoryExplorer({ categories, resources, className }: C
                 ))}
               </div>
               {/* Outside the scrolling chip box, so the toggle is never clipped by
-                  its height cap (RV01: at touch widths the 44px chips filled the
-                  7rem box and hid it). */}
+                  the expanded list's height cap (RV01). */}
               {allTags.length > 20 && (
                 <Button
                   type="button"
