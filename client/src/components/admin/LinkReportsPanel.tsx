@@ -67,21 +67,22 @@ export default function LinkReportsPanel() {
         { method: "PATCH", body: JSON.stringify({ status: args.status }) },
       ),
     onMutate: () => setActionError(null),
-    onSuccess: async (_data, vars) => {
+    onSuccess: (_data, vars) => {
       const index = reports.findIndex((r) => r.resourceId === vars.report.resourceId && r.userId === vars.report.userId);
       toast({
         title: vars.status === "resolved" ? "Link report resolved" : "Link report dismissed",
         description: `"${vars.report.resourceTitle}" was marked ${vars.status}.`,
       });
-      await queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] });
       // The handled row leaves the list with the focused button in it: go on to
       // the report that took its place, or to the status filter when none is left.
-      requestAnimationFrame(() => {
+      // Not awaited: the next report can be handled while the list refreshes.
+      const refreshed = queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] });
+      void refreshed.then(() => requestAnimationFrame(() => {
         if (document.activeElement && document.activeElement !== document.body) return;
         const rows = Array.from(listRef.current?.children ?? []);
         const next = rows[Math.min(Math.max(index, 0), rows.length - 1)]?.querySelector<HTMLElement>("a");
         (next ?? statusRef.current)?.focus();
-      });
+      }));
     },
     onError: (error) =>
       setActionError(describeWriteError(error, { fallback: "The report could not be updated.", outcome: NOTHING_CHANGED_OUTCOME })),
