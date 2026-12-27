@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { AlertCircle, Play } from "lucide-react";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -11,6 +11,7 @@ import { describeWriteError } from "@/lib/apiError";
 import { apiRequest } from "@/lib/queryClient";
 import { ENRICHMENT_AGENTS, type EnrichmentScope } from "@shared/enrichmentContract";
 import { count, limitProblem, resources, suggestedLimit, usd, type Coverage } from "./enrichmentApi";
+import { ConfirmPaidRun } from "./ConfirmPaidRun";
 import { DEFAULT_ENDPOINT, EndpointFields, endpointProblem } from "./EndpointFields";
 import { ResourcePicker, type PickedResource } from "./ResourcePicker";
 import { asEstimate } from "@shared/researcherContract";
@@ -30,6 +31,8 @@ export function EnrichmentLauncher({ coverage, totalSpentUsd, blocked, onStarted
   // Null until the admin types one: the suggestion follows the chosen scope.
   const [typedLimit, setTypedLimit] = useState<string | null>(null);
   const [endpoint, setEndpoint] = useState(DEFAULT_ENDPOINT);
+  const [confirming, setConfirming] = useState(false);
+  const startRef = useRef<HTMLButtonElement>(null);
   const defaults = useAiDefaults();
 
   const size = scope === "selected" ? picked.length : scope === "all" ? coverage?.approvedTotal : coverage?.remaining;
@@ -60,7 +63,7 @@ export function EnrichmentLauncher({ coverage, totalSpentUsd, blocked, onStarted
   const cannotStart = blocked ?? (size === 0 ? (scope === "selected" ? "Choose at least one resource." : "Every resource already has a complete result.") : null);
 
   return (
-    <form className="research-guide" data-testid="enrichment-launcher" onSubmit={event => { event.preventDefault(); start.mutate(); }}>
+    <form className="research-guide" data-testid="enrichment-launcher" onSubmit={event => { event.preventDefault(); if (!start.isPending) setConfirming(true); }}>
       <fieldset className="research-guide__step">
         <legend className="mb-2 text-sm font-semibold">What to enrich</legend>
         <RadioGroup value={scope} onValueChange={value => setScope(value as EnrichmentScope)}>
@@ -104,13 +107,19 @@ export function EnrichmentLauncher({ coverage, totalSpentUsd, blocked, onStarted
             <AlertDescription>{describeWriteError(start.error, { outcome: "The run may not have started. Check the run history before starting another." })}</AlertDescription>
           </Alert>
         )}
-        <Button type="submit" className="min-h-11" data-testid="button-start-enrichment"
-          disabled={!!cannotStart || size === undefined || !!limitError || !!endpointProblem(endpoint) || start.isPending}
+        <Button ref={startRef} type="submit" className="min-h-11" data-testid="button-start-enrichment"
+          disabled={!!cannotStart || size === undefined || !!limitError || !!endpointProblem(endpoint)}
+          // Not natively disabled while starting: focus returns here as the dialog closes.
+          aria-disabled={start.isPending || undefined}
           aria-describedby={cannotStart ? "enrich-blocked" : undefined}>
           <Play className="mr-2 h-4 w-4" aria-hidden="true" />{start.isPending ? "Starting…" : "Start enrichment"}
         </Button>
         {cannotStart && <p id="enrich-blocked" className="text-xs text-muted-foreground">{cannotStart}</p>}
       </div>
+
+      <ConfirmPaidRun open={confirming} onOpenChange={setConfirming} title="Start enrichment?" confirmLabel="Start run"
+        returnFocus={startRef} onConfirm={() => start.mutate()} testId="start-enrichment"
+        scope={`${resources(size ?? 0)}${scope === "all" ? ", including finished ones" : ""}`} limit={Number(limit)} />
     </form>
   );
 }

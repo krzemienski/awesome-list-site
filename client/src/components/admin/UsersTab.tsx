@@ -38,6 +38,12 @@ export default function UsersTab() {
   const [searchQuery, setSearchQuery] = useState("");
   // R2-H05: ids whose emails are currently revealed.
   const [revealedIds, setRevealedIds] = useState<Set<string>>(new Set());
+  // Masked emails can look alike, so confirmations name the person as well.
+  const describeUser = (user: User) => {
+    const name = `${user.firstName ?? ""} ${user.lastName ?? ""}`.trim();
+    const contact = user.email ? (revealedIds.has(user.id) ? user.email : maskEmail(user.email)) : user.id;
+    return name ? `${name} (${contact})` : contact;
+  };
   const [editingRoleId, setEditingRoleId] = useState<string | null>(null);
   // The role menu replaces the row's Edit button, so the menu's own focus
   // return targets an unmounted trigger; hand focus back to Edit instead
@@ -604,9 +610,7 @@ export default function UsersTab() {
               <AlertDialogDescription>
                 This will change{" "}
                 <span className="font-medium text-foreground">
-                  {pendingRoleChange?.user.email
-                    ? maskEmail(pendingRoleChange.user.email)
-                    : pendingRoleChange?.user.id}
+                  {pendingRoleChange && describeUser(pendingRoleChange.user)}
                 </span>{" "}
                 from <span className="font-medium text-foreground">{pendingRoleChange?.user.role || "user"}</span>{" "}
                 to <span className="font-medium text-foreground">{pendingRoleChange?.role}</span>.
@@ -660,13 +664,7 @@ export default function UsersTab() {
                     already revealed that row in the table. */}
                 This permanently deletes{" "}
                 <span className="font-medium text-foreground">
-                  {`${userToDelete?.firstName || ""} ${userToDelete?.lastName || ""}`.trim()
-                    ? `${`${userToDelete?.firstName || ""} ${userToDelete?.lastName || ""}`.trim()} (`
-                    : null}
-                  {userToDelete?.email
-                    ? (revealedIds.has(userToDelete.id) ? userToDelete.email : maskEmail(userToDelete.email))
-                    : userToDelete?.id}
-                  {`${userToDelete?.firstName || ""} ${userToDelete?.lastName || ""}`.trim() ? ")" : null}
+                  {userToDelete && describeUser(userToDelete)}
                 </span>{" "}
                 along with their sign-in identity, bookmarks, favorites, progress,
                 and API keys. They are signed out everywhere and the account
