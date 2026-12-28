@@ -107,10 +107,21 @@ export function foldInheritedHashIntoRedirect(): void {
 export function sanitizeRedirectParam(): void {
   if (typeof window === "undefined") return;
   const params = new URLSearchParams(window.location.search);
+  // Clerk's Sign in / Sign up switch link carries it as "#/?redirect_url=…",
+  // which our own sign-in form never reads.
+  const fragment = /^#\/?\?(.*)$/.exec(window.location.hash);
+  const fragmentParams = new URLSearchParams(fragment?.[1] ?? "");
+  const moved = fragmentParams.get("redirect_url");
+  let hash = window.location.hash;
+  if (moved !== null) {
+    if (!params.has("redirect_url")) params.set("redirect_url", moved);
+    fragmentParams.delete("redirect_url");
+    hash = fragmentParams.size > 0 ? `#/?${fragmentParams.toString()}` : "";
+  }
   if (!params.has("redirect_url")) return;
   const raw = params.get("redirect_url");
   const normalized = normalizeReturnPath(raw) ?? sameOriginAbsoluteToPath(raw);
-  if (normalized === raw) return;
+  if (normalized === raw && moved === null) return;
   if (normalized === null) params.delete("redirect_url");
   else params.set("redirect_url", normalized);
   const query = params.toString();
@@ -119,6 +130,6 @@ export function sanitizeRedirectParam(): void {
   window.history.replaceState(
     window.history.state,
     "",
-    `${window.location.pathname}${search}${window.location.hash}`,
+    `${window.location.pathname}${search}${hash}`,
   );
 }
