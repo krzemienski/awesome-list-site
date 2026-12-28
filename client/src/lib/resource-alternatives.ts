@@ -6,20 +6,17 @@ export interface RelatedResponse {
 }
 
 export const TOP_RELATED_LIMIT = 3;
+/** Rows the lower card holds open while the list loads. */
 export const LOWER_RELATED_LIMIT = 2;
 
-function destinationKey(url: string) {
-  return url.trim().replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
-}
-
-export function resourceAlternatives(current?: Resource, data?: RelatedResponse) {
-  const ids = new Set([current?.id]);
-  const urls = new Set(current ? [destinationKey(current.url)] : []);
-  const unique = (data?.similar ?? []).flatMap(({ resource, score, reasons }) => {
-    const key = destinationKey(resource.url);
-    if (!key || ids.has(resource.id) || urls.has(key)) return [];
-    ids.add(resource.id);
-    urls.add(key);
+/**
+ * Splits the server's list between the top block and the lower card and words
+ * each item. The server alone filters and orders it (services/relatedResources.ts):
+ * real matches first, then the category's other resources, which reach the top
+ * block only when nothing matches.
+ */
+export function resourceAlternatives(data?: RelatedResponse) {
+  const items = (data?.similar ?? []).map(({ resource, score, reasons }) => {
     const categoryOnly = reasons.every(reason => reason.startsWith("Same category"));
     const reason = (prefix: string) => reasons.find(text => text.startsWith(prefix))?.slice(prefix.length);
     // Tags name what the two share. The shelf is the next clearest reason;
@@ -43,11 +40,9 @@ export function resourceAlternatives(current?: Resource, data?: RelatedResponse)
     const text = resource.description?.trim();
     const excerpt = !text || text === resource.title ? ""
       : text.length > 85 ? `${text.slice(0, 85).replace(/\s+\S*$/, "")}…` : text;
-    return [{ ...resource, reasons, score, categoryOnly, explanation: detail, excerpt }];
+    return { ...resource, reasons, score, categoryOnly, explanation: detail, excerpt };
   });
-  const matches = unique.filter(item => !item.categoryOnly);
-  const broader = unique.filter(item => item.categoryOnly);
-  const ordered = [...matches, ...broader];
-  const top = (matches.length ? matches : broader).slice(0, TOP_RELATED_LIMIT);
-  return { top, lower: ordered.slice(top.length, top.length + LOWER_RELATED_LIMIT) };
+  const head = items.slice(0, TOP_RELATED_LIMIT);
+  const top = head[0]?.categoryOnly ? head : head.filter(item => !item.categoryOnly);
+  return { top, lower: items.slice(top.length) };
 }

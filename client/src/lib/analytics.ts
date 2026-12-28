@@ -921,10 +921,11 @@ export const trackRelatedCategoryOpened = (
 
 export type ResourceNextStep =
   | { kind: 'category'; categorySlug: string }
+  | { kind: 'collection'; path: string }
   | { kind: 'related'; targetId: string | number; position: number };
 
 /** Where on the page the next-step link sat. Phones used `after_description` until the choices moved beside the main link. */
-export type NextStepPlacement = 'top';
+export type NextStepPlacement = 'top' | 'top_collection';
 
 /** The next-step choices came into view on a resource page: once per view, naming the first choice. */
 export const trackResourceNextStepShown = (fromId: string | number, targetId: number, choiceCount: number) => {
@@ -948,6 +949,8 @@ export const trackResourceNextStepClicked = (
     from_resource_id: String(fromResourceId),
     ...(step.kind === 'category'
       ? { target_slug: step.categorySlug }
+      : step.kind === 'collection'
+      ? { target_path: step.path }
       : { target_id: String(step.targetId), position: step.position }),
   });
 };

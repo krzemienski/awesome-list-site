@@ -1,7 +1,8 @@
 import { useEffect, useRef, type MouseEvent } from "react";
 import { ChevronRight } from "lucide-react";
+import { Link } from "wouter";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getAnalyticsConsent, trackResourceNextStepShown, type NextStepPlacement } from "@/lib/analytics";
+import { getAnalyticsConsent, trackResourceNextStepClicked, trackResourceNextStepShown, type NextStepPlacement } from "@/lib/analytics";
 
 export const TOP_SURFACE = "resource_top";
 
@@ -20,10 +21,12 @@ interface ResourceTopNextStepsProps {
   related: TopRelated[];
   loading: boolean;
   failed: boolean;
+  /** The closest shelf. Without `href` (the nav tree is still loading) its row is plain text at its final height. */
+  collection: { name: string; href?: string } | null;
   onRelatedClick: (event: MouseEvent<HTMLAnchorElement>, related: TopRelated, position: number, placement: NextStepPlacement) => void;
 }
 
-export default function ResourceTopNextSteps({ fromId, related, loading, failed, onRelatedClick }: ResourceTopNextStepsProps) {
+export default function ResourceTopNextSteps({ fromId, related, loading, failed, collection, onRelatedClick }: ResourceTopNextStepsProps) {
   const first = related[0];
   const targetId = first?.id;
   const choiceCount = related.length;
@@ -64,7 +67,7 @@ export default function ResourceTopNextSteps({ fromId, related, loading, failed,
                 <span className="grid leading-5 [overflow-wrap:anywhere]">
                   <span className="font-medium text-primary">{item.title}</span>
                   <span className="text-sm text-muted-foreground">{item.explanation}</span>
-                  {index === 0 && item.excerpt && <span className="mt-1 text-sm line-clamp-2">{item.excerpt}</span>}
+                  {index === 0 && item.excerpt && <span className="mt-1 text-sm line-clamp-1 sm:line-clamp-2">{item.excerpt}</span>}
                 </span>
                 <ChevronRight aria-hidden="true" />
               </a>
@@ -74,6 +77,19 @@ export default function ResourceTopNextSteps({ fromId, related, loading, failed,
       ) : loading ? <Skeleton className="h-[218px]" /> : (
         <p className="resource-detail-top-next-empty">{failed ? "Related resources are temporarily unavailable." : "No close matches yet."}</p>
       )}
+      {collection && (collection.href ? (
+        <Link href={collection.href} className="resource-detail-top-next-item resource-detail-top-next-collection"
+          onClick={() => trackResourceNextStepClicked(TOP_SURFACE, fromId, { kind: "collection", path: collection.href! }, "top_collection")}
+          data-testid="top-next-collection">
+          <span className="[overflow-wrap:anywhere]">More in {collection.name}</span>
+          <ChevronRight aria-hidden="true" />
+        </Link>
+      ) : (
+        <div className="resource-detail-top-next-item resource-detail-top-next-collection">
+          <span className="[overflow-wrap:anywhere]">More in {collection.name}</span>
+          <ChevronRight aria-hidden="true" />
+        </div>
+      ))}
     </nav>
   );
 }

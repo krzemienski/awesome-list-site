@@ -63,7 +63,7 @@ function TagAlternatives({ match }: { match: Resource }) {
     queryFn: () => apiRequest(`/api/resources/${id}/related`) as Promise<RelatedResponse>,
     retry: false,
   });
-  const { top } = resourceAlternatives(match, data);
+  const { top } = resourceAlternatives(data);
   if (!isLoading && !top.length) return null;
   return (
     <section className="taxonomy-children" aria-labelledby="broader-resources" data-nav-area="related" aria-busy={isLoading}>
