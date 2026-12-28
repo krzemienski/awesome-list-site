@@ -194,6 +194,7 @@ const STATUS_VARIANTS: Record<string, string> = {
   partial: "warn",
   budget_stopped: "warn",
   turn_stopped: "warn",
+  "below target": "warn",
   admin: "accent",
   moderator: "warn",
   user: "muted",
@@ -214,6 +215,7 @@ const STATUS_VARIANTS: Record<string, string> = {
 const STATUS_LABELS: Record<string, string> = {
   budget_stopped: "stopped at budget",
   turn_stopped: "stopped at turn cap",
+  usage_unavailable: "usage unavailable",
 };
 
 export function StatusChip({ status, className, children, ...props }: StatusChipProps) {

@@ -1,10 +1,11 @@
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ResearchJob } from "@shared/schema";
-import { ApiError } from "@/lib/queryClient";
+import { responseError } from "@/lib/queryClient";
 import { formatRelativeAgo } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
+import { getResearchRunBadge } from "@/components/admin/researchDisplay";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import "./queues-agent.css";
 import { apiFetch } from "@/lib/api-fetch";
@@ -52,7 +53,7 @@ export function ResearchWorkspace() {
     queryKey: ["/api/researcher/jobs", { limit: RESEARCH_WORKSPACE_LIMIT }],
     queryFn: async () => {
       const res = await apiFetch(`/api/researcher/jobs?limit=${RESEARCH_WORKSPACE_LIMIT}`, { credentials: "include" });
-      if (!res.ok) throw new ApiError(res.status, `${res.status}: ${await res.text()}`);
+      if (!res.ok) throw await responseError(res);
       return res.json();
     },
     staleTime: 30_000,
@@ -65,18 +66,20 @@ export function ResearchWorkspace() {
   const { data, error, isLoading, isFetching, refetch } = notesQuery;
   // A fetch started offline is paused, not failed (sweep NEW-002).
   const unavailable = queryUnavailableReason(notesQuery);
-  const { data: selectedJob, isError: detailError, error: detailErrorValue, isFetching: detailFetching, refetch: refetchDetail } = useQuery<ResearchJob>({
+  const detailQuery = useQuery<ResearchJob>({
     queryKey: ["/api/researcher/jobs", selectedJobId],
     enabled: selectedJobId !== null,
     queryFn: async () => {
       const res = await apiFetch(`/api/researcher/jobs/${selectedJobId}`, { credentials: "include" });
-      if (!res.ok) throw new ApiError(res.status, `${res.status}: ${await res.text()}`);
+      if (!res.ok) throw await responseError(res);
       return res.json();
     },
     refetchInterval: (query) =>
       query.state.data && query.state.data.status !== "pending" && query.state.data.status !== "processing" ? false : 5_000,
     refetchOnWindowFocus: true,
   });
+  const { data: selectedJob, error: detailErrorValue, isFetching: detailFetching, refetch: refetchDetail } = detailQuery;
+  const detailUnavailable = queryUnavailableReason(detailQuery);
   const notes = (data?.jobs ?? []).map((job) => toResearchNote(job));
 
   return (
@@ -152,16 +155,23 @@ export function ResearchWorkspace() {
             <DialogTitle>
               {selectedJob ? toResearchNote(selectedJob).title : "Research note details"}
             </DialogTitle>
-            <DialogDescription>
-              {selectedJob
-                ? `Research job #${selectedJob.id} · ${selectedJob.status} · ${selectedJob.totalDiscoveries ?? 0} ${(selectedJob.totalDiscoveries ?? 0) === 1 ? "candidate" : "candidates"}`
-                : "Read-only research note details"}
+            <DialogDescription asChild>
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start">
+                {selectedJob ? (
+                  <>
+                    <span>Research job #{selectedJob.id}</span>
+                    {getResearchRunBadge(selectedJob)}
+                    <span>{selectedJob.totalDiscoveries ?? 0} {(selectedJob.totalDiscoveries ?? 0) === 1 ? "candidate" : "candidates"}</span>
+                  </>
+                ) : "Read-only research note details"}
+              </div>
             </DialogDescription>
           </DialogHeader>
-          {detailError && (
+          {detailUnavailable && (
             <AdminLoadError
               subject="research details"
               error={detailErrorValue}
+              offline={detailUnavailable === "offline"}
               note={selectedJob ? "The details below may be out of date." : undefined}
               onRetry={() => { void refetchDetail(); }}
               retrying={detailFetching}
@@ -169,7 +179,7 @@ export function ResearchWorkspace() {
               retryTestId="button-retry-research-detail"
             />
           )}
-          {!selectedJob && !detailError && <p role="status">Loading research details…</p>}
+          {!selectedJob && !detailUnavailable && <p role="status">Loading research details…</p>}
           {selectedJob && (
             <div className="space-y-4">
               <a className="inline-flex min-h-6 max-lg:min-h-11 items-center text-primary underline" href={`/admin/researcher?jobId=${selectedJob.id}`}>
