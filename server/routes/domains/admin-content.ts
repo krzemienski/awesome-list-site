@@ -1539,13 +1539,6 @@ export function registerAdminContentRoutes(
         return res.status(404).json({ message: 'Category not found' });
       }
       
-      const resourceCount = await categoryRepo.getCategoryResourceCount(category.name);
-      if (resourceCount > 0) {
-        return res.status(400).json({ 
-          message: `Cannot delete category with ${resourceCount} resources. Please reassign or delete resources first.` 
-        });
-      }
-      
       await runInTransaction(async () => {
         await categoryRepo.deleteCategory(categoryId);
         await auditRepo.logResourceAudit(
@@ -1729,13 +1722,6 @@ export function registerAdminContentRoutes(
         return res.status(404).json({ message: 'Subcategory not found' });
       }
       
-      const resourceCount = await categoryRepo.getSubcategoryResourceCount(subcategory.name);
-      if (resourceCount > 0) {
-        return res.status(400).json({ 
-          message: `Cannot delete subcategory with ${resourceCount} resources. Please reassign or delete resources first.` 
-        });
-      }
-      
       await runInTransaction(async () => {
         await categoryRepo.deleteSubcategory(subcategoryId);
         await auditRepo.logResourceAudit(
@@ -1896,13 +1882,6 @@ export function registerAdminContentRoutes(
       const subSubcategory = await categoryRepo.getSubSubcategory(subSubcategoryId);
       if (!subSubcategory) {
         return res.status(404).json({ message: 'Sub-subcategory not found' });
-      }
-      
-      const resourceCount = await categoryRepo.getSubSubcategoryResourceCount(subSubcategory.name);
-      if (resourceCount > 0) {
-        return res.status(400).json({ 
-          message: `Cannot delete sub-subcategory with ${resourceCount} resources. Please reassign or delete resources first.` 
-        });
       }
       
       await runInTransaction(async () => {

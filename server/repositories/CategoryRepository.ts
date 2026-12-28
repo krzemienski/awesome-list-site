@@ -152,7 +152,7 @@ export class CategoryRepository {
 
     const resourceCount = await this.getCategoryResourceCount(category.name);
     if (resourceCount > 0) {
-      throw new ConflictError(`Cannot delete category "${category.name}" because it has ${plural(resourceCount, "resource", "resources")}.`);
+      throw new ConflictError(`Cannot delete category "${category.name}" because it still holds ${plural(resourceCount, "resource", "resources")}, counting pending and rejected ones.`);
     }
 
     // Check if category has any subcategories
@@ -394,7 +394,7 @@ export class CategoryRepository {
 
     const resourceCount = await this.getSubcategoryResourceCount(subcategory.name);
     if (resourceCount > 0) {
-      throw new ConflictError(`Cannot delete subcategory "${subcategory.name}" because it has ${plural(resourceCount, "resource", "resources")}.`);
+      throw new ConflictError(`Cannot delete subcategory "${subcategory.name}" because its name is used by ${plural(resourceCount, "resource", "resources")}, counting pending and rejected ones and any under another parent.`);
     }
 
     // Check if subcategory has any sub-subcategories
@@ -430,7 +430,10 @@ export class CategoryRepository {
     return result?.count ?? 0;
   }
 
-  /** Admin display counts use the complete chain; deletion guards remain global. */
+  /**
+   * Admin display counts: approved only, like getResourceCountsByCategory, and
+   * scoped to the complete chain. Deletion guards count every status, by name.
+   */
   async getScopedSubcategoryResourceCounts(): Promise<Record<number, number>> {
     const rows = await db.select({
       id: subcategories.id,
@@ -440,6 +443,7 @@ export class CategoryRepository {
       .leftJoin(resources, and(
         eq(resources.category, categories.name),
         eq(resources.subcategory, subcategories.name),
+        eq(resources.status, "approved"),
       ))
       .groupBy(subcategories.id);
     return Object.fromEntries(rows.map(row => [row.id, row.count]));
@@ -457,6 +461,7 @@ export class CategoryRepository {
         eq(resources.category, categories.name),
         eq(resources.subcategory, subcategories.name),
         eq(resources.subSubcategory, subSubcategories.name),
+        eq(resources.status, "approved"),
       ))
       .groupBy(subSubcategories.id);
     return Object.fromEntries(rows.map(row => [row.id, row.count]));
@@ -680,7 +685,7 @@ export class CategoryRepository {
 
     const resourceCount = await this.getSubSubcategoryResourceCount(subSubcategory.name);
     if (resourceCount > 0) {
-      throw new ConflictError(`Cannot delete sub-subcategory "${subSubcategory.name}" because it has ${plural(resourceCount, "resource", "resources")}.`);
+      throw new ConflictError(`Cannot delete sub-subcategory "${subSubcategory.name}" because its name is used by ${plural(resourceCount, "resource", "resources")}, counting pending and rejected ones and any under another parent.`);
     }
 
     await db.transaction(async (tx) => {
