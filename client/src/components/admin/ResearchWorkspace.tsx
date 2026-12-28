@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { ResearchJob } from "@shared/schema";
-import { ApiError } from "@/lib/queryClient";
+import { responseError } from "@/lib/queryClient";
 import { formatRelativeAgo } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
@@ -53,7 +53,7 @@ export function ResearchWorkspace() {
     queryKey: ["/api/researcher/jobs", { limit: RESEARCH_WORKSPACE_LIMIT }],
     queryFn: async () => {
       const res = await apiFetch(`/api/researcher/jobs?limit=${RESEARCH_WORKSPACE_LIMIT}`, { credentials: "include" });
-      if (!res.ok) throw new ApiError(res.status, `${res.status}: ${await res.text()}`);
+      if (!res.ok) throw await responseError(res);
       return res.json();
     },
     staleTime: 30_000,
@@ -71,7 +71,7 @@ export function ResearchWorkspace() {
     enabled: selectedJobId !== null,
     queryFn: async () => {
       const res = await apiFetch(`/api/researcher/jobs/${selectedJobId}`, { credentials: "include" });
-      if (!res.ok) throw new ApiError(res.status, `${res.status}: ${await res.text()}`);
+      if (!res.ok) throw await responseError(res);
       return res.json();
     },
     refetchInterval: (query) =>
@@ -154,7 +154,7 @@ export function ResearchWorkspace() {
               {selectedJob ? toResearchNote(selectedJob).title : "Research note details"}
             </DialogTitle>
             <DialogDescription asChild>
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <div className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 sm:justify-start">
                 {selectedJob ? (
                   <>
                     <span>Research job #{selectedJob.id}</span>
