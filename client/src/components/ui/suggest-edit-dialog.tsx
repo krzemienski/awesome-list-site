@@ -602,10 +602,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
 
     const proposedChanges = calculateDiff(resource, resolved);
     if (Object.keys(proposedChanges).length === 0) {
-      toast({
-        title: "No changes to submit",
-        description: "The form matches the current resource — edit a field first.",
-      });
+      setSubmitError("No changes to submit. Edit a field first.");
       return;
     }
 
