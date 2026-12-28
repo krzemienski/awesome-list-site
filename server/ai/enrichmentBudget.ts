@@ -75,11 +75,13 @@ export async function assertWithinSharedLimit(executor: Executor, run: { budgetU
 
 /**
  * Whether a run may continue after a restart: the setting can have been added or
- * lowered since it started. The reserve is left out, because it was kept free then.
+ * lowered since it started. The reserve counts here too, for the same reason.
  */
-export async function mayContinue(executor: Executor, job: { id: number; budgetUsd: number }): Promise<boolean> {
+export async function mayContinue(executor: Executor, job: { id: number; budgetUsd: number; model: string | null; batchSize: number | null }): Promise<boolean> {
   const limitUsd = limitSetting();
   if (limitUsd === undefined) return true;
   if (limitUsd === null) return false;
-  return (await totalEnrichmentSpend(executor, job.id)).committedUsd + job.budgetUsd <= limitUsd + 1e-6;
+  const { committedUsd } = await totalEnrichmentSpend(executor, job.id);
+  const reserve = overshootReserve(job.model ?? defaultEnrichmentModel(), job.batchSize ?? DEFAULT_BATCH_SIZE);
+  return committedUsd + job.budgetUsd + reserve <= limitUsd + 1e-6;
 }
