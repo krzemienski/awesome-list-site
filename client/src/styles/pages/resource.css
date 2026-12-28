@@ -276,6 +276,7 @@
   border-color: var(--border);
   font-size: 15px;
 }
+.resource-detail-top-next-collection { min-height: 44px; font-weight: 500; }
 .resource-detail-top-next-item > span { min-width: 0; }
 a.resource-detail-top-next-item:hover { background: var(--surface-2); }
 .resource-detail-top-next-item svg { width: 16px; height: 16px; flex-shrink: 0; color: var(--text-3); }

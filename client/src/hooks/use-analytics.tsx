@@ -144,7 +144,7 @@ export const useAnalytics = () => {
       trackError(
         'javascript_error',
         messageShapeOf(event.message),
-        { kind: 'error', error: event.error, filename: event.filename, lineno: event.lineno },
+        { kind: 'error', error: event.error, filename: event.filename, lineno: event.lineno, colno: event.colno },
       );
     };
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {

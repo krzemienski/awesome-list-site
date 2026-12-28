@@ -7,7 +7,7 @@ import {
   clampSeoDescription,
   ogImagePath,
   siteTagline,
-} from "@shared/seo-templates";
+} from "@shared/seo-head";
 
 interface SEOHeadProps {
   title?: string;

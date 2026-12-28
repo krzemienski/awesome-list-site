@@ -11,8 +11,7 @@ import {
 } from "@/components/ui/breadcrumb";
 import { lazyOptional } from "@/lib/lazy-optional";
 import { deslugify } from "@/lib/utils";
-import { tagDisplayNameBranded } from "@shared/seo-templates";
-import { normalizeTagPathSegment } from "@shared/tagNormalize";
+import { normalizeTagPathSegment, tagDisplayName } from "@shared/tagNormalize";
 import { normalizeAdminTab, type AdminTabId } from "@shared/admin-tabs";
 
 // The breadcrumb sits outside RouteErrorBoundary; a failed chunk drops the
@@ -175,7 +174,7 @@ function resolveCrumbs(categories: AwesomeListNavNode[], pathname: string, title
     const tag = normalizeTagPathSegment(value);
     return [
       { href: "/categories", label: "Browse" },
-      { label: `Tag: ${tag ? tagDisplayNameBranded(tag) : decodedSlug(value)}` },
+      { label: `Tag: ${tag ? tagDisplayName(tag) : decodedSlug(value)}` },
     ];
   }
   if (root === "collection" && value) return [{ label: "Shared collection" }];

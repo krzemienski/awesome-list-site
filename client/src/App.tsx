@@ -19,7 +19,6 @@ import { AccountThemePreferenceBridge } from "@/components/ui/theme-provider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { noteLocationChange, useRouteFocus, useScrollRestoration } from "./lib/nav-history";
 import { useAuth } from "./hooks/useAuth";
-import { findRouteSuggestion } from "./lib/not-found-suggestion";
 import { pendingRouteTitle } from "./lib/pending-route-title";
 import { useAnalytics } from "./hooks/use-analytics";
 import { trackSiteError } from "./lib/analytics";
@@ -314,6 +313,29 @@ function SearchPalette({ setIsOpen }: { setIsOpen: (open: boolean) => void }) {
 // card. Vite caches the rejected import promise, so recovery must be a full
 // reload — a soft re-render would replay the same rejection.
 const CHUNK_RELOAD_FLAG = "route-chunk-reload-attempted";
+
+/** This build: the hashed name of the entry file that holds this module. */
+const currentBuild = () => new URL(import.meta.url).pathname.split("/").pop() ?? "";
+
+/**
+ * The last reload attempt, stored as "time|build,build|href": when it ran, the
+ * builds that have already reloaded this URL, and the URL. Every build is kept,
+ * not just the latest, so a cutover that alternates between two builds cannot
+ * reload forever.
+ */
+function readReloadGuard(): { at: number; builds: string[]; href: string } {
+  const [at = "0", builds = "", ...href] = (sessionStorage.getItem(CHUNK_RELOAD_FLAG) ?? "").split("|");
+  return { at: Number(at), builds: builds.split(","), href: href.join("|") };
+}
+
+function stampReloadGuard(): void {
+  const { builds, href } = readReloadGuard();
+  const tried = href === window.location.href ? builds : [];
+  sessionStorage.setItem(
+    CHUNK_RELOAD_FLAG,
+    `${Date.now()}|${Array.from(new Set([...tried, currentBuild()])).join(",")}|${window.location.href}`,
+  );
+}
 const CONNECTIVITY_PROBE_TIMEOUT_MS = 3000;
 /** Delays between reachability probes after a failed one; then the card waits for a click or `online`. */
 const CONNECTIVITY_PROBE_BACKOFF_MS = [1000, 2000, 4000, 8000];
@@ -457,27 +479,20 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
       // R5-018 (run24): the guard also records WHICH URL was auto-reloaded —
       // a second failure on the SAME URL inside the cooldown means the reload
       // didn't help, so fall through to the retry card; a failure on a
-      // DIFFERENT route gets its own one-shot reload.
+      // DIFFERENT route gets its own one-shot reload. So does a build that has
+      // not reloaded this URL yet: a later deploy is a new cause.
       let recentlyReloaded = false;
       try {
-        const raw = sessionStorage.getItem(CHUNK_RELOAD_FLAG) ?? "0";
-        const sep = raw.indexOf("|");
-        const last = Number(sep === -1 ? raw : raw.slice(0, sep));
-        const lastHref = sep === -1 ? "" : raw.slice(sep + 1);
+        const { at, builds, href } = readReloadGuard();
         recentlyReloaded =
-          lastHref === window.location.href && (Date.now() - last < 60_000 ||
+          href === window.location.href && builds.includes(currentBuild()) && (Date.now() - at < 60_000 ||
             // Even a slow reload must not start a second reload of the same document.
             (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)?.type === "reload");
         // Only a real reload attempt consumes the guard. An offline failure
         // never reloads, so stamping it there made the in-place retry after
         // reconnect find the guard already spent and show the "site was
         // updated" card instead of reloading (sweep C6-PC-062).
-        if (!recentlyReloaded && navigator.onLine !== false) {
-          sessionStorage.setItem(
-            CHUNK_RELOAD_FLAG,
-            `${Date.now()}|${window.location.href}`,
-          );
-        }
+        if (!recentlyReloaded && navigator.onLine !== false) stampReloadGuard();
       } catch {
         // Storage unavailable (private mode) — skip the auto-reload guard
         // and fall through to the manual retry card to avoid a reload loop.
@@ -598,10 +613,7 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
     // of burning an extra automatic reload first. (NB-001: never CLEAR the
     // timestamp — clearing re-arms the auto-reload loop.)
     try {
-      sessionStorage.setItem(
-        CHUNK_RELOAD_FLAG,
-        `${Date.now()}|${window.location.href}`,
-      );
+      stampReloadGuard();
       if (document.activeElement?.closest("[data-testid='route-error-boundary']")) {
         sessionStorage.setItem(ROUTE_RETRY_FOCUS_FLAG, "1");
       }
@@ -960,7 +972,7 @@ function Router({
       <MainLayout productProfile={productProfile} nav={nav} isLoading={navLoading} navError={navError} onRetryNav={() => void refetchNav()} user={user ?? undefined} onLogout={logout} logoutError={logoutError} renderSearchDialog={renderSearchDialog}>
         <RouteErrorBoundary location={location}>
         <Suspense fallback={<RouteFallback />}>
-          <NotFound suggestion={findRouteSuggestion(location, nav, search)} />
+          <NotFound suggestFrom={{ nav, search }} />
         </Suspense>
         </RouteErrorBoundary>
       </MainLayout>
@@ -1034,7 +1046,7 @@ function Router({
             navLoading ? null
             : nav?.categories.some((c) => (c.subcategories ?? []).some((sub) => sub.slug === params.subSlug))
               ? <Redirect to={discoveryRedirect(`/subcategory/${params.subSlug}`, search)} replace />
-              : <NotFound suggestion={findRouteSuggestion(location, nav)} />}
+              : <NotFound suggestFrom={{ nav }} />}
         </Route>
         <Route path="/category/:slug" component={Category} />
         <Route path="/tag">
@@ -1120,7 +1132,7 @@ function Router({
           </AuthGuard>
         </Route>
         <Route>
-          <NotFound suggestion={findRouteSuggestion(location, nav, search)} />
+          <NotFound suggestFrom={{ nav, search }} />
         </Route>
       </Switch>
       </Suspense>

@@ -8,7 +8,8 @@ import { stripInternalResourceFields } from "../lib/publicResource";
  *
  * Scoring used by GET /api/resources/:id/related and the resource page.
  * Given the current resource and a candidate pool (approved resources in the
- * same category), it produces three buckets the UI renders as tabs:
+ * same category), it produces three buckets. Pages show only `similar`; the
+ * other two are returned by the API:
  *
  * - similar:       closest matches by sub-subcategory / subcategory / tag / keyword overlap
  * - prerequisites: introductory material in the same area (keyword heuristic)
@@ -22,6 +23,9 @@ import { stripInternalResourceFields } from "../lib/publicResource";
  * category's other resources; the other buckets may hold fewer than `limit`
  * items, or none.
  *
+ * A page is suggested once: other spellings of the current resource's link, and
+ * of a link already suggested, are left out before the limit is applied.
+ *
  * All fields are derived from real resource data; there is no external call.
  */
 
@@ -31,7 +35,7 @@ export type RelatedCandidate = Omit<Resource, "searchTsv">;
 /** The fields ranking reads. */
 export type RelatedPoolRow = Pick<
   Resource,
-  "id" | "title" | "description" | "category" | "subcategory" | "subSubcategory"
+  "id" | "title" | "url" | "description" | "category" | "subcategory" | "subSubcategory"
 > & { tags: unknown };
 
 export interface RelatedItem<T = RelatedCandidate> {
@@ -103,7 +107,11 @@ function tokenize(text: string): Map<string, string> {
   return terms;
 }
 
-type PoolDoc = Omit<RelatedPoolRow, "tags"> & { terms: string[]; titleTerms: string[]; tags: string[] };
+/** One page behind different spellings of its link: scheme, "www." and a final slash do not count. */
+const destinationKey = (url: string): string =>
+  url.trim().replace(/^https?:\/\/(www\.)?/i, "").replace(/\/$/, "");
+
+type PoolDoc = Omit<RelatedPoolRow, "tags" | "url"> & { destination: string; terms: string[]; titleTerms: string[]; tags: string[] };
 
 /** A category prepared for ranking: the word and tag work that is the same for each of its resources. */
 export interface RelatedPool {
@@ -124,8 +132,9 @@ export function prepareRelatedPool(rows: RelatedPoolRow[]): RelatedPool {
       shared.set(term, term);
       return term;
     });
-  const docs = rows.map(({ tags, ...row }) => ({
+  const docs = rows.map(({ tags, url, ...row }) => ({
     ...row,
+    destination: destinationKey(url),
     terms: keysOf(tokenize(`${row.title} ${row.description}`)),
     titleTerms: keysOf(tokenize(row.title)),
     tags: keysOf(tagMap(tags)),
@@ -242,21 +251,27 @@ export function buildRelatedResources(
     scored.push({ resource: r, rawScore, reasons });
   });
 
-  const bySimilarity = [...scored].sort((a, b) => b.rawScore - a.rawScore);
+  // Each destination once, best match first. A page never suggests its own
+  // link, but a removed one does: a live copy is the best place to go next.
+  const destinations = new Set(["", current.status === "archived" ? "" : destinationKey(current.url)]);
+  const isNewDestination = ({ destination }: PoolDoc) =>
+    !destinations.has(destination) && Boolean(destinations.add(destination));
+  const bySimilarity = [...scored]
+    .sort((a, b) => b.rawScore - a.rawScore)
+    .filter((s) => isNewDestination(s.resource));
 
   const similar = bySimilarity.slice(0, limit).map((s) => toItem(s, "similar"));
   if (similar.length < limit) {
     // Never leave a resource without neighbours while its category has others:
     // pad with the category's most recently updated resources.
-    const chosen = new Set(similar.map((s) => s.resource.id));
     for (const r of candidates) {
       if (similar.length >= limit) break;
-      if (chosen.has(r.id)) continue;
+      if (!isNewDestination(r)) continue;
       similar.push(toItem({ resource: r, rawScore: CATEGORY_FILL_SCORE, reasons: [`Same category: ${r.category}`] }, "similar"));
     }
   }
-  // The page renders this order as is, and the crawler pass reads the same
-  // list, so this is the only ranking.
+  // The page and the crawler pass both list these as they are, so this is the
+  // only place that orders or filters them.
   const similarIds = new Set(similar.map((s) => s.resource.id));
 
   const rest = bySimilarity.filter((s) => !similarIds.has(s.resource.id));
