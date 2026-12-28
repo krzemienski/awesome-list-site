@@ -234,13 +234,13 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
     scroller.scrollBy({ top: delta, behavior: reduceMotion ? "auto" : "smooth" });
   }, [submitError, footerNudge]);
   const analyzeButtonRef = useRef<HTMLButtonElement>(null);
-  const runAnalysisButtonRef = useRef<HTMLButtonElement>(null);
+  const cancelAnalysisButtonRef = useRef<HTMLButtonElement>(null);
   const refocusAnalyzeRef = useRef(false);
   // Focus moves after the render that enables/disables the buttons; focusing
   // a still-disabled Analyze button in the click handler drops focus to body.
   useEffect(() => {
     if (confirmAnalyze) {
-      runAnalysisButtonRef.current?.focus();
+      cancelAnalysisButtonRef.current?.focus();
     } else if (!analyzingWithAI && refocusAnalyzeRef.current) {
       refocusAnalyzeRef.current = false;
       analyzeButtonRef.current?.focus();
@@ -912,7 +912,6 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                 <div className="flex flex-wrap gap-2">
                   <Button
                     type="button"
-                    ref={runAnalysisButtonRef}
                     onClick={() => void handleAnalyzeWithAI()}
                     data-testid="button-confirm-analyze-ai"
                   >
@@ -921,6 +920,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
                   <Button
                     type="button"
                     variant="outline"
+                    ref={cancelAnalysisButtonRef}
                     onClick={cancelAnalyzeWithAI}
                     data-testid="button-cancel-analyze-ai"
                   >
