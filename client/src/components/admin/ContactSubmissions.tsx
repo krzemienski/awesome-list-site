@@ -334,7 +334,7 @@ export default function ContactSubmissions() {
                 <p className="text-sm text-muted-foreground" data-testid="text-contact-submissions-range">
                   {(data?.submissions.length ?? 0) === 0
                     ? `No submissions on this page, ${total.toLocaleString()} in total`
-                    : `${currentOffset + 1}–${Math.min(currentOffset + (data?.submissions.length ?? 0), total)} of ${total.toLocaleString()} submissions`}
+                    : total === 1 ? "1 submission" : `${currentOffset + 1}–${Math.min(currentOffset + (data?.submissions.length ?? 0), total)} of ${total.toLocaleString()} submissions`}
                 </p>
                 <div className="flex gap-2">
                   <Button
