@@ -5,6 +5,7 @@ import { ApiError } from "@/lib/queryClient";
 import { formatRelativeAgo } from "@/lib/utils";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
+import { getResearchRunBadge } from "@/components/admin/researchDisplay";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import "./queues-agent.css";
 import { apiFetch } from "@/lib/api-fetch";
@@ -152,10 +153,16 @@ export function ResearchWorkspace() {
             <DialogTitle>
               {selectedJob ? toResearchNote(selectedJob).title : "Research note details"}
             </DialogTitle>
-            <DialogDescription>
-              {selectedJob
-                ? `Research job #${selectedJob.id} · ${selectedJob.status} · ${selectedJob.totalDiscoveries ?? 0} ${(selectedJob.totalDiscoveries ?? 0) === 1 ? "candidate" : "candidates"}`
-                : "Read-only research note details"}
+            <DialogDescription asChild>
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                {selectedJob ? (
+                  <>
+                    <span>Research job #{selectedJob.id}</span>
+                    {getResearchRunBadge(selectedJob)}
+                    <span>{selectedJob.totalDiscoveries ?? 0} {(selectedJob.totalDiscoveries ?? 0) === 1 ? "candidate" : "candidates"}</span>
+                  </>
+                ) : "Read-only research note details"}
+              </div>
             </DialogDescription>
           </DialogHeader>
           {detailError && (
