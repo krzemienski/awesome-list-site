@@ -397,7 +397,7 @@ export default function TaxonomyListing({ level }: Props) {
   const resultsHeadingRef = useRef<HTMLHeadingElement>(null);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const toolsToggleRef = useRef<HTMLButtonElement>(null);
-  const pendingResultsFocusRef = useRef(false);
+  const pendingResultsFocusRef = useRef<false | "if-lost" | "always">(false);
   const pendingPageScrollRef = useRef<{ page: number; scrollKey: string; offset: number } | null>(null);
   const offlineRouteRef = useRef<string | null>(null);
   const pendingAnalyticsRef = useRef<{
@@ -415,8 +415,10 @@ export default function TaxonomyListing({ level }: Props) {
   useEffect(() => {
     if (pageNotice && pageNotice.resultSet !== currentResultSet) setPageNotice(null);
   }, [pageNotice, currentResultSet]);
-  const requestResultsFocus = () => {
-    pendingResultsFocusRef.current = true;
+  // "if-lost": a filter control that is still on screen keeps focus; the results
+  // heading takes it only when the control went away (a removed chip).
+  const requestResultsFocus = (mode: "if-lost" | "always" = "if-lost") => {
+    pendingResultsFocusRef.current = mode;
   };
 
   // Task #393: GA4 `category_view` / Mixpanel `category_viewed`. Keyed on the
@@ -442,8 +444,12 @@ export default function TaxonomyListing({ level }: Props) {
 
   useEffect(() => {
     if (!pendingResultsFocusRef.current || offline || pageError || loading || resultsLoading || !searchSettled || page > totalPages || !resultsHeadingRef.current) return;
+    const mode = pendingResultsFocusRef.current;
     pendingResultsFocusRef.current = false;
-    resultsHeadingRef.current.focus({ preventScroll: true });
+    const active = document.activeElement;
+    if (mode === "if-lost" && active && active !== document.body && active.getClientRects().length > 0) return;
+    // A page change scrolls by itself; otherwise the heading may be off screen.
+    resultsHeadingRef.current.focus({ preventScroll: mode === "always" });
   }, [loading, offline, page, pageError, resultsLoading, resources, searchSettled, totalPages]);
 
   useEffect(() => {
@@ -742,7 +748,7 @@ export default function TaxonomyListing({ level }: Props) {
       offset: window.scrollY,
     };
     setPage(nextPage);
-    requestResultsFocus();
+    requestResultsFocus("always");
   };
   const makeHref = (nextPage: number) => {
     const next = new URLSearchParams(window.location.search);
@@ -853,13 +859,13 @@ export default function TaxonomyListing({ level }: Props) {
               narrowed from. */}
            {/* Below the category level the count stays screen-reader-only until
                something narrows the list; a scope selection narrows it too. */}
-           <div className={`taxonomy-results-heading-row${narrowed ? " taxonomy-results-heading-row--narrowed" : ""}`}><h2 ref={resultsHeadingRef} tabIndex={-1} id="taxonomy-results-heading" data-testid="text-results-count" data-total={countsPending ? undefined : total}>{countsPending ? "Updating results…" : level === "category" ? (total > 0 || narrowed ? `Resources (${total})` : "Coming soon") : narrowed ? `${total} of ${listingData.totalAll} ${resourceNoun(listingData.totalAll)} ${total === 1 ? "matches" : "match"}` : <span className="sr-only">{total} {resourceNoun(total)}</span>}</h2></div>
+           <div className={`taxonomy-results-heading-row${narrowed ? " taxonomy-results-heading-row--narrowed" : ""}`}><h2 ref={resultsHeadingRef} tabIndex={-1} aria-live="polite" id="taxonomy-results-heading" data-testid="text-results-count" data-total={countsPending ? undefined : total}>{countsPending ? "Updating results…" : level === "category" ? (total > 0 || narrowed ? `Resources (${total})` : "Coming soon") : narrowed ? `${total} of ${listingData.totalAll} ${resourceNoun(listingData.totalAll)} ${total === 1 ? "matches" : "match"}` : <span className="sr-only">{total} {resourceNoun(total)}</span>}</h2></div>
           {(listingData.scope.ignoredSubcategory || listingData.scope.ignoredSubSubcategory) && <div role="status" data-testid="notice-unknown-subcategory" className="rounded border p-3 text-sm">“{selection}” isn't a subcategory of {name}, so that filter was ignored.<button type="button" className="btn ghost ml-2 min-h-8 max-lg:min-h-11" onClick={broadenScope}>Remove it</button></div>}
           {serverSearchActive && !taxonomySearch.isPlaceholderData && taxonomySearch.data?.search?.mode === "fuzzy" && taxonomySearch.data.search.suggestion && <div className="flex flex-wrap items-center justify-center gap-2 rounded border p-3 text-sm" role="status" data-testid="notice-taxonomy-search-suggestion"><span>No exact matches. Did you mean</span><Button variant="link" className="h-auto p-0" onClick={() => { setSearchTerm(taxonomySearch.data!.search!.suggestion!); setPage(1); /* C6-SWEEP-08: the notice unmounts with this button; the input is display:none while the tools panel is closed, so fall back to the results region */ const input = searchInputRef.current; if (input && input.offsetParent !== null) input.focus(); else resultsRef.current?.focus({ preventScroll: true }); }}>{taxonomySearch.data.search.suggestion}</Button><span>?</span></div>}
           {invalidFilters ? <StatePanel tone="error" label="Invalid filters" title="These filters can’t be applied" inline testId="taxonomy-invalid-filters" actions={<Button variant="outline" onClick={clearInvalidFilters} data-testid="button-clear-invalid-filters">Clear invalid filters</Button>}>{invalidFilters.message}</StatePanel>
              : resultsLoading ? <div className="taxonomy-grid" data-testid="taxonomy-results-loading">{Array.from({ length: 6 }).map((_, index) => <ResourceCardSkeleton key={index} />)}</div>
              : resources.length === 0 ? <StatePanel tone="empty" label={emptyCollection ? "No resources" : "No matches"} title={emptyCollection ? "No resources here yet" : "No resources match this combination"} inline testId="empty-resources" actions={<>{(tags.length > 0 || provider || format || skillLevel || kind || sort !== "default") && <Button variant="outline" onClick={() => resetFilters("facets")} data-testid="button-clear-taxonomy-filters">Clear filters</Button>}{normalizedSearch && <Button variant="ghost" onClick={() => { setSearchTerm(""); setPage(1); requestResultsFocus(); }} data-testid="button-clear-taxonomy-search">Clear search</Button>}{(selection !== "all" || general) ? <Button variant="secondary" onClick={broadenScope} data-testid="button-broaden-taxonomy-scope">Show all in {name}</Button> : <Button asChild variant="secondary"><Link href={broadenHref} data-testid="link-broaden-taxonomy-scope">{level === "category" ? `Search all of ${siteName}` : "Search the broader category"}</Link></Button>}</>}>{emptyCollection ? `Nothing has been approved for this ${level === "category" ? "category" : "collection"} yet. Browse the wider catalog in the meantime.` : "Clear a filter, remove the search, or broaden where you're looking."}</StatePanel> :
-            <div className={view === "grid" ? "taxonomy-grid" : view === "list" ? "flex flex-col gap-2" : "grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3"}>{resources.map((resource: any, index: number) => {
+            <div className={view === "grid" ? "taxonomy-grid" : view === "list" ? "flex flex-col gap-2" : "grid grid-cols-2 gap-3 sm:[grid-template-columns:repeat(auto-fill,minmax(170px,1fr))]"}>{resources.map((resource: any, index: number) => {
                const normalized = {
                  ...resource,
                  id: String(resource.id ?? ""),
