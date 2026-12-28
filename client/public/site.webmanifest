@@ -41,7 +41,7 @@
       "name": "Browse Categories",
       "short_name": "Categories",
       "description": "Explore all video development categories",
-      "url": "/"
+      "url": "/categories"
     },
     {
       "name": "Learning Journeys",

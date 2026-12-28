@@ -3106,7 +3106,7 @@ export default function GenericCrudManager<T extends BaseEntityWithCount>({
                   value={pageSize.toString()}
                   onValueChange={(value) => handlePageSizeChange(Number(value))}
                 >
-                  <SelectTrigger className="w-[70px] h-8" aria-label="Items per page" data-testid="select-page-size">
+                  <SelectTrigger className="w-20 h-8" aria-label="Items per page" data-testid="select-page-size">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

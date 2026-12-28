@@ -489,6 +489,7 @@ export function renderSearchContent(opts: {
   // would land on the empty search page). internalHref escapes for HTML.
   const searchHref = (page: number) => {
     const params = new URLSearchParams(opts.searchParams ?? "");
+    for (const key of [...params.keys()]) if (key.startsWith("utm_")) params.delete(key);
     if (page > 1) params.set("page", String(page));
     else params.delete("page");
     return internalHref(`/search?${params.toString()}`);

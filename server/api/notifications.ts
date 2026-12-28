@@ -172,6 +172,20 @@ export function registerNotificationRoutes(
     }),
   );
 
+  // A broken percent escape fails while Express decodes :token, before the
+  // handlers below can answer with their page.
+  app.use("/unsubscribe/digest", (request, response, next) => {
+    try {
+      decodeURIComponent(request.path);
+      next();
+    } catch {
+      response
+        .status(400)
+        .set("Cache-Control", "no-store")
+        .type("html")
+        .send(unsubscribePage(false));
+    }
+  });
   app.get("/unsubscribe/digest/:token", (request, response) => {
     if (!/^[A-Za-z0-9_-]{43}$/.test(request.params.token)) {
       return response

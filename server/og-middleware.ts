@@ -614,6 +614,9 @@ function webPageSchema(opts: {
   return wp;
 }
 
+/** Digits without "+" or leading zeros, as text: a number would round ids above 2^53. */
+const plainInteger = (digits: string) => digits.replace(/^\+?0*(?=\d)/, "");
+
 function safeDecode(segment: string): string {
   try {
     return decodeURIComponent(segment);
@@ -2350,7 +2353,7 @@ export function ogInjectionMiddleware() {
     const trimmedPath = urlPath.replace(/\/+$/, "");
     const pluralResource = /^\/resources\/(\d+)$/i.exec(trimmedPath);
     if (pluralResource) {
-      return res.redirect(301, withQuery(`/resource/${parseInt(pluralResource[1], 10)}`));
+      return res.redirect(301, withQuery(`/resource/${plainInteger(pluralResource[1])}`));
     }
 
     // R4-009 + R4-062: canonicalize URL-shape variants that render the same
@@ -2391,12 +2394,15 @@ export function ogInjectionMiddleware() {
     if (tagVariant) {
       const canonical = normalizeTagPathSegment(tagVariant[2]);
       const target = canonical ? tagLandingPath(canonical) : `/tag/${encodeURIComponent(safeDecode(tagVariant[2]))}`;
-      if (target !== urlPath && (canonical || tagVariant[1].toLowerCase() === "tags")) {
+      // The host decodes these before the app sees them: compare both spellings
+      // as one, or /tag/lambda%40edge redirects to itself forever.
+      const asHostSends = (path: string) => path.replace(/%(?:40|2C|24)/gi, decodeURIComponent);
+      if (asHostSends(target) !== asHostSends(urlPath) && (canonical || tagVariant[1].toLowerCase() === "tags")) {
         return res.redirect(301, withQuery(target, listingQuery));
       }
     }
     // Tolerant redirects for URL shapes that circulate but were never routes.
-    const aliasTarget = (path: string) => discoveryRedirect(path, path === "/search" ? rawQuery : listingQuery);
+    const aliasTarget = (path: string) => discoveryRedirect(path, path === "/search" ? rawQuery : listingQuery, { keepCampaign: true });
     // Nested /category/:cat/:sub and /category/:cat/:sub/:topic deep links 301
     // to the flat page of their last segment when it exists; unknown ones fall through
     // to the normal resolver and get the standard 404 treatment. Legacy
@@ -2445,7 +2451,7 @@ export function ogInjectionMiddleware() {
     if (searchPath) {
       const searchParams = new URLSearchParams(rawQuery);
       searchParams.set("q", safeDecode(searchPath[1]));
-      return res.redirect(301, discoveryRedirect("/search", searchParams.toString()));
+      return res.redirect(301, discoveryRedirect("/search", searchParams.toString(), { keepCampaign: true }));
     }
     if (urlPath === "/home") {
       return res.redirect(301, withQuery("/"));
@@ -2578,7 +2584,10 @@ export function ogInjectionMiddleware() {
     const legacyAuthTarget = (to: "/sign-in" | "/sign-up") => {
       const next = new URL(req.originalUrl, "http://x").searchParams.get("next");
       const safeNext = next && /^\/(?![/\\])/.test(next) ? next : null;
-      return safeNext ? `${to}?redirect_url=${encodeURIComponent(safeNext)}` : to;
+      const target = new URLSearchParams(safeNext ? { redirect_url: safeNext } : {});
+      new URLSearchParams(rawQuery).forEach((value, key) => { if (key.startsWith("utm_")) target.append(key, value); });
+      const query = target.toString();
+      return query ? `${to}?${query}` : to;
     };
     // BUG-009 / R3-08: /auth/* and /signup were never routes either; every
     // alias shares the same ?next= carry-over (mirrors client LegacyAuthRedirect).
@@ -2615,7 +2624,7 @@ export function ogInjectionMiddleware() {
     // BUG-033 (audit 2): a leading "+" ("/resource/+184847") is the same
     // class — Number("+184847") parses, so that shape alone served a 200
     // duplicate while every sibling variant 301'd. The normalizer regex now
-    // admits an optional "+" (parseInt strips it), and /journey/:id gets the
+    // admits an optional "+" (plainInteger strips it), and /journey/:id gets the
     // identical treatment (same duplicate-content class of route).
     {
       const idPathMatch = urlPath.match(/^\/(resource|journey)\/([^\/]+)$/);
@@ -2624,7 +2633,7 @@ export function ogInjectionMiddleware() {
         const rawSeg = idPathMatch[2];
         const cleaned = safeDecode(rawSeg).trim();
         if (/^\+?\d+$/.test(cleaned)) {
-          const normalized = String(parseInt(cleaned, 10));
+          const normalized = plainInteger(cleaned);
           if (rawSeg !== normalized) {
             const qs2 = (req.originalUrl || req.url).split("?")[1];
             return res.redirect(

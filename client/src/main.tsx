@@ -182,6 +182,7 @@ if (!homeSsr) seedResourceBoot(queryClient);
     const remove = () => {
       if (!overlay.isConnected) return;
       unsubscribe();
+      rootObserver.disconnect();
       window.clearTimeout(timeout);
       window.removeEventListener("popstate", remove);
       // Unwrap only our own wrapper. If another script (e.g. the async
@@ -196,9 +197,18 @@ if (!homeSsr) seedResourceBoot(queryClient);
       if (previousAriaHidden === null) overlay.removeAttribute("aria-hidden");
       else overlay.setAttribute("aria-hidden", previousAriaHidden);
       overlay.inert = previousInert;
+      // The page underneath fades in from transparent. Its text is already on
+      // screen in this overlay, so finish the fade or the page blinks empty.
+      for (const animation of document.getAnimations?.() ?? []) {
+        if (animation instanceof CSSAnimation && animation.animationName === "fadeIn") animation.finish();
+      }
       overlay.remove();
     };
     const isSettled = () => {
+      // The nav can arrive before the route's chunk or data: uncovering then
+      // showed an empty page that faded in. A loaded page has its own heading.
+      const heading = rootElement.querySelector("#main h1");
+      const rendered = heading !== null && heading.closest('[aria-busy="true"]') === null;
       const taxonomyMatch = /^\/(category|subcategory|sub-subcategory)\/([^/]+)$/.exec(
         initialPathname,
       );
@@ -229,8 +239,9 @@ if (!homeSsr) seedResourceBoot(queryClient);
         }
         // Seeded data is settled before React (or the lazy route chunk) has
         // rendered anything, so also wait for the page to subscribe: that
-        // happens only once its tree has committed.
-        return routeQueries.some(
+        // happens only once its tree has committed. An id the page refuses
+        // without asking the server has only its heading to go by.
+        return rendered || routeQueries.some(
           (query) =>
             query.queryKey[0] === "/api/resources" &&
             query.queryKey[1] === id &&
@@ -239,7 +250,7 @@ if (!homeSsr) seedResourceBoot(queryClient);
             query.getObserversCount() > 0,
         );
       }
-      return (
+      return rendered && (
         queryClient.getQueryData(["awesome-list-nav"]) !== undefined ||
         queryClient.getQueryState(["awesome-list-nav"])?.status === "error"
       );
@@ -283,6 +294,8 @@ if (!homeSsr) seedResourceBoot(queryClient);
       if (isSettled()) requestAnimationFrame(removeOncePainted);
     };
     const unsubscribe = queryClient.getQueryCache().subscribe(handoff);
+    const rootObserver = new MutationObserver(handoff);
+    rootObserver.observe(rootElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-busy"] });
     // Safety net for a page that never settles.  Never uncover an empty root
     // (a resource deep link renders only once its chunk is in): keep the
     // prerender up until React has committed something to show instead.
@@ -302,14 +315,26 @@ if (!homeSsr) seedResourceBoot(queryClient);
     const originalPushState = history.pushState;
     // eslint-disable-next-line @typescript-eslint/unbound-method
     const originalReplaceState = history.replaceState;
+    // A page that only tidies its own address (?utm_source, a saved view,
+    // another spelling of the same path) has not left it.
+    const samePath = (path: string) => {
+      try {
+        return decodeURIComponent(path) === decodeURIComponent(initialPathname);
+      } catch {
+        return path === initialPathname;
+      }
+    };
+    const removeIfLeft = () => {
+      if (!samePath(window.location.pathname)) remove();
+    };
     const holdPushState: History["pushState"] = function (data, unused, url) {
       const result = originalPushState.call(history, data, unused, url);
-      remove();
+      removeIfLeft();
       return result;
     };
     const holdReplaceState: History["replaceState"] = function (data, unused, url) {
       const result = originalReplaceState.call(history, data, unused, url);
-      remove();
+      removeIfLeft();
       return result;
     };
     history.pushState = holdPushState;

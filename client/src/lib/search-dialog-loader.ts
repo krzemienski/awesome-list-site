@@ -61,6 +61,7 @@ export function focusPaletteOpener(opener: HTMLElement | null): boolean {
           ),
         ).find((element) => element.getClientRects().length > 0);
   if (!target?.isConnected) return false;
-  target.focus();
+  // The page has not moved; focusing the header button must not scroll it.
+  target.focus({ preventScroll: true });
   return true;
 }

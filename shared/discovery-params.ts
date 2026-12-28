@@ -51,7 +51,7 @@ const SEARCH_PAGE_KEYS = ["category", "subcategory", "subSubcategory", "tags", "
 /**
  * Legacy /?q=… → /search. Returns null when there is no non-blank q (the home
  * page keeps its own ?tags= filters). Carries only params /search reads, with
- * repeated values kept in order; everything else (utm, layout, kind, …) is
+ * repeated values kept in order, plus utm_*; everything else (layout, …) is
  * dropped. Values are copied verbatim so the pre-boot scrubber and its notice
  * still run on the destination URL for any removed markup-shaped value.
  */
@@ -61,6 +61,7 @@ export function legacyHomeSearchRedirect(search: string): string | null {
   if (!q) return null;
   const target = new URLSearchParams({ q });
   for (const key of SEARCH_PAGE_KEYS) for (const value of source.getAll(key)) target.append(key, value);
+  source.forEach((value, key) => { if (key.startsWith("utm_")) target.append(key, value); });
   return `/search?${target.toString()}`;
 }
 
@@ -75,11 +76,13 @@ export function searchPageQuery(search: string): string {
 }
 
 /** Compatibility redirects preserve only destination-supported discovery state. */
-export function discoveryRedirect(path: string, search: string): string {
+/** keepCampaign: for real redirects only; the same result also builds pager links, which must not carry utm_*. */
+export function discoveryRedirect(path: string, search: string, { keepCampaign = false } = {}): string {
   const source = new URLSearchParams(search);
   const target = new URLSearchParams();
   const keys = ["q", "search", "category", "subcategory", "subSubcategory", "tags", "tag", "provider", "format", "skillLevel", "sort", "sortBy", "kind", "page", "filter", "view"];
   for (const key of keys) for (const value of source.getAll(key)) target.append(key, value);
+  if (keepCampaign) source.forEach((value, key) => { if (key.startsWith("utm_")) target.append(key, value); });
   const query = target.toString();
   return path + (query ? `?${query}` : "");
 }

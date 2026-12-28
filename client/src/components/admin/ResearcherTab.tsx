@@ -24,7 +24,7 @@ import {
   type CheapestSavingRun,
   OK_SOLID_BUTTON,
   OK_TEXT,
-  TURN_CUT_OFF_NOTE,
+  turnCapNote,
   formatJobCost,
   getDiscoveryStatusBadge,
   getResearchRunBadge,
@@ -32,8 +32,8 @@ import {
   humanizeJobError,
   isActiveJobStatus,
   isBelowTarget,
-  isTurnCutOff,
-  turnCutOffTitle,
+  isOverTurnCap,
+  turnCapTitle,
 } from "@/components/admin/researchDisplay";
 import { useDiscoveryReview } from "@/components/admin/useDiscoveryReview";
 import {
@@ -505,8 +505,8 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                     </td>
                     <td className="mono queues-agent__cell-mono">
                       {job.turnsUsed || 0}/{job.maxTurns ?? "∞"}
-                      {isTurnCutOff(job.status, job.turnsUsed ?? 0, job.maxTurns) && (
-                        <span className="block text-[10px] text-muted-foreground" title={turnCutOffTitle(job.maxTurns!)}>{TURN_CUT_OFF_NOTE}</span>
+                      {isOverTurnCap(job.status, job.turnsUsed ?? 0, job.maxTurns) && (
+                        <span className="block text-[10px] text-muted-foreground" title={turnCapTitle(job.status, job.maxTurns!)}>{turnCapNote(job.status)}</span>
                       )}
                     </td>
                     <td className="mono muted queues-agent__cell-mono queues-agent__cell-muted queues-agent__cell-created">{job.createdAt ? formatAdminDate(job.createdAt) : "—"}</td>
@@ -840,11 +840,11 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                             ) : job.maxTurns == null ? (
                               /* Unlimited-turns job: no cap to annotate against. */
                               <>{job.turnsUsed || 0}/∞</>
-                            ) : isTurnCutOff(job.status, job.turnsUsed ?? 0, job.maxTurns) ? (
-                              <span title={turnCutOffTitle(job.maxTurns)}>
+                            ) : isOverTurnCap(job.status, job.turnsUsed ?? 0, job.maxTurns) ? (
+                              <span title={turnCapTitle(job.status, job.maxTurns)}>
                                 {job.turnsUsed}/{job.maxTurns}
                                 <span className="block text-[10px] text-muted-foreground whitespace-nowrap">
-                                  {TURN_CUT_OFF_NOTE}
+                                  {turnCapNote(job.status)}
                                 </span>
                               </span>
                             ) : (
@@ -920,7 +920,11 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
       </Tabs>
 
       <Dialog open={showJobDetails} onOpenChange={setShowJobDetails}>
-        <DialogContent className="queues-agent__dialog max-w-4xl max-h-[90vh] overflow-auto">
+        <DialogContent
+          className="queues-agent__dialog max-w-4xl max-h-[90vh] overflow-auto"
+          // Start at the top: the first control may be far down a long run.
+          onOpenAutoFocus={(event) => { event.preventDefault(); (event.currentTarget as HTMLElement).focus(); }}
+        >
           <DialogHeader>
             <DialogTitle className="flex items-center gap-2">
               Research Job #{selectedJob?.id ?? selectedJobId}
@@ -978,7 +982,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
 
               <div>
                 <Label className="text-xs text-muted-foreground">Prompt</Label>
-                <p className="text-sm mt-1">{selectedJob.prompt}</p>
+                <p className="mt-1 whitespace-pre-line text-sm">{selectedJob.prompt}</p>
               </div>
 
               {selectedJob.categoryFocus && (
@@ -1042,9 +1046,9 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                   {selectedJob.maxTurns == null ? (
                     /* Unlimited-turns job: no cap to annotate against. */
                     <>{selectedJob.turnsUsed || 0}/∞</>
-                  ) : isTurnCutOff(selectedJob.status, selectedJob.turnsUsed ?? 0, selectedJob.maxTurns) ? (
-                    <span title={turnCutOffTitle(selectedJob.maxTurns)}>
-                      {selectedJob.turnsUsed}/{selectedJob.maxTurns} ({TURN_CUT_OFF_NOTE})
+                  ) : isOverTurnCap(selectedJob.status, selectedJob.turnsUsed ?? 0, selectedJob.maxTurns) ? (
+                    <span title={turnCapTitle(selectedJob.status, selectedJob.maxTurns)}>
+                      {selectedJob.turnsUsed}/{selectedJob.maxTurns} ({turnCapNote(selectedJob.status)})
                     </span>
                   ) : (
                     <>{selectedJob.turnsUsed || 0}/{selectedJob.maxTurns}</>

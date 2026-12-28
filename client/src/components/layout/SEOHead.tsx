@@ -1,5 +1,6 @@
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Helmet } from "react-helmet";
+import { announcePageTitle } from "@/lib/page-title";
 import { AwesomeList } from "@/types/awesome-list";
 import {
   clampSeoTitle,
@@ -78,6 +79,26 @@ function useCommitted(): boolean {
   const [committed, setCommitted] = useState(false);
   useIsomorphicLayoutEffect(() => setCommitted(true), []);
   return committed;
+}
+
+/** A page kept mounted for another address may still get its own title. */
+const SAME_TITLE_SETTLE_MS = 300;
+
+/** A child of the head, so its effect runs after Helmet has set the title. */
+function TitleAnnouncer({ title }: { title: string }) {
+  const seen = useRef<{ title: string; path: string } | null>(null);
+  const timer = useRef<number>();
+  useEffect(() => {
+    const path = window.location.pathname;
+    const sameTitle = seen.current?.title === title;
+    if (sameTitle && seen.current?.path === path) return;
+    seen.current = { title, path };
+    window.clearTimeout(timer.current);
+    if (sameTitle) timer.current = window.setTimeout(announcePageTitle, SAME_TITLE_SETTLE_MS);
+    else announcePageTitle();
+  });
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return null;
 }
 
 export default function SEOHead({
@@ -180,6 +201,7 @@ export default function SEOHead({
   if (!committed) return null;
 
   return (
+    <>
     <Helmet defer={false}>
       {/* Basic Meta Tags */}
       <title>{pageTitle}</title>
@@ -248,6 +270,8 @@ export default function SEOHead({
       <link rel="dns-prefetch" href="//github.com" />
       <link rel="dns-prefetch" href="//api.github.com" />
     </Helmet>
+    {!isLoadingFallback && <TitleAnnouncer title={pageTitle} />}
+    </>
   );
 }
 

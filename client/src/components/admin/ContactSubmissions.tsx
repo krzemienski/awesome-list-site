@@ -152,6 +152,12 @@ export default function ContactSubmissions() {
   };
   // A fetch started offline is paused, not failed (sweep NEW-002).
   const unavailable = queryUnavailableReason(submissionsQuery);
+  // The pager buttons switch off while a page loads and at either end, which
+  // would drop keyboard focus: move it to the table with the new page.
+  const goToOffset = (next: number) => {
+    document.querySelector<HTMLElement>('[aria-label="Contact submissions table, scrollable"]')?.focus();
+    setOffset(next);
+  };
 
   const pageSize = data?.limit ?? PAGE_SIZE;
   const total = data?.total ?? 0;
@@ -334,7 +340,7 @@ export default function ContactSubmissions() {
                 <p className="text-sm text-muted-foreground" data-testid="text-contact-submissions-range">
                   {(data?.submissions.length ?? 0) === 0
                     ? `No submissions on this page, ${total.toLocaleString()} in total`
-                    : `${currentOffset + 1}–${Math.min(currentOffset + (data?.submissions.length ?? 0), total)} of ${total.toLocaleString()} submissions`}
+                    : total === 1 ? "1 submission" : `${currentOffset + 1}–${Math.min(currentOffset + (data?.submissions.length ?? 0), total)} of ${total.toLocaleString()} submissions`}
                 </p>
                 <div className="flex gap-2">
                   <Button
@@ -342,7 +348,7 @@ export default function ContactSubmissions() {
                     variant="outline"
                     size="sm"
                     disabled={!hasPreviousPage || isFetching}
-                    onClick={() => setOffset(Math.max(0, currentOffset - pageSize))}
+                    onClick={() => goToOffset(Math.max(0, currentOffset - pageSize))}
                     aria-label="Previous contact submissions page"
                     data-testid="button-contact-submissions-prev"
                   >
@@ -354,7 +360,7 @@ export default function ContactSubmissions() {
                     variant="outline"
                     size="sm"
                     disabled={!hasNextPage || isFetching}
-                    onClick={() => setOffset(currentOffset + pageSize)}
+                    onClick={() => goToOffset(currentOffset + pageSize)}
                     aria-label="Next contact submissions page"
                     data-testid="button-contact-submissions-next"
                   >

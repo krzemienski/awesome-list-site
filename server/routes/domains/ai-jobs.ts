@@ -46,7 +46,7 @@ import { REJECTION_REASON_MESSAGE, resourceRejectionSchema } from "../../validat
 import { isUniqueViolation } from "../../errors/pgErrors";
 import { createLogger } from "../../lib/logger";
 import { resourceAuditLog } from "@shared/schema";
-import { DEFAULT_RESEARCH_BUDGET_USD, DEFAULT_RESEARCH_TURNS } from "@shared/researcherContract";
+import { DEFAULT_RESEARCH_BUDGET_USD, DEFAULT_RESEARCH_TURNS, MAX_RESEARCH_BUDGET_USD, MAX_RESEARCH_TURNS } from "@shared/researcherContract";
 
 const logger = createLogger("ai-jobs");
 
@@ -236,6 +236,7 @@ export function registerAiJobsRoutes(
           return res.status(400).json({ success: false, message: 'maxBudgetUsd must be a positive number, or null for no cap' });
         }
         if (n < 0.01 || Number(n.toFixed(2)) !== n) return res.status(400).json({ success: false, message: 'Budget must be in whole cents.' });
+        if (n > MAX_RESEARCH_BUDGET_USD) return res.status(400).json({ success: false, message: `Budget must be at most $${MAX_RESEARCH_BUDGET_USD}, or null for no cap` });
         budget = n.toFixed(2);
       }
       let turns: number | null = maxTurns === undefined ? DEFAULT_RESEARCH_TURNS : null;
@@ -244,6 +245,7 @@ export function registerAiJobsRoutes(
         if (typeof maxTurns !== 'number' || !Number.isInteger(n) || n <= 0) {
           return res.status(400).json({ success: false, message: 'maxTurns must be a positive integer, or null for no cap' });
         }
+        if (n > MAX_RESEARCH_TURNS) return res.status(400).json({ success: false, message: `maxTurns must be at most ${MAX_RESEARCH_TURNS}, or null for no cap` });
         turns = n;
       }
       const { minDurationMinutes } = body;

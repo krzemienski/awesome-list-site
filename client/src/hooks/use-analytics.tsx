@@ -13,6 +13,7 @@ import {
   isForeignScriptError,
   syncReplitPageviewOptOut,
 } from '../lib/analytics-suppression';
+import { whenPageTitleSettles } from '../lib/page-title';
 import { performancePageType } from '@shared/doc-template';
 
 // Web vitals describe the document they measured, and CLS and INP are
@@ -34,7 +35,7 @@ const pageTypeOf = (metric: { navigationURL?: string }) => {
 
 // Single source of GA4 page views + page-engagement duration.
 // gtag is configured with send_page_view:false, so page_view is fired here on
-// initial mount AND on every route change — exactly one per navigation.
+// initial mount AND on every route change — one per page that was shown.
 export const useAnalytics = () => {
   const [location] = useLocation();
   const prevLocationRef = useRef<string | null>(null);
@@ -54,10 +55,17 @@ export const useAnalytics = () => {
     // Before the page view: Replit's tracker records soft navigations ~300 ms
     // after the URL changes, so a QA path must opt out of it right away.
     syncReplitPageviewOptOut();
-    // Initial mount (prev === null) and every subsequent change fire one page_view.
-    trackPageView(location);
+    const isInitial = prevLocationRef.current === null;
     prevLocationRef.current = location;
     enterTimeRef.current = now;
+    // Initial mount and every subsequent change fire one page_view. The server
+    // sent the first page's title; a later page is counted once it has set its
+    // own, so a page left before that is not a view.
+    if (isInitial) {
+      trackPageView(location);
+      return;
+    }
+    return whenPageTitleSettles(() => trackPageView(location));
   }, [location]);
 
   // Replit's tracker learns about SPA navigations only through its

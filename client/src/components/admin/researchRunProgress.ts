@@ -131,6 +131,10 @@ export function deriveRunProgress(events: readonly AgentEvent[], job: ResearchJo
   if (outcome) {
     current = "done";
     visited.add("done");
+    // A crash leaves scouts without an end event; nothing is searching any more.
+    for (const [index, scout] of scouts) {
+      if (scout.status === "running") scouts.set(index, { ...scout, status: "aborted" });
+    }
   }
 
   return {

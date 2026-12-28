@@ -1,6 +1,6 @@
 import { createRemoteJWKSet, errors, jwtVerify } from "jose";
-import { and, desc, eq, sql } from "drizzle-orm";
-import { resourceAuditLog as log } from "@shared/schema";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { resourceAuditLog as log, users } from "@shared/schema";
 import { splitByDecision, type ReviewRun, type ReviewStatus } from "@shared/contribution-review";
 import { db, runInTransaction } from "../db";
 import { decisions, reviewQueue } from "../github/reviewQueue";
@@ -58,6 +58,16 @@ export async function reviewStatus(summaryOnly = false): Promise<ReviewStatus> {
     events().limit(summaryOnly ? 1 : 60),
     summaryOnly ? [] : decisions().limit(25),
   ]);
+  const deciders = [...new Set(actions.flatMap((row) => row.performedBy ?? []))];
+  const names = new Map(
+    (deciders.length
+      ? await db
+          .select({ id: users.id, email: users.email, first: users.firstName, last: users.lastName })
+          .from(users)
+          .where(inArray(users.id, deciders))
+      : []
+    ).map((user) => [user.id, [user.first, user.last].filter(Boolean).join(" ") || user.email]),
+  );
   const finished = new Set<number>();
   const runs: ReviewRun[] = [];
   for (const row of history) {
@@ -92,7 +102,7 @@ export async function reviewStatus(summaryOnly = false): Promise<ReviewStatus> {
       action: row.changes!.action as ReviewStatus["decisions"][number]["action"],
       reason: row.notes!,
       resourceId: row.originalResourceId ?? undefined,
-      actor: row.performedBy ?? "Former admin",
+      actor: names.has(row.performedBy ?? "") ? names.get(row.performedBy ?? "") ?? "An admin" : "Former admin",
       at: row.createdAt!.toISOString(),
     })),
   };
