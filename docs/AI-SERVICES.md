@@ -143,6 +143,8 @@ every resource is saved, skipped or has failed three times.
   and tags. A new description is not saved.
 - **Spending limit.** Money is held in the database before each request is sent.
   A request whose cost is never reported counts at its full hold.
+- **Shared limit.** With `ENRICHMENT_TOTAL_LIMIT_USD` set, a start or resume is refused
+  (409) when its limit does not fit in what all runs have left. Held money counts.
 - **Restart.** The next server takes over within about 30 seconds. Interrupted
   requests count at their full hold and their unsaved resources go back in the queue.
 - **Stop rules.** A run ends early at its limit, when cancelled, or after 24

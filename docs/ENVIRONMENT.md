@@ -38,6 +38,7 @@ these in the **Secrets** pane instead of a file.
 | `AI_INTEGRATIONS_ANTHROPIC_API_KEY` | ❌ (AI features) | – | `server/ai/anthropicConfig.ts` |
 | `AI_INTEGRATIONS_ANTHROPIC_BASE_URL` | ❌ | Anthropic default | `server/ai/anthropicConfig.ts` |
 | `ANTHROPIC_API_KEY` | ❌ (fallback) | – | `server/ai/anthropicConfig.ts` |
+| `ENRICHMENT_TOTAL_LIMIT_USD` | ❌ | no shared limit | `server/ai/enrichmentProgress.ts` |
 | `AI_INTEGRATIONS_OPENAI_API_KEY` | ❌ (embeddings) | – | `server/ai/embeddingService.ts` |
 | `AI_INTEGRATIONS_OPENAI_BASE_URL` | ❌ | OpenAI default | `server/ai/embeddingService.ts` |
 | `OPENAI_API_KEY` | ❌ | – | `server/ai/embeddingService.ts`, `server/config.ts` |
@@ -211,6 +212,14 @@ Optional custom Anthropic base URL (proxy/self-host).
 ### `ANTHROPIC_API_KEY`
 Direct Anthropic key, used when neither the router nor the managed integration
 is configured (last in precedence; `server/ai/anthropicConfig.ts`).
+
+### `ENRICHMENT_TOTAL_LIMIT_USD`
+Dollar limit that all enrichment runs in this database share, for example
+`4.20`. Starting or resuming a run answers 409 when recorded spend, money held
+for unsettled requests, the new run's own limit and a $0.05 reserve add up to
+more. A value that is not a plain amount (also an empty one) refuses every run.
+Leave it unset for no shared limit. It counts this database only, so spend in
+another environment has to be subtracted from the value by hand.
 
 ### `AI_INTEGRATIONS_OPENAI_API_KEY`
 OpenAI key used by the embedding service (`server/ai/embeddingService.ts`).

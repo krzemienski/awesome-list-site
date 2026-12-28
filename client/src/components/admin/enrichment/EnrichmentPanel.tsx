@@ -69,7 +69,7 @@ export default function EnrichmentPanel() {
             {open
               ? <EnrichmentRunView key={open.id} jobId={open.id} focusOnMount={open.focus} blocked={blocked} onStarted={started}
                   onClose={() => closeRun(open.id)} />
-              : <EnrichmentLauncher coverage={coverage} totalSpentUsd={totalSpentUsd} blocked={blocked} onStarted={started} />}
+              : <EnrichmentLauncher coverage={coverage} spend={jobsQuery.data} blocked={blocked} onStarted={started} />}
           </div>
         </TableShell>
         <EnrichmentHistory query={jobsQuery} openId={open?.id ?? null} onOpen={id => setOpen({ id, focus: true })} />

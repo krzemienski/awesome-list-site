@@ -1,6 +1,6 @@
 import { sql } from "drizzle-orm";
 import type { EnrichmentJob } from "@shared/schema";
-import type { EnrichmentAgentState, EnrichmentPhase, EnrichmentProgress, EnrichmentSpend } from "@shared/enrichmentContract";
+import type { EnrichmentAgentState, EnrichmentPhase, EnrichmentProgress, EnrichmentSharedLimit, EnrichmentSpend } from "@shared/enrichmentContract";
 import type { CostBasis } from "@shared/researcherContract";
 import { db } from "../db";
 import { safeReason } from "./enrichmentRecovery";
@@ -20,12 +20,35 @@ function spendOf(job: EnrichmentJob): EnrichmentSpend {
   };
 }
 
-/** Everything spent on enrichment by all runs in this database, including requests in flight. */
-export async function totalEnrichmentSpend(): Promise<number> {
-  const { rows } = await db.execute<{ usd: number }>(sql`
-    SELECT coalesce(sum((metadata->'agent'->>'estimatedCostUsd')::numeric), 0)::float AS usd
+/**
+ * What all runs in this database have spent, and what they hold for requests
+ * whose cost is not known yet. Cancelled runs count too: their last requests
+ * can still report a cost, and a hold nobody settles may have been spent.
+ */
+export async function totalEnrichmentSpend(executor: Pick<typeof db, "execute"> = db): Promise<{ spentUsd: number; heldUsd: number }> {
+  const { rows } = await executor.execute<{ spentUsd: number; heldUsd: number }>(sql`
+    SELECT coalesce(sum((metadata->'agent'->>'estimatedCostUsd')::numeric), 0)::float AS "spentUsd",
+      coalesce(sum((SELECT sum(held.value::numeric) FROM jsonb_each_text(metadata->'reservations') AS held)), 0)::float AS "heldUsd"
     FROM enrichment_jobs`);
-  return rows[0].usd;
+  return rows[0];
+}
+
+/** Kept free under the shared limit: the last requests of a run can each cost one response more than their own limit. */
+const SHARED_LIMIT_RESERVE_USD = 0.05;
+
+/**
+ * The limit all runs share (ENRICHMENT_TOTAL_LIMIT_USD), and the largest limit
+ * a new run may have under it. Null when the setting is absent. A value that is
+ * not an amount leaves nothing to spend, so a typing mistake cannot lift the limit.
+ */
+export function sharedLimit({ spentUsd, heldUsd }: { spentUsd: number; heldUsd: number }): EnrichmentSharedLimit | null {
+  const setting = process.env.ENRICHMENT_TOTAL_LIMIT_USD;
+  if (setting === undefined) return null;
+  const limitUsd = /^\d+(\.\d+)?$/.test(setting.trim()) ? Number(setting) : null;
+  if (limitUsd === null) return { limitUsd, leftUsd: 0 };
+  // Whole cents, rounded down, because run limits are entered in cents.
+  const leftUsd = Math.max(0, Math.floor((limitUsd - spentUsd - heldUsd - SHARED_LIMIT_RESERVE_USD) * 100 + 1e-6) / 100);
+  return { limitUsd, leftUsd };
 }
 
 export async function enrichmentProgress(job: EnrichmentJob): Promise<EnrichmentProgress> {

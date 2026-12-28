@@ -10,7 +10,7 @@ import { useAiDefaults } from "@/hooks/useAiDefaults";
 import { describeWriteError } from "@/lib/apiError";
 import { apiRequest } from "@/lib/queryClient";
 import { ENRICHMENT_AGENTS, type EnrichmentScope } from "@shared/enrichmentContract";
-import { count, limitProblem, resources, suggestedLimit, usd, type Coverage } from "./enrichmentApi";
+import { count, limitProblem, resources, suggestedLimit, usd, type Coverage, type JobsResponse } from "./enrichmentApi";
 import { ConfirmPaidRun } from "./ConfirmPaidRun";
 import { DEFAULT_ENDPOINT, EndpointFields, endpointProblem } from "./EndpointFields";
 import { ResourcePicker, type PickedResource } from "./ResourcePicker";
@@ -18,14 +18,14 @@ import { asEstimate } from "@shared/researcherContract";
 
 interface Props {
   coverage: Coverage | undefined;
-  totalSpentUsd: number | undefined;
+  spend: Pick<JobsResponse, "totalSpentUsd" | "totalHeldUsd" | "sharedLimit"> | undefined;
   /** Why a run cannot start now, or null. */
   blocked: string | null;
   onStarted: (jobId: number) => void;
 }
 
 /** Choose what to enrich and how much it may cost, then start. */
-export function EnrichmentLauncher({ coverage, totalSpentUsd, blocked, onStarted }: Props) {
+export function EnrichmentLauncher({ coverage, spend, blocked, onStarted }: Props) {
   const [scope, setScope] = useState<EnrichmentScope>("all");
   const [picked, setPicked] = useState<PickedResource[]>([]);
   // Null until the admin types one: the suggestion follows the chosen scope.
@@ -85,8 +85,16 @@ export function EnrichmentLauncher({ coverage, totalSpentUsd, blocked, onStarted
           aria-describedby={`enrich-limit-help${limitError ? " enrich-limit-error" : ""}`} data-testid="input-enrich-limit" />
         <p id="enrich-limit-help" className="text-xs text-muted-foreground">
           The run stops sending work before it passes this amount.
-          {totalSpentUsd !== undefined && ` All runs so far: ${asEstimate(usd(totalSpentUsd))}`}
+          {spend && ` All runs so far: ${asEstimate(usd(spend.totalSpentUsd))}`}
+          {!!spend?.totalHeldUsd && `, plus ${usd(spend.totalHeldUsd)} held for requests whose cost is not known yet`}
         </p>
+        {spend?.sharedLimit && (
+          <p className="text-xs text-muted-foreground" data-testid="text-enrich-shared-limit">
+            {spend.sharedLimit.limitUsd === null
+              ? "The limit all runs share is not a valid amount, so no run can start. Correct ENRICHMENT_TOTAL_LIMIT_USD first."
+              : `All runs share a limit of $${spend.sharedLimit.limitUsd.toFixed(2)}. The most this run can use is $${spend.sharedLimit.leftUsd.toFixed(2)}.`}
+          </p>
+        )}
         {limitError && <p id="enrich-limit-error" role="alert" className="text-xs font-medium text-destructive">{limitError}</p>}
       </div>
 

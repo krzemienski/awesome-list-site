@@ -32,6 +32,13 @@ export interface EnrichmentAgentState {
   updatedAt: string;
 }
 
+/** The limit all runs share. limitUsd is null when the setting is not a valid amount; no run can start then. */
+export interface EnrichmentSharedLimit {
+  limitUsd: number | null;
+  /** The largest limit a new run may have. */
+  leftUsd: number;
+}
+
 export interface EnrichmentSpend {
   usd: number;
   limitUsd: number | null;

@@ -1,10 +1,10 @@
 import type { EnrichmentJob } from "@shared/schema";
-import type { EnrichmentField } from "@shared/enrichmentContract";
+import type { EnrichmentField, EnrichmentSharedLimit } from "@shared/enrichmentContract";
 
 export const JOBS_KEY = "/api/enrichment/jobs";
 export const COVERAGE_KEY = "/api/admin/enrichment/coverage";
 
-export interface JobsResponse { jobs: EnrichmentJob[]; totalSpentUsd: number }
+export interface JobsResponse { jobs: EnrichmentJob[]; totalSpentUsd: number; totalHeldUsd: number; sharedLimit: EnrichmentSharedLimit | null }
 export interface JobResponse {
   job: EnrichmentJob;
   recovery: { eligible: number; excluded: number; model: string; fingerprint: string } | null;
