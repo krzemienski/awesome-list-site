@@ -7,6 +7,7 @@ import { queryClient, apiRequest, ApiError } from "@/lib/queryClient";
 import { humanizeApiError } from "@/lib/apiError";
 import { signInHrefForCurrentLocation } from "@/lib/returnUrl";
 import { notifyCrossTabSync } from "@/lib/crossTabSync";
+import { followRestoredControl } from "@/hooks/focus-handoff";
 import { useToast, type ToastOptions } from "@/hooks/use-toast";
 import { ToastAction } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -345,10 +346,13 @@ export function useBookmarkToggle(opts: ResourceToggleOptions) {
   const snapshotLostRef = useRef(false);
 
   const undoRemoval = async (removed: RemovedBookmark | undefined, showToast: ShowToast) => {
+    // Only /bookmarks drops the card, so only it has one to return to.
+    const followCard = followRestoredControl(`#bookmark-${opts.resourceId} [data-testid="button-bookmark"]`);
     try {
       const lost = removed === undefined && snapshotLostRef.current;
       const { partial } = await restoreRemovedBookmark(opts.resourceId, removed);
       opts.onOptimistic(true);
+      followCard();
       showToast(
         partial || lost
           ? {
