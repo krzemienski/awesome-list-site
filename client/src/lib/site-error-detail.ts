@@ -1,7 +1,7 @@
 // The `detail` of a site_error event (docs/ANALYTICS.md). This module is
 // imported only by analytics-dispatch.ts, so it loads with the first event and
 // never ships in the entry bundle. It is built only from
-// allowlisted parts — a known error name, the file and line of the first
+// allowlisted parts — a known error name, the file, line and column of the first
 // frame in this site's own bundle, a failed chunk's file name, or an API route
 // template with its HTTP status — so it can never carry copied text, URLs,
 // query values or ids. Anything outside the allowlist becomes "unrecognized".
@@ -76,7 +76,7 @@ const errorName = (error: unknown): string => {
 
 // "at fn (https://site/assets/index-AbCdEf12.js:3:4512)" (V8) or
 // "fn@https://site/assets/index-AbCdEf12.js:3:4512" (Firefox, Safari).
-const FRAME_LOCATION = /(https?:\/\/[^\s()@]+?):(\d+):\d+/g;
+const FRAME_LOCATION = /(https?:\/\/[^\s()@]+?):(\d+):(\d+)/g;
 
 // V8 stacks open with "Name: message" (message text can hold a URL), then
 // "    at ..." frame lines; Firefox and Safari stacks are frame lines only.
@@ -90,7 +90,7 @@ const firstBundleFrame = (stack: unknown): string | null => {
   if (typeof stack !== 'string') return null;
   for (const match of frameLines(stack).matchAll(FRAME_LOCATION)) {
     const file = bundleFileName(match[1]);
-    if (file) return `${file}:${match[2]}`;
+    if (file) return `${file}:${match[2]}:${match[3]}`;
   }
   return null;
 };
@@ -107,18 +107,20 @@ const outsideSource = (stack: unknown): string | null => {
 };
 
 /**
- * "TypeError at index-AbCdEf12.js:3" for an error thrown in this site's code.
- * `location` is the ErrorEvent's own file and line, used when the error object
- * carries no usable stack (some browsers, or a thrown non-Error value).
+ * "TypeError at index-AbCdEf12.js:3:4512" for an error thrown in this site's
+ * code. The bundle is minified, so a line alone covers a large part of it; the
+ * column makes the place traceable to source. `location` is the ErrorEvent's own
+ * position, used when the error object carries no usable stack (some browsers,
+ * or a thrown non-Error value).
  */
-function errorDetail(error: unknown, location?: { filename?: string; lineno?: number }): string {
+function errorDetail(error: unknown, location?: { filename?: string; lineno?: number; colno?: number }): string {
   const name = errorName(error);
   const frame =
     firstBundleFrame((error as { stack?: unknown } | null)?.stack) ??
     (location?.filename && Number.isInteger(location.lineno)
       ? (() => {
           const file = bundleFileName(location.filename);
-          return file ? `${file}:${location.lineno}` : null;
+          return file ? `${file}:${location.lineno}${Number.isInteger(location.colno) ? `:${location.colno}` : ''}` : null;
         })()
       : null);
   if (frame) return clamp(`${name} at ${frame}`);
@@ -154,7 +156,7 @@ function apiDetail(rawUrl: string, status?: number): string {
 
 /** What a site_error call site knows; turned into `detail` only in the dispatch chunk. */
 export type SiteErrorSource =
-  | { kind: 'error'; error: unknown; filename?: string; lineno?: number }
+  | { kind: 'error'; error: unknown; filename?: string; lineno?: number; colno?: number }
   | { kind: 'chunk'; error: unknown }
   | { kind: 'api'; url: string; status?: number }
   | { kind: 'page'; error: unknown; status?: number; network: boolean };
@@ -165,7 +167,7 @@ export function siteErrorDetail(source: SiteErrorSource): string {
   try {
     switch (source.kind) {
       case 'error':
-        return errorDetail(source.error, { filename: source.filename, lineno: source.lineno });
+        return errorDetail(source.error, { filename: source.filename, lineno: source.lineno, colno: source.colno });
       case 'chunk':
         return chunkDetail(source.error);
       case 'api':
