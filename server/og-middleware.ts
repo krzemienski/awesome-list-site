@@ -2525,12 +2525,19 @@ export function ogInjectionMiddleware() {
         if (target) return res.redirect(301, target);
       }
     }
+    // Fixed-target redirects drop the visitor's query but keep campaign tags.
+    const withCampaign = (to: string) => {
+      const tags = new URLSearchParams();
+      new URLSearchParams(rawQuery).forEach((value, key) => { if (key.startsWith("utm_")) tags.append(key, value); });
+      const query = tags.toString();
+      return query ? `${to}${to.includes("?") ? "&" : "?"}${query}` : to;
+    };
     // /recommendations is now a real page (see staticRoutes) — no redirect.
     // /settings is now a real hub page (see staticRoutes) — no redirect.
     if (/^\/journey\/?$/.test(urlPath)) {
       // Bare /journey (no id) — canonical listing is /journeys. Exact-match so
       // this never hijacks the /journey/:id detail route.
-      return res.redirect(301, "/journeys");
+      return res.redirect(301, withCampaign("/journeys"));
     }
     // R5-051: ONE bare-prefix policy — taxonomy prefixes without a slug 301
     // to the category index (/categories), not home or a 404. /tag is included
@@ -2541,23 +2548,23 @@ export function ogInjectionMiddleware() {
       urlPath === "/sub-subcategory" ||
       urlPath === "/tag"
     ) {
-      return res.redirect(301, "/categories");
+      return res.redirect(301, withCampaign("/categories"));
     }
     // R5-042: submissions moved into the profile — keep the legacy URL alive.
     // The auth gate in server/index.ts then 302s anonymous visitors to
     // /sign-in?redirect_url=… exactly like a direct /profile visit.
     if (urlPath === "/submissions") {
-      return res.redirect(301, "/profile?tab=submissions");
+      return res.redirect(301, withCampaign("/profile?tab=submissions"));
     }
     if (urlPath === "/favorites") {
       // Run17 BUG-055: favorites and bookmarks are different collections — the
       // old 301 → /bookmarks sent users to the wrong list. Canonical home for
       // favorites is the profile Favorites tab (client route mirrors this).
-      return res.redirect(301, "/profile?tab=favorites");
+      return res.redirect(301, withCampaign("/profile?tab=favorites"));
     }
     if (urlPath === "/account") {
       // /account was never a route; canonical is the profile page (BUG-016).
-      return res.redirect(301, "/profile");
+      return res.redirect(301, withCampaign("/profile"));
     }
     // Task #307: the legacy auth pages 301 to the Clerk-backed routes. A
     // validated relative ?next= return path is carried over as Clerk's
@@ -2565,10 +2572,7 @@ export function ogInjectionMiddleware() {
     const legacyAuthTarget = (to: "/sign-in" | "/sign-up") => {
       const next = new URL(req.originalUrl, "http://x").searchParams.get("next");
       const safeNext = next && /^\/(?![/\\])/.test(next) ? next : null;
-      const target = new URLSearchParams(safeNext ? { redirect_url: safeNext } : {});
-      new URLSearchParams(rawQuery).forEach((value, key) => { if (key.startsWith("utm_")) target.append(key, value); });
-      const query = target.toString();
-      return query ? `${to}?${query}` : to;
+      return withCampaign(safeNext ? `${to}?${new URLSearchParams({ redirect_url: safeNext })}` : to);
     };
     // BUG-009 / R3-08: /auth/* and /signup were never routes either; every
     // alias shares the same ?next= carry-over (mirrors client LegacyAuthRedirect).

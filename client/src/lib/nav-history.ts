@@ -159,6 +159,11 @@ if (typeof window !== "undefined") {
 let navigationIsPop = pendingPop;
 let restoringScroll = false;
 
+/** Whether the page was reached by Back or Forward (or as a browser history load). */
+export function arrivedByHistory(): boolean {
+  return navigationIsPop;
+}
+
 // `location` is wouter's path; `search` its query. Positions are keyed by
 // both, so a Back/Forward that only changes the query (?page=2 → ?page=3)
 // must re-run the restore too. Forward query-only changes (filters, typing,

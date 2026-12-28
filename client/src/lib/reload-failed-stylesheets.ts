@@ -25,6 +25,10 @@ if (typeof document !== "undefined") {
   );
 }
 
+export function stylesheetFailed(link: HTMLLinkElement): boolean {
+  return failedLinks.has(link);
+}
+
 /** Resolves true on `load`; false on `error` or timeout, and the clone stays recorded as failed. */
 function replaceWithClone(link: HTMLLinkElement): Promise<boolean> {
   const clone = link.cloneNode() as HTMLLinkElement;

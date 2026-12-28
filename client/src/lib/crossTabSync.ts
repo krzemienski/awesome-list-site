@@ -14,6 +14,7 @@ const SYNCED_QUERY_KEYS: string[][] = [
   ["/api/auth/user"],
   ["/api/bookmarks"],
   ["/api/favorites"],
+  ["/api/user/progress"],
 ];
 
 /** Signal other open tabs that auth/bookmark/favorite state changed. */

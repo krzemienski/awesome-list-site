@@ -20,17 +20,14 @@ export interface ViewModeResource {
   description?: string;
 }
 
-function titleAnchor(resource: ViewModeResource, testId: string, clampClass = "") {
+function titleAnchor(resource: ViewModeResource, testId: string) {
   const isDb = parseRouteId(resource.id) !== null;
-  // BUG-049: inline-block + py/-my so the anchor's own hit-box is ≥24px
-  // tall without shifting the text layout.
-  // BUG-003 (run22): clamped callers pass clampClass (replacing inline-block)
-  // because an inline-block child inside a -webkit-box wrapper defeats
-  // -webkit-line-clamp; the clamp's block-level box keeps the hit-box.
+  // The clamp sits on the anchor itself: an inline-block child inside a
+  // clamped or truncated wrapper is cut mid-letter with no ellipsis.
   // C6-V1-02: no py/-my on clamped titles — overflow:hidden clips at the
   // padding edge, so the 4px of padding showed the top of the hidden third
   // line. Their hit-box comes from the card-wide after: overlay instead.
-  const className = `${clampClass || "inline-block py-1 -my-1"} hover:text-primary transition-colors after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--accent)]`;
+  const className = "line-clamp-2 break-words hover:text-primary transition-colors after:absolute after:inset-0 after:content-[''] focus-visible:outline-none focus-visible:after:ring-2 focus-visible:after:ring-[var(--accent)]";
   return isDb ? (
     <Link href={`/resource/${resource.id}`} className={className} data-testid={testId}>
       {resource.title}
@@ -60,15 +57,15 @@ export function ResourceListRow({ resource }: { resource: ViewModeResource }) {
         <div className="flex items-center gap-2 min-w-0">
           {/* BUG-027 (run26): real h2 — List rows sit in the same heading
               hierarchy as grid ResourceCards (h1 page title → h2 resource).
-              BUG-025 (run27): list rows truncate the title — expose the full
+              BUG-025 (run27): list rows clamp the title — expose the full
               text via the native title tooltip (grid/compact already do). */}
-          <h2 className="font-medium text-base truncate" title={resource.title}>
+          <h2 className="font-medium text-base min-w-0" title={resource.title}>
             {titleAnchor(resource, `link-resource-row-${resource.id || resource.url}`)}
           </h2>
           {parseRouteId(resource.id) !== null && (
             <Badge
               variant="outline"
-              className="text-xs border-[color-mix(in_srgb,var(--accent)_30%,transparent)] text-[var(--accent-ink)] shrink-0"
+              className="hidden sm:inline-flex text-xs border-[color-mix(in_srgb,var(--accent)_30%,transparent)] text-[var(--accent-ink)] shrink-0"
             >
               Details
             </Badge>
@@ -120,7 +117,7 @@ export function ResourceCompactCard({ resource }: { resource: ViewModeResource }
       <div className="flex items-start gap-1.5 min-w-0">
         {/* BUG-027 (run26): real h2 for heading-hierarchy parity with grid. */}
         <h2 className="font-medium text-xs sm:text-sm flex-1 min-w-0" title={resource.title}>
-          {titleAnchor(resource, `link-resource-compact-${resource.id || resource.url}`, "line-clamp-2 break-words")}
+          {titleAnchor(resource, `link-resource-compact-${resource.id || resource.url}`)}
         </h2>
         <Button
           asChild
