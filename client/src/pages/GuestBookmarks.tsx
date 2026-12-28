@@ -1,5 +1,5 @@
 import StatePanel from "@/components/layout/StatePanel";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import { useQueries } from "@tanstack/react-query";
 import { Link, useLocation } from "wouter";
 import { AlertTriangle, Bookmark, CloudUpload, LogIn } from "lucide-react";
@@ -20,7 +20,7 @@ import {
 } from "@/lib/guestBookmarks";
 import { trackAuthPromptShown } from "@/lib/analytics";
 import { queryUnavailableReason } from "@/lib/query-availability";
-import { focusPageHeading } from "@/hooks/focus-handoff";
+import { focusElement, focusPageHeading } from "@/hooks/focus-handoff";
 import "@/styles/pages/account.css";
 import { RetryButton } from "@/components/layout/StatePanel";
 
@@ -129,6 +129,26 @@ export default function GuestBookmarks() {
       focusPageHeading();
     }
   }, [count]);
+
+  // Undo brings a card back while focus is in the notifications: follow it
+  // there. Read before the toaster's own hand-back (a passive effect) runs.
+  const previousIdsRef = useRef(entries.map((entry) => entry.id));
+  useLayoutEffect(() => {
+    const previousIds = previousIdsRef.current;
+    previousIdsRef.current = entries.map((entry) => entry.id);
+    const restored = entries.find((entry) => !previousIds.includes(entry.id));
+    if (!restored || !document.activeElement?.closest(".system-toast-viewport")) return;
+    const giveUp = Date.now() + 5000;
+    // The card is a skeleton first when its query has left the cache.
+    const focusCard = () => {
+      const button = document.querySelector<HTMLElement>(
+        `#main [data-testid="card-resource-${restored.id}"] [data-testid="button-bookmark"]`,
+      );
+      if (button) focusElement(button);
+      else if (Date.now() < giveUp) requestAnimationFrame(focusCard);
+    };
+    requestAnimationFrame(focusCard);
+  }, [entries]);
 
   if (count === 0) {
     return (
