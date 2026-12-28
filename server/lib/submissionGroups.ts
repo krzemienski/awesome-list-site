@@ -55,11 +55,12 @@ export type LimitedSubmission<T> = { created: T } | { retryAt: Date };
 // contributor whose work is accepted keeps going. A short transaction lock
 // serializes check + creation across replicas, including two different accounts.
 export function submitWithinLimit<T>(
-  email: string, url: string, create: () => Promise<T>,
+  contributor: { email: string; isAdmin: boolean }, url: string, create: () => Promise<T>,
 ): Promise<LimitedSubmission<T>> {
   return runInTransaction(async () => {
+    if (contributor.isAdmin) return { created: await create() };
     await db.execute(sql`select pg_advisory_xact_lock(hashtext('catalog:weekly-submissions'))`);
-    const sender = senderKey(email);
+    const sender = senderKey(contributor.email);
     const site = siteKey(url);
     const recent = await submissions()
       .where(and(gte(resources.createdAt, sql`now() - interval '7 days'`), ne(resources.status, 'approved')))

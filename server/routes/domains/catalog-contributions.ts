@@ -906,7 +906,7 @@ export function registerCatalogContributionsRoutes(
 
       // BUG-012: unique-constraint safety net (Postgres error code 23505)
       try {
-        const outcome = await submitWithinLimit(req.dbUser.email ?? "", resourceData.url, () => resourceRepo.createResource({
+        const outcome = await submitWithinLimit({ email: req.dbUser.email ?? "", isAdmin: req.dbUser.role === 'admin' }, resourceData.url, () => resourceRepo.createResource({
           ...resourceData,
           ...filedUnder,
           submittedBy: userId,
