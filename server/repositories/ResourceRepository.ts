@@ -785,7 +785,28 @@ export class ResourceRepository {
         };
       }
 
-      // Only a scoped strict miss reaches application scoring. The scoring
+      // The word itself has exact matches and only the filters rule them out:
+      // near-misses would answer another question, and their facet counts would
+      // not match what choosing one of those facets returns.
+      const [exactElsewhere] = await db
+        .select({ id: resources.id })
+        .from(resources)
+        .where(and(
+          strictSearchCondition,
+          status ? eq(resources.status, status) : undefined,
+          userId ? eq(resources.submittedBy, userId) : undefined,
+        ))
+        .limit(1);
+      if (exactElsewhere) {
+        return {
+          resources: [],
+          total: 0,
+          ...(facets ? { facets } : {}),
+          search: { mode: "fts" },
+        };
+      }
+
+      // Only a strict miss reaches application scoring. The scoring
       // pool intentionally omits selectable facet filters so disjunctive facet
       // counts can still broaden one facet at a time; the result-id query below
       // reapplies every requested filter before pagination.

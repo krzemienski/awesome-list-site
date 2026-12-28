@@ -10,6 +10,7 @@ import {
   startTransition,
   type ComponentProps,
   type ComponentType,
+  type KeyboardEvent,
   type ReactNode,
 } from "react";
 import { Switch, Route, Redirect, useLocation, useSearch } from "wouter";
@@ -363,6 +364,49 @@ if (typeof window !== "undefined") restoreRouteRetryFocus();
 interface RouteErrorBoundaryProps {
   location: string;
   children: ReactNode;
+  /** The search palette: a load failure is shown over the page, not where the palette is mounted (below the footer). */
+  onClosePalette?: () => void;
+}
+
+/** Tab moves between the card's controls and never to the page behind. */
+function PaletteErrorOverlay({ onClose, children }: { onClose: () => void; children: ReactNode }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    boxRef.current?.querySelector("button")?.focus();
+  }, []);
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "Escape") {
+      event.preventDefault();
+      onClose();
+      return;
+    }
+    if (event.key !== "Tab") return;
+    const controls = Array.from(boxRef.current?.querySelectorAll<HTMLElement>("button, a[href]") ?? []);
+    if (controls.length === 0) return;
+    event.preventDefault();
+    const at = controls.findIndex((control) => control === document.activeElement);
+    controls[(at + (event.shiftKey ? controls.length - 1 : 1)) % controls.length].focus();
+  };
+  return (
+    <div
+      className="fixed inset-0 z-[200] overflow-y-auto bg-black/70"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Search"
+      data-testid="search-load-error"
+      onKeyDown={onKeyDown}
+      onMouseDown={(event) => {
+        if (event.target === event.currentTarget) onClose();
+      }}
+    >
+      <div ref={boxRef} className="mx-auto mt-[12vh] w-[calc(100vw-40px)] max-w-[640px] rounded-[var(--radius)] border border-border bg-[var(--bg-2)] pb-6">
+        {children}
+        <div className="flex justify-center">
+          <Button type="button" variant="ghost" onClick={onClose}>Close</Button>
+        </div>
+      </div>
+    </div>
+  );
 }
 
 interface RouteErrorBoundaryState {
@@ -565,8 +609,26 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
     window.location.reload();
   };
 
+  closePalette = () => {
+    window.clearTimeout(this.probeTimer);
+    // The next open imports the palette afresh.
+    retryFailedRouteImports();
+    this.setState({ error: null, retryBlocked: null, failedOffline: false });
+    this.props.onClosePalette?.();
+    // After the overlay unmounts: back to the visible search button.
+    queueMicrotask(() => focusPaletteOpener(null));
+  };
+
   render() {
+    const card = this.renderBody();
+    return this.state.error && this.props.onClosePalette
+      ? <PaletteErrorOverlay onClose={this.closePalette}>{card}</PaletteErrorOverlay>
+      : card;
+  }
+
+  private renderBody() {
     const { error, retryBlocked } = this.state;
+    const what = this.props.onClosePalette ? "search" : "this page";
     const retryBlockedNote = retryBlocked && (
       <p
         className="max-w-md text-sm font-medium text-[var(--accent-ink)]"
@@ -601,18 +663,18 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
         >
           <h1 className="display-h text-xl">
             {offline
-              ? "Couldn't load this page — you appear to be offline"
+              ? `Couldn't load ${what} — you appear to be offline`
               : reconnected
-                ? "Reconnected — loading this page"
+                ? `Reconnected — loading ${what}`
                 : unreachable
-                ? "Couldn't load this page — the server isn't responding"
-                : "This page failed to load"}
+                ? `Couldn't load ${what} — the server isn't responding`
+                : this.props.onClosePalette ? "Search failed to load" : "This page failed to load"}
           </h1>
           <p className="max-w-md text-sm text-muted-foreground">
             {offline
               ? "Check your connection, then retry. The rest of the app is still available."
               : reconnected
-                ? "Your connection is back. This page will load in a moment."
+                ? `Your connection is back. ${this.props.onClosePalette ? "Search" : "This page"} will load in a moment.`
                 : unreachable
                 ? "Your connection looks fine, but the site isn't answering. The rest of the app is still available."
                 : "The site was likely updated while you were browsing, so your browser asked for files that no longer exist. Reloading fetches the new version."}
@@ -635,7 +697,7 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
         role="alert"
         data-testid="route-error-boundary"
       >
-        <h1 className="display-h text-xl">Something went wrong on this page</h1>
+        <h1 className="display-h text-xl">Something went wrong {this.props.onClosePalette ? "with search" : "on this page"}</h1>
         <p className="max-w-md text-sm text-muted-foreground">
           The rest of the site still works. You can retry this page or head back home.
         </p>
@@ -800,7 +862,7 @@ function Router({
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
   }) => (
-    <RouteErrorBoundary location={location}>
+    <RouteErrorBoundary location={location} onClosePalette={() => setIsOpen(false)}>
       {isOpen ? <SearchPalette setIsOpen={setIsOpen} /> : null}
     </RouteErrorBoundary>
   );
