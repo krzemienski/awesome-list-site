@@ -8,7 +8,8 @@ import { stripInternalResourceFields } from "../lib/publicResource";
  *
  * Scoring used by GET /api/resources/:id/related and the resource page.
  * Given the current resource and a candidate pool (approved resources in the
- * same category), it produces three buckets the UI renders as tabs:
+ * same category), it produces three buckets. Pages show only `similar`; the
+ * other two are returned by the API:
  *
  * - similar:       closest matches by sub-subcategory / subcategory / tag / keyword overlap
  * - prerequisites: introductory material in the same area (keyword heuristic)
@@ -250,8 +251,9 @@ export function buildRelatedResources(
     scored.push({ resource: r, rawScore, reasons });
   });
 
-  // Each destination once, best match first; the current page's own never.
-  const destinations = new Set(["", destinationKey(current.url)]);
+  // Each destination once, best match first. A page never suggests its own
+  // link, but a removed one does: a live copy is the best place to go next.
+  const destinations = new Set(["", current.status === "archived" ? "" : destinationKey(current.url)]);
   const isNewDestination = ({ destination }: PoolDoc) =>
     !destinations.has(destination) && Boolean(destinations.add(destination));
   const bySimilarity = [...scored]
