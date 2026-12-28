@@ -493,7 +493,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
               <tbody>
                 {visibleJobs.map((job) => (
                   <tr key={job.id} aria-current={job.id === historyJobId ? "true" : undefined} className={job.id === historyJobId ? "bg-muted/50" : undefined}>
-                    <td><StatusChip status={job.status}>{job.status === 'usage_unavailable' ? 'usage unavailable' : isBelowTarget(job) ? 'below target' : job.status === 'processing' ? 'running' : undefined}</StatusChip></td>
+                    <td><StatusChip status={isBelowTarget(job) ? 'below target' : job.status === 'processing' ? 'running' : job.status} /></td>
                     <td className="prompt">{job.categoryFocus && <strong className="block">{job.categoryFocus}</strong>}{briefSummary(job.prompt)}</td>
                     <td className="mono queues-agent__cell-mono">{job.totalDiscoveries ?? 0}{job.targetDiscoveries && ` / ${job.targetDiscoveries}`}</td>
                     <td className="mono queues-agent__cell-mono">{job.approvedDiscoveries || 0}/{job.rejectedDiscoveries || 0}</td>

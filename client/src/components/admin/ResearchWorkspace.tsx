@@ -66,7 +66,7 @@ export function ResearchWorkspace() {
   const { data, error, isLoading, isFetching, refetch } = notesQuery;
   // A fetch started offline is paused, not failed (sweep NEW-002).
   const unavailable = queryUnavailableReason(notesQuery);
-  const { data: selectedJob, isError: detailError, error: detailErrorValue, isFetching: detailFetching, refetch: refetchDetail } = useQuery<ResearchJob>({
+  const detailQuery = useQuery<ResearchJob>({
     queryKey: ["/api/researcher/jobs", selectedJobId],
     enabled: selectedJobId !== null,
     queryFn: async () => {
@@ -78,6 +78,8 @@ export function ResearchWorkspace() {
       query.state.data && query.state.data.status !== "pending" && query.state.data.status !== "processing" ? false : 5_000,
     refetchOnWindowFocus: true,
   });
+  const { data: selectedJob, error: detailErrorValue, isFetching: detailFetching, refetch: refetchDetail } = detailQuery;
+  const detailUnavailable = queryUnavailableReason(detailQuery);
   const notes = (data?.jobs ?? []).map((job) => toResearchNote(job));
 
   return (
@@ -165,10 +167,11 @@ export function ResearchWorkspace() {
               </div>
             </DialogDescription>
           </DialogHeader>
-          {detailError && (
+          {detailUnavailable && (
             <AdminLoadError
               subject="research details"
               error={detailErrorValue}
+              offline={detailUnavailable === "offline"}
               note={selectedJob ? "The details below may be out of date." : undefined}
               onRetry={() => { void refetchDetail(); }}
               retrying={detailFetching}
@@ -176,7 +179,7 @@ export function ResearchWorkspace() {
               retryTestId="button-retry-research-detail"
             />
           )}
-          {!selectedJob && !detailError && <p role="status">Loading research details…</p>}
+          {!selectedJob && !detailUnavailable && <p role="status">Loading research details…</p>}
           {selectedJob && (
             <div className="space-y-4">
               <a className="inline-flex min-h-6 max-lg:min-h-11 items-center text-primary underline" href={`/admin/researcher?jobId=${selectedJob.id}`}>
