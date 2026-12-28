@@ -923,6 +923,7 @@ export class ResourceRepository {
       .select({
         id: resources.id,
         title: resources.title,
+        url: resources.url,
         description: resources.description,
         category: resources.category,
         subcategory: resources.subcategory,

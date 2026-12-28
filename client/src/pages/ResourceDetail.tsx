@@ -212,7 +212,7 @@ export default function ResourceDetail() {
   // de-duplicated sub-subcategories carry "-sc<id>" suffixes. If a name is
   // absent from that authoritative tree, keep its chip as text rather than
   // guessing a route.
-  const { data: awesomeListTree } = useQuery<{
+  const { data: awesomeListTree, isLoading: navTreeLoading } = useQuery<{
     categories?: {
       name: string;
       slug?: string;
@@ -693,7 +693,12 @@ export default function ResourceDetail() {
       ? { name: resource.subcategory, href: `/subcategory/${taxonomySlugs.subcategory}` }
       : null;
 
-  const { top: topRelated, lower: lowerRelated } = resourceAlternatives(resource, relatedResources);
+  const { top: topRelated, lower: lowerRelated } = resourceAlternatives(relatedResources);
+  const pendingCollection = resource?.subSubcategory ?? resource?.subcategory ?? resource?.category;
+  const topCollection = narrowestCollection
+    ?? (resource?.category && taxonomySlugs.category
+      ? { name: resource.category, href: `/category/${taxonomySlugs.category}` }
+      : navTreeLoading && pendingCollection ? { name: pendingCollection } : null);
 
   // The shared not-found page owns the 404 head, h1 and dead-link telemetry.
   if (resourceMissing) {
@@ -808,7 +813,7 @@ export default function ResourceDetail() {
           </div>
         </div>
         <ResourceTopNextSteps key={id} fromId={id} related={topRelated} loading={relatedQuery.isLoading}
-          failed={relatedQuery.isError} onRelatedClick={handleTopRelatedClick} />
+          failed={relatedQuery.isError} collection={topCollection} onRelatedClick={handleTopRelatedClick} />
         <div className="resource-detail-chips">
           {resource.category && (
             <span className="resource-detail-chip-wrap">
