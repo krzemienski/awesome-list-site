@@ -458,7 +458,7 @@ export default function Bookmarks() {
   if (bookmarksQuery.isLoading || collectionsQuery.isLoading) {
     return (
       <div className="account-page account-page--wide space-y-6" aria-busy="true" aria-live="polite">
-        <SEOHead title="My Library - Loading" description="View your saved library" noindex />
+        <SEOHead title="My Library - Loading" description="View your saved library" noindex loading />
         <PageHeaderSkeleton />
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
           {Array.from({ length: 6 }).map((_, index) => (

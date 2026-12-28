@@ -1,5 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Helmet } from "react-helmet";
+import { announcePageTitle } from "@/lib/page-title";
 import { AwesomeList } from "@/types/awesome-list";
 import {
   clampSeoTitle,
@@ -78,6 +79,12 @@ function useCommitted(): boolean {
   const [committed, setCommitted] = useState(false);
   useIsomorphicLayoutEffect(() => setCommitted(true), []);
   return committed;
+}
+
+/** A child of the head, so its effect runs after Helmet has set the title. */
+function TitleAnnouncer({ title }: { title: string }) {
+  useEffect(() => announcePageTitle(), [title]);
+  return null;
 }
 
 export default function SEOHead({
@@ -180,6 +187,7 @@ export default function SEOHead({
   if (!committed) return null;
 
   return (
+    <>
     <Helmet defer={false}>
       {/* Basic Meta Tags */}
       <title>{pageTitle}</title>
@@ -248,6 +256,8 @@ export default function SEOHead({
       <link rel="dns-prefetch" href="//github.com" />
       <link rel="dns-prefetch" href="//api.github.com" />
     </Helmet>
+    {!isLoadingFallback && <TitleAnnouncer title={pageTitle} />}
+    </>
   );
 }
 
