@@ -116,7 +116,8 @@ export function sanitizeRedirectParam(): void {
   if (moved !== null) {
     if (!params.has("redirect_url")) params.set("redirect_url", moved);
     fragmentParams.delete("redirect_url");
-    hash = fragmentParams.size > 0 ? `#/?${fragmentParams.toString()}` : "";
+    const rest = fragmentParams.toString();
+    hash = rest ? `#/?${rest}` : "";
   }
   if (!params.has("redirect_url")) return;
   const raw = params.get("redirect_url");
