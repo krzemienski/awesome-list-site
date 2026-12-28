@@ -135,9 +135,10 @@ export default function Settings() {
   // C6-V3-01: Reset (confirmed) and "Choose preferences" both unmount the
   // control that was pressed. Focus follows to whatever replaces it once it
   // renders: the empty state's button, the form's first field, or back to
-  // Reset if the request failed.
+  // Reset if the request failed. A refused save goes to the first section with
+  // an error, which can be far above the Save button.
   const [pendingPreferencesFocus, setPendingPreferencesFocus] = useState<
-    "empty" | "form" | "reset" | null
+    "empty" | "form" | "reset" | "invalid" | null
   >(null);
   const preferencesContentRef = useRef<HTMLDivElement>(null);
   const resetConfirmedRef = useRef(false);
@@ -150,10 +151,14 @@ export default function Settings() {
       empty: '[data-testid="button-start-learning-preferences"]',
       form: '[role="radio"][tabindex="0"], [role="radio"]',
       reset: '[data-testid="button-reset-learning-preferences"]:not([disabled])',
+      invalid: 'fieldset:has([role="alert"]) :is([role="radio"], [role="checkbox"])',
     }[pendingPreferencesFocus];
     const target = preferencesContentRef.current?.querySelector<HTMLElement>(selector);
     if (!target) return;
     target.focus();
+    if (pendingPreferencesFocus === "invalid") {
+      target.closest("fieldset")?.querySelector('[role="alert"]')?.scrollIntoView({ block: "nearest" });
+    }
     setPendingPreferencesFocus(null);
   });
 
@@ -199,6 +204,7 @@ export default function Settings() {
         if (field && !nextErrors[field]) nextErrors[field] = issue.message;
       }
       setPreferenceErrors(nextErrors);
+      setPendingPreferencesFocus("invalid");
       return;
     }
     setPreferenceErrors({});
