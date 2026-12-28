@@ -818,30 +818,20 @@ export function registerUserFeatureRoutes(
         if (b.bookmarkedAt) activityDates.push(new Date(b.bookmarkedAt));
       });
 
-      // Calculate streak
+      // Days in a row with something saved, ending today or yesterday: a streak
+      // is not over until a whole day has passed without a save.
+      const dayOf = (date: Date) => {
+        const day = new Date(date);
+        day.setHours(0, 0, 0, 0);
+        return day;
+      };
+      const savedDays = new Set(activityDates.map((date) => dayOf(date).getTime()));
+      const cursor = dayOf(new Date());
+      if (!savedDays.has(cursor.getTime())) cursor.setDate(cursor.getDate() - 1);
       let streakDays = 0;
-      if (activityDates.length > 0) {
-        // Sort dates descending
-        activityDates.sort((a, b) => b.getTime() - a.getTime());
-        
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
-        
-        let currentDate = new Date(today);
-        streakDays = 0;
-        
-        for (const activityDate of activityDates) {
-          const activity = new Date(activityDate);
-          activity.setHours(0, 0, 0, 0);
-          
-          const diffDays = Math.floor((currentDate.getTime() - activity.getTime()) / (1000 * 60 * 60 * 24));
-          
-          if (diffDays === 0) {
-            streakDays = Math.max(streakDays, 1);
-          } else if (diffDays === streakDays) {
-            streakDays++;
-          }
-        }
+      while (savedDays.has(cursor.getTime())) {
+        streakDays++;
+        cursor.setDate(cursor.getDate() - 1);
       }
 
       // Get skill level from user preferences

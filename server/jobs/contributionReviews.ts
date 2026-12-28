@@ -102,7 +102,7 @@ export async function reviewStatus(summaryOnly = false): Promise<ReviewStatus> {
       action: row.changes!.action as ReviewStatus["decisions"][number]["action"],
       reason: row.notes!,
       resourceId: row.originalResourceId ?? undefined,
-      actor: names.get(row.performedBy ?? "") ?? "Former admin",
+      actor: names.has(row.performedBy ?? "") ? names.get(row.performedBy ?? "") ?? "An admin" : "Former admin",
       at: row.createdAt!.toISOString(),
     })),
   };

@@ -1,6 +1,7 @@
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { focusElement } from "@/hooks/focus-handoff";
+import { pageAdjustedMessage } from "@/lib/page-param";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "wouter";
 import { formatDistanceToNow } from "date-fns";
@@ -425,6 +426,8 @@ export default function Contributions() {
   const [searchInput, setSearchInput] = useState(state.q);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const [pageNotice, setPageNotice] = useState<string | null>(null);
+  // Set by the page box just before it navigates; gotoPage shows it.
+  const jumpNoticeRef = useRef<string | null>(null);
   const [withdrawTarget, setWithdrawTarget] =
     useState<ContributionItem | null>(null);
 
@@ -576,15 +579,31 @@ export default function Contributions() {
     searchInputRef.current?.focus();
   };
 
+  // Focus moves with the view, or a keyboard user stays on a pager far below it.
+  const showTimelineStart = () => {
+    const heading = document.getElementById("timeline-heading");
+    heading?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+    focusElement(heading, { preventScroll: true });
+  };
+
   const gotoPage = (page: number) => {
     trackContributionsPageChanged(page, query.data?.pagination.totalPages ?? page);
     setState((current) => ({ ...current, page }));
     writeFilterParams({ page: page > 1 ? String(page) : null }, "push");
-    setPageNotice(null);
-    // Focus moves with the view, or a keyboard user stays on a pager far below it.
-    const heading = document.getElementById("timeline-heading");
-    heading?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
-    focusElement(heading, { preventScroll: true });
+    setPageNotice(jumpNoticeRef.current);
+    jumpNoticeRef.current = null;
+    showTimelineStart();
+  };
+
+  const onPageAdjusted = (requested: number | string, adjusted: number) => {
+    const message = pageAdjustedMessage(requested, adjusted);
+    if (adjusted !== (query.data?.pagination.page ?? 1)) {
+      jumpNoticeRef.current = message;
+      return;
+    }
+    // Already on that page: the pager will not navigate, so go to the message.
+    setPageNotice(message);
+    showTimelineStart();
   };
 
   const makePageHref = (page: number) => {
@@ -898,6 +917,7 @@ export default function Contributions() {
               totalPages={query.data?.pagination.totalPages ?? 1}
               makeHref={makePageHref}
               onNavigate={gotoPage}
+              onPageAdjusted={onPageAdjusted}
               testIds={{
                 container: "contributions-pagination",
                 prev: "button-contributions-prev",

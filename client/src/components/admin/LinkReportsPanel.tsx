@@ -164,7 +164,7 @@ export default function LinkReportsPanel() {
                       <Button
                         size="sm"
                         className="min-h-[44px]"
-                        aria-disabled={pending}
+                        aria-disabled={handle.isPending}
                         aria-busy={pending}
                         onClick={() => { if (!handle.isPending) handle.mutate({ report, status: "resolved" }); }}
                         data-testid={`button-resolve-link-report-${key}`}
@@ -175,7 +175,7 @@ export default function LinkReportsPanel() {
                         size="sm"
                         variant="outline"
                         className="min-h-[44px]"
-                        aria-disabled={pending}
+                        aria-disabled={handle.isPending}
                         onClick={() => { if (!handle.isPending) handle.mutate({ report, status: "dismissed" }); }}
                         data-testid={`button-dismiss-link-report-${key}`}
                       >
