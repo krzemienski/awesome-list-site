@@ -185,6 +185,7 @@ if (!homeSsr) seedResourceBoot(queryClient);
       rootObserver.disconnect();
       window.clearTimeout(timeout);
       window.removeEventListener("popstate", remove);
+      document.removeEventListener("load", handoff, true);
       // Unwrap only our own wrapper. If another script (e.g. the async
       // Replit/Umami tracker) patched history after us, its wrapper calls ours;
       // reassigning the saved original here would silently erase its hook and
@@ -290,9 +291,17 @@ if (!homeSsr) seedResourceBoot(queryClient);
         finish();
       }
     };
+    // Vite waits for a route's stylesheet only on its first import (the preload
+    // above); React.lazy's import then renders at once, so the page can be
+    // settled but still unstyled. These are the document's and that route's
+    // sheets: later preloads (the palette) do not hold the page. A sheet that
+    // fails or never comes is bounded by the safety net below.
+    const sheets = Array.from(document.querySelectorAll<HTMLLinkElement>('link[rel="stylesheet"]'));
     const handoff = () => {
-      if (isSettled()) requestAnimationFrame(removeOncePainted);
+      if (isSettled() && sheets.every((link) => link.sheet !== null)) requestAnimationFrame(removeOncePainted);
     };
+    // Link load events do not bubble.
+    document.addEventListener("load", handoff, true);
     const unsubscribe = queryClient.getQueryCache().subscribe(handoff);
     const rootObserver = new MutationObserver(handoff);
     rootObserver.observe(rootElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-busy"] });
