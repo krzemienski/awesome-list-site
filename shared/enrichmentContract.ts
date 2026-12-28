@@ -35,7 +35,7 @@ export interface EnrichmentAgentState {
 /** The limit all runs share. limitUsd is null when the setting is not a valid amount; no run can start then. */
 export interface EnrichmentSharedLimit {
   limitUsd: number | null;
-  /** The largest limit a new run may have. */
+  /** The largest limit a new run with the default model and batch size may have. */
   leftUsd: number;
 }
 

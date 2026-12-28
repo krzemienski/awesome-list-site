@@ -67,7 +67,7 @@ export default function EnrichmentPanel() {
                 retrying={coverageQuery.isFetching} testId="error-enrichment-coverage" retryTestId="button-retry-enrichment-coverage" />
             )}
             {open
-              ? <EnrichmentRunView key={open.id} jobId={open.id} focusOnMount={open.focus} blocked={blocked} onStarted={started}
+              ? <EnrichmentRunView key={open.id} jobId={open.id} focusOnMount={open.focus} sharedLimit={jobsQuery.data?.sharedLimit} blocked={blocked} onStarted={started}
                   onClose={() => closeRun(open.id)} />
               : <EnrichmentLauncher coverage={coverage} spend={jobsQuery.data} blocked={blocked} onStarted={started} />}
           </div>

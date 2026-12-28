@@ -4,7 +4,8 @@ import type { EnrichmentJob } from "@shared/schema";
 import { insecureHttpRefusal } from "@shared/validation";
 import { cleanEventText, getAgentEventPage, getAgentGraph } from "../../ai/agentEvents";
 import { parseAgentConfigFromRequest, stripJobAuthSecret, validateBaseUrl } from "../../ai/agentRuntime";
-import { enrichmentProgress, sharedLimit, totalEnrichmentSpend } from "../../ai/enrichmentProgress";
+import { sharedLimit, totalEnrichmentSpend } from "../../ai/enrichmentBudget";
+import { enrichmentProgress } from "../../ai/enrichmentProgress";
 import { reconcileCounts, recoveryPlan, safeReason } from "../../ai/enrichmentRecovery";
 import { enrichmentService } from "../../ai/enrichmentService";
 import { createLogger } from "../../lib/logger";
@@ -91,7 +92,7 @@ export function registerEnrichmentRoutes(app: Express, context: {
     const query = jobsQuery.safeParse(req.query);
     if (!query.success) return refuse(res, 400, "limit must be a positive integer between 1 and 100");
     const [jobs, spend] = await Promise.all([enrichmentRepo.listEnrichmentJobs(query.data.limit), totalEnrichmentSpend()]);
-    return res.json({ success: true, jobs: (await reconcileCounts(jobs)).map(view), totalSpentUsd: spend.spentUsd, totalHeldUsd: spend.heldUsd, sharedLimit: sharedLimit(spend) });
+    return res.json({ success: true, jobs: (await reconcileCounts(jobs)).map(view), totalSpentUsd: spend.spentUsd, totalHeldUsd: spend.heldUsd, sharedLimit: sharedLimit(spend.committedUsd) });
   }));
 
   app.get("/api/enrichment/jobs/:id", ...guard, withJob(async (job, _req, res) => {

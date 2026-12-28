@@ -10,6 +10,7 @@ import { MAX_ITEM_TRIES } from "../repositories/EnrichmentRepository";
 import { checkSingleLink, type SingleLinkCheck } from "../services/linkRemediation";
 import type { AgentEventEmitter } from "./agentEvents";
 import type { AgentRunConfig } from "./agentRuntime";
+import { haiku55, requestCap } from "./enrichmentBudget";
 import { currentHaikuResult } from "./enrichmentCoverage";
 import { cleanTags, descriptionNeedsWork, evidenceText, titleNeedsWork } from "./enrichmentFields";
 import { REASONS, retryRead } from "./enrichmentRecovery";
@@ -19,7 +20,6 @@ import { agentUsageFromError, runAgentQuery, type AgentRunUsage } from "./runAge
 import { fetchUrlMetadata, type UrlMetadata } from "./urlScraper";
 
 const logger = createLogger("enrichment");
-const haiku55 = /(?:^|\/)claude-haiku-5-5(?:-\d{8})?$/;
 /** Pages read at the same time by one agent. */
 const PAGES_AT_ONCE = 3;
 /** GitHub pages read at the same time by all agents together. More than this trips its rate limit. */
@@ -142,11 +142,6 @@ function writtenByPerson(field: "title" | "description") {
   ) OR EXISTS (
     SELECT 1 FROM resource_edits e WHERE e.resource_id = r.id AND e.status = 'approved' AND jsonb_exists(e.proposed_changes, ${field}::text)
   ))`;
-}
-
-/** The most one request for this many resources can sensibly cost. */
-function requestCap(model: string, items: number): number {
-  return haiku55.test(model) ? items * 0.004 + 0.02 : Math.min(2, items * 0.03 + 0.05);
 }
 
 const clip = (text: string | null | undefined, length: number) => (text ?? "").trim().slice(0, length) || undefined;

@@ -30,8 +30,8 @@ import {
 import { db } from "../db";
 import { eq, and, desc, asc, inArray, sql } from "drizzle-orm";
 import { livenessUnchangedSince, ORPHANED_BY_RESTART_MESSAGE, WORKER_ID, type LivenessRow } from "../ai/jobLiveness";
-import { sharedLimit, totalEnrichmentSpend } from "../ai/enrichmentProgress";
-import { recoveryConflict, recoveryPlan } from "../ai/enrichmentRecovery";
+import { assertWithinSharedLimit, mayContinue } from "../ai/enrichmentBudget";
+import { REASONS, recoveryConflict, recoveryPlan } from "../ai/enrichmentRecovery";
 
 /** Times one resource is attempted in a run before it is reported as failed. */
 export const MAX_ITEM_TRIES = 3;
@@ -73,16 +73,6 @@ function enrichmentJobActiveError(id: number, status: string): Error & { code: s
   );
 }
 
-/** Refuse a run whose own limit does not fit in what is left of the limit all runs share. */
-async function assertWithinSharedLimit(tx: DbOrTx, budgetUsd: number): Promise<void> {
-  const shared = sharedLimit(await totalEnrichmentSpend(tx));
-  if (!shared || budgetUsd <= shared.leftUsd) return;
-  const message = shared.limitUsd === null
-    ? "ENRICHMENT_TOTAL_LIMIT_USD is not a valid amount, so no enrichment run can start. Correct the setting first."
-    : `This run could pass the $${shared.limitUsd.toFixed(2)} limit that all enrichment runs share. The most a run can use now is $${shared.leftUsd.toFixed(2)}.`;
-  throw Object.assign(new Error(message), { code: "ENRICHMENT_SHARED_LIMIT", leftUsd: shared.leftUsd });
-}
-
 export class EnrichmentRepository {
   /**
    * Create a new enrichment job
@@ -114,7 +104,6 @@ export class EnrichmentRepository {
       const [active] = await tx.select({ id: enrichmentJobs.id, status: enrichmentJobs.status }).from(enrichmentJobs)
         .where(inArray(enrichmentJobs.status, ["pending", "processing"])).limit(1);
       if (active) throw enrichmentJobActiveError(active.id, active.status);
-      await assertWithinSharedLimit(tx, budgetUsd);
 
       let source: EnrichmentJob | undefined;
       let resourceIds: number[];
@@ -128,6 +117,7 @@ export class EnrichmentRepository {
       } else {
         resourceIds = work.resourceIds;
       }
+      await assertWithinSharedLimit(tx, { budgetUsd, model: data.model, batchSize: data.batchSize });
       const [job] = await tx
         .insert(enrichmentJobs)
         .values({ ...data, workerId: WORKER_ID, heartbeatAt: new Date(),
@@ -163,6 +153,14 @@ export class EnrichmentRepository {
           .set({ status: 'failed', errorMessage: ORPHANED_BY_RESTART_MESSAGE, completedAt: new Date(), updatedAt: new Date() })
           .where(owned).returning({ id: enrichmentJobs.id });
         if (closed) await closeOutEnrichmentQueue(tx, orphan.id, 'Not processed: the server restarted');
+        return null;
+      }
+      // Its holds stay on the row, so money its last requests may have spent still counts.
+      if (!await mayContinue(tx, { id: orphan.id, budgetUsd: orphan.metadata.budgetUsd })) {
+        const [closed] = await tx.update(enrichmentJobs)
+          .set({ status: 'budget_stopped', errorMessage: REASONS.sharedLimit, completedAt: new Date(), updatedAt: new Date() })
+          .where(owned).returning({ id: enrichmentJobs.id });
+        if (closed) await closeOutEnrichmentQueue(tx, orphan.id, 'Not processed: the shared spending limit was reached');
         return null;
       }
       const [job] = await tx.update(enrichmentJobs)

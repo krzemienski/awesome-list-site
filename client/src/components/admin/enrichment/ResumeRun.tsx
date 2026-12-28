@@ -9,17 +9,17 @@ import { describeWriteError } from "@/lib/apiError";
 import { apiRequest } from "@/lib/queryClient";
 import { plainHttpHost } from "@shared/validation";
 import { ConfirmPaidRun } from "./ConfirmPaidRun";
-import { limitProblem, resources, suggestedLimit, type JobResponse } from "./enrichmentApi";
+import { limitProblem, resources, sharedLimitText, suggestedLimit, type JobResponse, type JobsResponse } from "./enrichmentApi";
 
 /** Continue an ended run: a new run over only what the old one did not save. */
-export function ResumeRun({ data, blocked, onStarted }: { data: JobResponse; blocked: string | null; onStarted: (jobId: number) => void }) {
+export function ResumeRun({ data, sharedLimit, blocked, onStarted }: { data: JobResponse; sharedLimit: JobsResponse["sharedLimit"] | undefined; blocked: string | null; onStarted: (jobId: number) => void }) {
   const { job, recovery } = data;
   const [typed, setTyped] = useState<string | null>(null);
   const [allowHttp, setAllowHttp] = useState(false);
   const [confirming, setConfirming] = useState(false);
   const resumeRef = useRef<HTMLButtonElement>(null);
   const plainHost = plainHttpHost(job.baseUrl ?? "");
-  const limit = typed ?? suggestedLimit(recovery?.eligible ?? 0);
+  const limit = typed ?? suggestedLimit(recovery?.eligible ?? 0, sharedLimit);
   const problem = limitProblem(limit);
   const resume = useMutation({
     mutationFn: () => apiRequest(`/api/enrichment/jobs/${job.id}/resume`, {
@@ -50,6 +50,7 @@ export function ResumeRun({ data, blocked, onStarted }: { data: JobResponse; blo
         </Label>
       )}
       {problem && <p id="resume-problem" role="alert" className="text-xs text-destructive">{problem}</p>}
+      {sharedLimit && <p className="text-xs text-muted-foreground">{sharedLimitText(sharedLimit)}</p>}
       {blocked && <p className="text-xs text-muted-foreground">{blocked}</p>}
       {resume.isError && <p role="alert" className="text-xs text-destructive">{describeWriteError(resume.error, { outcome: "Check the run history before trying again." })}</p>}
       <ConfirmPaidRun open={confirming} onOpenChange={setConfirming} title="Resume enrichment?" confirmLabel="Resume run"

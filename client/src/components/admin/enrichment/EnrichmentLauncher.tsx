@@ -10,7 +10,7 @@ import { useAiDefaults } from "@/hooks/useAiDefaults";
 import { describeWriteError } from "@/lib/apiError";
 import { apiRequest } from "@/lib/queryClient";
 import { ENRICHMENT_AGENTS, type EnrichmentScope } from "@shared/enrichmentContract";
-import { count, limitProblem, resources, suggestedLimit, usd, type Coverage, type JobsResponse } from "./enrichmentApi";
+import { count, limitProblem, resources, sharedLimitText, suggestedLimit, usd, type Coverage, type JobsResponse } from "./enrichmentApi";
 import { ConfirmPaidRun } from "./ConfirmPaidRun";
 import { DEFAULT_ENDPOINT, EndpointFields, endpointProblem } from "./EndpointFields";
 import { ResourcePicker, type PickedResource } from "./ResourcePicker";
@@ -36,7 +36,7 @@ export function EnrichmentLauncher({ coverage, spend, blocked, onStarted }: Prop
   const defaults = useAiDefaults();
 
   const size = scope === "selected" ? picked.length : scope === "all" ? coverage?.approvedTotal : coverage?.remaining;
-  const limit = typedLimit ?? (size === undefined ? "8.00" : suggestedLimit(size));
+  const limit = typedLimit ?? (size === undefined ? "8.00" : suggestedLimit(size, spend?.sharedLimit));
   const limitError = limitProblem(limit);
   const model = endpoint.model.trim() || defaults.flowModel("enrichment");
   let host = defaults.config?.baseUrlHost;
@@ -90,9 +90,7 @@ export function EnrichmentLauncher({ coverage, spend, blocked, onStarted }: Prop
         </p>
         {spend?.sharedLimit && (
           <p className="text-xs text-muted-foreground" data-testid="text-enrich-shared-limit">
-            {spend.sharedLimit.limitUsd === null
-              ? "The limit all runs share is not a valid amount, so no run can start. Correct ENRICHMENT_TOTAL_LIMIT_USD first."
-              : `All runs share a limit of $${spend.sharedLimit.limitUsd.toFixed(2)}. The most this run can use is $${spend.sharedLimit.leftUsd.toFixed(2)}.`}
+            {sharedLimitText(spend.sharedLimit)}
           </p>
         )}
         {limitError && <p id="enrich-limit-error" role="alert" className="text-xs font-medium text-destructive">{limitError}</p>}
