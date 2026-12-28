@@ -6,7 +6,9 @@ import { Link, useLocation } from "wouter";
 import SEOHead from "@/components/layout/SEOHead";
 import { trackPageNotFound, type NotFoundReason } from "@/lib/analytics";
 import { trackMissingRoute } from "@/lib/analytics-discovery";
+import { findRouteSuggestion } from "@/lib/not-found-suggestion";
 import { useMissingRouteTelemetry } from "@/lib/route-monitor";
+import type { AwesomeListNav } from "@/lib/static-data";
 import { missingPageSeo, removedResourceSeo } from "@shared/seo-templates";
 import "@/styles/pages/system.css";
 
@@ -32,6 +34,11 @@ interface NotFoundProps {
   heading?: string;
   /** Optional "Did you mean …?" suggestion link. */
   suggestion?: { label: string; href: string };
+  /**
+   * For an unknown path, what the suggestion is worked out from. Done here, not
+   * by App, so the matching code loads with this page and not with every page.
+   */
+  suggestFrom?: { nav: AwesomeListNav | undefined; search?: string };
   /** An archived resource: the page names it and links its former place in the catalog. */
   removedResource?: RemovedResource;
   /**
@@ -41,9 +48,10 @@ interface NotFoundProps {
   reason?: NotFoundReason;
 }
 
-export default function NotFound({ suggestion, removedResource, reason }: NotFoundProps) {
+export default function NotFound({ suggestion: given, suggestFrom, removedResource, reason }: NotFoundProps) {
   useMissingRouteTelemetry(true);
   const [pathname] = useLocation();
+  const suggestion = given ?? (suggestFrom && findRouteSuggestion(pathname, suggestFrom.nav, suggestFrom.search));
   const seo = removedResource ? removedResourceSeo(removedResource.title) : null;
   const notFoundReason: NotFoundReason = reason ?? (removedResource ? "resource_removed" : "route_unknown");
   const lastMissingPath = useRef<string | null>(null);
