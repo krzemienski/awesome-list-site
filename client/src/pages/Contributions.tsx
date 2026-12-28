@@ -581,7 +581,10 @@ export default function Contributions() {
     setState((current) => ({ ...current, page }));
     writeFilterParams({ page: page > 1 ? String(page) : null }, "push");
     setPageNotice(null);
-    window.scrollTo({ top: 0, behavior: scrollBehavior() });
+    // Focus moves with the view, or a keyboard user stays on a pager far below it.
+    const heading = document.getElementById("timeline-heading");
+    heading?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+    focusElement(heading, { preventScroll: true });
   };
 
   const makePageHref = (page: number) => {
