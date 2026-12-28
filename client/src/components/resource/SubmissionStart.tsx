@@ -79,7 +79,7 @@ export function SubmissionStart({ validate }: { validate: (value: string) => str
   }}>
     <label className="font-medium" htmlFor="start-url">Resource URL</label>
     <Input type="url" id="start-url" placeholder="https://" autoComplete="url" value={url} data-testid="input-url"
-      aria-invalid={!!error} onChange={event => {
+      aria-invalid={!!error} aria-describedby={error ? "start-url-error" : undefined} onChange={event => {
         const value = event.target.value;
         setContinuing(false);
         setUrl(value);
@@ -87,7 +87,7 @@ export function SubmissionStart({ validate }: { validate: (value: string) => str
         if (value) safeSetItem(LINK_DRAFT, value);
         else safeRemoveItem(LINK_DRAFT);
       }} />
-    {error && <p role="alert">{error}</p>}
+    {error && <p id="start-url-error" role="alert">{error}</p>}
     {duplicate && <DuplicateNotice duplicate={duplicate} />}
     <p className="text-sm text-muted-foreground">Your link stays on this device. Sign in to add details and send it for review.</p>
     <Button type="submit" disabled={!!duplicate || continuing}>{continuing ? "Checking link…" : "Save link and sign in"}</Button>{' '}
