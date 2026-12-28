@@ -1,4 +1,5 @@
 import { apiRequest, queryClient } from "@/lib/queryClient";
+import { notifyCrossTabSync } from "@/lib/crossTabSync";
 import type { BookmarkQueueStatus } from "@shared/bookmarkCollections";
 
 /** The parts of a saved /api/bookmarks row that removing it throws away. */
@@ -62,5 +63,7 @@ export async function restoreRemovedBookmark(
   void queryClient.invalidateQueries({ queryKey: ["/api/bookmarks"] });
   void queryClient.invalidateQueries({ queryKey: ["/api/collections?includeArchived=true"] });
   void queryClient.invalidateQueries({ queryKey: [`/api/resources/${resourceId}`] });
+  void queryClient.invalidateQueries({ queryKey: ["/api/user/progress"] });
+  notifyCrossTabSync();
   return { partial };
 }

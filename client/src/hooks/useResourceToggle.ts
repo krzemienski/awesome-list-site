@@ -204,6 +204,8 @@ function useResourceToggle(
       void queryClient.invalidateQueries({
         queryKey: ["/api/resources", String(opts.resourceId)],
       });
+      // The profile's learning streak counts saves.
+      void queryClient.invalidateQueries({ queryKey: ["/api/user/progress"] });
       // R4-081: mirror the change into other open tabs.
       notifyCrossTabSync();
       // Task #232: catalog save/unsave events — tracked HERE (the single
