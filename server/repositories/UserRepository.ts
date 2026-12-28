@@ -169,12 +169,14 @@ export class UserRepository {
     // combined predicate keeps count and page queries in lockstep. The
     // "first last" match lets the name typed as the Name column shows it hit.
     const term = q?.trim();
+    // "_" and "%" are LIKE wildcards; searched for, they mean themselves.
+    const like = `%${(term ?? "").replace(/[\\%_]/g, "\\$&")}%`;
     const searchFilter = term
       ? or(
-          ilike(users.email, `%${term}%`),
-          ilike(users.firstName, `%${term}%`),
-          ilike(users.lastName, `%${term}%`),
-          ilike(sql`concat_ws(' ', ${users.firstName}, ${users.lastName})`, `%${term}%`),
+          ilike(users.email, like),
+          ilike(users.firstName, like),
+          ilike(users.lastName, like),
+          ilike(sql`concat_ws(' ', ${users.firstName}, ${users.lastName})`, like),
         )
       : undefined;
 
