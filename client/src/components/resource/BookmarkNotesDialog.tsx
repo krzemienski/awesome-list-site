@@ -105,7 +105,7 @@ export default function BookmarkNotesDialog({
                     .map((collection) => (
                       <label
                         key={collection.id}
-                        className="flex min-h-11 cursor-pointer items-center gap-3 border-b px-3 text-sm last:border-b-0 hover:bg-muted"
+                        className="flex min-h-11 cursor-pointer items-center gap-3 border-b px-3 py-2 text-sm last:border-b-0 hover:bg-muted"
                       >
                         <Checkbox
                           checked={selectedCollectionIds.includes(collection.id)}
@@ -115,7 +115,7 @@ export default function BookmarkNotesDialog({
                           aria-label={`Add bookmark to ${collection.name}`}
                           className="h-5 w-5"
                         />
-                        <span className="min-w-0 flex-1 truncate">{collection.name}</span>
+                        <span className="min-w-0 flex-1 break-words">{collection.name}</span>
                       </label>
                     ))}
                 </div>

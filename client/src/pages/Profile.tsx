@@ -365,9 +365,9 @@ export default function Profile({ user }: ProfileProps) {
       value: progress ? `${progress.streakDays || 0}d` : "—",
       icon: Trophy,
       color: "account-stat--secondary",
-      // BUG-052 (run14): streak counts consecutive days signed in, not
-      // resources viewed — say so, or "2d streak / 0 viewed" reads broken.
-      hint: "Consecutive days signed in",
+      // BUG-052 (run14): streak counts consecutive days with a new favorite
+      // or bookmark, not resources viewed or sign-ins — say so, or "2d streak / 0 viewed" reads broken.
+      hint: "Days in a row you saved something",
     },
     {
       // Run15 BUG-017: the server counts completed learning journeys here,
@@ -548,7 +548,7 @@ export default function Profile({ user }: ProfileProps) {
                   <p className="text-xs text-muted-foreground">{stat.label}</p>
                   {isEmptyStreak ? (
                     <p className="account-stat-hint" data-testid="text-streak-onboarding">
-                      Start one — come back tomorrow
+                      Save a resource to start one
                     </p>
                   ) : (
                     /* BUG-052 (run14): explain what feeds the metric. */

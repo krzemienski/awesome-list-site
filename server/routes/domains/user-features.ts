@@ -805,14 +805,6 @@ export function registerUserFeatureRoutes(
       const favorites = await userFeatureRepo.getUserFavorites(userId);
       const bookmarks = await userFeatureRepo.getUserBookmarks(userId);
       
-      // Debug: Log sample data to verify timestamps are available
-      if (favorites.length > 0) {
-        logger.info('Favorites sample:', favorites[0]);
-      }
-      if (bookmarks.length > 0) {
-        logger.info('Bookmarks sample:', bookmarks[0]);
-      }
-      
       // Get all activity dates from favorites and bookmarks
       const activityDates: Date[] = [];
       
