@@ -1936,24 +1936,8 @@ function homeShellChrome(): string {
           try {
             const related = await loadRelatedResources(resourceRepo, resource as any, 5);
             relatedBoot = related;
-            const seen = new Set<number>();
-            for (const bucket of [
-              related.similar,
-              related.prerequisites,
-              related.nextSteps,
-            ]) {
-              for (const item of bucket) {
-                const r = item.resource as any;
-                if (r?.id != null && !seen.has(r.id)) {
-                  seen.add(r.id);
-                  relatedLinks.push({
-                    id: r.id,
-                    title: r.title,
-                    description: r.description,
-                  });
-                }
-              }
-            }
+            // Only `similar`: the items the page itself shows.
+            relatedLinks = related.similar.map(({ resource: { id, title, description } }) => ({ id, title, description }));
           } catch (error) {
             tolerateLookupFailure(error);
           }
