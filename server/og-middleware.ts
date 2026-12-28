@@ -2391,7 +2391,10 @@ export function ogInjectionMiddleware() {
     if (tagVariant) {
       const canonical = normalizeTagPathSegment(tagVariant[2]);
       const target = canonical ? tagLandingPath(canonical) : `/tag/${encodeURIComponent(safeDecode(tagVariant[2]))}`;
-      if (target !== urlPath && (canonical || tagVariant[1].toLowerCase() === "tags")) {
+      // The host decodes %40 before the app sees it: compare both spellings of
+      // "@" as one, or /tag/lambda%40edge redirects to itself forever.
+      const plainAt = (path: string) => path.replace(/%40/g, "@");
+      if (plainAt(target) !== plainAt(urlPath) && (canonical || tagVariant[1].toLowerCase() === "tags")) {
         return res.redirect(301, withQuery(target, listingQuery));
       }
     }

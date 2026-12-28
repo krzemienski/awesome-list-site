@@ -196,6 +196,11 @@ if (!homeSsr) seedResourceBoot(queryClient);
       if (previousAriaHidden === null) overlay.removeAttribute("aria-hidden");
       else overlay.setAttribute("aria-hidden", previousAriaHidden);
       overlay.inert = previousInert;
+      // The page underneath fades in from transparent. Its text is already on
+      // screen in this overlay, so finish the fade or the page blinks empty.
+      for (const animation of document.getAnimations?.() ?? []) {
+        if (animation instanceof CSSAnimation && animation.animationName === "fadeIn") animation.finish();
+      }
       overlay.remove();
     };
     const isSettled = () => {
