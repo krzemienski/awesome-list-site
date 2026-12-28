@@ -85,7 +85,7 @@ function useReturnFocus(
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
->(({ className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+>(({ className, children, onOpenAutoFocus, onCloseAutoFocus, onFocus, ...props }, ref) => {
   const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus)
   return (
   <DialogPortal>
@@ -93,6 +93,15 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       {...returnFocus}
+      // Radix moves focus around the dialog without scrolling; in a long one
+      // the control could end up below the visible part.
+      onFocus={(event) => {
+        onFocus?.(event)
+        const box = event.currentTarget
+        if (event.target === box || !box.contains(event.target)) return
+        const seen = box.getBoundingClientRect(), at = event.target.getBoundingClientRect()
+        if (at.bottom > seen.bottom || at.top < seen.top) event.target.scrollIntoView({ block: "nearest" })
+      }}
       className={cn(
         // R4-017/NB-018: `[&>*]:min-w-0` lets every direct grid child shrink
         // below its intrinsic content width so a single unbroken string cannot

@@ -108,6 +108,22 @@ export function errorHandler(
     return;
   }
 
+  // Other request errors the body parsers and the router mark as the client's:
+  // a body that does not decompress, an unknown encoding or charset, an aborted
+  // upload, a broken percent escape in the address.
+  const clientStatus = (err as { status?: unknown }).status;
+  if (
+    !(err instanceof AppError) &&
+    typeof clientStatus === "number" && clientStatus >= 400 && clientStatus < 500 &&
+    ((err as { expose?: unknown }).expose === true || err instanceof URIError)
+  ) {
+    res.status(clientStatus).json(
+      normalizeValidationBody({ message: "The request could not be read" }),
+    );
+    logger.warn("Request rejected", { status: clientStatus, reason: "unreadable request" });
+    return;
+  }
+
   // An AppError (a capacity 503 from ServiceUnavailableError) already chose its status and
   // message below; only a dropped connection gets the database answer.
   if (!(err instanceof AppError) && isDatabaseUnavailableError(err)) {

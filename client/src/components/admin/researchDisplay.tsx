@@ -20,21 +20,26 @@ export function isActiveJobStatus(status: string | null | undefined): boolean {
 
 /**
  * A research job's turn count is one run's total (researchService.ts sums its
- * in-run rounds against a single cap), so it only passes `maxTurns` when the
- * budget or turn stop cut off the turn that was already running.
+ * in-run rounds against a single cap). It passes `maxTurns` when the budget or
+ * turn stop cut off the turn already running; some older runs also ended over
+ * their cap in other ways, and why was not recorded.
  */
-export const TURN_CUT_OFF_NOTE = "last turn cut off by the stop";
+const stoppedByCap = (status: string | null | undefined) => status === "budget_stopped" || status === "turn_stopped";
 
-export function isTurnCutOff(
+export function isOverTurnCap(
   status: string | null | undefined,
   turnsUsed: number,
   maxTurns: number | null | undefined,
 ): boolean {
-  return (status === "budget_stopped" || status === "turn_stopped") && !!maxTurns && turnsUsed > maxTurns;
+  return !!status && !isActiveJobStatus(status) && !!maxTurns && turnsUsed > maxTurns;
 }
 
-export function turnCutOffTitle(maxTurns: number): string {
-  return `Cap ${maxTurns}; the last turn was cut off by the stop`;
+export function turnCapNote(status: string | null | undefined): string {
+  return stoppedByCap(status) ? "last turn cut off by the stop" : "over the cap";
+}
+
+export function turnCapTitle(status: string | null | undefined, maxTurns: number): string {
+  return stoppedByCap(status) ? `Cap ${maxTurns}; the last turn was cut off by the stop` : `Cap ${maxTurns}; this run went over it`;
 }
 
 interface FinishedRun {

@@ -55,11 +55,17 @@ export async function enrichmentProgress(job: EnrichmentJob): Promise<Enrichment
       FROM enrichment_queue q JOIN resources r ON r.id = q.resource_id
       WHERE q.job_id = ${job.id} AND q.status = 'failed' ORDER BY q.id LIMIT 200`),
   ]);
-  const { recent, ...queue } = counts.rows[0];
+  const { recent, ...queueRows } = counts.rows[0];
   const savedBy = new Map(perAgent.rows.map(row => [row.agent, row.saved]));
   const agents = Object.entries((job.metadata?.agents ?? {}) as Record<string, EnrichmentAgentState>)
     .map(([name, state]) => [name, { ...state, saved: savedBy.get(name) ?? 0 }]);
   const active = job.status === "pending" || job.status === "processing";
+  // Older runs kept no queue rows; their totals are on the job itself.
+  const jobTotal = job.totalResources ?? 0;
+  const queue = active || queueRows.total >= jobTotal ? queueRows : (() => {
+    const saved = job.successfulResources ?? 0, skipped = job.skippedResources ?? 0, failed = job.failedResources ?? 0;
+    return { ...queueRows, total: jobTotal, saved, skipped, failed, notReached: Math.max(0, jobTotal - saved - skipped - failed) };
+  })();
   const minutes = Math.min(RATE_WINDOW_MINUTES, Math.max(0.5, (Date.now() - (job.startedAt?.getTime() ?? Date.now())) / 60_000));
   const ratePerMinute = active ? recent / minutes : 0;
   return {

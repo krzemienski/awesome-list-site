@@ -463,8 +463,11 @@ export default function TaxonomyListing({ level }: Props) {
     // only; the results region shows a ring there.
     const heading = resultsHeadingRef.current;
     const target = heading.getBoundingClientRect().height > 1 ? heading : resultsRef.current ?? heading;
-    // A page change scrolls by itself; otherwise the target may be off screen.
-    target.focus({ preventScroll: mode === "always" });
+    // Never let focus() scroll: the region is taller than the screen and the
+    // browser would jump to its middle. A page change scrolls by itself.
+    target.focus({ preventScroll: true });
+    const top = target.getBoundingClientRect().top;
+    if (mode === "if-lost" && (top < 0 || top > window.innerHeight)) target.scrollIntoView({ block: "start" });
   }, [loading, offline, page, pageError, resultsLoading, resources, searchSettled, totalPages]);
 
   useEffect(() => {

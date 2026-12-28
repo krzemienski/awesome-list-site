@@ -16,7 +16,7 @@ import { ApiError, apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { sanitizeDisplay } from "@/lib/sanitize-display";
 import type { AgentEvent, ResearchDiscovery, ResearchJob } from "@shared/schema";
-import { COST_BASIS_NOTE, formatJobCost, getResearchRunBadge, humanizeJobError, isActiveJobStatus, isConfigJobError, isTurnCutOff, turnCutOffTitle } from "./researchDisplay";
+import { COST_BASIS_NOTE, formatJobCost, getResearchRunBadge, humanizeJobError, isActiveJobStatus, isConfigJobError, isOverTurnCap, turnCapTitle } from "./researchDisplay";
 import { ResearchCoverage } from "./ResearchRunConfigSummary";
 import { OUTCOME_LABEL, STEP_LABEL, deriveRunProgress, type RunOutcome } from "./researchRunProgress";
 import { ResearchPhaseTimeline } from "./ResearchPhaseTimeline";
@@ -76,9 +76,9 @@ function endingCopy(outcome: RunOutcome, saved: number, job: ResearchJob): strin
       return saved > 0 ? `Run cancelled — review the ${found} it made before stopping.` : "Run cancelled before it saved a discovery.";
     case "failed":
       if (job.errorMessage && isConfigJobError(job.errorMessage)) {
-        return `Run failed${saved > 0 ? ` — the ${found} are kept; review them` : ""}. ${humanizeJobError(job.errorMessage)}`;
+        return `Run failed${saved > 0 ? ` — the ${found} ${saved === 1 ? "is" : "are"} kept; review ${saved === 1 ? "it" : "them"}` : ""}. ${humanizeJobError(job.errorMessage)}`;
       }
-      return `Run failed${saved > 0 ? ` — the ${found} are kept; review them, or relaunch` : " — relaunch it"}. ${job.errorMessage ? humanizeJobError(job.errorMessage) : ""}`.trim();
+      return `Run failed${saved > 0 ? ` — the ${found} ${saved === 1 ? "is" : "are"} kept; review ${saved === 1 ? "it" : "them"}, or relaunch` : " — relaunch it"}. ${job.errorMessage ? humanizeJobError(job.errorMessage) : ""}`.trim();
   }
 }
 
@@ -338,8 +338,8 @@ export function ResearchRunView({ jobId, focusOnMount, onStartNew, onRelaunchHig
                 <dd className="text-sm font-medium" data-testid="text-run-turns">
                   {active && turnsUsed === 0
                     ? `counted at the end · cap ${job.maxTurns ?? "none"}`
-                    : isTurnCutOff(outcome, turnsUsed, job.maxTurns)
-                      ? `${turnsUsed} (${turnCutOffTitle(job.maxTurns!).toLowerCase()})`
+                    : isOverTurnCap(outcome, turnsUsed, job.maxTurns)
+                      ? `${turnsUsed} (${turnCapTitle(outcome, job.maxTurns!).toLowerCase()})`
                       : `${turnsUsed} of ${job.maxTurns ?? "∞"}`}
                 </dd>
                 {!active && job.maxTurns ? <Progress value={(Math.min(turnsUsed, job.maxTurns) / job.maxTurns) * 100} className="mt-1 h-1.5" aria-label="Turns used against the cap" /> : null}

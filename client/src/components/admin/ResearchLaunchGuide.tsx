@@ -17,7 +17,7 @@ import { useDebounce } from "@/hooks/useDebounce";
 import { useToast } from "@/hooks/use-toast";
 import { ApiError, apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
-import { plainHttpHost } from "@shared/validation";
+import { plainHttpHost, visibleLength } from "@shared/validation";
 import { asEstimate, DEFAULT_RESEARCH_BUDGET_USD, DEFAULT_RESEARCH_TURNS } from "@shared/researcherContract";
 import { WARN_OUTLINE, WARN_TEXT, type CheapestSavingRun } from "./researchDisplay";
 import { apiFetch } from "@/lib/api-fetch";
@@ -236,14 +236,14 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
   // Parses at call time: malformedRef is a ref, so a click that just synced it from the DOM sees the fresh flags.
   const validate = (): { field: string; message: string } | null => {
     const trimmed = effectivePrompt.trim();
-    if (briefMode === "custom" && trimmed.length < 10) {
+    if (briefMode === "custom" && visibleLength(trimmed) < 10) {
       return { field: "prompt", message: "Brief too short: write at least 10 characters, or choose \"Auto-generate at launch\"." };
     }
     if (!isBlank("budget", maxBudget)) {
-      if (!budgetInRange(parseField("budget", maxBudget))) return { field: "budget", message: "Invalid budget: enter a positive amount in whole cents, or leave it blank for no cap." };
+      if (!budgetInRange(parseField("budget", maxBudget))) return { field: "budget", message: "Invalid budget: enter an amount in whole cents up to $10,000, or leave it blank for no cap." };
     }
     if (!isBlank("turns", maxTurns)) {
-      if (!turnsInRange(parseField("turns", maxTurns))) return { field: "turns", message: "Invalid max turns: enter a positive whole number, or leave it blank for no cap." };
+      if (!turnsInRange(parseField("turns", maxTurns))) return { field: "turns", message: "Invalid max turns: enter a whole number up to 100,000, or leave it blank for no cap." };
     }
     if (!isBlank("minimum-duration", minDurationMinutes)) {
       if (!minutesInRange(parseField("minimum-duration", minDurationMinutes))) {
@@ -338,9 +338,9 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
               className="mt-1 min-h-[100px]"
               data-testid="input-research-prompt"
             />
-            <p className={hint(prompt.trim().length < 10)} data-testid="text-prompt-hint">
-              {prompt.trim().length < 10
-                ? `At least 10 characters (${prompt.trim().length}/10).`
+            <p className={hint(visibleLength(prompt) < 10)} data-testid="text-prompt-hint">
+              {visibleLength(prompt) < 10
+                ? `At least 10 characters (${visibleLength(prompt)}/10).`
                 : `${prompt.trim().length} characters`}
             </p>
           </div>

@@ -82,6 +82,9 @@ export interface ResolvedResearchConfig {
 /** Limits of a run started without choosing any. */
 export const DEFAULT_RESEARCH_BUDGET_USD = 3;
 export const DEFAULT_RESEARCH_TURNS = 40;
+/** Sanity limits for an explicit cap; blank still means no cap. */
+export const MAX_RESEARCH_BUDGET_USD = 10_000;
+export const MAX_RESEARCH_TURNS = 100_000;
 
 /**
  * How a run's estimated_cost_usd was obtained.

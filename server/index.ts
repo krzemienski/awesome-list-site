@@ -729,7 +729,7 @@ void (async () => {
       } catch {
         // malformed encoding → treat as not found
       }
-      return res.status(404).type("text/plain").send("Not Found");
+      return res.status(404).set("Cache-Control", "no-store").type("text/plain").send("Not Found");
     });
     serveStatic(app);
 
