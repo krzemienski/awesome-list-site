@@ -2396,7 +2396,7 @@ export function ogInjectionMiddleware() {
       }
     }
     // Tolerant redirects for URL shapes that circulate but were never routes.
-    const aliasTarget = (path: string) => discoveryRedirect(path, path === "/search" ? rawQuery : listingQuery);
+    const aliasTarget = (path: string) => discoveryRedirect(path, path === "/search" ? rawQuery : listingQuery, { keepCampaign: true });
     // Nested /category/:cat/:sub and /category/:cat/:sub/:topic deep links 301
     // to the flat page of their last segment when it exists; unknown ones fall through
     // to the normal resolver and get the standard 404 treatment. Legacy
@@ -2445,7 +2445,7 @@ export function ogInjectionMiddleware() {
     if (searchPath) {
       const searchParams = new URLSearchParams(rawQuery);
       searchParams.set("q", safeDecode(searchPath[1]));
-      return res.redirect(301, discoveryRedirect("/search", searchParams.toString()));
+      return res.redirect(301, discoveryRedirect("/search", searchParams.toString(), { keepCampaign: true }));
     }
     if (urlPath === "/home") {
       return res.redirect(301, withQuery("/"));

@@ -75,11 +75,13 @@ export function searchPageQuery(search: string): string {
 }
 
 /** Compatibility redirects preserve only destination-supported discovery state. */
-export function discoveryRedirect(path: string, search: string): string {
+/** keepCampaign: for real redirects only; the same result also builds pager links, which must not carry utm_*. */
+export function discoveryRedirect(path: string, search: string, { keepCampaign = false } = {}): string {
   const source = new URLSearchParams(search);
   const target = new URLSearchParams();
   const keys = ["q", "search", "category", "subcategory", "subSubcategory", "tags", "tag", "provider", "format", "skillLevel", "sort", "sortBy", "kind", "page", "filter", "view"];
   for (const key of keys) for (const value of source.getAll(key)) target.append(key, value);
+  if (keepCampaign) source.forEach((value, key) => { if (key.startsWith("utm_")) target.append(key, value); });
   const query = target.toString();
   return path + (query ? `?${query}` : "");
 }
