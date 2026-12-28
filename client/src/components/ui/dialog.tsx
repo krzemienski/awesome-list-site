@@ -6,6 +6,7 @@ import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { focusElement, focusPageHeading, handoffFocusOnUnmount } from "@/hooks/focus-handoff"
+import { dismissToasts } from "@/hooks/use-toast"
 
 const Dialog = DialogPrimitive.Root
 
@@ -55,6 +56,9 @@ function useReturnFocus(
         active instanceof HTMLElement && active !== document.body ? active : null
       parentDialog.current =
         returnTo.current?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? null
+      // A toast that stays up would cover the dialog's buttons, and a modal
+      // makes it click-through, so it could not be closed either.
+      dismissToasts()
       onOpenAutoFocus?.(event)
     },
     onCloseAutoFocus: (event: Event) => {

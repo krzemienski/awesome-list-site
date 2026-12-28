@@ -174,6 +174,8 @@ function toast({ ...props }: ToastOptions) {
   }
 }
 
+const dismissToasts = () => dispatch({ type: "DISMISS_TOAST" })
+
 function useToast() {
   const [state, setState] = React.useState<State>(memoryState)
 
@@ -194,4 +196,4 @@ function useToast() {
   }
 }
 
-export { useToast, toast }
+export { useToast, toast, dismissToasts }
