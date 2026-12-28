@@ -614,6 +614,9 @@ function webPageSchema(opts: {
   return wp;
 }
 
+/** Digits without "+" or leading zeros, as text: a number would round ids above 2^53. */
+const plainInteger = (digits: string) => digits.replace(/^\+?0*(?=\d)/, "");
+
 function safeDecode(segment: string): string {
   try {
     return decodeURIComponent(segment);
@@ -2350,7 +2353,7 @@ export function ogInjectionMiddleware() {
     const trimmedPath = urlPath.replace(/\/+$/, "");
     const pluralResource = /^\/resources\/(\d+)$/i.exec(trimmedPath);
     if (pluralResource) {
-      return res.redirect(301, withQuery(`/resource/${parseInt(pluralResource[1], 10)}`));
+      return res.redirect(301, withQuery(`/resource/${plainInteger(pluralResource[1])}`));
     }
 
     // R4-009 + R4-062: canonicalize URL-shape variants that render the same
@@ -2618,7 +2621,7 @@ export function ogInjectionMiddleware() {
     // BUG-033 (audit 2): a leading "+" ("/resource/+184847") is the same
     // class — Number("+184847") parses, so that shape alone served a 200
     // duplicate while every sibling variant 301'd. The normalizer regex now
-    // admits an optional "+" (parseInt strips it), and /journey/:id gets the
+    // admits an optional "+" (plainInteger strips it), and /journey/:id gets the
     // identical treatment (same duplicate-content class of route).
     {
       const idPathMatch = urlPath.match(/^\/(resource|journey)\/([^\/]+)$/);
@@ -2627,7 +2630,7 @@ export function ogInjectionMiddleware() {
         const rawSeg = idPathMatch[2];
         const cleaned = safeDecode(rawSeg).trim();
         if (/^\+?\d+$/.test(cleaned)) {
-          const normalized = String(parseInt(cleaned, 10));
+          const normalized = plainInteger(cleaned);
           if (rawSeg !== normalized) {
             const qs2 = (req.originalUrl || req.url).split("?")[1];
             return res.redirect(
