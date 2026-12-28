@@ -30,6 +30,7 @@ import { fetchAwesomeListNav, visibleNavCategories, type AwesomeListNav } from "
 import { searchCategoryMatches } from "@shared/search-category-matches";
 import SearchCategoryMatches from "@/components/search/SearchCategoryMatches";
 import { scrollBehavior } from "@/lib/scroll-behavior";
+import { arrivedByHistory } from "@/lib/nav-history";
 
 type State = { q: string; category: string; subcategory: string; subSubcategory: string; tags: string[]; provider: string; format: string; skillLevel: string; sort: string; page: number };
 const PAGE_SIZE = 24;
@@ -84,7 +85,10 @@ export default function Search() {
     kind: "filter" | "sort" | "tag";
     tagAction?: "apply" | "remove";
   } | null>(null);
-  useEffect(() => inputRef.current?.focus(), []);
+  // Back/Forward leaves focus to useRouteFocus, which returns it to the result link.
+  useEffect(() => {
+    if (!arrivedByHistory()) inputRef.current?.focus();
+  }, []);
   // The URL is the source of truth for reloads, router links, and Back/Forward.
   // Wouter's useSearch reacts to both its own navigation and patched History
   // API writes, so every query-string navigation rehydrates the whole filter
