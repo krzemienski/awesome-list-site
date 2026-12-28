@@ -77,12 +77,15 @@ function buildGraph(events: GraphEvent[]): { nodes: GNode[]; edges: GEdge[]; wid
     if (cur === undefined || TYPE_RANK[t] > TYPE_RANK[cur]) typeCandidates.set(id, t);
   };
 
+  // A research run records its delegations as scout_start instead.
+  const delegationType = events.some((ev) => ev.eventType === "delegation") ? "delegation" : "scout_start";
+
   for (const ev of events) {
     consider(ev.actor, ev.actorType as NodeType);
     if (ev.model && !models.has(ev.actor)) models.set(ev.actor, ev.model);
 
     if (ev.targetActor) {
-      if (ev.eventType === "delegation") {
+      if (ev.eventType === delegationType) {
         consider(ev.targetActor, "subagent");
         const k = `${ev.actor}->${ev.targetActor}:delegation`;
         const e = edgeMap.get(k) || { source: ev.actor, target: ev.targetActor, kind: "delegation" as const, count: 0 };

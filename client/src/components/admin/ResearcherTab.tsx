@@ -982,7 +982,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
 
               <div>
                 <Label className="text-xs text-muted-foreground">Prompt</Label>
-                <p className="text-sm mt-1">{selectedJob.prompt}</p>
+                <p className="mt-1 whitespace-pre-line text-sm">{selectedJob.prompt}</p>
               </div>
 
               {selectedJob.categoryFocus && (
