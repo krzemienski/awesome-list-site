@@ -12,6 +12,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
+import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { formatAdminDateTime, maskEmail } from "@/lib/utils";
@@ -75,14 +76,12 @@ export default function LinkReportsPanel() {
       });
       // The handled row leaves the list with the focused button in it: go on to
       // the report that took its place, or to the status filter when none is left.
-      // Not awaited: the next report can be handled while the list refreshes.
-      const refreshed = queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] });
-      void refreshed.then(() => requestAnimationFrame(() => {
-        if (document.activeElement && document.activeElement !== document.body) return;
+      handoffFocusOnUnmount(listRef.current?.children.item(index) as HTMLElement | null, () => {
         const rows = Array.from(listRef.current?.children ?? []);
-        const next = rows[Math.min(Math.max(index, 0), rows.length - 1)]?.querySelector<HTMLElement>("a");
-        (next ?? statusRef.current)?.focus();
-      }));
+        return rows[Math.min(index, rows.length - 1)]?.querySelector<HTMLElement>("a") ?? statusRef.current;
+      });
+      // Not awaited: the next report can be handled while the list refreshes.
+      void queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] });
     },
     onError: (error) =>
       setActionError(describeWriteError(error, { fallback: "The report could not be updated.", outcome: NOTHING_CHANGED_OUTCOME })),
