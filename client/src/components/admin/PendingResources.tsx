@@ -204,14 +204,15 @@ export default function PendingResources() {
         method: 'POST'
       });
     },
-    onSuccess: (_data, resourceId) => {
+    // Read before sending: the list may refresh before the answer arrives.
+    onMutate: (resourceId) => ({ approvedTitle: titleFor(resourceId) }),
+    onSuccess: (_data, resourceId, { approvedTitle }) => {
       planFocusAfterRemoval([resourceId]);
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-resources'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
       setApproveDialogOpen(false);
       setResourceToApprove(null);
       setApproveError(null);
-      const approvedTitle = titleFor(resourceId);
       toast({
         title: "Resource approved",
         description: `${approvedTitle ? `"${approvedTitle}"` : "The resource"} is now live in the public catalog.`,
@@ -229,8 +230,8 @@ export default function PendingResources() {
         body: JSON.stringify({ reason })
       });
     },
-    onSuccess: (_data, { resourceId, reason }) => {
-      const rejectedTitle = titleFor(resourceId);
+    onMutate: ({ resourceId }) => ({ rejectedTitle: titleFor(resourceId) }),
+    onSuccess: (_data, { resourceId, reason }, { rejectedTitle }) => {
       planFocusAfterRemoval([resourceId]);
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-resources'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
@@ -258,8 +259,8 @@ export default function PendingResources() {
         body: JSON.stringify({ ids })
       }) as BulkResourceResponse;
     },
-    onSuccess: (response, ids) => {
-      const names = describeTitles(ids);
+    onMutate: (ids) => ({ names: describeTitles(ids) }),
+    onSuccess: (response, ids, { names }) => {
       const outcome = {
         action: "approved" as const,
         requested: ids.length,
@@ -300,8 +301,8 @@ export default function PendingResources() {
         body: JSON.stringify({ ids, reason })
       }) as BulkResourceResponse;
     },
-    onSuccess: (response, variables) => {
-      const names = describeTitles(variables.ids);
+    onMutate: ({ ids }) => ({ names: describeTitles(ids) }),
+    onSuccess: (response, variables, { names }) => {
       const outcome = {
         action: "rejected" as const,
         requested: variables.ids.length,
