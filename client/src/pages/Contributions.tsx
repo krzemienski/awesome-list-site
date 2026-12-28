@@ -1,7 +1,7 @@
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { focusElement } from "@/hooks/focus-handoff";
-import { pageAdjustedMessage } from "@/lib/page-param";
+import { pageAdjustedMessage, pageNoticeFor, parsePageFromSearch } from "@/lib/page-param";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { Link, useSearch } from "wouter";
 import { formatDistanceToNow } from "date-fns";
@@ -425,7 +425,7 @@ export default function Contributions() {
   const [state, setState] = useState<FilterState>(() => readState(searchString));
   const [searchInput, setSearchInput] = useState(state.q);
   const searchInputRef = useRef<HTMLInputElement>(null);
-  const [pageNotice, setPageNotice] = useState<string | null>(null);
+  const [pageNotice, setPageNotice] = useState<string | null>(() => pageNoticeFor(parsePageFromSearch(searchString)));
   // Set by the page box just before it navigates; gotoPage shows it.
   const jumpNoticeRef = useRef<string | null>(null);
   const [withdrawTarget, setWithdrawTarget] =
@@ -436,6 +436,13 @@ export default function Contributions() {
     setState(next);
     setSearchInput(next.q);
   }, [searchString]);
+
+  // Back and Forward show another page: the message was about the one we left.
+  useEffect(() => {
+    const onTraverse = () => setPageNotice(pageNoticeFor(parsePageFromSearch(window.location.search)));
+    window.addEventListener("popstate", onTraverse);
+    return () => window.removeEventListener("popstate", onTraverse);
+  }, []);
 
   useEffect(() => {
     const timer = window.setTimeout(() => {
@@ -580,10 +587,14 @@ export default function Contributions() {
   };
 
   // Focus moves with the view, or a keyboard user stays on a pager far below it.
+  // Deferred: Tab out of the page box moves focus after this handler, and that
+  // move would stop the scroll halfway.
   const showTimelineStart = () => {
-    const heading = document.getElementById("timeline-heading");
-    heading?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
-    focusElement(heading, { preventScroll: true });
+    window.setTimeout(() => {
+      const heading = document.getElementById("timeline-heading");
+      heading?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+      focusElement(heading, { preventScroll: true });
+    }, 0);
   };
 
   const gotoPage = (page: number) => {

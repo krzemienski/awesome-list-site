@@ -393,7 +393,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
               className="mt-1 min-h-11" data-testid="input-research-budget" />
             <p className={hint(!isBlank("budget", maxBudget) && !(budgetInRange(budgetN)))}>
               {isBlank("budget", maxBudget) ? "No cap — the run spends until it stops or you cancel it."
-                : !(budgetInRange(budgetN)) ? "Enter a positive USD amount in whole cents (blank = no cap)."
+                : !(budgetInRange(budgetN)) ? "Enter a USD amount in whole cents, up to $10,000 (blank = no cap)."
                   : "The run stops before a step that would usually pass this cap. A single unusually long step can still end slightly over it."}
             </p>
             {budgetInRange(budgetN) && budgetN < Math.max(cheapestSavingRun?.costUsd ?? 0, LOW_BUDGET_USD) && (
@@ -412,7 +412,7 @@ export const ResearchLaunchGuide = forwardRef<ResearchLaunchGuideHandle, Researc
               {...invalidProps("turns")}
               className="mt-1 min-h-11" data-testid="input-research-turns" />
             <p className={hint(!isBlank("turns", maxTurns) && !(turnsInRange(turnsN)))} data-testid="text-turns-hint">
-              {isBlank("turns", maxTurns) ?"No turn cap." : "Positive whole number (blank = no cap)."}
+              {isBlank("turns", maxTurns) ?"No turn cap." : "Whole number up to 100,000 (blank = no cap)."}
             </p>
           </div>
           <div>

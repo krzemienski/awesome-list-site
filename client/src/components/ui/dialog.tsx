@@ -86,7 +86,11 @@ const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, onOpenAutoFocus, onCloseAutoFocus, onFocus, ...props }, ref) => {
-  const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus)
+  const opening = React.useRef(false)
+  const returnFocus = useReturnFocus((event) => {
+    opening.current = true
+    onOpenAutoFocus?.(event)
+  }, onCloseAutoFocus)
   return (
   <DialogPortal>
     <DialogOverlay />
@@ -98,9 +102,14 @@ const DialogContent = React.forwardRef<
       onFocus={(event) => {
         onFocus?.(event)
         const box = event.currentTarget
+        const justOpened = opening.current
+        opening.current = false
         if (event.target === box || !box.contains(event.target)) return
         const seen = box.getBoundingClientRect(), at = event.target.getBoundingClientRect()
-        if (at.bottom > seen.bottom || at.top < seen.top) event.target.scrollIntoView({ block: "nearest" })
+        if (at.bottom <= seen.bottom && at.top >= seen.top) return
+        // A dialog opens at its top, even when its first control is far down.
+        if (justOpened) box.focus({ preventScroll: true })
+        else event.target.scrollIntoView({ block: "nearest" })
       }}
       className={cn(
         // R4-017/NB-018: `[&>*]:min-w-0` lets every direct grid child shrink

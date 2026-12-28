@@ -300,6 +300,14 @@ export default function Search() {
       ? { queryUrls: new Set([resourceQueryUrl({ ...state, page })]), attempt }
       : null;
   };
+  // Deferred: Tab out of the page box moves focus after this handler, and that
+  // move would stop the scroll halfway.
+  const showResultsStart = (focus = false) => {
+    window.setTimeout(() => {
+      if (focus) resultsRef.current?.focus({ preventScroll: true });
+      resultsRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+    }, 0);
+  };
   const gotoPage = (n: number) => {
     recordPageRequest(n, "pagination");
     setState(s => ({ ...s, page: n }));
@@ -308,7 +316,7 @@ export default function Search() {
     setPageNotice(jumpNoticeRef.current);
     jumpNoticeRef.current = null;
     pendingResultsFocusRef.current = true;
-    resultsRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+    showResultsStart();
   };
   const onPageAdjusted = (requested: number | string, adjusted: number) => {
     const message = pageAdjustedMessage(requested, adjusted);
@@ -318,8 +326,7 @@ export default function Search() {
     }
     // Already on that page: the pager will not navigate, so go to the message.
     setPageNotice(message);
-    resultsRef.current?.focus({ preventScroll: true });
-    resultsRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
+    showResultsStart(true);
   };
   const makePageHref = (n: number) => { const p = new URLSearchParams(window.location.search); if (n > 1) p.set("page", String(n)); else p.delete("page"); return `/search?${p.toString()}`; };
   const invalid = query.error instanceof ApiError && query.error.status === 400;
