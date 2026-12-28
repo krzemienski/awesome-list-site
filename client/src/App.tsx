@@ -19,7 +19,6 @@ import { AccountThemePreferenceBridge } from "@/components/ui/theme-provider";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { noteLocationChange, useRouteFocus, useScrollRestoration } from "./lib/nav-history";
 import { useAuth } from "./hooks/useAuth";
-import { findRouteSuggestion } from "./lib/not-found-suggestion";
 import { pendingRouteTitle } from "./lib/pending-route-title";
 import { useAnalytics } from "./hooks/use-analytics";
 import { trackSiteError } from "./lib/analytics";
@@ -973,7 +972,7 @@ function Router({
       <MainLayout productProfile={productProfile} nav={nav} isLoading={navLoading} navError={navError} onRetryNav={() => void refetchNav()} user={user ?? undefined} onLogout={logout} logoutError={logoutError} renderSearchDialog={renderSearchDialog}>
         <RouteErrorBoundary location={location}>
         <Suspense fallback={<RouteFallback />}>
-          <NotFound suggestion={findRouteSuggestion(location, nav, search)} />
+          <NotFound suggestFrom={{ nav, search }} />
         </Suspense>
         </RouteErrorBoundary>
       </MainLayout>
@@ -1047,7 +1046,7 @@ function Router({
             navLoading ? null
             : nav?.categories.some((c) => (c.subcategories ?? []).some((sub) => sub.slug === params.subSlug))
               ? <Redirect to={discoveryRedirect(`/subcategory/${params.subSlug}`, search)} replace />
-              : <NotFound suggestion={findRouteSuggestion(location, nav)} />}
+              : <NotFound suggestFrom={{ nav }} />}
         </Route>
         <Route path="/category/:slug" component={Category} />
         <Route path="/tag">
@@ -1133,7 +1132,7 @@ function Router({
           </AuthGuard>
         </Route>
         <Route>
-          <NotFound suggestion={findRouteSuggestion(location, nav, search)} />
+          <NotFound suggestFrom={{ nav, search }} />
         </Route>
       </Switch>
       </Suspense>
