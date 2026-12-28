@@ -221,6 +221,8 @@ export default function TaxonomyListing({ level }: Props) {
   const [hydratedRoute, setHydratedRoute] = useState(routeKey);
   const stateQuery = listingQuery({ searchTerm, selection, general, tags, provider, format, skillLevel, sort, kind, page, view });
   if (toolsOpen) stateQuery.set("tools", "1");
+  // Campaign tags stay in the address, as on /tag and /search.
+  params.forEach((value, key) => { if (key.startsWith("utm_")) stateQuery.append(key, value); });
   if (hydratedRoute !== routeKey) {
     setHydratedRoute(routeKey);
     // C8-V1-02: wouter reports our own canonicalising rewrite (?sort=asc ->
@@ -770,6 +772,8 @@ export default function TaxonomyListing({ level }: Props) {
   };
   const makeHref = (nextPage: number) => {
     const next = new URLSearchParams(window.location.search);
+    // Pager links never carry campaign tags.
+    for (const key of Array.from(next.keys())) if (key.startsWith("utm_")) next.delete(key);
     if (nextPage > 1) next.set("page", String(nextPage)); else next.delete("page");
     return `${routeFor(level, slug)}${next.size ? `?${next}` : ""}`;
   };
