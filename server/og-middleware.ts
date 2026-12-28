@@ -25,6 +25,7 @@ import { isPlausiblePublicUrl, isReservedTestHost } from "@shared/validation";
 import { legalPolicies, type LegalPolicyPath } from "@shared/legal-policy-content";
 import { preferredContactDestination } from "@shared/contact-destination";
 import { configuredContactDestinations, configuredSourceRepository } from "./public-contact";
+import { clampSeoTitle, clampSeoDescription, ogImagePath, siteTagline } from "@shared/seo-head";
 import {
   homeSeoTitle,
   homeSeoDescription,
@@ -35,9 +36,6 @@ import {
   advancedSeoDescription,
   submitSeoTitle,
   submitSeoDescription,
-  clampSeoTitle,
-  clampSeoDescription,
-  ogImagePath,
   subSubcategorySeoTitleCore,
   subcategorySeoTitleCore,
   subcategorySeoDescription,
@@ -50,7 +48,6 @@ import {
   tagDisplayNameBranded,
   tagSeoDescription,
   tagTitleCoreDeduped,
-  siteTagline,
   signInSeoDescription,
   signUpSeoDescription,
   authPageHeadings,
