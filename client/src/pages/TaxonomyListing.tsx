@@ -349,7 +349,15 @@ export default function TaxonomyListing({ level }: Props) {
   useEffect(() => {
     if (taxonomySearch.data && !taxonomySearch.isPlaceholderData) settledSearchScope.current = searchScope;
   }, [searchScope, taxonomySearch.data, taxonomySearch.isPlaceholderData]);
-  const countsPending = serverFilterActive && taxonomySearch.isPlaceholderData && settledSearchScope.current !== searchScope;
+  // The unfiltered listing has the same gap when its subcategory or kind changes.
+  const listingScope = JSON.stringify([level, slug, pageOptions]);
+  const settledListingScope = useRef("");
+  useEffect(() => {
+    if (listing.data && !listing.isPlaceholderData) settledListingScope.current = listingScope;
+  }, [listing.data, listing.isPlaceholderData, listingScope]);
+  const countsPending = serverFilterActive
+    ? taxonomySearch.isLoading || (taxonomySearch.isPlaceholderData && settledSearchScope.current !== searchScope)
+    : listing.isPlaceholderData && settledListingScope.current !== listingScope;
   const total = serverFilterActive ? taxonomySearch.data?.total ?? 0 : listingData?.total ?? 0;
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const currentPage = Math.min(page, totalPages);
@@ -417,6 +425,7 @@ export default function TaxonomyListing({ level }: Props) {
   }, [pageNotice, currentResultSet]);
   // "if-lost": a filter control that is still on screen keeps focus; the results
   // heading takes it only when the control went away (a removed chip).
+  const filterSheetOpenRef = useRef(false);
   const requestResultsFocus = (mode: "if-lost" | "always" = "if-lost") => {
     pendingResultsFocusRef.current = mode;
   };
@@ -448,8 +457,14 @@ export default function TaxonomyListing({ level }: Props) {
     pendingResultsFocusRef.current = false;
     const active = document.activeElement;
     if (mode === "if-lost" && active && active !== document.body && active.getClientRects().length > 0) return;
-    // A page change scrolls by itself; otherwise the heading may be off screen.
-    resultsHeadingRef.current.focus({ preventScroll: mode === "always" });
+    // The phone filter sheet owns focus while it is open.
+    if (filterSheetOpenRef.current) return;
+    // Below the category level an unfiltered heading is for screen readers
+    // only; the results region shows a ring there.
+    const heading = resultsHeadingRef.current;
+    const target = heading.getBoundingClientRect().height > 1 ? heading : resultsRef.current ?? heading;
+    // A page change scrolls by itself; otherwise the target may be off screen.
+    target.focus({ preventScroll: mode === "always" });
   }, [loading, offline, page, pageError, resultsLoading, resources, searchSettled, totalPages]);
 
   useEffect(() => {
@@ -851,9 +866,9 @@ export default function TaxonomyListing({ level }: Props) {
     {/* C9-V1-02: active filters stay visible while the tools panel is closed. */}
     <div className="taxonomy-active-filters">{!toolsOpen && scopeNarrowed && <button type="button" className="btn ghost search-filter-chip" aria-label={`Remove filter “${scopeLabel}”`} onClick={broadenScope} data-testid="chip-taxonomy-scope">{scopeLabel}<X className="h-3.5 w-3.5" aria-hidden="true" /></button>}{!toolsOpen && normalizedSearch && <button type="button" className="btn ghost search-filter-chip" aria-label={`Remove search “${normalizedSearch}”`} onClick={() => { setSearchTerm(""); setPage(1); requestResultsFocus(); }}>Search: “{normalizedSearch}”<X className="h-3.5 w-3.5" aria-hidden="true" /></button>}<ActiveFilters facets={taxonomySearch.data?.facets} state={filterState} onChange={onFacetChange} onClear={clearAllFilters} kind={kind} onRemoveKind={removeKind} defaultSort="default" /></div>
     <div className="taxonomy-results-layout">
-      <div className={`taxonomy-production-controls ${toolsOpen ? "taxonomy-production-controls--open" : ""}`} aria-busy={toolsOpen && taxonomySearch.isLoading}><SearchFilters kind={kind} state={filterState} facets={taxonomySearch.data?.facets} onChange={onFacetChange} onClear={clearAllFilters} hideTaxonomyFacets otherControls={["search", ...(showScopeSelect ? ["subcategory"] : []), "resource kind", "sort"]} /></div>
+      <div className={`taxonomy-production-controls ${toolsOpen ? "taxonomy-production-controls--open" : ""}`} aria-busy={toolsOpen && taxonomySearch.isLoading}><SearchFilters kind={kind} state={filterState} facets={taxonomySearch.data?.facets} onChange={onFacetChange} onClear={clearAllFilters} onSheetOpenChange={(open) => { filterSheetOpenRef.current = open; }} hideTaxonomyFacets otherControls={["search", ...(showScopeSelect ? ["subcategory"] : []), "resource kind", "sort"]} /></div>
       <div className="min-w-0 flex-1">
-        <div ref={resultsRef} data-nav-area="results" tabIndex={-1} className="space-y-4 outline-none" aria-busy={resultsLoading} aria-labelledby="taxonomy-results-heading" data-testid="taxonomy-results-region">
+        <div ref={resultsRef} data-nav-area="results" tabIndex={-1} className="space-y-4" aria-busy={resultsLoading} aria-labelledby="taxonomy-results-heading" data-testid="taxonomy-results-region">
           {/* The listing's single count statement: visible range, matching total,
               and — only while a filter narrows the collection — what it was
               narrowed from. */}

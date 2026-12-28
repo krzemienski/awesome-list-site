@@ -389,11 +389,13 @@ function PaletteErrorOverlay({ onClose, children }: { onClose: () => void; child
   };
   return (
     <div
-      className="fixed inset-0 z-[200] overflow-y-auto bg-black/70"
+      className="fixed inset-0 z-[200] overflow-y-auto bg-black/70 outline-none"
       role="dialog"
       aria-modal="true"
       aria-label="Search"
       data-testid="search-load-error"
+      // Clicking the card's text keeps focus in here, so Escape still works.
+      tabIndex={-1}
       onKeyDown={onKeyDown}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();

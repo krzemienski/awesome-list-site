@@ -9,6 +9,7 @@ import { initPosthog, phIdentify, phReset, optOutPosthog } from '@/lib/posthog';
 import { initAmplitude, optOutAmplitude } from '@/lib/amplitude';
 import { initGA, optOutGA, trackLoggedOut, trackPageView } from '@/lib/analytics';
 import { hasOwnerSessionHint, isAdminAnalyticsSession, setAdminAnalyticsSession } from '@/lib/analytics-suppression';
+import { isPageViewWaiting } from '@/lib/page-title';
 import { useToast } from '@/hooks/use-toast';
 import type { AuthMethod } from '@shared/schema';
 import { apiFetch } from "@/lib/api-fetch";
@@ -58,7 +59,7 @@ function syncAdminAnalytics(role: string | undefined): boolean {
     initPosthog();
     initAmplitude();
     // This page's view was dropped while the marker suppressed it.
-    trackPageView(window.location.href);
+    if (!isPageViewWaiting()) trackPageView(window.location.href);
   }
   return isAdmin;
 }

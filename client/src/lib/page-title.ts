@@ -15,6 +15,9 @@ export function announcePageTitle(): void {
   waiting?.();
 }
 
+/** True while this page's view is still to come, so nobody else sends one too. */
+export const isPageViewWaiting = (): boolean => waiting !== null;
+
 /** Runs `send` once the current path's title is set. Returns a cancel function. */
 export function whenPageTitleSettles(send: () => void): () => void {
   const path = window.location.pathname;
@@ -22,6 +25,8 @@ export function whenPageTitleSettles(send: () => void): () => void {
     send();
     return () => undefined;
   }
+  // The page we left no longer owns the title: coming back must wait again.
+  settledPath = null;
   const cancel = () => {
     window.clearTimeout(timer);
     if (waiting === onAnnounce) waiting = null;

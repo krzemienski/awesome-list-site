@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { isPageViewWaiting } from "@/lib/page-title";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
@@ -291,7 +292,8 @@ export default function ConsentBanner() {
       initAmplitude();
       // The initial mount happened before this first-time grant, so it could
       // not queue a page view. Record the current page once consent exists.
-      trackPageView(window.location.href);
+      // A page still loading sends its own view as soon as it has a title.
+      if (!isPageViewWaiting()) trackPageView(window.location.href);
     } else {
       // Consent revoked (possibly after a prior grant via Cookie settings):
       // stop every vendor immediately and clear any app-side pending events.

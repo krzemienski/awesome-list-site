@@ -2394,10 +2394,10 @@ export function ogInjectionMiddleware() {
     if (tagVariant) {
       const canonical = normalizeTagPathSegment(tagVariant[2]);
       const target = canonical ? tagLandingPath(canonical) : `/tag/${encodeURIComponent(safeDecode(tagVariant[2]))}`;
-      // The host decodes %40 before the app sees it: compare both spellings of
-      // "@" as one, or /tag/lambda%40edge redirects to itself forever.
-      const plainAt = (path: string) => path.replace(/%40/g, "@");
-      if (plainAt(target) !== plainAt(urlPath) && (canonical || tagVariant[1].toLowerCase() === "tags")) {
+      // The host decodes these before the app sees them: compare both spellings
+      // as one, or /tag/lambda%40edge redirects to itself forever.
+      const asHostSends = (path: string) => path.replace(/%(?:40|2C|24)/gi, decodeURIComponent);
+      if (asHostSends(target) !== asHostSends(urlPath) && (canonical || tagVariant[1].toLowerCase() === "tags")) {
         return res.redirect(301, withQuery(target, listingQuery));
       }
     }
@@ -2584,7 +2584,10 @@ export function ogInjectionMiddleware() {
     const legacyAuthTarget = (to: "/sign-in" | "/sign-up") => {
       const next = new URL(req.originalUrl, "http://x").searchParams.get("next");
       const safeNext = next && /^\/(?![/\\])/.test(next) ? next : null;
-      return safeNext ? `${to}?redirect_url=${encodeURIComponent(safeNext)}` : to;
+      const target = new URLSearchParams(safeNext ? { redirect_url: safeNext } : {});
+      new URLSearchParams(rawQuery).forEach((value, key) => { if (key.startsWith("utm_")) target.append(key, value); });
+      const query = target.toString();
+      return query ? `${to}?${query}` : to;
     };
     // BUG-009 / R3-08: /auth/* and /signup were never routes either; every
     // alias shares the same ?next= carry-over (mirrors client LegacyAuthRedirect).

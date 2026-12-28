@@ -182,6 +182,7 @@ if (!homeSsr) seedResourceBoot(queryClient);
     const remove = () => {
       if (!overlay.isConnected) return;
       unsubscribe();
+      rootObserver.disconnect();
       window.clearTimeout(timeout);
       window.removeEventListener("popstate", remove);
       // Unwrap only our own wrapper. If another script (e.g. the async
@@ -244,7 +245,11 @@ if (!homeSsr) seedResourceBoot(queryClient);
             query.getObserversCount() > 0,
         );
       }
-      return (
+      // The nav can arrive before the route's chunk or data: uncovering then
+      // showed an empty page that faded in. A loaded page has its own heading.
+      const heading = rootElement.querySelector("#main h1");
+      const rendered = heading !== null && heading.closest('[aria-busy="true"]') === null;
+      return rendered && (
         queryClient.getQueryData(["awesome-list-nav"]) !== undefined ||
         queryClient.getQueryState(["awesome-list-nav"])?.status === "error"
       );
@@ -288,6 +293,8 @@ if (!homeSsr) seedResourceBoot(queryClient);
       if (isSettled()) requestAnimationFrame(removeOncePainted);
     };
     const unsubscribe = queryClient.getQueryCache().subscribe(handoff);
+    const rootObserver = new MutationObserver(handoff);
+    rootObserver.observe(rootElement, { childList: true, subtree: true, attributes: true, attributeFilter: ["aria-busy"] });
     // Safety net for a page that never settles.  Never uncover an empty root
     // (a resource deep link renders only once its chunk is in): keep the
     // prerender up until React has committed something to show instead.
