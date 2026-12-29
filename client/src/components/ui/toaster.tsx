@@ -94,10 +94,11 @@ const FOCUS_GAP = 16;
 /**
  * Keeps the toasts from covering the control in use. A new toast that would
  * cover it (it has focus, by keyboard, click or tap) goes above it, and then
- * stays there: a toast that moves takes Undo away from the finger. Later it
- * moves only for a control that shows keyboard focus, and never once the
- * person has moved the pointer or focus onto it. The page is not scrolled instead: at its end
- * nothing is left to scroll.
+ * stays there: a toast that moves takes Undo away from the finger. If that
+ * control was in a dialog, it is placed again for the one behind it once the
+ * dialog has closed. Later it moves only for a control that shows keyboard
+ * focus, and never once the person has moved the pointer or focus onto it. The
+ * page is not scrolled instead: at its end nothing is left to scroll.
  */
 function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
   useEffect(() => {
@@ -111,9 +112,12 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
     let lastUsed: Element | null = null;
     let isNew = false;
     let reached = false; // the pointer moved onto a toast, rather than resting where one appeared
+    let placedInDialog: Element | null = null; // the dialog control a new toast was placed for
     let frame = 0;
     const place = () => {
-      const firstTime = isNew;
+      // That dialog has closed since: place the toast for the control behind it.
+      const dialogClosed = placedInDialog !== null && !placedInDialog.isConnected && !reached;
+      const firstTime = isNew || dialogClosed;
       isNew = false;
       if (!viewport.querySelector("li")) return lift(0);
       if (viewport.parentElement?.contains(document.activeElement)) return;
@@ -122,6 +126,7 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
       const focused = document.activeElement;
       const control = focused === document.body ? lastUsed : focused;
       if (!firstTime && !control?.matches(":focus-visible")) return;
+      if (firstTime) placedInDialog = control?.closest("[role=dialog], [role=alertdialog]") ? control : null;
       if (!control?.isConnected) return lift(0);
       const toasts = viewport.getBoundingClientRect();
       const { top, bottom, left, right } = control.getBoundingClientRect();
@@ -143,6 +148,7 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
     const arrived = new MutationObserver((changes) => {
       if (changes.some(({ addedNodes }) => addedNodes.length > 0)) {
         isNew = true;
+        placedInDialog = null;
         reached = false;
       }
       schedule();
