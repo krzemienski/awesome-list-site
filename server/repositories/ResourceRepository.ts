@@ -423,6 +423,32 @@ function scoreFuzzyCandidates(
   });
 }
 
+/**
+ * A query of several words with two swapped letters put right in each word that
+ * no title has ("hls palyer" -> "hls player"); undefined when no word changes.
+ * Other typos are left to the scorer: one edit also turns "oven" into "open".
+ */
+function unswapQueryWords(query: string, titles: string[]): string | undefined {
+  const words = tokenizeSearchQuery(query.toLowerCase()).filter((word) => !isSearchStopWord(word));
+  if (words.length < 2) return undefined;
+  const uses = new Map<string, number>();
+  for (const title of titles) {
+    for (const word of title.toLowerCase().match(/[\p{L}\p{N}]+/gu) ?? []) {
+      uses.set(word, (uses.get(word) ?? 0) + 1);
+    }
+  }
+  const corrected = words.map((word) => {
+    if (uses.has(word)) return word;
+    let best = word;
+    for (let index = 0; index < word.length - 1; index++) {
+      const swapped = word.slice(0, index) + word[index + 1] + word[index] + word.slice(index + 2);
+      if ((uses.get(swapped) ?? 0) > (uses.get(best) ?? 0)) best = swapped;
+    }
+    return best;
+  });
+  return corrected.some((word, index) => word !== words[index]) ? corrected.join(" ") : undefined;
+}
+
 /** How many top-ranked fuzzy matches the did-you-mean suggestion considers. */
 const SUGGESTION_POOL_SIZE = 50;
 
@@ -848,6 +874,16 @@ export class ResourceRepository {
         // cannot be displaced by unrelated low IDs at the bounded pool edge.
         .orderBy(...fuzzyCandidateOrder)
         .limit(MAX_FUZZY_CANDIDATES);
+      // Scoring compares the query as one string, so swapped letters in one of
+      // several words would find titles that resemble the whole ("hls palyer" ->
+      // "HISPlayer"). Search the corrected words first.
+      const correctedQuery = unswapQueryWords(normalizedSearch, fuzzyCandidates.map(({ title }) => title));
+      if (correctedQuery) {
+        const corrected = await this.listResources({ ...options, search: correctedQuery });
+        if (corrected.total > 0 && corrected.search?.mode === "fts") {
+          return { ...corrected, search: { mode: "fuzzy", suggestion: correctedQuery } };
+        }
+      }
       const fuzzyMatches = scoreFuzzyCandidates(normalizedSearch, fuzzyCandidates, sort);
       const fuzzyTextIds = fuzzyMatches.map((match) => match.id);
       // Drizzle expands a JavaScript array interpolation into a SQL record.
