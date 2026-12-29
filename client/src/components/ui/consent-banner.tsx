@@ -107,6 +107,7 @@ export default function ConsentBanner() {
   // leave that choice exactly as it was.
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draft, setDraft] = useState<"granted" | "denied" | "">("");
+  const [savedChoice, setSavedChoice] = useState(getAnalyticsConsent);
   // True once the visitor picked a radio in the open dialog; a deliberate,
   // unsaved pick must survive a decision made in another tab.
   const draftEditedRef = useRef(false);
@@ -232,12 +233,11 @@ export default function ConsentBanner() {
     sendConsentOutcome("shown");
   }, [bannerVisible]);
 
-  const savedChoice = getAnalyticsConsent();
-
   const openSettings = useCallback(() => {
     // The dialog preselects the saved choice; with none saved (the banner
     // was dismissed with Escape) nothing is preselected and Save waits.
     draftEditedRef.current = false;
+    setSavedChoice(getAnalyticsConsent());
     setDraft(getAnalyticsConsent() ?? "");
     setSettingsOpen(true);
   }, []);
@@ -257,6 +257,7 @@ export default function ConsentBanner() {
   useEffect(() => {
     const apply = () => {
       const stored = getAnalyticsConsent();
+      setSavedChoice(stored);
       if (stored === null) return;
       if (!choiceMade) closeBanner();
       if (settingsOpen && !draftEditedRef.current) setDraft(stored);
