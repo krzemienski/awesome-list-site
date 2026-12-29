@@ -33,7 +33,8 @@ export default function ThemeSettings() {
   // I1 — Font override state
   const [fontId, setFontId] = useState<string>(() => {
     if (typeof window === "undefined") return "system";
-    return resolveFontOverrideId(safeGetItem(FONT_LS_KEY));
+    // With site storage blocked, the font in use is known only from the page.
+    return resolveFontOverrideId(safeGetItem(FONT_LS_KEY) ?? document.documentElement.getAttribute("data-font"));
   });
   useEffect(() => {
     applyFontOverride(fontId);
