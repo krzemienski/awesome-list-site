@@ -528,9 +528,11 @@
             overlay.setAttribute('data-preboot', 'true');
             // main.tsx judges readiness for THIS document's URL, not a later one.
             overlay.setAttribute('data-pathname', location.pathname);
+            // Full width with its own scrollbar: the page underneath gaining one
+            // must not move the text on screen.
             overlay.setAttribute(
               'style',
-              'position:fixed;inset:0;z-index:2147483000;background:var(--bg);overflow:auto;overscroll-behavior:contain'
+              'position:fixed;inset:0;width:100vw;z-index:2147483000;background:var(--bg);overflow:auto;overflow-y:scroll;overscroll-behavior:contain'
             );
             while (root.firstChild) overlay.appendChild(root.firstChild);
             document.body.appendChild(overlay);
