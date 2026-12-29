@@ -5,7 +5,8 @@ import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { Stat, TableShell } from "@/components/admin/AdminOpsPrimitives";
 import { focusElement } from "@/hooks/focus-handoff";
 import { queryUnavailableReason } from "@/lib/query-availability";
-import { count, COVERAGE_KEY, isActive, JOBS_KEY, usd, type Coverage, type JobsResponse } from "./enrichmentApi";
+import { apiRequest } from "@/lib/queryClient";
+import { count, COVERAGE_KEY, isActive, JOBS_KEY, JOBS_LISTED, usd, type Coverage, type JobsResponse } from "./enrichmentApi";
 import { EnrichmentHistory } from "./EnrichmentHistory";
 import { EnrichmentLauncher } from "./EnrichmentLauncher";
 import { EnrichmentRunView } from "./EnrichmentRunView";
@@ -20,6 +21,7 @@ export default function EnrichmentPanel() {
 
   const jobsQuery = useQuery<JobsResponse>({
     queryKey: [JOBS_KEY],
+    queryFn: () => apiRequest(`${JOBS_KEY}?limit=${JOBS_LISTED}`),
     refetchInterval: query => (query.state.data?.jobs.some(job => isActive(job.status)) ? 5000 : false),
     staleTime: 30_000,
     refetchOnWindowFocus: true,
