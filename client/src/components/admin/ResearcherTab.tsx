@@ -50,6 +50,7 @@ import {
 import { formatAdminDate } from "@/lib/utils";
 import { fetchStaticAwesomeList } from "@/lib/static-data";
 import { focusElement, handoffFocusOnUnmount } from "@/hooks/focus-handoff";
+import { useKeepPressedInView } from "@/hooks/use-keep-pressed-in-view";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAiDefaults } from "@/hooks/useAiDefaults";
 import { apiRequest, ApiError } from "@/lib/queryClient";
@@ -208,6 +209,8 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
     jobsRegionRef.current = node;
     jobsScrollRef(node);
   }, [jobsScrollRef]);
+  const showMoreRef = useKeepPressedInView(visibleJobs.length);
+  const historyMoreRef = useKeepPressedInView(jobs?.length ?? 0);
   const jobsMoreFocusPending = useRef(false);
   useEffect(() => {
     if (!jobsMoreFocusPending.current || jobsFetching) return;
@@ -522,6 +525,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
           {jobs && hasMoreJobs ? (
             <div className="queues-agent__table-more">
               <Button
+                ref={showMoreRef}
                 type="button"
                 className="btn ghost"
                 variant="ghost"
@@ -889,6 +893,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
               {!jobsLoading && jobs && jobsTotal > jobs.length && (
                 <div className="flex justify-center pt-4">
                   <Button
+                    ref={historyMoreRef}
                     variant="outline"
                     size="sm"
                     onClick={(event) => {
