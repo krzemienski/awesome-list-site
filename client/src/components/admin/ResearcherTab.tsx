@@ -105,7 +105,7 @@ const CANCEL_OUTCOME = "The job may still be running. Refresh the job list, then
 
 /** This page load came from a link to one run. Spent by the first mount, so switching tabs never moves focus. */
 let arrivingByRunLink = (() => {
-  const [load] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  const load = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
   return load?.type === "navigate" && new URL(load.name).pathname === "/admin/researcher";
 })();
 
