@@ -62,6 +62,9 @@ const PREREQ_RE =
 const NEXT_RE =
   /\b(advanced|deep[\s-]?dive|internals|expert|master|mastering|optimization|optimize|optimizing|performance|scaling|architecture|reference|in[\s-]?depth|production|professional)\b/i;
 
+const stem = (w: string): string => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
+
+/** Held as stems, the form `tokenize` compares. */
 const STOP_WORDS = new Set([
   "this", "that", "with", "from", "your", "into", "using", "used", "uses",
   "the", "and", "for", "are", "you", "how", "all", "can", "will", "features",
@@ -69,7 +72,7 @@ const STOP_WORDS = new Set([
   "about", "also", "been", "between", "different", "have", "include", "includes",
   "including", "more", "other", "provide", "provides", "results", "such", "their",
   "these", "through", "various", "when", "where", "which", "while",
-]);
+].map(stem));
 
 /** A term present in more than this share of the pool carries no signal. */
 const COMMON_TERM_SHARE = 0.1;
@@ -97,8 +100,6 @@ const CATEGORY_FILL_SCORE = 0.1;
 /** Canonical tag -> the spelling stored on the resource. */
 const tagMap = (tags: unknown): Map<string, string> =>
   new Map(uniqueTags(tags).map((tag) => [normalizeTagFilter(tag), tag]));
-
-const stem = (w: string): string => (w.length > 4 && w.endsWith("s") && !w.endsWith("ss") ? w.slice(0, -1) : w);
 
 /** Stem -> the first word in `text` that produced it, so labels show "libraries", not the stem "librarie". */
 function tokenize(text: string): Map<string, string> {
