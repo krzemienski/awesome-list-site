@@ -219,6 +219,10 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
   }, [jobsScrollRef]);
   const showMoreRef = useKeepPressedInView(visibleJobs.length);
   const historyMoreRef = useKeepPressedInView(jobs?.length ?? 0);
+  const showMoreJobs = () => {
+    setJobsLimit((limit) => Math.min(limit + 20, 200));
+    if (!navigator.onLine) toast({ description: "You're offline; more jobs will load when your connection returns." });
+  };
   const jobsMoreFocusPending = useRef(false);
   useEffect(() => {
     if (!jobsMoreFocusPending.current || jobsFetching) return;
@@ -539,7 +543,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                 variant="ghost"
                 onClick={() => {
                   jobsMoreFocusPending.current = true;
-                  if (showAllJobs) setJobsLimit((l) => Math.min(l + 20, 200));
+                  if (showAllJobs) showMoreJobs();
                   setShowAllJobs(true);
                 }}
                 aria-label={showAllJobs ? `Load more (${jobs.length} of ${jobsTotal}) in the Researcher jobs table` : undefined}
@@ -907,7 +911,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                     onClick={(event) => {
                       // The last page removes this button.
                       handoffFocusOnUnmount(event.currentTarget, () => historyRegionRef.current);
-                      setJobsLimit((l) => Math.min(l + 20, 200));
+                      showMoreJobs();
                     }}
                     aria-label={`Load more (${jobs.length} of ${jobsTotal}) in Job History`}
                     data-testid="button-load-more-jobs"
