@@ -131,11 +131,13 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
     resized.observe(viewport);
     document.addEventListener("focusin", schedule);
     document.addEventListener("scrollend", schedule);
+    window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
       resized.disconnect();
       document.removeEventListener("focusin", schedule);
       document.removeEventListener("scrollend", schedule);
+      window.removeEventListener("resize", schedule);
     };
   }, [viewportRef]);
 }
