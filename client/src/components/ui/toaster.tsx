@@ -92,8 +92,12 @@ function useToastFocusReturn(toasts: ReturnType<typeof useToast>["toasts"]) {
 const FOCUS_GAP = 16;
 
 /**
- * Lifts the toasts above the control that shows keyboard focus when they would
- * cover it. The page is not scrolled instead: at its end nothing is left to scroll.
+ * Keeps the toasts from covering the control in use. A new toast that would
+ * cover it (it has focus, by keyboard, click or tap) goes above it, and then
+ * stays there: a toast that moves takes Undo away from the finger. Later it
+ * moves only for a control that shows keyboard focus, and never while the
+ * pointer or focus is on it. The page is not scrolled instead: at its end
+ * nothing is left to scroll.
  */
 function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
   useEffect(() => {
@@ -104,39 +108,56 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
       lifted = distance;
       viewport.style.transform = distance ? `translateY(${-distance}px)` : "";
     };
+    let lastUsed: Element | null = null;
+    let isNew = false;
     let frame = 0;
     const place = () => {
+      const firstTime = isNew;
+      isNew = false;
       if (!viewport.querySelector("li")) return lift(0);
-      const active = document.activeElement;
-      // Never move a toast under the pointer or focus of the person using it.
-      if (!active || viewport.parentElement?.contains(active)) return;
-      if (!active.matches(":focus-visible")) return lift(0);
-      const box = viewport.getBoundingClientRect();
-      const top = box.top + lifted;
-      const bottom = box.bottom + lifted;
-      const control = active.getBoundingClientRect();
-      const beside = control.right <= box.left || control.left >= box.right;
-      const covered = !beside && control.bottom > top && control.top < bottom;
-      const distance = bottom - control.top + FOCUS_GAP;
-      lift(covered && distance <= top ? distance : 0);
+      if (viewport.parentElement?.contains(document.activeElement)) return;
+      if (!firstTime && viewport.querySelector("li:hover")) return;
+      // A button that disables itself drops its focus; it is still the one in use.
+      const focused = document.activeElement;
+      const control = focused === document.body ? lastUsed : focused;
+      if (!firstTime && !control?.matches(":focus-visible")) return;
+      if (!control?.isConnected) return lift(0);
+      const toasts = viewport.getBoundingClientRect();
+      const { top, bottom, left, right } = control.getBoundingClientRect();
+      const covers = (distance: number) =>
+        right > toasts.left && left < toasts.right &&
+        bottom > toasts.top + lifted - distance && top < toasts.bottom + lifted - distance;
+      if (!firstTime && !covers(lifted)) return;
+      const above = toasts.bottom + lifted - top + FOCUS_GAP;
+      lift(covers(0) && toasts.top + lifted - above >= 0 ? above : 0);
     };
     const schedule = () => {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(place);
     };
-    // A toast that comes or goes resizes the viewport; rows that leave after an
-    // action resize the page and move the focused control.
-    const resized = new ResizeObserver(schedule);
-    resized.observe(document.body);
-    resized.observe(viewport);
-    document.addEventListener("focusin", schedule);
-    document.addEventListener("scrollend", schedule);
+    const used = ({ target }: FocusEvent) => {
+      if (target instanceof Element && !viewport.parentElement?.contains(target)) lastUsed = target;
+      schedule();
+    };
+    const arrived = new MutationObserver((changes) => {
+      if (changes.some(({ addedNodes }) => addedNodes.length > 0)) isNew = true;
+      schedule();
+    });
+    arrived.observe(viewport, { childList: true });
+    // Rows that leave after an action move the focused control.
+    const changed = new MutationObserver(() => {
+      if (viewport.childElementCount > 0) schedule();
+    });
+    changed.observe(document.body, { childList: true, subtree: true });
+    document.addEventListener("focusin", used);
+    document.addEventListener("scrollend", schedule, true);
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
-      resized.disconnect();
-      document.removeEventListener("focusin", schedule);
-      document.removeEventListener("scrollend", schedule);
+      arrived.disconnect();
+      changed.disconnect();
+      document.removeEventListener("focusin", used);
+      document.removeEventListener("scrollend", schedule, true);
       window.removeEventListener("resize", schedule);
     };
   }, [viewportRef]);

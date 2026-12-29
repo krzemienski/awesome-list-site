@@ -7,7 +7,7 @@ import { formatAdminDate, formatRelativeAgo, maskEmail } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
-import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
+import { handoffFocusOnUnmount, watchForMove } from "@/hooks/focus-handoff";
 import { TableScrollHint } from "@/components/admin/AdminOpsPrimitives";
 import { useHorizontalScrollCue } from "@/hooks/use-horizontal-scroll-cue";
 import { Button } from "@/components/ui/button";
@@ -165,17 +165,22 @@ export default function PendingResources() {
 
   const focusRemovalTarget = () => {
     const plan = focusAfterRemovalRef.current;
-    if (!plan) return;
+    if (!plan) return null;
     const el = plan.targetId !== null
       ? document.querySelector<HTMLElement>(`[data-testid="button-view-details-${plan.targetId}"]`)
       : document.getElementById("pending-resources-heading");
-    el?.focus();
+    // The decided row is still above it: scrolling now would jump past the
+    // place it takes once that row leaves.
+    el?.focus({ preventScroll: true });
+    return el;
   };
 
+  const hasMovedRef = useRef<(() => boolean) | null>(null);
   const restoreFocusAfterRemoval = (event: Event) => {
     if (!focusAfterRemovalRef.current) return;
     event.preventDefault();
     focusRemovalTarget();
+    hasMovedRef.current = watchForMove();
   };
 
   // The refetch that drops the row (or swaps in the empty view) can land after
@@ -184,7 +189,12 @@ export default function PendingResources() {
     const plan = focusAfterRemovalRef.current;
     if (!plan || plan.removedIds.every((id) => pendingResourceIds.includes(id))) return;
     const active = document.activeElement;
-    if (!active || active === document.body || !active.isConnected) focusRemovalTarget();
+    const lost = !active || active === document.body || !active.isConnected;
+    const onTarget = active?.getAttribute("data-testid") === `button-view-details-${plan.targetId}`;
+    const target = lost || onTarget ? focusRemovalTarget() : null;
+    // Someone who scrolled on in the meantime keeps their place.
+    if (!hasMovedRef.current?.()) void target?.scrollIntoView({ block: "nearest" });
+    hasMovedRef.current = null;
     focusAfterRemovalRef.current = null;
   }, [pendingResourceIds]);
 

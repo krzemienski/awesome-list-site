@@ -17,7 +17,7 @@ import { describeWriteError } from "@/lib/apiError";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { apiRequest } from "@/lib/queryClient";
 import type { EnrichmentProgress } from "@shared/enrichmentContract";
-import { count, COVERAGE_KEY, isActive, JOBS_KEY, resources, shownStatus, usd, type JobResponse } from "./enrichmentApi";
+import { count, COVERAGE_KEY, isActive, isCostUnknown, JOBS_KEY, resources, shownStatus, usd, type JobResponse } from "./enrichmentApi";
 import { EnrichmentAgents, EnrichmentTimeline, FailedResources, RecentSaves } from "./EnrichmentRunActivity";
 import { ResumeRun } from "./ResumeRun";
 import "@/components/admin/research-run.css";
@@ -98,11 +98,11 @@ export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onC
 
   const failedQuery = !progress && queryUnavailableReason(progressQuery) ? progressQuery : !job && queryUnavailableReason(jobQuery) ? jobQuery : null;
   const outcomes = progress ? progress.queue.saved + progress.queue.skipped + progress.queue.failed : 0;
-  // The oldest runs stored a failure per attempt, so one resource can be counted twice.
+  // The oldest runs stored an outcome per attempt, so one resource can be counted twice.
   const countsAttempts = !!progress && outcomes > progress.queue.total;
   const settled = countsAttempts ? progress.queue.total : outcomes;
   const spend = progress?.spend;
-  const costUnknown = !active && spend?.usd === 0 && spend.basis !== "reported" && settled > 0;
+  const costUnknown = !active && settled > 0 && isCostUnknown(spend?.usd, spend?.basis);
   const model = (job?.metadata?.agent as { model?: string } | undefined)?.model ?? job?.model;
 
   return (
@@ -154,7 +154,7 @@ export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onC
                   active && `${count(progress.queue.waiting)} waiting`,
                   active && progress.queue.retrying > 0 && `${count(progress.queue.retrying)} of them to try again`,
                   progress.queue.notReached > 0 && `${count(progress.queue.notReached)} not reached`,
-                  countsAttempts && "failures count attempts, not resources",
+                  countsAttempts && "this old run counted a resource again on each attempt",
                 ].filter(Boolean).join(" · ")}
               </dd>
             </div>

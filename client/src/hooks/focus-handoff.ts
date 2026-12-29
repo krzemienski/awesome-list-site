@@ -131,3 +131,20 @@ export function followRestoredControl(selector: string): () => void {
     requestAnimationFrame(tick);
   };
 }
+
+const MOVES = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
+
+/** Watches from now on; the returned function says whether the person has scrolled, pressed or typed since. */
+export function watchForMove(): () => boolean {
+  let moved = false;
+  const stop = () => MOVES.forEach((type) => document.removeEventListener(type, onMove, true));
+  const onMove = () => {
+    moved = true;
+    stop();
+  };
+  MOVES.forEach((type) => document.addEventListener(type, onMove, { capture: true, passive: true }));
+  return () => {
+    stop();
+    return moved;
+  };
+}

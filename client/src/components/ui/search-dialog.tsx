@@ -17,7 +17,11 @@ import "./../../styles/shell/palette.css";
 
 const ContactPaletteItem =
   import.meta.env.VITE_CONTACT_VARIANT === "b" || import.meta.env.VITE_CONTACT_VARIANT === "e"
-    ? lazy(() => import("@/components/contact/contact-palette-item").then((module) => ({ default: module.ContactPaletteItem })))
+    ? lazy(() => import("@/components/contact/contact-palette-item").then(
+        (module) => ({ default: module.ContactPaletteItem }),
+        // Offline, one optional row must not take the whole search box down.
+        () => ({ default: () => null }),
+      ))
     : null;
 
 interface SearchDialogProps {
