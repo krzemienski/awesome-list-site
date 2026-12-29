@@ -6,6 +6,7 @@ import type { AgentEvent } from "@shared/schema";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { Button } from "@/components/ui/button";
 import { describeLoadError } from "@/lib/apiError";
+import { queryUnavailableReason } from "@/lib/query-availability";
 import { useAgentEvents } from "./useAgentEvents";
 import "./queues-agent.css";
 import { asEstimate } from "@shared/researcherContract";
@@ -54,7 +55,8 @@ interface AgentEventLogProps {
  */
 export function AgentEventLog({ jobType, jobId, isActive, height = "360px" }: AgentEventLogProps) {
   const [expanded, setExpanded] = useState<Record<number, boolean>>({});
-  const { data, isLoading, isError, error, isFetching, refetch, earlier, hasEarlier } = useAgentEvents(jobType, jobId, isActive);
+  const { data, isPending, isPaused, isLoading, isError, error, isFetching, refetch, earlier, hasEarlier } = useAgentEvents(jobType, jobId, isActive);
+  const unavailable = queryUnavailableReason({ isPending, isPaused, isError });
   const events = data ?? [];
   // An enrichment log holds only part of a long run, so its newest events come first.
   const shown = jobType === "enrichment" ? [...events].reverse() : events;
@@ -98,10 +100,11 @@ export function AgentEventLog({ jobType, jobId, isActive, height = "360px" }: Ag
       </div>
 
       {earlier.isError && <p role="alert" className="text-xs text-destructive">{describeLoadError(earlier.error)}</p>}
-      {isError && (
+      {unavailable && (
         <AdminLoadError
           subject="agent events"
           error={error}
+          offline={unavailable === "offline"}
           note={data ? "The events below may be out of date." : undefined}
           onRetry={() => { void refetch(); }}
           retrying={isFetching}
@@ -109,7 +112,7 @@ export function AgentEventLog({ jobType, jobId, isActive, height = "360px" }: Ag
           retryTestId="button-retry-agent-events"
         />
       )}
-      {isError && !data ? null : isLoading && events.length === 0 ? (
+      {unavailable && !data ? null : isLoading && events.length === 0 ? (
         <div className="h-[120px] border rounded p-4 flex items-center justify-center text-xs text-muted-foreground">
           Loading events…
         </div>

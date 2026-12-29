@@ -1,6 +1,7 @@
 import { useLayoutEffect, useMemo, useRef } from "react";
 import { useQuery } from "@tanstack/react-query";
 import type { AgentEvent } from "@shared/schema";
+import { queryUnavailableReason } from "@/lib/query-availability";
 import "./queues-agent.css";
 
 type NodeType = "orchestrator" | "subagent" | "tool" | "system";
@@ -166,12 +167,12 @@ export function AgentCommsGraph({ jobType, jobId, isActive }: AgentCommsGraphPro
   // Same query key as AgentEventLog, which renders directly below and owns
   // the load-error banner + Retry for this request; the graph only says why
   // it is empty so one failed request never shows two retry alerts.
-  const { data, isError } = useQuery<GraphEvent[]>({
+  const { data, isPending, isPaused, isError } = useQuery<GraphEvent[]>({
     queryKey: [url],
     enabled: !!jobId,
     refetchInterval: isActive ? (jobType === "research" ? 2000 : 5000) : false,
   });
-  const loadFailed = isError && !data;
+  const unavailable = data ? null : queryUnavailableReason({ isPending, isPaused, isError });
 
   const graph = useMemo(() => buildGraph(data ?? []), [data]);
 
@@ -203,8 +204,8 @@ export function AgentCommsGraph({ jobType, jobId, isActive }: AgentCommsGraphPro
 
       {graph.nodes.length === 0 ? (
         <div className="h-[100px] border rounded p-4 flex items-center justify-center text-xs text-muted-foreground">
-          {loadFailed
-            ? `Couldn't load agent activity, so there is no graph to show. ${jobType === "research" ? "Retry from Agent Events below." : "Reload the page to try again."}`
+          {unavailable === "offline" ? "You're offline; the graph will load when your connection returns."
+            : unavailable ? `Couldn't load agent activity, so there is no graph to show. ${jobType === "research" ? "Retry from Agent Events below." : "Reload the page to try again."}`
             : isActive ? "Waiting for agent activity…" : "No agent activity recorded."}
         </div>
       ) : (

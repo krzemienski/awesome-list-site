@@ -1,4 +1,4 @@
-import { Fragment, type MouseEvent, useEffect, useMemo, useRef, useState } from "react";
+import { Fragment, type MouseEvent, useEffect, useMemo, useState } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ApiError, apiRequest } from "@/lib/queryClient";
 import { describeWriteError, NOTHING_CHANGED_OUTCOME } from "@/lib/apiError";
@@ -7,7 +7,8 @@ import { formatAdminDate, formatRelativeAgo, maskEmail } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
-import { handoffFocusOnUnmount, watchForMove } from "@/hooks/focus-handoff";
+import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
+import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal";
 import { TableScrollHint } from "@/components/admin/AdminOpsPrimitives";
 import { useHorizontalScrollCue } from "@/hooks/use-horizontal-scroll-cue";
 import { Button } from "@/components/ui/button";
@@ -145,58 +146,9 @@ export default function PendingResources() {
     });
   }, [pendingResourceIds]);
 
-  // F890: approving/rejecting removes the row whose button opened the dialog,
-  // so the dialog's return-focus target disappears. Plan a surviving target
-  // (next row, else previous row, else the list heading) before it goes.
-  // C5-V5A-01: the bulk paths plan the same way — their opener is disabled
-  // once the selection clears, so Radix's return focus would land on <body>.
-  const focusAfterRemovalRef = useRef<{ removedIds: number[]; targetId: number | null } | null>(null);
-
-  const planFocusAfterRemoval = (removedIds: number[]) => {
-    const removed = new Set(removedIds);
-    const index = pendingResources.findIndex((resource) => removed.has(resource.id));
-    const survives = (resource: Resource) => !removed.has(resource.id);
-    const target =
-      pendingResources.slice(index + 1).find(survives) ??
-      pendingResources.slice(0, Math.max(index, 0)).reverse().find(survives) ??
-      null;
-    focusAfterRemovalRef.current = { removedIds, targetId: target?.id ?? null };
-  };
-
-  const focusRemovalTarget = () => {
-    const plan = focusAfterRemovalRef.current;
-    if (!plan) return null;
-    const el = plan.targetId !== null
-      ? document.querySelector<HTMLElement>(`[data-testid="button-view-details-${plan.targetId}"]`)
-      : document.getElementById("pending-resources-heading");
-    // The decided row is still above it: scrolling now would jump past the
-    // place it takes once that row leaves.
-    el?.focus({ preventScroll: true });
-    return el;
-  };
-
-  const hasMovedRef = useRef<(() => boolean) | null>(null);
-  const restoreFocusAfterRemoval = (event: Event) => {
-    if (!focusAfterRemovalRef.current) return;
-    event.preventDefault();
-    focusRemovalTarget();
-    hasMovedRef.current = watchForMove();
-  };
-
-  // The refetch that drops the row (or swaps in the empty view) can land after
-  // the dialog closed; re-apply the planned focus if it was lost to <body>.
-  useEffect(() => {
-    const plan = focusAfterRemovalRef.current;
-    if (!plan || plan.removedIds.every((id) => pendingResourceIds.includes(id))) return;
-    const active = document.activeElement;
-    const lost = !active || active === document.body || !active.isConnected;
-    const onTarget = active?.getAttribute("data-testid") === `button-view-details-${plan.targetId}`;
-    const target = lost || onTarget ? focusRemovalTarget() : null;
-    // Someone who scrolled on in the meantime keeps their place.
-    if (!hasMovedRef.current?.()) void target?.scrollIntoView({ block: "nearest" });
-    hasMovedRef.current = null;
-    focusAfterRemovalRef.current = null;
-  }, [pendingResourceIds]);
+  const { focusNeighbourAfter, focusHeadingAfter, restoreFocus } = useFocusAfterRemoval(
+    pendingResourceIds, (id) => `button-view-details-${id}`, "pending-resources-heading",
+  );
 
   // Success feedback names what changed: one title, or up to three titles
   // plus "and N more" for bulk actions.
@@ -215,14 +167,18 @@ export default function PendingResources() {
       });
     },
     // Read before sending: the list may refresh before the answer arrives.
-    onMutate: (resourceId) => ({ approvedTitle: titleFor(resourceId) }),
-    onSuccess: (_data, resourceId, { approvedTitle }) => {
-      planFocusAfterRemoval([resourceId]);
+    onMutate: (resourceId) => ({ approvedTitle: titleFor(resourceId), order: pendingResourceIds }),
+    onSuccess: (_data, resourceId, { approvedTitle, order }) => {
+      // After Cancel the open dialog, if any, is about another row.
+      const inDialog = approveDialogOpen && resourceToApprove?.id === resourceId;
+      focusNeighbourAfter(resourceId, order, inDialog);
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-resources'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
-      setApproveDialogOpen(false);
-      setResourceToApprove(null);
-      setApproveError(null);
+      if (inDialog) {
+        setApproveDialogOpen(false);
+        setResourceToApprove(null);
+        setApproveError(null);
+      }
       toast({
         title: "Resource approved",
         description: `${approvedTitle ? `"${approvedTitle}"` : "The resource"} is now live in the public catalog.`,
@@ -240,15 +196,18 @@ export default function PendingResources() {
         body: JSON.stringify({ reason })
       });
     },
-    onMutate: ({ resourceId }) => ({ rejectedTitle: titleFor(resourceId) }),
-    onSuccess: (_data, { resourceId, reason }, { rejectedTitle }) => {
-      planFocusAfterRemoval([resourceId]);
+    onMutate: ({ resourceId }) => ({ rejectedTitle: titleFor(resourceId), order: pendingResourceIds }),
+    onSuccess: (_data, { resourceId, reason }, { rejectedTitle, order }) => {
+      const inDialog = rejectDialogOpen && resourceToReject?.id === resourceId;
+      focusNeighbourAfter(resourceId, order, inDialog);
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-resources'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
-      setRejectDialogOpen(false);
-      setResourceToReject(null);
-      setRejectionReason("");
-      setRejectError(null);
+      if (inDialog) {
+        setRejectDialogOpen(false);
+        setResourceToReject(null);
+        setRejectionReason("");
+        setRejectError(null);
+      }
       toast({
         title: "Resource rejected",
         description: `${rejectedTitle ? `"${rejectedTitle}"` : "The resource"} was rejected. The contributor will see your reason: "${reason.trim()}"`,
@@ -277,7 +236,8 @@ export default function PendingResources() {
         succeeded: response.succeeded,
         failed: response.failed
       };
-      planFocusAfterRemoval(ids);
+      // The bulk buttons and the result are up there; the next row can be screens away.
+      focusHeadingAfter(ids, bulkApproveDialogOpen);
       setBulkOutcome(outcome);
       setSelectedResourceIds(new Set());
       setBulkApproveDialogOpen(false);
@@ -319,7 +279,7 @@ export default function PendingResources() {
         succeeded: response.succeeded,
         failed: response.failed
       };
-      planFocusAfterRemoval(variables.ids);
+      focusHeadingAfter(variables.ids, bulkRejectDialogOpen);
       setBulkOutcome(outcome);
       setSelectedResourceIds(new Set());
       setBulkRejectDialogOpen(false);
@@ -949,7 +909,7 @@ export default function PendingResources() {
         setApproveDialogOpen(open);
         if (!open) setApproveError(null);
       }}>
-        <AlertDialogContent onCloseAutoFocus={restoreFocusAfterRemoval}>
+        <AlertDialogContent onCloseAutoFocus={restoreFocus}>
           <AlertDialogHeader>
             <AlertDialogTitle>Approve Resource?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -987,7 +947,7 @@ export default function PendingResources() {
 
       {/* Reject Confirmation Dialog */}
        <AlertDialog open={rejectDialogOpen} onOpenChange={handleRejectOpenChange}>
-        <AlertDialogContent onCloseAutoFocus={restoreFocusAfterRemoval}>
+        <AlertDialogContent onCloseAutoFocus={restoreFocus}>
           <AlertDialogHeader>
             <AlertDialogTitle>Reject Resource?</AlertDialogTitle>
             <AlertDialogDescription>
@@ -1045,7 +1005,7 @@ export default function PendingResources() {
          setBulkApproveDialogOpen(open);
          if (!open) setBulkApproveError(null);
        }}>
-         <AlertDialogContent onCloseAutoFocus={restoreFocusAfterRemoval}>
+         <AlertDialogContent onCloseAutoFocus={restoreFocus}>
            <AlertDialogHeader>
              <AlertDialogTitle>{bulkApproveIds.length === 1 ? "Approve pending resource?" : "Approve pending resources?"}</AlertDialogTitle>
              <AlertDialogDescription>
@@ -1081,7 +1041,7 @@ export default function PendingResources() {
 
        {/* Bulk Reject Dialog */}
        <Dialog open={bulkRejectDialogOpen} onOpenChange={handleBulkRejectOpenChange}>
-         <DialogContent onCloseAutoFocus={restoreFocusAfterRemoval}>
+         <DialogContent onCloseAutoFocus={restoreFocus}>
            <DialogHeader>
              <DialogTitle>{bulkRejectIds.length === 1 ? "Reject pending resource?" : "Reject pending resources?"}</DialogTitle>
              <DialogDescription>

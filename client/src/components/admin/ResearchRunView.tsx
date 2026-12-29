@@ -14,6 +14,7 @@ import { focusElement } from "@/hooks/focus-handoff";
 import { useToast } from "@/hooks/use-toast";
 import { ApiError, apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
+import { queryUnavailableReason } from "@/lib/query-availability";
 import { sanitizeDisplay } from "@/lib/sanitize-display";
 import type { AgentEvent, ResearchDiscovery, ResearchJob } from "@shared/schema";
 import { COST_BASIS_NOTE, formatJobCost, getResearchRunBadge, humanizeJobError, isActiveJobStatus, isConfigJobError, isOverTurnCap, turnCapTitle } from "./researchDisplay";
@@ -209,6 +210,7 @@ export function ResearchRunView({ jobId, focusOnMount, onStartNew, onRelaunchHig
   // the screen each time (LG-027). A failed first job read shows its own error;
   // a failed background refetch of a cached job must not release the body early.
   const bodyPending = !(jobQuery.isError && !job) && (jobQuery.isPending || eventsQuery.isPending || discoveriesQuery.isPending);
+  const bodyOffline = bodyPending && [jobQuery, eventsQuery, discoveriesQuery].some((query) => queryUnavailableReason(query) === "offline");
   useEffect(() => {
     if (!job) return;
     const nowActive = isActiveJobStatus(job.status);
@@ -263,7 +265,7 @@ export function ResearchRunView({ jobId, focusOnMount, onStartNew, onRelaunchHig
             </p>
           </div>
           <div className="research-run__head-actions">
-            {job ? getResearchRunBadge(job) : !jobQuery.isError && <Skeleton className="research-run__badge-slot" aria-hidden="true" />}
+            {job ? getResearchRunBadge(job) : !jobQuery.isError && !bodyOffline && <Skeleton className="research-run__badge-slot" aria-hidden="true" />}
             {job && active && (
               <Button size="sm" variant="outline" className="min-h-11" onClick={() => { cancel.reset(); setConfirmCancel(true); }} disabled={cancel.isPending} data-testid="button-cancel-run">
                 <XCircle className="mr-1 h-3 w-3" />{cancel.isPending ? "Cancelling…" : "Cancel run"}
@@ -277,7 +279,10 @@ export function ResearchRunView({ jobId, focusOnMount, onStartNew, onRelaunchHig
           {announcement}
         </p>
 
-        {bodyPending && (
+        {bodyOffline && (
+          <AdminLoadError subject={`run #${jobId}`} error={null} offline testId="offline-research-run" />
+        )}
+        {bodyPending && !bodyOffline && (
           <div className="research-run__skeleton" role="status" data-testid="loading-research-run">
             <span className="sr-only">Loading research run #{jobId}…</span>
             <Skeleton className="h-full w-full" />
