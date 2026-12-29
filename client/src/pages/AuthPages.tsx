@@ -39,11 +39,14 @@ function OfflineNotice() {
     const notice = noticeRef.current;
     const card = notice?.parentElement;
     if (online || !notice || !card) return;
-    const repeat = ({ target }: MouseEvent) => {
-      const button = target instanceof Element ? target.closest("button") : null;
+    const repeat = (event: MouseEvent) => {
+      // Clerk swaps the pressed icon before this runs, so the target may have
+      // left its button; the event's path still holds it.
+      const button = event.composedPath().find((node) => node instanceof HTMLButtonElement);
       if (!button || /^(show|hide) password$/i.test(button.getAttribute("aria-label") ?? "")) return;
       const { top, bottom } = notice.getBoundingClientRect();
-      if (top >= 0 && bottom <= window.innerHeight) return;
+      const header = parseFloat(getComputedStyle(notice).getPropertyValue("--header-height")) || 0;
+      if (top >= header && bottom <= window.innerHeight) return;
       toast({ description: OFFLINE_MESSAGE, variant: "destructive" });
     };
     card.addEventListener("click", repeat);
