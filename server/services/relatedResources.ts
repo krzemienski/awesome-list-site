@@ -66,7 +66,7 @@ const stem = (w: string): string => (w.length > 4 && w.endsWith("s") && !w.endsW
 
 /** Held as stems, the form `tokenize` compares. */
 const STOP_WORDS = new Set([
-  "this", "that", "with", "from", "your", "into", "using", "used", "uses",
+  "this", "that", "with", "from", "your", "into", "using", "use", "used", "uses",
   "the", "and", "for", "are", "you", "how", "all", "can", "will", "features",
   "feature", "support", "supports", "based", "video", "resource", "resources",
   "about", "also", "been", "between", "different", "have", "include", "includes",
