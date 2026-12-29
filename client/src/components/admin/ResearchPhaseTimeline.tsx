@@ -64,7 +64,7 @@ export function ResearchPhaseTimeline({ progress, active }: { progress: RunProgr
               <span className="research-run__step-label">
                 <span className="text-sm font-medium">{label}</span>
                 <span className="block text-xs text-muted-foreground">
-                  {clock(enteredAt[step]) ?? (isCurrent ? "now" : " ")}
+                  {clock(enteredAt[step]) ?? (isCurrent && active ? "now" : " ")}
                 </span>
               </span>
               <span className="sr-only">{isCurrent ? " (current)" : isDone ? " (done)" : " (not reached)"}</span>
