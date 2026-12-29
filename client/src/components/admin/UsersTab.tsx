@@ -345,16 +345,7 @@ export default function UsersTab() {
             </TableRow>
             </TableHeader>
             <TableBody>
-            {isLoading || resultsChanging ? (
-              <TableRow>
-                <TableCell colSpan={5} className="py-8">
-                  <div role="status" className="space-y-4 text-center text-sm text-muted-foreground">
-                    <p>{isPaused ? "Waiting for a connection to load current users." : "Loading users…"}</p>
-                    {!isPaused && <Skeleton className="h-12 w-full" />}
-                  </div>
-                </TableCell>
-              </TableRow>
-            ) : data?.users && data.users.length > 0 ? (
+            {!resultsChanging && !isLoading && data?.users?.length ? (
               data.users.map((user) => (
                 <TableRow key={user.id} className="admin-ops-row">
                   {/* BUG-012 (run18): cap the name cell + truncate so a legal
@@ -513,45 +504,49 @@ export default function UsersTab() {
                   </TableCell>
                 </TableRow>
               ))
-            ) : data && !isError && !isPaused ? (
-              <TableRow>
-                <TableCell colSpan={5} className="text-center py-8 text-muted-foreground">
-                  <div className="flex flex-col items-center gap-3">
-                    <p>{searchQuery ? `No users match "${searchQuery}"` : "No users found"}</p>
-                    {searchQuery ? (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="min-h-[44px] sm:min-h-9"
-                        onClick={() => {
-                          setSearchInput("");
-                          setSearchQuery("");
-                          setPage(1);
-                          searchInputRef.current?.focus();
-                        }}
-                      >
-                        Clear search
-                      </Button>
-                    ) : (
-                      <Button
-                        type="button"
-                        variant="outline"
-                        size="sm"
-                        className="min-h-[44px] sm:min-h-9"
-                        onClick={() => { if (!isFetching) void refetch(); }}
-                        aria-disabled={isFetching}
-                      >
-                        Refresh
-                      </Button>
-                    )}
-                  </div>
-                </TableCell>
-              </TableRow>
             ) : null}
             </TableBody>
           </Table>
         </div>
+        {/* Outside the horizontally scrolling table: a cell spanning its full
+            width put the message and Clear search off screen on a phone. */}
+        {isLoading || resultsChanging ? (
+          <div role="status" className="space-y-4 px-4 py-8 text-center text-sm text-muted-foreground">
+            <p>{isPaused ? "Waiting for a connection to load current users." : "Loading users…"}</p>
+            {!isPaused && <Skeleton className="h-12 w-full" />}
+          </div>
+        ) : data && !data.users?.length && !isError && !isPaused ? (
+          <div className="flex flex-col items-center gap-3 px-4 py-8 text-center text-sm text-muted-foreground [overflow-wrap:anywhere]">
+            <p>{searchQuery ? `No users match "${searchQuery}"` : "No users found"}</p>
+            {searchQuery ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-[44px] sm:min-h-9"
+                onClick={() => {
+                  setSearchInput("");
+                  setSearchQuery("");
+                  setPage(1);
+                  searchInputRef.current?.focus();
+                }}
+              >
+                Clear search
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-[44px] sm:min-h-9"
+                onClick={() => { if (!isFetching) void refetch(); }}
+                aria-disabled={isFetching}
+              >
+                Refresh
+              </Button>
+            )}
+          </div>
+        ) : null}
 
         {totalPages > 1 && (
           <div className="admin-ops-users-pagination">
