@@ -361,7 +361,10 @@ export default function TagLanding() {
               makeHref={makeHref}
               onNavigate={(nextPage) => {
                 pendingResultsFocusRef.current = true;
-                navigate(makeHref(nextPage));
+                // Pager links stay clean; the visitor's own address keeps its campaign tags.
+                const target = new URLSearchParams(nextPage > 1 ? { page: String(nextPage) } : {});
+                new URLSearchParams(search).forEach((value, key) => { if (key.startsWith("utm_")) target.append(key, value); });
+                navigate(`${canonicalPath}${target.size ? `?${target}` : ""}`);
               }}
             />
           </div>

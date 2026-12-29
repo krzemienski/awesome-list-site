@@ -93,7 +93,7 @@ export default function ContactSubmissions() {
     // The old predicate (retry unless 404) returned true forever, so a 5xx
     // kept the skeleton on screen instead of ever reaching the error state.
   });
-  const { data, isLoading, error, refetch, isFetching } = submissionsQuery;
+  const { data, isLoading, error, refetch, isFetching, isPaused } = submissionsQuery;
   const queryClient = useQueryClient();
   const { toast } = useToast();
   const [confirmDelete, setConfirmDelete] = useState(false);
@@ -204,6 +204,9 @@ export default function ContactSubmissions() {
         }
         className="admin-ops-contact-shell"
       >
+        <p className="px-4 text-sm font-medium text-[var(--accent-ink)] empty:sr-only" role="status" data-testid="text-contact-offline">
+          {isPaused && data ? "You're offline. The inbox will refresh when your connection returns." : null}
+        </p>
         {unavailable ? (
           errorStatus(error) === 404 ? (
             <div

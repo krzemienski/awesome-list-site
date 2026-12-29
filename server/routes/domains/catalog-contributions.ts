@@ -83,7 +83,7 @@ import {
   RESOURCE_SEARCH_SORT_VALUES,
   RESOURCE_SKILL_LEVEL_VALUES,
 } from "@shared/resourceFacets-core";
-import { parseTagFilterValues } from "@shared/tagNormalize";
+import { MAX_TAG_FILTERS, parseTagFilterValues } from "@shared/tagNormalize";
 import { resourceKindSchema } from "@shared/resourceKinds";
 import { RESOURCE_KIND_VALUES } from "@shared/resourceKinds-core";
 import { RESOURCE_FACET_KINDS } from "@shared/resourceFacets-core";
@@ -319,10 +319,10 @@ export function registerCatalogContributionsRoutes(
       ];
       const hasTagParam = req.query.tags !== undefined || req.query.tag !== undefined;
       const tags = parseTagFilterValues(rawTagValues);
-      if (hasTagParam && (tags.length === 0 || tags.length > 10 || tags.some((tag) => tag.length > TAG_MAX_LENGTH))) {
+      if (hasTagParam && (tags.length === 0 || tags.length > MAX_TAG_FILTERS || tags.some((tag) => tag.length > TAG_MAX_LENGTH))) {
         return res.status(400).json({
           error: 'invalid_tags',
-          message: `tags/tag must contain 1 to 10 repeated or comma-separated values of at most ${TAG_MAX_LENGTH} characters each`,
+          message: `tags/tag must contain 1 to ${MAX_TAG_FILTERS} repeated or comma-separated values of at most ${TAG_MAX_LENGTH} characters each`,
         });
       }
 
@@ -906,7 +906,7 @@ export function registerCatalogContributionsRoutes(
 
       // BUG-012: unique-constraint safety net (Postgres error code 23505)
       try {
-        const outcome = await submitWithinLimit(req.dbUser.email ?? "", resourceData.url, () => resourceRepo.createResource({
+        const outcome = await submitWithinLimit({ email: req.dbUser.email ?? "", isAdmin: req.dbUser.role === 'admin' }, resourceData.url, () => resourceRepo.createResource({
           ...resourceData,
           ...filedUnder,
           submittedBy: userId,

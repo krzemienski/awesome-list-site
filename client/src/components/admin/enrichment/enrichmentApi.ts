@@ -2,6 +2,8 @@ import type { EnrichmentJob } from "@shared/schema";
 import type { EnrichmentField } from "@shared/enrichmentContract";
 
 export const JOBS_KEY = "/api/enrichment/jobs";
+/** The most runs the server lists at once. */
+export const JOBS_LISTED = 100;
 export const COVERAGE_KEY = "/api/admin/enrichment/coverage";
 
 export interface JobsResponse { jobs: EnrichmentJob[]; totalSpentUsd: number }

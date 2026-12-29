@@ -6,6 +6,7 @@ import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { focusElement, focusPageHeading, handoffFocusOnUnmount } from "@/hooks/focus-handoff"
+import { holdToasts } from "@/hooks/use-toast"
 
 const Dialog = DialogPrimitive.Root
 
@@ -82,6 +83,12 @@ function useReturnFocus(
   }
 }
 
+/** Render inside a modal's content: it mounts and unmounts with the dialog. */
+function HoldToasts() {
+  React.useEffect(holdToasts, [])
+  return null
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
@@ -128,6 +135,7 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
+      <HoldToasts />
       {children}
       {/* 44x44 hit area centred on the same point the bare 16px icon sat at
           (right/top 24px), so the X does not move; the ring is inset because
@@ -199,6 +207,7 @@ DialogDescription.displayName = DialogPrimitive.Description.displayName
 
 export {
   useReturnFocus,
+  HoldToasts,
   Dialog,
   DialogPortal,
   DialogOverlay,

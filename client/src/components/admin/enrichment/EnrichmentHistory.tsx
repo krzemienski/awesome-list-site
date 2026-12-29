@@ -6,7 +6,7 @@ import { StatusChip, TableScrollHint, TableShell } from "@/components/admin/Admi
 import { useHorizontalScrollCue } from "@/hooks/use-horizontal-scroll-cue";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { formatAdminDateTime } from "@/lib/utils";
-import { count, shownStatus, usd, type JobsResponse } from "./enrichmentApi";
+import { count, JOBS_LISTED, shownStatus, usd, type JobsResponse } from "./enrichmentApi";
 import { asEstimate } from "@shared/researcherContract";
 
 const FIRST_ROWS = 6;
@@ -18,7 +18,7 @@ export function EnrichmentHistory({ query, openId, onOpen }: { query: UseQueryRe
   const unavailable = queryUnavailableReason(query);
 
   return (
-    <TableShell title="Run history" sub="Every enrichment run, newest first">
+    <TableShell title="Run history" sub={jobs.length < JOBS_LISTED ? "Every enrichment run, newest first" : `The latest ${JOBS_LISTED} enrichment runs`}>
       <TableScrollHint overflows={cue.overflows} className="admin-ops-scroll-hint">Swipe the table sideways to see results, cost and the open button.</TableScrollHint>
       <div ref={cue.ref} onKeyDown={cue.onKeyDown} tabIndex={0} role="region" aria-label="Enrichment run history, scrollable" aria-busy={query.isLoading}
         className="queues-agent__canonical-table relative focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">

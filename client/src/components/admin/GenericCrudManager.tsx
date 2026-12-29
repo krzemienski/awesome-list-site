@@ -1106,6 +1106,13 @@ export default function GenericCrudManager<T extends BaseEntityWithCount>({
   // The shared paginator emits real ?page=N links. Initialize from and write
   // back to that parameter so direct loads, Back/Forward and copied links open
   // the same page instead of always snapping to page 1.
+  // Both "Clear search" buttons unmount themselves. Keep the field open so
+  // focus can return to it; with tools closed an empty field would leave the layout.
+  const clearSearch = () => {
+    setSearchQuery("");
+    setToolsOpen(true);
+    searchInputRef.current?.focus();
+  };
   const readUrlPage = () => parsePageInput(new URLSearchParams(window.location.search).get("page") ?? "") ?? 1;
   const writeUrlPage = (page: number, replace = false) => {
     const url = new URL(window.location.href);
@@ -2801,13 +2808,7 @@ export default function GenericCrudManager<T extends BaseEntityWithCount>({
                     type="button"
                     variant="ghost"
                     size="icon"
-                    onClick={() => {
-                      // Keep the field open so focus can return to it; with
-                      // tools closed an empty field would leave the layout.
-                      setSearchQuery("");
-                      setToolsOpen(true);
-                      searchInputRef.current?.focus();
-                    }}
+                    onClick={clearSearch}
                     className="admin-taxonomy-search-clear absolute right-1 top-1/2 h-8 w-8 min-h-8 min-w-8 -translate-y-1/2 text-muted-foreground hover:text-foreground"
                     aria-label="Clear search"
                     data-testid="button-clear-search"
@@ -3082,10 +3083,7 @@ export default function GenericCrudManager<T extends BaseEntityWithCount>({
                   variant="outline"
                   size="sm"
                   className="min-h-[44px] sm:min-h-9"
-                  onClick={() => {
-                    setSearchQuery("");
-                    setCurrentPage(1);
-                  }}
+                  onClick={clearSearch}
                 >
                   Clear search
                 </Button>

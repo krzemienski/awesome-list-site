@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Contribution, Difference, Review } from '@shared/contribution-review';
 import { apiRequest } from '@/lib/queryClient';
+import { describeLoadError, describeWriteError } from '@/lib/apiError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -169,7 +170,7 @@ export default function ContributionReview() {
         </Button>
         {error && (
           <p role="alert" className="text-destructive">
-            {error.message}
+            {preview.error ? describeLoadError(preview.error) : describeWriteError(apply.error)}
           </p>
         )}
         {apply.isPending && <p role="status">Rechecking the catalog and GitHub…</p>}

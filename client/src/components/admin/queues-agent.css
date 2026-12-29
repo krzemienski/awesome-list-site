@@ -259,9 +259,8 @@
   padding: 0 !important;
 }
 
-.queues-agent .queues-agent__table-body > .relative,
-.queues-agent .queues-agent__table-body > .overflow-auto,
-.queues-agent .queues-agent__table-body > [data-testid="scroller-enrichment-jobs-table"] {
+/* AdminOpsTable's own scroller: capping its wrapper would cut the rows off. */
+.queues-agent .queues-agent__table-body > .relative > .overflow-auto {
   max-height: 600px;
 }
 

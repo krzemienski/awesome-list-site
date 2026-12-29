@@ -87,7 +87,7 @@ export function SubmissionStart({ validate }: { validate: (value: string) => str
         if (value) safeSetItem(LINK_DRAFT, value);
         else safeRemoveItem(LINK_DRAFT);
       }} />
-    {error && <p id="start-url-error" role="alert">{error}</p>}
+    {error && <p id="start-url-error" role="alert" className="text-sm font-medium text-destructive">{error}</p>}
     {duplicate && <DuplicateNotice duplicate={duplicate} />}
     <p className="text-sm text-muted-foreground">Your link stays on this device. Sign in to add details and send it for review.</p>
     <Button type="submit" disabled={!!duplicate || continuing}>{continuing ? "Checking link…" : "Save link and sign in"}</Button>{' '}

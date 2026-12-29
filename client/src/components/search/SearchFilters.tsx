@@ -1,3 +1,4 @@
+import { MAX_TAG_FILTERS, TAG_LIMIT_MESSAGE } from "@shared/tagNormalize";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -125,6 +126,7 @@ export default function SearchFilters({ state, facets, onChange, onClear, hideTa
       .sort((a, b) => Number(selected.has(b.value.toLowerCase())) - Number(selected.has(a.value.toLowerCase())));
   }, [allTags, state.tags, tagSearch]);
   const listedTags = tags.slice(0, TAG_LIMIT);
+  const tagsFull = state.tags.length >= MAX_TAG_FILTERS;
   const unlistedTags = tags.length - listedTags.length;
   // When every group would render nothing (e.g. a listing whose resources are
   // all unclassified and untagged), say so instead of opening a blank panel.
@@ -149,8 +151,9 @@ export default function SearchFilters({ state, facets, onChange, onClear, hideTa
       <div className="relative"><Search className="absolute left-2.5 top-3.5 h-4 w-4 text-muted-foreground" /><Input id={`search-filter-tags-${tagSearchId}-${collapsible ? "desktop" : "mobile"}`} name={`search-filter-tags-${collapsible ? "desktop" : "mobile"}`} value={tagSearch} onChange={e => setTagSearch(e.target.value)} placeholder="Find a tag" className="h-11 pl-8" aria-label="Search tags" data-testid="input-search-tags" /></div>
       <div className={cn(tagsScroll && "search-facet-scroll max-h-56 overflow-y-auto overscroll-contain pr-1")}>{listedTags.map(item => {
         const selected = state.tags.some(t => t.toLowerCase() === item.value.toLowerCase());
-        return <button type="button" key={item.value} className="btn ghost search-facet-option" aria-pressed={selected} aria-label={`${item.label} ${item.count} ${item.count === 1 ? "result" : "results"}`} onClick={() => applyChange("tags", selected ? state.tags.filter(t => t.toLowerCase() !== item.value.toLowerCase()) : [...state.tags, item.value])}><span className="flex min-w-0 items-center gap-2"><span aria-hidden="true" className="search-facet-check" data-selected={selected}>{selected && <Check className="h-3 w-3" />}</span><span className="truncate">{item.label}</span></span>{" "}<span className="shrink-0 font-mono text-xs normal-case text-muted-foreground">{item.count}</span></button>;
+        return <button type="button" key={item.value} className="btn ghost search-facet-option" aria-pressed={selected} aria-disabled={(tagsFull && !selected) || undefined} aria-label={`${item.label} ${item.count} ${item.count === 1 ? "result" : "results"}`} onClick={() => (selected || !tagsFull) && applyChange("tags", selected ? state.tags.filter(t => t.toLowerCase() !== item.value.toLowerCase()) : [...state.tags, item.value])}><span className="flex min-w-0 items-center gap-2"><span aria-hidden="true" className="search-facet-check" data-selected={selected}>{selected && <Check className="h-3 w-3" />}</span><span className="truncate">{item.label}</span></span>{" "}<span className="shrink-0 font-mono text-xs normal-case text-muted-foreground">{item.count}</span></button>;
       })}</div>
+      {collapsible && <p className="search-facet-scroll-hint empty:sr-only" role="status" data-testid="text-tag-limit">{tagsFull && TAG_LIMIT_MESSAGE}</p>}
       {tags.length === 0 && <p className="px-2 text-xs text-muted-foreground" role="status" data-testid="text-no-matching-tags">No tags match "{tagSearch.trim()}".</p>}
       {(tagsScroll || unlistedTags > 0) && <p className="search-facet-scroll-hint" data-testid="text-tag-list-status">
         {unlistedTags > 0 ? `${listedTags.length} of ${tags.length} tags listed` : `${listedTags.length} tags`}
@@ -168,7 +171,7 @@ export default function SearchFilters({ state, facets, onChange, onClear, hideTa
     <div className="flex items-center gap-2 lg:hidden">
       <Sheet open={open} onOpenChange={setOpen}>
         <SheetTrigger asChild><Button ref={triggerRef} variant="outline" className="min-h-11 shrink-0 gap-2" data-testid="button-open-filters"><SlidersHorizontal className="h-4 w-4" /> Filters {activeCount > 0 && <span className="rounded-full bg-[var(--accent)] px-2 py-0.5 text-xs text-black">{activeCount}</span>}</Button></SheetTrigger>
-        <SheetContent side="left" className="flex w-[min(90vw,360px)] flex-col gap-0 overflow-hidden p-0" onCloseAutoFocus={e => { e.preventDefault(); triggerRef.current?.focus(); }}><SheetHeader className="shrink-0 px-6 pt-6"><SheetTitle>Filters</SheetTitle><SheetDescription data-testid="text-active-filter-count" aria-live="polite">{activeCount === 0 ? "No filters applied." : `${activeCount} ${activeCount === 1 ? "filter" : "filters"} applied.`}</SheetDescription></SheetHeader><div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-5">{content(false)}</div><div className="shrink-0 border-t border-[var(--border)] bg-background px-6 py-3"><Button className="min-h-11 w-full" onClick={() => setOpen(false)} data-testid="button-close-filters">Done</Button></div></SheetContent>
+        <SheetContent side="left" className="flex w-[min(90vw,360px)] flex-col gap-0 overflow-hidden p-0" onCloseAutoFocus={e => { e.preventDefault(); triggerRef.current?.focus(); }}><SheetHeader className="shrink-0 px-6 pt-6"><SheetTitle>Filters</SheetTitle><SheetDescription data-testid="text-active-filter-count" aria-live="polite">{activeCount === 0 ? "No filters applied." : `${activeCount} ${activeCount === 1 ? "filter" : "filters"} applied.`}</SheetDescription></SheetHeader><div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6 pt-5">{content(false)}</div><div className="shrink-0 border-t border-[var(--border)] bg-background px-6 py-3">{/* In the sheet's fixed footer: under the long tag list it was below the screen. */}<p className="search-facet-scroll-hint mb-2 empty:sr-only" role="status" data-testid="text-tag-limit">{tagsFull && TAG_LIMIT_MESSAGE}</p><Button className="min-h-11 w-full" onClick={() => setOpen(false)} data-testid="button-close-filters">Done</Button></div></SheetContent>
       </Sheet>
       {showActiveFilters && <ActiveFilters compact state={state} facets={facets} onChange={onChange} onClear={onClear} />}
     </div>

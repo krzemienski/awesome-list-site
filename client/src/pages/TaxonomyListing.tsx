@@ -37,7 +37,8 @@ import "@/styles/pages/taxonomy.css";
 import { pageAdjustedMessage, strictUrlPage } from "@/lib/page-param";
 import { safeGetItem, safeSetItem } from "@/lib/safeStorage";
 import { normalizeTag, parseTagsParam } from "@/lib/tags";
-import { tagDisplayName } from "@shared/tagNormalize";
+import { MAX_TAG_FILTERS, TAG_LIMIT_MESSAGE, tagDisplayName } from "@shared/tagNormalize";
+import { toast } from "@/hooks/use-toast";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useContactConfig } from "@/lib/contact";
@@ -680,6 +681,11 @@ export default function TaxonomyListing({ level }: Props) {
   const onFacetChange = (key: FacetKey, value: string | string[]) => {
     const next = { ...currentFilterState };
     if (key === "tags" && Array.isArray(value)) {
+      // Cards and the tag menu add tags too: the server refuses an eleventh.
+      if (value.length > Math.max(MAX_TAG_FILTERS, tags.length)) {
+        toast({ description: TAG_LIMIT_MESSAGE });
+        return;
+      }
       const previous = new Set(tags.map(normalizeTag));
       const incoming = new Set(value.map(normalizeTag));
       const added = value.find(tag => !previous.has(normalizeTag(tag)));

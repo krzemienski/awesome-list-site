@@ -255,9 +255,9 @@ export default function ResourceDetail() {
   const relatedQuery = useQuery<RelatedResponse>({
     queryKey: ['/api/resources', id, 'related'],
     queryFn: () => apiRequest(`/api/resources/${id}/related`, { method: "GET" }),
-    // Fetched alongside the resource, not after it: a missing or hidden id
-    // answers 404 here too, same as the resource request.
-    enabled: validId
+    // The resource is usually here at once (seeded by the server document, or
+    // from the list the link was in); a missing or removed one asks nothing.
+    enabled: validId && resource !== undefined
   });
   const relatedResources = relatedQuery.data;
 
@@ -282,6 +282,8 @@ export default function ResourceDetail() {
   const originalCollectionIdsRef = useRef<number[]>([]);
   const desiredCollectionIdsRef = useRef<number[]>([]);
   const saveModeRef = useRef<"add" | "edit">("add");
+  const bookmarkButtonRef = useRef<HTMLButtonElement>(null);
+  const emptiedNoteRef = useRef(false);
   const { data: collections = [], isLoading: collectionsLoading } =
     useQuery<BookmarkCollection[]>({
       queryKey: ["/api/collections?includeArchived=true"],
@@ -394,6 +396,7 @@ export default function ResourceDetail() {
 
   const handleSaveWithNotes = () => {
     saveModeRef.current = notesDialogMode;
+    emptiedNoteRef.current = notesDialogMode === "edit" && !tempNotes.trim();
     desiredCollectionIdsRef.current = selectedCollectionIds;
     bookmark.mutate({ notes: tempNotes, remove: false });
   };
@@ -406,6 +409,7 @@ export default function ResourceDetail() {
 
   const handleEditNotesClick = () => {
     setNotesDialogMode("edit");
+    emptiedNoteRef.current = false;
     setTempNotes(bookmarkNotes);
     const current = bookmarkedEntry?.collectionIds ?? [];
     originalCollectionIdsRef.current = current;
@@ -921,6 +925,7 @@ export default function ResourceDetail() {
             {showGuestNotes && <span className="ml-1.5 text-xs font-normal opacity-70">· account</span>}
           </Button>
           <Button
+            ref={bookmarkButtonRef}
             variant="outline"
             size="sm"
             onClick={handleBookmarkClick}
@@ -1018,6 +1023,12 @@ export default function ResourceDetail() {
       <BookmarkNotesDialog
         open={notesDialogOpen}
         onOpenChange={setNotesDialogOpen}
+        // Emptying the note removes the pen that opened the dialog.
+        onCloseAutoFocus={(event) => {
+          if (!emptiedNoteRef.current) return;
+          event.preventDefault();
+          bookmarkButtonRef.current?.focus({ preventScroll: true });
+        }}
         mode={notesDialogMode}
         notes={tempNotes}
         onNotesChange={setTempNotes}

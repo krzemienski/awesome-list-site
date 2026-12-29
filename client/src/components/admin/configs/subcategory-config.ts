@@ -27,7 +27,7 @@ export const subcategoryConfig: GenericCrudManagerProps<SubcategoryWithCount> = 
   testIdEntity: "subcategory",
   testIdEntityPlural: "subcategories",
   itemsPerPage: 24,
-  pageSizeOptions: [24],
+  pageSizeOptions: [24, 50, 100],
   navigationOrder: "subcategories",
   parents: [
     {

@@ -99,6 +99,11 @@ export default function PendingEdits() {
   // C9-V5A-03: a fetch paused while offline is not an empty queue.
   const unavailable = queryUnavailableReason(editsQuery);
   const [recheckState, setRecheckState] = useState<'idle' | 'checking' | 'checked' | 'offline'>('idle');
+  // A fresh response ends an earlier "You're offline" note, as in Approvals.
+  const { dataUpdatedAt } = editsQuery;
+  useEffect(() => {
+    setRecheckState((state) => (state === 'offline' ? 'idle' : state));
+  }, [dataUpdatedAt]);
 
   // R5-013 (run24): the edits table clipped its Actions column at narrow
   // widths with no affordance that more columns existed.

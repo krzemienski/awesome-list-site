@@ -36,6 +36,24 @@ function levenshtein(a: string, b: string): number {
   return row[b.length];
 }
 
+/** Two neighbouring letters typed in the wrong order ("hsl" for "hls"). */
+function isSwap(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let i = 0;
+  while (i < a.length && a[i] === b[i]) i++;
+  return i + 1 < a.length && a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+}
+
+/**
+ * Distance from what was typed to a candidate. A swap counts as one typo, and
+ * from three letters up it is close enough whatever the word's length allows.
+ */
+function typo(typed: string[], candidate: string, maxDistance: number): { dist: number; close: boolean } {
+  if (typed.some((t) => t.length >= 3 && isSwap(t, candidate))) return { dist: 1, close: true };
+  const dist = levenshtein(typed[0], candidate);
+  return { dist, close: dist <= maxDistance };
+}
+
 function nodesAtLevel(nav: AwesomeListNav, level: ListingLevel): AwesomeListNavNode[] {
   if (level === "category") return nav.categories;
   const subs = nav.categories.flatMap((c) => c.subcategories ?? []);
@@ -61,13 +79,16 @@ export function findTaxonomySuggestion(
   const needle = slug.toLowerCase();
   // Two edits turn a short word into an unrelated one ("video", "audio").
   const closeDistance = needle.length >= 8 ? MAX_DISTANCE : 1;
+  // A three-letter slug is within two edits of any "of" or "and".
+  const maxDistance = needle.length >= 6 ? MAX_DISTANCE : needle.length >= 4 ? 1 : 0;
   let best: { node: AwesomeListNavNode; rank: number } | undefined;
   for (const node of nodesAtLevel(nav, level)) {
     if (!node.slug) continue;
-    const whole = levenshtein(needle, node.slug);
-    const word = Math.min(...node.slug.split("-").map((c) => levenshtein(needle, c)));
-    const dist = Math.min(whole, word);
-    if (dist > MAX_DISTANCE) continue;
+    const matches = [node.slug, ...node.slug.split("-")].map((c) => typo([needle], c, maxDistance));
+    const close = matches.filter((m) => m.close).map((m) => m.dist);
+    if (!close.length) continue;
+    const whole = matches[0].dist;
+    const dist = Math.min(...close);
     // Close whole-slug matches rank first; then distance, whole before word.
     const rank = whole <= closeDistance
       ? whole
@@ -98,10 +119,12 @@ export function findTagSuggestion(
   let best: { tag: string; count: number; rank: number } | undefined;
   for (const { tag, count } of tags) {
     if (count < 1 || tag === needle) continue;
-    const whole = levenshtein(needle, tag);
-    const word = Math.min(...tag.split("-").map((c) => levenshtein(needle, c)));
-    const dist = Math.min(whole, word);
-    if (dist > maxDistance) continue;
+    // Also with its "s" back: "/tag/dahs" is redirected to "dah" before it gets here.
+    const matches = [tag, ...tag.split("-")].map((c) => typo([needle, `${needle}s`], c, maxDistance));
+    const close = matches.filter((m) => m.close).map((m) => m.dist);
+    if (!close.length) continue;
+    const whole = matches[0].dist;
+    const dist = Math.min(...close);
     const rank = dist * 2 + (whole === dist ? 0 : 1);
     if (!best || rank < best.rank || (rank === best.rank && count > best.count)) best = { tag, count, rank };
   }

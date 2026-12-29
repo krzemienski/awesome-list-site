@@ -85,6 +85,7 @@ export default function LearningPreferencesForm({
           <legend className="font-sans text-lg font-semibold">
             {showAll ? "Skill level" : LEARNING_PREFERENCE_STEPS[0].title}
           </legend>
+          <FieldError message={errors.skillLevel} />
           <p className="text-sm text-[color:var(--text-2)]">
             Choose the closest match. You can change this at any time.
           </p>
@@ -118,7 +119,6 @@ export default function LearningPreferencesForm({
               );
             })}
           </RadioGroup>
-          <FieldError message={errors.skillLevel} />
         </fieldset>
       ) : null}
 
@@ -131,6 +131,7 @@ export default function LearningPreferencesForm({
           <legend className="font-sans text-lg font-semibold">
             {showAll ? "Topics" : LEARNING_PREFERENCE_STEPS[1].title}
           </legend>
+          <FieldError message={errors.preferredCategories} />
           <p className="text-sm text-[color:var(--text-2)]">
             These choices come directly from the current Awesome Video
             taxonomy. Choose one or more.
@@ -162,7 +163,6 @@ export default function LearningPreferencesForm({
               );
             })}
           </div>
-          <FieldError message={errors.preferredCategories} />
         </fieldset>
       ) : null}
 
@@ -175,6 +175,7 @@ export default function LearningPreferencesForm({
           <legend className="font-sans text-lg font-semibold">
             {showAll ? "Learning goals" : LEARNING_PREFERENCE_STEPS[2].title}
           </legend>
+          <FieldError message={errors.learningGoals} />
           <p className="text-sm text-[color:var(--text-2)]">
             Pick every goal that matters right now.
           </p>
@@ -205,7 +206,6 @@ export default function LearningPreferencesForm({
               );
             })}
           </div>
-          <FieldError message={errors.learningGoals} />
         </fieldset>
       ) : null}
 
@@ -218,6 +218,7 @@ export default function LearningPreferencesForm({
           <legend className="font-sans text-lg font-semibold">
             {showAll ? "Preferred formats" : LEARNING_PREFERENCE_STEPS[3].title}
           </legend>
+          <FieldError message={errors.preferredResourceTypes} />
           <p className="text-sm text-[color:var(--text-2)]">
             Choose at least one format. These map to the catalog’s curated
             resource formats.
@@ -251,7 +252,6 @@ export default function LearningPreferencesForm({
               );
             })}
           </div>
-          <FieldError message={errors.preferredResourceTypes} />
         </fieldset>
       ) : null}
 
@@ -264,6 +264,7 @@ export default function LearningPreferencesForm({
           <legend className="font-sans text-lg font-semibold">
             {showAll ? "Available time" : LEARNING_PREFERENCE_STEPS[4].title}
           </legend>
+          <FieldError message={errors.timeCommitment} />
           <p className="text-sm text-[color:var(--text-2)]">
             This helps us favor resources that fit your learning rhythm.
           </p>
@@ -291,7 +292,6 @@ export default function LearningPreferencesForm({
               );
             })}
           </RadioGroup>
-          <FieldError message={errors.timeCommitment} />
 
           <div className="border-l-2 border-[var(--accent)] bg-[var(--surface-2)] p-4 text-sm">
             <h3 className="font-semibold">What changes after you save</h3>
