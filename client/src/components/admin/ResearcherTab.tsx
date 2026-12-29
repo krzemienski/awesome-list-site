@@ -50,6 +50,7 @@ import {
 import { formatAdminDate } from "@/lib/utils";
 import { fetchStaticAwesomeList } from "@/lib/static-data";
 import { focusElement, handoffFocusOnUnmount } from "@/hooks/focus-handoff";
+import { useKeepPressedInView } from "@/hooks/use-keep-pressed-in-view";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useAiDefaults } from "@/hooks/useAiDefaults";
 import { apiRequest, ApiError } from "@/lib/queryClient";
@@ -102,6 +103,12 @@ const AGENT_ROLE_TEXT_STYLES: Record<string, string> = {
 // Cancelling a job that the server failed to stop: it may still be running.
 const CANCEL_OUTCOME = "The job may still be running. Refresh the job list, then try again.";
 
+/** This page load came from a link to one run. Spent by the first mount, so switching tabs never moves focus. */
+let arrivingByRunLink = (() => {
+  const load = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  return load?.type === "navigate" && new URL(load.name).pathname === "/admin/researcher";
+})();
+
 /** Job id from a ?jobId= deep link (the Research workspace's "Review candidates"). */
 function jobIdFromUrl(): number | null {
   if (typeof window === "undefined") return null;
@@ -146,7 +153,9 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
   // The guided view follows one run: the one just launched, the active run
   // found on load, or a ?jobId= deep link. Null shows the launch steps.
   const [followJobId, setFollowJobId] = useState<number | null>(jobIdFromUrl);
-  const [focusRunOnMount, setFocusRunOnMount] = useState(false);
+  // A ?jobId= link asks for that run, so go to it; a reload or Back keeps its place.
+  const [focusRunOnMount, setFocusRunOnMount] = useState(() => followJobId !== null && arrivingByRunLink);
+  useEffect(() => { arrivingByRunLink = false; }, []);
   const autoFollowed = useRef(followJobId !== null);
   const guideRef = useRef<ResearchLaunchGuideHandle>(null);
   const [historyJobId, setHistoryJobId] = useState<number | null>(null);
@@ -208,6 +217,8 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
     jobsRegionRef.current = node;
     jobsScrollRef(node);
   }, [jobsScrollRef]);
+  const showMoreRef = useKeepPressedInView(visibleJobs.length);
+  const historyMoreRef = useKeepPressedInView(jobs?.length ?? 0);
   const jobsMoreFocusPending = useRef(false);
   useEffect(() => {
     if (!jobsMoreFocusPending.current || jobsFetching) return;
@@ -522,6 +533,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
           {jobs && hasMoreJobs ? (
             <div className="queues-agent__table-more">
               <Button
+                ref={showMoreRef}
                 type="button"
                 className="btn ghost"
                 variant="ghost"
@@ -889,6 +901,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
               {!jobsLoading && jobs && jobsTotal > jobs.length && (
                 <div className="flex justify-center pt-4">
                   <Button
+                    ref={historyMoreRef}
                     variant="outline"
                     size="sm"
                     onClick={(event) => {

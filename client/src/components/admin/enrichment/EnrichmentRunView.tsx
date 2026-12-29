@@ -97,8 +97,12 @@ export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onC
   });
 
   const failedQuery = !progress && queryUnavailableReason(progressQuery) ? progressQuery : !job && queryUnavailableReason(jobQuery) ? jobQuery : null;
-  const settled = progress ? progress.queue.saved + progress.queue.skipped + progress.queue.failed : 0;
+  const outcomes = progress ? progress.queue.saved + progress.queue.skipped + progress.queue.failed : 0;
+  // The oldest runs stored a failure per attempt, so one resource can be counted twice.
+  const countsAttempts = !!progress && outcomes > progress.queue.total;
+  const settled = countsAttempts ? progress.queue.total : outcomes;
   const spend = progress?.spend;
+  const costUnknown = !active && spend?.usd === 0 && spend.basis !== "reported" && settled > 0;
   const model = (job?.metadata?.agent as { model?: string } | undefined)?.model ?? job?.model;
 
   return (
@@ -150,18 +154,19 @@ export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onC
                   active && `${count(progress.queue.waiting)} waiting`,
                   active && progress.queue.retrying > 0 && `${count(progress.queue.retrying)} of them to try again`,
                   progress.queue.notReached > 0 && `${count(progress.queue.notReached)} not reached`,
+                  countsAttempts && "failures count attempts, not resources",
                 ].filter(Boolean).join(" · ")}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-muted-foreground">Spend</dt>
-              <dd className="text-sm font-medium">{asEstimate(usd(spend.usd))}{spend.limitUsd !== null && ` of ${usd(spend.limitUsd)}`}</dd>
+              <dd className="text-sm font-medium">{costUnknown ? "Not recorded" : asEstimate(usd(spend.usd))}{spend.limitUsd !== null && ` of ${usd(spend.limitUsd)}`}</dd>
               {spend.limitUsd ? <Progress value={Math.min(100, (spend.usd / spend.limitUsd) * 100)} className="mt-1 h-1.5" aria-label="Spend against the limit" /> : null}
               <dd className="mt-1 text-xs text-muted-foreground">
                 {[
                   active && spend.reservedUsd > 0 && `${usd(spend.reservedUsd)} held for running requests`,
                   spend.assumedUsd > 0 && `includes ${usd(spend.assumedUsd)} counted at the held amount, because the service did not report it`,
-                  spend.assumedUsd === 0 && spend.basis !== "reported" && settled > 0 && "the service did not report the full cost",
+                  !costUnknown && spend.assumedUsd === 0 && spend.basis !== "reported" && settled > 0 && "the service did not report the full cost",
                 ].filter(Boolean).join(" · ")}
               </dd>
             </div>

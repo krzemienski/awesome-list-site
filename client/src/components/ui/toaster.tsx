@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { focusElement, focusPageHeading, handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import {
@@ -89,9 +89,63 @@ function useToastFocusReturn(toasts: ReturnType<typeof useToast>["toasts"]) {
   return viewportRef;
 }
 
+const FOCUS_GAP = 16;
+
+/**
+ * Lifts the toasts above the control that shows keyboard focus when they would
+ * cover it. The page is not scrolled instead: at its end nothing is left to scroll.
+ */
+function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    let lifted = 0;
+    const lift = (distance: number) => {
+      lifted = distance;
+      viewport.style.transform = distance ? `translateY(${-distance}px)` : "";
+    };
+    let frame = 0;
+    const place = () => {
+      if (!viewport.querySelector("li")) return lift(0);
+      const active = document.activeElement;
+      // Never move a toast under the pointer or focus of the person using it.
+      if (!active || viewport.parentElement?.contains(active)) return;
+      if (!active.matches(":focus-visible")) return lift(0);
+      const box = viewport.getBoundingClientRect();
+      const top = box.top + lifted;
+      const bottom = box.bottom + lifted;
+      const control = active.getBoundingClientRect();
+      const beside = control.right <= box.left || control.left >= box.right;
+      const covered = !beside && control.bottom > top && control.top < bottom;
+      const distance = bottom - control.top + FOCUS_GAP;
+      lift(covered && distance <= top ? distance : 0);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
+    };
+    // A toast that comes or goes resizes the viewport; rows that leave after an
+    // action resize the page and move the focused control.
+    const resized = new ResizeObserver(schedule);
+    resized.observe(document.body);
+    resized.observe(viewport);
+    document.addEventListener("focusin", schedule);
+    document.addEventListener("scrollend", schedule);
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      resized.disconnect();
+      document.removeEventListener("focusin", schedule);
+      document.removeEventListener("scrollend", schedule);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [viewportRef]);
+}
+
 export function Toaster() {
   const { toasts } = useToast();
   const viewportRef = useToastFocusReturn(toasts);
+  useToastsClearOfFocus(viewportRef);
 
   return (
     <ToastProvider>

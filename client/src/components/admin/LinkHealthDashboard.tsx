@@ -22,6 +22,7 @@ import {
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { formatAdminDateTime, formatAdminDate } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useKeepPressedInView } from "@/hooks/use-keep-pressed-in-view";
 import { apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { useToast } from "@/hooks/use-toast";
@@ -134,6 +135,7 @@ export default function LinkHealthDashboard() {
   // Run23 NB-040: explicit confirmation before starting a link-check job.
   const [confirmRun, setConfirmRun] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  const moreRef = useKeepPressedInView(showDetails);
   // F10: cancelling a running scan is destructive to its progress — confirm.
   const [confirmCancel, setConfirmCancel] = useState(false);
 
@@ -783,6 +785,7 @@ export default function LinkHealthDashboard() {
 
       <div className="admin-ops-more ops-link-health__more-row">
         <button
+          ref={moreRef}
           type="button"
           className="btn ghost"
           onClick={() => setShowDetails((visible) => !visible)}

@@ -156,7 +156,7 @@ if (!homeSsr) seedResourceBoot(queryClient);
       overlay.id = "ssr-seo-hold";
       overlay.setAttribute(
         "style",
-        "position:fixed;inset:0;z-index:2147483000;background:var(--bg);overflow:auto;overscroll-behavior:contain",
+        "position:fixed;inset:0;width:100vw;z-index:2147483000;background:var(--bg);overflow:auto;overflow-y:scroll;overscroll-behavior:contain",
       );
       // Move the scoped <style> siblings too, so the overlay keeps its styling.
       const nodes = Array.from(rootElement.childNodes);

@@ -118,6 +118,16 @@ export default function UsersTab() {
     placeholderData: keepPreviousData,
   });
 
+  // The loading row is shorter than a page of users, so the focused pager
+  // button leaves the window; bring it back once the new page has rendered.
+  useEffect(() => {
+    if (isPlaceholderData) return;
+    const active = document.activeElement;
+    if (active && (active === prevPageRef.current || active === nextPageRef.current)) {
+      void active.scrollIntoView({ block: "nearest" });
+    }
+  }, [page, isPlaceholderData]);
+
   const resultsChanging = searchInput.trim() !== searchQuery || isPlaceholderData;
   const retryUsers = (event: MouseEvent<HTMLButtonElement>) => {
     handoffFocusOnUnmount(event.currentTarget, () => searchInputRef.current);

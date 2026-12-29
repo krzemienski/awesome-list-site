@@ -363,6 +363,13 @@ export default function Search() {
   const connectionFailed = query.isError && !(query.error instanceof ApiError);
   const [stillOffline, setStillOffline] = useState(false);
   useEffect(() => {
+    // The offline card replaces the results: a pager link or filter chip that
+    // was just pressed is gone, so its focus moves to the results region. An
+    // open Filters sheet keeps its own focus.
+    if (!offline || !lastFacets.current || sheetOpenRef.current) return;
+    if (document.activeElement === document.body) resultsRef.current?.focus({ preventScroll: true });
+  }, [offline, queryUrl]);
+  useEffect(() => {
     if (!offline) { setStillOffline(false); return; }
     // The offline card's Retry keeps focus while offline and unmounts when the
     // connection returns. At that moment, if the control that holds focus is

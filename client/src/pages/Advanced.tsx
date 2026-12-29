@@ -111,6 +111,8 @@ export default function Advanced() {
   if (isLoading && tab !== "recommendations") {
     return (
       <div className="discovery-tools-page discovery-tools-page--advanced">
+        {/* Same order as the loaded page, so React keeps the masthead in place. */}
+        <SEOHead title={advancedSeoTitle} description={advancedSeoDescription} />
         <div className="discovery-tools-masthead">
           <div className="discovery-tools-title-row">
             <Sparkles className="discovery-tools-masthead-icon" aria-hidden="true" />

@@ -48,6 +48,17 @@ export function TableScrollHint({
   );
 }
 
+/**
+ * Chrome leaves a Tab stop that is already partly in view where it is, so a
+ * button cut by the table's edge stayed cut. Keyboard focus only: moving a
+ * control under the pointer would lose the click.
+ */
+function revealFocusedControl({ target, currentTarget }: React.FocusEvent<HTMLElement>) {
+  if (target !== currentTarget && target.matches(":focus-visible")) {
+    void target.scrollIntoView({ block: "nearest", inline: "nearest" });
+  }
+}
+
 const DEFAULT_SCROLL_HINT = "Swipe the table sideways to see all columns.";
 
 /**
@@ -83,6 +94,7 @@ export const AdminOpsTable = React.forwardRef<
           role="region"
           aria-label={scrollLabel}
           onKeyDown={scrollCue.onKeyDown}
+          onFocus={revealFocusedControl}
         >
           <table ref={ref} className={cn("w-full caption-bottom text-sm", className)} {...props} />
         </div>
