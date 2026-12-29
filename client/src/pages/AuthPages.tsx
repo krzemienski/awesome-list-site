@@ -28,11 +28,13 @@ const CustomSignIn = lazy(() => import("@/components/auth/CustomSignIn"));
 const SsoCallback = lazy(() => import("@/components/auth/SsoCallback"));
 
 // Clerk's own requests bypass the app API layer, so offline they just hang.
+// Sticky below the page header: on a short phone the button that hangs is a
+// screen below the top of the form.
 function OfflineNotice() {
   const online = useOnlineStatus();
   if (online) return null;
   return (
-    <Alert live="polite" className="max-w-md" data-testid="auth-offline-notice">
+    <Alert live="polite" className="sticky top-20 z-10 max-w-md" data-testid="auth-offline-notice">
       {OFFLINE_MESSAGE}
     </Alert>
   );
