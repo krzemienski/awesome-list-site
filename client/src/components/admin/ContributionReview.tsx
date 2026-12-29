@@ -34,7 +34,7 @@ function PullDetail({ pull, repo, stage }: { pull: Contribution; repo: string; s
   return (
     <details className="border-b py-3">
       <summary className="cursor-pointer font-medium">
-        #{pull.number} {pull.title} · @{pull.author} · {pull.files.length} files
+        #{pull.number} {pull.title} · @{pull.author} · {pull.files.length} {pull.files.length === 1 ? "file" : "files"}
       </summary>
       <div className="space-y-2 pt-2">
         <a className="underline" href={`${repo}/pull/${pull.number}/files`} target="_blank" rel="noreferrer">
