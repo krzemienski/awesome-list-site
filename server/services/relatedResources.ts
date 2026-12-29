@@ -66,6 +66,9 @@ const STOP_WORDS = new Set([
   "this", "that", "with", "from", "your", "into", "using", "used", "uses",
   "the", "and", "for", "are", "you", "how", "all", "can", "will", "features",
   "feature", "support", "supports", "based", "video", "resource", "resources",
+  "about", "also", "been", "between", "different", "have", "include", "includes",
+  "including", "more", "other", "provide", "provides", "results", "such", "their",
+  "these", "through", "various", "when", "where", "which", "while",
 ]);
 
 /** A term present in more than this share of the pool carries no signal. */
