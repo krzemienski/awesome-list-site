@@ -92,8 +92,9 @@ function useToastFocusReturn(toasts: ReturnType<typeof useToast>["toasts"]) {
 const FOCUS_GAP = 16;
 
 /**
- * Lifts the toasts above the control that shows keyboard focus when they would
- * cover it. The page is not scrolled instead: at its end nothing is left to scroll.
+ * Lifts the toasts above the control in use (it has focus, by keyboard, click
+ * or tap) when they would cover it. The page is not scrolled instead: at its
+ * end nothing is left to scroll.
  */
 function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
   useEffect(() => {
@@ -104,13 +105,16 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
       lifted = distance;
       viewport.style.transform = distance ? `translateY(${-distance}px)` : "";
     };
+    let lastUsed: Element | null = null;
     let frame = 0;
     const place = () => {
       if (!viewport.querySelector("li")) return lift(0);
-      const active = document.activeElement;
+      // A button that disables itself drops its focus; it is still the one in use.
+      const focused = document.activeElement;
+      const active = focused === document.body ? lastUsed : focused;
       // Never move a toast under the pointer or focus of the person using it.
-      if (!active || viewport.parentElement?.contains(active)) return;
-      if (!active.matches(":focus-visible")) return lift(0);
+      if (!active?.isConnected) return lift(0);
+      if (viewport.parentElement?.contains(active)) return;
       const box = viewport.getBoundingClientRect();
       const top = box.top + lifted;
       const bottom = box.bottom + lifted;
@@ -124,6 +128,10 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
       cancelAnimationFrame(frame);
       frame = requestAnimationFrame(place);
     };
+    const used = ({ target }: FocusEvent) => {
+      if (target instanceof Element && !viewport.parentElement?.contains(target)) lastUsed = target;
+      schedule();
+    };
     // A toast that comes or goes resizes the viewport; rows that leave after an
     // action resize the page and move the focused control.
     const resized = new ResizeObserver(schedule);
@@ -134,14 +142,14 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
       if (viewport.childElementCount > 0) schedule();
     });
     changed.observe(document.body, { childList: true, subtree: true });
-    document.addEventListener("focusin", schedule);
+    document.addEventListener("focusin", used);
     document.addEventListener("scrollend", schedule, true);
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
       resized.disconnect();
       changed.disconnect();
-      document.removeEventListener("focusin", schedule);
+      document.removeEventListener("focusin", used);
       document.removeEventListener("scrollend", schedule, true);
       window.removeEventListener("resize", schedule);
     };
