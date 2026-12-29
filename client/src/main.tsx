@@ -253,6 +253,9 @@ if (!homeSsr) seedResourceBoot(queryClient);
             query.getObserversCount() > 0,
         );
       }
+      // /search has its heading while the results are still skeleton cards:
+      // the server's results stay up until the API has answered.
+      if (rootElement.querySelector('[data-testid="search-results-loading"]')) return false;
       return rendered && (
         queryClient.getQueryData(["awesome-list-nav"]) !== undefined ||
         queryClient.getQueryState(["awesome-list-nav"])?.status === "error"
