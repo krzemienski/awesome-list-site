@@ -4,7 +4,7 @@ import { Label } from "@/components/ui/label";
 import { Alert, AlertDescription } from "@/components/ui/alert";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { Badge } from "@/components/ui/badge";
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
@@ -13,7 +13,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AgentEventLog } from "@/components/admin/AgentEventLog";
 import { AgentCommsGraph } from "@/components/admin/AgentCommsGraph";
-import { StatusChip, TableScrollHint, TableShell } from "@/components/admin/AdminOpsPrimitives";
+import { AdminOpsTable, StatusChip, TableScrollHint, TableShell } from "@/components/admin/AdminOpsPrimitives";
 import { ResearchLaunchGuide, type ResearchLaunchGuideHandle } from "@/components/admin/ResearchLaunchGuide";
 import { ResearchRunView } from "@/components/admin/ResearchRunView";
 import { CancelResearchRunDialog } from "@/components/admin/CancelResearchRunDialog";
@@ -643,8 +643,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
               ) : !pendingDiscoveries || pendingDiscoveries.length === 0 ? (
                 <p className="admin-empty text-center">No pending discoveries to review</p>
               ) : (
-                <div className="overflow-auto" role="region" aria-label="Pending discoveries table, scrollable" tabIndex={0}>
-                  <Table>
+                <AdminOpsTable scrollLabel="Pending discoveries table, scrollable" scrollHint="Swipe the table sideways to see details and the Approve and Reject buttons.">
                     <TableHeader>
                       <TableRow>
                         <TableHead>Title</TableHead>
@@ -696,8 +695,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                         </TableRow>
                       ))}
                     </TableBody>
-                  </Table>
-                </div>
+                  </AdminOpsTable>
               )}
             </CardContent>
           </Card>
@@ -753,7 +751,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
               ) : historyJobs.length === 0 ? (
                 <p className="text-sm text-muted-foreground text-center py-8">No research jobs yet</p>
               ) : (
-                <Table>
+                <AdminOpsTable scrollLabel="Research job history, scrollable" scrollHint="Swipe the table sideways to see cost, dates and the Details button.">
                   <TableHeader>
                     <TableRow>
                       <TableHead>ID</TableHead>
@@ -894,7 +892,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                         ) : null,
                     ]))}
                   </TableBody>
-                </Table>
+                </AdminOpsTable>
               )}
               {/* R5-011 (run24): reach jobs older than the latest window. */}
               {!jobsLoading && jobs && jobsTotal > jobs.length && (
