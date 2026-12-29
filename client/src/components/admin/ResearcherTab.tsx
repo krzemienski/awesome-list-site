@@ -103,6 +103,12 @@ const AGENT_ROLE_TEXT_STYLES: Record<string, string> = {
 // Cancelling a job that the server failed to stop: it may still be running.
 const CANCEL_OUTCOME = "The job may still be running. Refresh the job list, then try again.";
 
+/** This page load came from a link to one run. Spent by the first mount, so switching tabs never moves focus. */
+let arrivingByRunLink = (() => {
+  const [load] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+  return load?.type === "navigate" && new URL(load.name).pathname === "/admin/researcher";
+})();
+
 /** Job id from a ?jobId= deep link (the Research workspace's "Review candidates"). */
 function jobIdFromUrl(): number | null {
   if (typeof window === "undefined") return null;
@@ -147,7 +153,9 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
   // The guided view follows one run: the one just launched, the active run
   // found on load, or a ?jobId= deep link. Null shows the launch steps.
   const [followJobId, setFollowJobId] = useState<number | null>(jobIdFromUrl);
-  const [focusRunOnMount, setFocusRunOnMount] = useState(false);
+  // A ?jobId= link asks for that run, so go to it; a reload or Back keeps its place.
+  const [focusRunOnMount, setFocusRunOnMount] = useState(() => followJobId !== null && arrivingByRunLink);
+  useEffect(() => { arrivingByRunLink = false; }, []);
   const autoFollowed = useRef(followJobId !== null);
   const guideRef = useRef<ResearchLaunchGuideHandle>(null);
   const [historyJobId, setHistoryJobId] = useState<number | null>(null);
