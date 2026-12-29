@@ -8,7 +8,7 @@ import { useToast } from "@/hooks/use-toast";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { RECENT_EDITS_KEY, RecentResourceEdits } from "@/components/admin/RecentResourceEdits";
-import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
+import { handoffFocusOnUnmount, watchForMove } from "@/hooks/focus-handoff";
 import { TableScrollHint } from "@/components/admin/AdminOpsPrimitives";
 import { useHorizontalScrollCue } from "@/hooks/use-horizontal-scroll-cue";
 import { Button } from "@/components/ui/button";
@@ -138,10 +138,12 @@ export default function PendingEdits() {
     return el;
   };
 
+  const hasMovedRef = useRef<(() => boolean) | null>(null);
   const restoreFocusAfterRemoval = (event: Event) => {
     if (!focusAfterRemovalRef.current) return;
     event.preventDefault();
     focusRemovalTarget();
+    hasMovedRef.current = watchForMove();
   };
 
   // The refetch that drops the row can land after the dialog closed;
@@ -152,7 +154,10 @@ export default function PendingEdits() {
     const active = document.activeElement;
     const lost = !active || active === document.body || !active.isConnected;
     const onTarget = active?.getAttribute("data-testid") === `button-view-edit-${plan.targetId}`;
-    if (lost || onTarget) void focusRemovalTarget()?.scrollIntoView({ block: "nearest" });
+    const target = lost || onTarget ? focusRemovalTarget() : null;
+    // Someone who scrolled on in the meantime keeps their place.
+    if (!hasMovedRef.current?.()) void target?.scrollIntoView({ block: "nearest" });
+    hasMovedRef.current = null;
     focusAfterRemovalRef.current = null;
   }, [editIds]);
 

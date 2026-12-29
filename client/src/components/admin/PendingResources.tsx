@@ -7,7 +7,7 @@ import { formatAdminDate, formatRelativeAgo, maskEmail } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
-import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
+import { handoffFocusOnUnmount, watchForMove } from "@/hooks/focus-handoff";
 import { TableScrollHint } from "@/components/admin/AdminOpsPrimitives";
 import { useHorizontalScrollCue } from "@/hooks/use-horizontal-scroll-cue";
 import { Button } from "@/components/ui/button";
@@ -175,10 +175,12 @@ export default function PendingResources() {
     return el;
   };
 
+  const hasMovedRef = useRef<(() => boolean) | null>(null);
   const restoreFocusAfterRemoval = (event: Event) => {
     if (!focusAfterRemovalRef.current) return;
     event.preventDefault();
     focusRemovalTarget();
+    hasMovedRef.current = watchForMove();
   };
 
   // The refetch that drops the row (or swaps in the empty view) can land after
@@ -189,7 +191,10 @@ export default function PendingResources() {
     const active = document.activeElement;
     const lost = !active || active === document.body || !active.isConnected;
     const onTarget = active?.getAttribute("data-testid") === `button-view-details-${plan.targetId}`;
-    if (lost || onTarget) void focusRemovalTarget()?.scrollIntoView({ block: "nearest" });
+    const target = lost || onTarget ? focusRemovalTarget() : null;
+    // Someone who scrolled on in the meantime keeps their place.
+    if (!hasMovedRef.current?.()) void target?.scrollIntoView({ block: "nearest" });
+    hasMovedRef.current = null;
     focusAfterRemovalRef.current = null;
   }, [pendingResourceIds]);
 
