@@ -315,17 +315,20 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
     .filter((name) => name !== "");
 
   const [jobToCancel, setJobToCancel] = useState<number | null>(null);
+  const cancelFailedToast = useRef<ReturnType<typeof toast>>();
   const cancelMutation = useMutation({
     mutationFn: async (jobId: number) => {
       return await apiRequest(`/api/researcher/jobs/${jobId}`, { method: 'DELETE' });
     },
+    // A new try replaces what the last one said.
+    onMutate: () => cancelFailedToast.current?.dismiss(),
     onSuccess: () => {
       setJobToCancel(null);
       void queryClient.invalidateQueries({ queryKey: ['/api/researcher/jobs'] });
       toast({ title: "Job cancelled" });
     },
     onError: (error, jobId) => {
-      toast({
+      cancelFailedToast.current = toast({
         title: `Could not cancel job #${jobId}`,
         description: describeWriteError(error, { outcome: CANCEL_OUTCOME }),
         variant: "destructive",
