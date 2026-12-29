@@ -234,7 +234,7 @@ export default function AuditTab() {
               type="search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Search by person, item, action or reason"
+              placeholder="Person, item or reason"
               aria-label="Search the audit log"
               maxLength={200}
               className="pl-10"
