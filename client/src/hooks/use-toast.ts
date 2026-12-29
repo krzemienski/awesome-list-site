@@ -82,7 +82,9 @@ export const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case "ADD_TOAST":
       return {
-        ...state,
+        // A newer message replaces the older one, also one that waits behind a
+        // dialog: its Undo could otherwise overwrite what was saved since.
+        aside: [],
         toasts: [action.toast, ...state.toasts].slice(0, TOAST_LIMIT),
       }
 
@@ -140,7 +142,7 @@ export const reducer = (state: State, action: Action): State => {
       }
     }
     case "BRING_BACK":
-      return { toasts: [...state.toasts, ...state.aside], aside: [] }
+      return { toasts: [...state.aside, ...state.toasts].slice(0, TOAST_LIMIT), aside: [] }
   }
 }
 
@@ -214,13 +216,15 @@ function useToast() {
 
   React.useEffect(() => {
     listeners.push(setState)
+    // Catch up with anything sent before this effect ran.
+    setState(memoryState)
     return () => {
       const index = listeners.indexOf(setState)
       if (index > -1) {
         listeners.splice(index, 1)
       }
     }
-  }, [state])
+  }, [])
 
   return {
     ...state,
