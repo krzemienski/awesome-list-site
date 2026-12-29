@@ -62,7 +62,7 @@ import {
 } from "@/components/ui/select";
 import { Link } from "wouter";
 import { queryUnavailableReason } from "@/lib/query-availability";
-import { apiRequest, queryClient } from "@/lib/queryClient";
+import { ApiError, apiRequest, queryClient } from "@/lib/queryClient";
 import { useToast } from "@/hooks/use-toast";
 import { writeFilterParams, usePopstateParams } from "@/lib/url-filter-state";
 import { scrollBehavior } from "@/lib/scroll-behavior";
@@ -199,10 +199,12 @@ export default function Bookmarks() {
         duration: 3000,
       });
     },
-    onError: () => {
+    onError: (error) => {
+      // A refused name or tag stays refused however often it is sent: say why.
+      const refused = error instanceof ApiError && error.status === 400 ? error.message : null;
       toast({
         title: "Couldn't update your library",
-        description: "Nothing was changed. Please try again.",
+        description: refused ? `Nothing was changed. ${refused}` : "Nothing was changed. Please try again.",
         variant: "destructive",
       });
     },
@@ -883,7 +885,7 @@ export default function Bookmarks() {
               </div>
 
               {selected.size > 0 && (
-                <div className="grid grid-cols-1 gap-3 xl:grid-cols-[1fr_1fr_1.3fr_auto]">
+                <div className="grid grid-cols-1 gap-3 xl:grid-cols-2">
                   <div className="flex gap-2">
                     <Select value={bulkStatus} onValueChange={(value) => setBulkStatus(value as BookmarkQueueStatus)}>
                       <SelectTrigger id="bulk-queue-status" aria-label="Bulk queue status" aria-labelledby="bulk-queue-status bulk-queue-status-value" className="min-w-0 flex-1"><SelectValue id="bulk-queue-status-value" /></SelectTrigger>
