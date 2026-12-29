@@ -25,6 +25,7 @@ import {
 } from "@shared/resourceKinds-core";
 import SEOHead from "@/components/layout/SEOHead";
 import { useToast } from "@/hooks/use-toast";
+import { MAX_TAG_FILTERS, TAG_LIMIT_MESSAGE } from "@shared/tagNormalize";
 import { homeSeoTitle, homeSeoDescription } from "@shared/seo-templates";
 import { taxonomyScopeIntro } from "@shared/seo-content-templates";
 import { useAuth } from "@/hooks/useAuth";
@@ -488,6 +489,11 @@ export default function Home({ nav, navLoading }: HomeProps) {
   };
 
   const setSelectedTags = (next: string[]) => {
+    // "View all" opens these tags on /search, which refuses an eleventh.
+    if (next.length > Math.max(MAX_TAG_FILTERS, selectedTags.length)) {
+      toast({ description: TAG_LIMIT_MESSAGE });
+      return;
+    }
     const previous = new Set(selectedTags.map(normalizeTag));
     const incoming = new Set(next.map(normalizeTag));
     const added = next.find((tag) => !previous.has(normalizeTag(tag)));
