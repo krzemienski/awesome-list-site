@@ -414,7 +414,9 @@ export default function AuditTab() {
         {!data?.logs?.length && (
           <div className="flex flex-col items-center gap-3 px-4 py-8 text-center text-sm text-muted-foreground">
             <p>
-              {appliedSearch || appliedFilter
+              {isPlaceholderData
+                ? isPaused ? "Waiting for a connection to load these entries." : "Loading entries…"
+                : appliedSearch || appliedFilter
                 ? "No audit log entries match. Try fewer words or clear the search."
                 : "No audit log entries found"}
             </p>
