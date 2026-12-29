@@ -91,42 +91,59 @@ function useToastFocusReturn(toasts: ReturnType<typeof useToast>["toasts"]) {
 
 const FOCUS_GAP = 16;
 
-/** Scrolls the page when a toast lies over the control that shows keyboard focus. */
-function useFocusClearOfToasts(viewportRef: RefObject<HTMLOListElement>, toasts: ReturnType<typeof useToast>["toasts"]) {
+/**
+ * Lifts the toasts above the control that shows keyboard focus when they would
+ * cover it. The page is not scrolled instead: at its end nothing is left to scroll.
+ */
+function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
   useEffect(() => {
-    if (toasts.every((t) => t.open === false)) return;
-    let frame = 0;
-    const clear = () => {
-      const viewport = viewportRef.current;
-      const active = document.activeElement;
-      if (!viewport || !active?.matches(":focus-visible") || viewport.parentElement?.contains(active)) return;
-      const toast = viewport.getBoundingClientRect();
-      const control = active.getBoundingClientRect();
-      const beside = control.right <= toast.left || control.left >= toast.right;
-      if (beside || control.bottom <= toast.top || control.top >= toast.bottom) return;
-      // A control taller than the space left keeps its top below the page header.
-      const header = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      const distance = Math.min(control.bottom - toast.top + FOCUS_GAP, control.top - header);
-      if (distance > 0) window.scrollBy({ top: distance });
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    let lifted = 0;
+    const lift = (distance: number) => {
+      lifted = distance;
+      viewport.style.transform = distance ? `translateY(${-distance}px)` : "";
     };
-    // After the browser's own scroll to the newly focused control.
+    let frame = 0;
+    const place = () => {
+      if (!viewport.querySelector("li")) return lift(0);
+      const active = document.activeElement;
+      // Never move a toast under the pointer or focus of the person using it.
+      if (!active || viewport.parentElement?.contains(active)) return;
+      if (!active.matches(":focus-visible")) return lift(0);
+      const box = viewport.getBoundingClientRect();
+      const top = box.top + lifted;
+      const bottom = box.bottom + lifted;
+      const control = active.getBoundingClientRect();
+      const beside = control.right <= box.left || control.left >= box.right;
+      const covered = !beside && control.bottom > top && control.top < bottom;
+      const distance = bottom - control.top + FOCUS_GAP;
+      lift(covered && distance <= top ? distance : 0);
+    };
     const schedule = () => {
       cancelAnimationFrame(frame);
-      frame = requestAnimationFrame(clear);
+      frame = requestAnimationFrame(place);
     };
-    schedule();
+    // A toast that comes or goes resizes the viewport; rows that leave after an
+    // action resize the page and move the focused control.
+    const resized = new ResizeObserver(schedule);
+    resized.observe(document.body);
+    resized.observe(viewport);
     document.addEventListener("focusin", schedule);
+    document.addEventListener("scrollend", schedule);
     return () => {
       cancelAnimationFrame(frame);
+      resized.disconnect();
       document.removeEventListener("focusin", schedule);
+      document.removeEventListener("scrollend", schedule);
     };
-  }, [viewportRef, toasts]);
+  }, [viewportRef]);
 }
 
 export function Toaster() {
   const { toasts } = useToast();
   const viewportRef = useToastFocusReturn(toasts);
-  useFocusClearOfToasts(viewportRef, toasts);
+  useToastsClearOfFocus(viewportRef);
 
   return (
     <ToastProvider>
