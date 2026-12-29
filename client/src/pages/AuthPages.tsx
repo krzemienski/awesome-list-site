@@ -47,7 +47,14 @@ function OfflineNotice() {
       const { top, bottom } = notice.getBoundingClientRect();
       const header = parseFloat(getComputedStyle(notice).getPropertyValue("--header-height")) || 0;
       if (top >= header && bottom <= window.innerHeight) return;
-      toast({ description: OFFLINE_MESSAGE, variant: "destructive" });
+      // A press that finds a mistake in the form moves to that field: one thing
+      // at a time, and the message would land on the button left behind.
+      const form = button.type === "submit" ? button.form : null;
+      requestAnimationFrame(() => {
+        if (!form?.querySelector('[aria-invalid="true"], :invalid')) {
+          toast({ description: OFFLINE_MESSAGE, variant: "destructive" });
+        }
+      });
     };
     card.addEventListener("click", repeat);
     return () => card.removeEventListener("click", repeat);
