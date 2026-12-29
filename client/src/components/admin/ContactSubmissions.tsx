@@ -204,7 +204,7 @@ export default function ContactSubmissions() {
         }
         className="admin-ops-contact-shell"
       >
-        <p className="px-4 text-sm font-medium text-[var(--accent-ink)] empty:hidden" role="status" data-testid="text-contact-offline">
+        <p className="px-4 text-sm font-medium text-[var(--accent-ink)] empty:sr-only" role="status" data-testid="text-contact-offline">
           {isPaused && data ? "You're offline. The inbox will refresh when your connection returns." : null}
         </p>
         {unavailable ? (
