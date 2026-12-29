@@ -51,7 +51,8 @@ function OfflineNotice() {
       // at a time, and the message would land on the button left behind.
       const form = button.type === "submit" ? button.form : null;
       requestAnimationFrame(() => {
-        if (!form?.querySelector('[aria-invalid="true"], :invalid')) {
+        const marked = form?.noValidate ? '[aria-invalid="true"]' : '[aria-invalid="true"], :invalid';
+        if (!document.activeElement?.matches('[aria-invalid="true"]') && !form?.querySelector(marked)) {
           toast({ description: OFFLINE_MESSAGE, variant: "destructive" });
         }
       });
