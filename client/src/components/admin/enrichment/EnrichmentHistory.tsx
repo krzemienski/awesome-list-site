@@ -7,7 +7,7 @@ import { useHorizontalScrollCue } from "@/hooks/use-horizontal-scroll-cue";
 import { useKeepPressedInView } from "@/hooks/use-keep-pressed-in-view";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { formatAdminDateTime } from "@/lib/utils";
-import { count, JOBS_LISTED, shownStatus, usd, type JobsResponse } from "./enrichmentApi";
+import { count, isCostUnknown, JOBS_LISTED, shownStatus, usd, type JobsResponse } from "./enrichmentApi";
 import { asEstimate } from "@shared/researcherContract";
 
 const FIRST_ROWS = 6;
@@ -28,7 +28,8 @@ export function EnrichmentHistory({ query, openId, onOpen }: { query: UseQueryRe
           <thead><tr><th>Run</th><th>Status</th><th>Started</th><th>Ended</th><th>Saved</th><th>Failed</th><th>Cost</th><th><span className="sr-only">Actions</span></th></tr></thead>
           <tbody>
             {(showAll ? jobs : jobs.slice(0, FIRST_ROWS)).map(job => {
-              const spent = (job.metadata?.agent as { estimatedCostUsd?: string } | undefined)?.estimatedCostUsd;
+              const agent = job.metadata?.agent as { estimatedCostUsd?: string; costBasis?: string } | undefined;
+              const spent = Number(agent?.estimatedCostUsd ?? 0);
               return (
                 <tr key={job.id} data-testid={`row-enrichment-${job.id}`}>
                   <td className="mono queues-agent__cell-mono">#{job.id}</td>
@@ -37,7 +38,7 @@ export function EnrichmentHistory({ query, openId, onOpen }: { query: UseQueryRe
                   <td className="mono queues-agent__cell-mono queues-agent__cell-muted whitespace-nowrap">{job.completedAt ? formatAdminDateTime(job.completedAt) : "—"}</td>
                   <td className="mono queues-agent__cell-mono whitespace-nowrap">{count(job.successfulResources ?? 0)} of {count(job.totalResources ?? 0)}</td>
                   <td className="mono queues-agent__cell-mono">{count(job.failedResources ?? 0)}</td>
-                  <td className="mono queues-agent__cell-mono">{spent === undefined ? "—" : asEstimate(usd(Number(spent)))}</td>
+                  <td className="mono queues-agent__cell-mono">{isCostUnknown(spent, agent?.costBasis) ? "—" : asEstimate(usd(spent))}</td>
                   <td className="actions">
                     <button type="button" className="btn ghost" onClick={() => onOpen(job.id)} disabled={job.id === openId} aria-label={`Open run #${job.id}`} data-testid={`button-open-enrichment-${job.id}`}>
                       {job.id === openId ? "Open above" : "Open"}
