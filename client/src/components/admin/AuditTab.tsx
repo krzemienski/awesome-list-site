@@ -451,6 +451,9 @@ export default function AuditTab() {
             <p className="text-sm text-muted-foreground" data-testid="text-audit-range">
               {/* C6-V5B-01: format every number alike and don't print "1–1". */}
               {(() => {
+                // Offline, a new page or search keeps the old rows: don't
+                // number them as the page that hasn't loaded.
+                if (isPaused && isPlaceholderData) return "Waiting for a connection to load this page.";
                 const first = offset + 1;
                 const last = Math.min(offset + (data.logs?.length || 0), data.total);
                 const range = first === last ? first.toLocaleString() : `${first.toLocaleString()}–${last.toLocaleString()}`;
