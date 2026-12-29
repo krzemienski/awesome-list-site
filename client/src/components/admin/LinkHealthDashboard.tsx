@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect, useRef } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -22,6 +22,7 @@ import {
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { formatAdminDateTime, formatAdminDate } from "@/lib/utils";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useKeepPressedInView } from "@/hooks/use-keep-pressed-in-view";
 import { apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { useToast } from "@/hooks/use-toast";
@@ -134,13 +135,7 @@ export default function LinkHealthDashboard() {
   // Run23 NB-040: explicit confirmation before starting a link-check job.
   const [confirmRun, setConfirmRun] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
-  // The extra sections open above "More": keep the pressed button on screen.
-  const moreRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => {
-    if (moreRef.current && moreRef.current === document.activeElement) {
-      void moreRef.current.scrollIntoView({ block: "nearest" });
-    }
-  }, [showDetails]);
+  const moreRef = useKeepPressedInView(showDetails);
   // F10: cancelling a running scan is destructive to its progress — confirm.
   const [confirmCancel, setConfirmCancel] = useState(false);
 

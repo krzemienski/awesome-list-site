@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { StatusChip, TableScrollHint, TableShell } from "@/components/admin/AdminOpsPrimitives";
 import { useHorizontalScrollCue } from "@/hooks/use-horizontal-scroll-cue";
+import { useKeepPressedInView } from "@/hooks/use-keep-pressed-in-view";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { formatAdminDateTime } from "@/lib/utils";
 import { count, JOBS_LISTED, shownStatus, usd, type JobsResponse } from "./enrichmentApi";
@@ -14,6 +15,7 @@ const FIRST_ROWS = 6;
 export function EnrichmentHistory({ query, openId, onOpen }: { query: UseQueryResult<JobsResponse>; openId: number | null; onOpen: (jobId: number) => void }) {
   const cue = useHorizontalScrollCue();
   const [showAll, setShowAll] = useState(false);
+  const showAllRef = useKeepPressedInView(showAll);
   const jobs = query.data?.jobs ?? [];
   const unavailable = queryUnavailableReason(query);
 
@@ -55,7 +57,7 @@ export function EnrichmentHistory({ query, openId, onOpen }: { query: UseQueryRe
       </div>
       {jobs.length > FIRST_ROWS && (
         <div className="queues-agent__table-more">
-          <Button type="button" variant="ghost" className="btn ghost" aria-expanded={showAll} onClick={() => setShowAll(open => !open)}>
+          <Button ref={showAllRef} type="button" variant="ghost" className="btn ghost" aria-expanded={showAll} onClick={() => setShowAll(open => !open)}>
             {showAll ? "Show fewer" : `Show all ${jobs.length} runs`}
           </Button>
         </div>
