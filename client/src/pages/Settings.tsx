@@ -16,6 +16,7 @@ import { staticPageHeads } from "@shared/seo-templates";
 import { useAuth } from "@/hooks/useAuth";
 import LearningPreferencesForm from "@/components/onboarding/learning-preferences-form";
 import { useLearningPreferences } from "@/hooks/use-learning-preferences";
+import { revealPreferenceSection } from "@/lib/onboarding-save-plan";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { useToast } from "@/hooks/use-toast";
 import {
@@ -151,14 +152,12 @@ export default function Settings() {
       empty: '[data-testid="button-start-learning-preferences"]',
       form: '[role="radio"][tabindex="0"], [role="radio"]',
       reset: '[data-testid="button-reset-learning-preferences"]:not([disabled])',
-      invalid: 'fieldset:has([role="alert"]) :is([role="radio"], [role="checkbox"])',
+      invalid: 'fieldset:has([role="alert"])',
     }[pendingPreferencesFocus];
     const target = preferencesContentRef.current?.querySelector<HTMLElement>(selector);
     if (!target) return;
-    target.focus();
-    if (pendingPreferencesFocus === "invalid") {
-      target.closest("fieldset")?.querySelector('[role="alert"]')?.scrollIntoView({ block: "nearest" });
-    }
+    if (pendingPreferencesFocus === "invalid") revealPreferenceSection(target);
+    else target.focus();
     setPendingPreferencesFocus(null);
   });
 

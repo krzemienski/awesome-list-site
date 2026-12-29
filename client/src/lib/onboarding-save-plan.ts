@@ -54,12 +54,24 @@ export const PREFERENCE_SECTION_TEST_IDS = [
   "preferences-section-time",
 ] as const;
 
-/** Move focus to the first control of a step's section (after a blocked save). */
+/**
+ * After a blocked save: focus the section's first control and put its top
+ * (heading and error) on screen at once.
+ */
+export function revealPreferenceSection(section: HTMLElement): void {
+  section
+    .querySelector<HTMLElement>("button:not([disabled]), input:not([disabled])")
+    ?.focus({ preventScroll: true });
+  // An instant scroll alone does not stop a smooth one already running, which
+  // then carries the page past the section. A smooth one takes it over, and
+  // the instant one a frame later ends it.
+  section.scrollIntoView({ block: "start", behavior: "smooth" });
+  requestAnimationFrame(() => section.scrollIntoView({ block: "start", behavior: "instant" }));
+}
+
 export function focusPreferenceSection(step: number): void {
   const section = document.querySelector<HTMLElement>(
     `[data-testid="${PREFERENCE_SECTION_TEST_IDS[step - 1]}"]`,
   );
-  section
-    ?.querySelector<HTMLElement>("button:not([disabled]), input:not([disabled])")
-    ?.focus();
+  if (section) revealPreferenceSection(section);
 }
