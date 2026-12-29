@@ -16,6 +16,7 @@ import type { BookmarkCollection } from "@/types/bookmarks";
 interface BookmarkNotesDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
   /** "add" = bookmarking now (offers "Save without notes"); "edit" = updating
    * the notes on an existing bookmark (offers Cancel). */
   mode: "add" | "edit";
@@ -39,6 +40,7 @@ interface BookmarkNotesDialogProps {
 export default function BookmarkNotesDialog({
   open,
   onOpenChange,
+  onCloseAutoFocus,
   mode,
   notes,
   onNotesChange,
@@ -52,7 +54,7 @@ export default function BookmarkNotesDialog({
 }: BookmarkNotesDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[425px]" onCloseAutoFocus={onCloseAutoFocus}>
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             {mode === "add" ? (
