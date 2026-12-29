@@ -165,11 +165,14 @@ export default function PendingResources() {
 
   const focusRemovalTarget = () => {
     const plan = focusAfterRemovalRef.current;
-    if (!plan) return;
+    if (!plan) return null;
     const el = plan.targetId !== null
       ? document.querySelector<HTMLElement>(`[data-testid="button-view-details-${plan.targetId}"]`)
       : document.getElementById("pending-resources-heading");
-    el?.focus();
+    // The decided row is still above it: scrolling now would jump past the
+    // place it takes once that row leaves.
+    el?.focus({ preventScroll: true });
+    return el;
   };
 
   const restoreFocusAfterRemoval = (event: Event) => {
@@ -184,7 +187,9 @@ export default function PendingResources() {
     const plan = focusAfterRemovalRef.current;
     if (!plan || plan.removedIds.every((id) => pendingResourceIds.includes(id))) return;
     const active = document.activeElement;
-    if (!active || active === document.body || !active.isConnected) focusRemovalTarget();
+    const lost = !active || active === document.body || !active.isConnected;
+    const onTarget = active?.getAttribute("data-testid") === `button-view-details-${plan.targetId}`;
+    if (lost || onTarget) void focusRemovalTarget()?.scrollIntoView({ block: "nearest" });
     focusAfterRemovalRef.current = null;
   }, [pendingResourceIds]);
 

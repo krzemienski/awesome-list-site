@@ -127,12 +127,15 @@ export default function PendingEdits() {
 
   const focusRemovalTarget = () => {
     const plan = focusAfterRemovalRef.current;
-    if (!plan) return;
+    if (!plan) return null;
     const el = plan.targetId !== null
       ? document.querySelector<HTMLElement>(`[data-testid="button-view-edit-${plan.targetId}"]`)
       : document.getElementById("pending-edits-heading");
     if (el && plan.targetId === null) el.setAttribute("tabindex", "-1");
-    el?.focus();
+    // The decided row is still above it: scrolling now would jump past the
+    // place it takes once that row leaves.
+    el?.focus({ preventScroll: true });
+    return el;
   };
 
   const restoreFocusAfterRemoval = (event: Event) => {
@@ -147,7 +150,9 @@ export default function PendingEdits() {
     const plan = focusAfterRemovalRef.current;
     if (!plan || editIds.split(",").includes(String(plan.removedId))) return;
     const active = document.activeElement;
-    if (!active || active === document.body || !active.isConnected) focusRemovalTarget();
+    const lost = !active || active === document.body || !active.isConnected;
+    const onTarget = active?.getAttribute("data-testid") === `button-view-edit-${plan.targetId}`;
+    if (lost || onTarget) void focusRemovalTarget()?.scrollIntoView({ block: "nearest" });
     focusAfterRemovalRef.current = null;
   }, [editIds]);
 
