@@ -282,6 +282,8 @@ export default function ResourceDetail() {
   const originalCollectionIdsRef = useRef<number[]>([]);
   const desiredCollectionIdsRef = useRef<number[]>([]);
   const saveModeRef = useRef<"add" | "edit">("add");
+  const bookmarkButtonRef = useRef<HTMLButtonElement>(null);
+  const emptiedNoteRef = useRef(false);
   const { data: collections = [], isLoading: collectionsLoading } =
     useQuery<BookmarkCollection[]>({
       queryKey: ["/api/collections?includeArchived=true"],
@@ -394,6 +396,7 @@ export default function ResourceDetail() {
 
   const handleSaveWithNotes = () => {
     saveModeRef.current = notesDialogMode;
+    emptiedNoteRef.current = notesDialogMode === "edit" && !tempNotes;
     desiredCollectionIdsRef.current = selectedCollectionIds;
     bookmark.mutate({ notes: tempNotes, remove: false });
   };
@@ -406,6 +409,7 @@ export default function ResourceDetail() {
 
   const handleEditNotesClick = () => {
     setNotesDialogMode("edit");
+    emptiedNoteRef.current = false;
     setTempNotes(bookmarkNotes);
     const current = bookmarkedEntry?.collectionIds ?? [];
     originalCollectionIdsRef.current = current;
@@ -921,6 +925,7 @@ export default function ResourceDetail() {
             {showGuestNotes && <span className="ml-1.5 text-xs font-normal opacity-70">· account</span>}
           </Button>
           <Button
+            ref={bookmarkButtonRef}
             variant="outline"
             size="sm"
             onClick={handleBookmarkClick}
@@ -1018,6 +1023,12 @@ export default function ResourceDetail() {
       <BookmarkNotesDialog
         open={notesDialogOpen}
         onOpenChange={setNotesDialogOpen}
+        // Emptying the note removes the pen that opened the dialog.
+        onCloseAutoFocus={(event) => {
+          if (!emptiedNoteRef.current) return;
+          event.preventDefault();
+          bookmarkButtonRef.current?.focus({ preventScroll: true });
+        }}
         mode={notesDialogMode}
         notes={tempNotes}
         onNotesChange={setTempNotes}
