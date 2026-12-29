@@ -313,7 +313,10 @@ export default function ConsentBanner() {
             {ANALYTICS_VENDORS.includes("Mixpanel")
               ? " Allow and, if you are signed in, analytics can use your account ID, but not your name or email."
               : ""}{" "}
-            Your current choice is selected; Cancel keeps it unchanged. See our{" "}
+            {getAnalyticsConsent() === null
+              ? "You have not chosen yet."
+              : "Your current choice is selected; Cancel keeps it unchanged."}{" "}
+            See our{" "}
             <Link href="/privacy" onClick={() => setSettingsOpen(false)} className="system-consent-banner__privacy-link" data-testid="cookie-settings-privacy-link">
               Privacy Policy
             </Link>
