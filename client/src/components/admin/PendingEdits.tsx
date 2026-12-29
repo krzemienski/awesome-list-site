@@ -8,7 +8,8 @@ import { useToast } from "@/hooks/use-toast";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { RECENT_EDITS_KEY, RecentResourceEdits } from "@/components/admin/RecentResourceEdits";
-import { handoffFocusOnUnmount, watchForMove } from "@/hooks/focus-handoff";
+import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
+import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal";
 import { TableScrollHint } from "@/components/admin/AdminOpsPrimitives";
 import { useHorizontalScrollCue } from "@/hooks/use-horizontal-scroll-cue";
 import { Button } from "@/components/ui/button";
@@ -109,57 +110,10 @@ export default function PendingEdits() {
   // widths with no affordance that more columns existed.
   const scrollCue = useHorizontalScrollCue();
 
-  // C6-SWEEP-13: approving/rejecting removes the row whose button opened the
-  // dialog, so the dialog's return-focus target disappears. Plan a surviving
-  // target (next row's Diff button, else previous, else the heading) first —
-  // same pattern as PendingResources.planFocusAfterRemoval.
-  const focusAfterRemovalRef = useRef<{ removedId: number; targetId: number | null } | null>(null);
-  const editIds = edits.map((edit) => edit.id).join(",");
-
-  const planFocusAfterRemoval = (removedId: number) => {
-    const index = edits.findIndex((edit) => edit.id === removedId);
-    const target =
-      edits.slice(index + 1).find((edit) => edit.id !== removedId) ??
-      edits.slice(0, Math.max(index, 0)).reverse().find((edit) => edit.id !== removedId) ??
-      null;
-    focusAfterRemovalRef.current = { removedId, targetId: target?.id ?? null };
-  };
-
-  const focusRemovalTarget = () => {
-    const plan = focusAfterRemovalRef.current;
-    if (!plan) return null;
-    const el = plan.targetId !== null
-      ? document.querySelector<HTMLElement>(`[data-testid="button-view-edit-${plan.targetId}"]`)
-      : document.getElementById("pending-edits-heading");
-    if (el && plan.targetId === null) el.setAttribute("tabindex", "-1");
-    // The decided row is still above it: scrolling now would jump past the
-    // place it takes once that row leaves.
-    el?.focus({ preventScroll: true });
-    return el;
-  };
-
-  const hasMovedRef = useRef<(() => boolean) | null>(null);
-  const restoreFocusAfterRemoval = (event: Event) => {
-    if (!focusAfterRemovalRef.current) return;
-    event.preventDefault();
-    focusRemovalTarget();
-    hasMovedRef.current = watchForMove();
-  };
-
-  // The refetch that drops the row can land after the dialog closed;
-  // re-apply the planned focus if it was lost to <body>.
-  useEffect(() => {
-    const plan = focusAfterRemovalRef.current;
-    if (!plan || editIds.split(",").includes(String(plan.removedId))) return;
-    const active = document.activeElement;
-    const lost = !active || active === document.body || !active.isConnected;
-    const onTarget = active?.getAttribute("data-testid") === `button-view-edit-${plan.targetId}`;
-    const target = lost || onTarget ? focusRemovalTarget() : null;
-    // Someone who scrolled on in the meantime keeps their place.
-    if (!hasMovedRef.current?.()) void target?.scrollIntoView({ block: "nearest" });
-    hasMovedRef.current = null;
-    focusAfterRemovalRef.current = null;
-  }, [editIds]);
+  const editIds = edits.map((edit) => edit.id);
+  const { focusNeighbourAfter, restoreFocus } = useFocusAfterRemoval(
+    editIds, (id) => `button-view-edit-${id}`, "pending-edits-heading",
+  );
 
   const approveMutation = useMutation({
     mutationFn: async (editId: number) => {
@@ -167,9 +121,11 @@ export default function PendingEdits() {
         method: 'POST'
       });
     },
-    onSuccess: (_data, editId) => {
+    // Read before sending: the list may refresh before the answer arrives.
+    onMutate: () => ({ order: editIds }),
+    onSuccess: (_data, editId, { order }) => {
       const approvedTitle = editToApprove?.id === editId ? editToApprove.resource?.title : undefined;
-      planFocusAfterRemoval(editId);
+      focusNeighbourAfter(editId, order);
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/resource-edits'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/resources'] });
@@ -207,9 +163,10 @@ export default function PendingEdits() {
         body: JSON.stringify({ reason })
       });
     },
-    onSuccess: (_data, { editId }) => {
+    onMutate: () => ({ order: editIds }),
+    onSuccess: (_data, { editId }, { order }) => {
       const rejectedTitle = editToReject?.id === editId ? editToReject.resource?.title : undefined;
-      planFocusAfterRemoval(editId);
+      focusNeighbourAfter(editId, order);
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/resource-edits'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
       setRejectDialogOpen(false);
@@ -676,7 +633,7 @@ export default function PendingEdits() {
           setApproveSuperseded(false);
         }
       }}>
-        <AlertDialogContent onCloseAutoFocus={restoreFocusAfterRemoval}>
+        <AlertDialogContent onCloseAutoFocus={restoreFocus}>
           <AlertDialogHeader>
             <AlertDialogTitle>
               {editToApprove && hasConflict(editToApprove) ? "Edit Out of Date" : "Approve Edit Suggestion?"}
@@ -731,7 +688,7 @@ export default function PendingEdits() {
 
       {/* Reject Dialog */}
       <Dialog open={rejectDialogOpen} onOpenChange={handleRejectOpenChange}>
-        <DialogContent onCloseAutoFocus={restoreFocusAfterRemoval}>
+        <DialogContent onCloseAutoFocus={restoreFocus}>
           <DialogHeader>
             <DialogTitle>Reject Edit Suggestion</DialogTitle>
             <DialogDescription>
