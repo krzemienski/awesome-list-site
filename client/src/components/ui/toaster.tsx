@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { focusElement, focusPageHeading, handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import {
@@ -89,9 +89,44 @@ function useToastFocusReturn(toasts: ReturnType<typeof useToast>["toasts"]) {
   return viewportRef;
 }
 
+const FOCUS_GAP = 16;
+
+/** Scrolls the page when a toast lies over the control that shows keyboard focus. */
+function useFocusClearOfToasts(viewportRef: RefObject<HTMLOListElement>, toasts: ReturnType<typeof useToast>["toasts"]) {
+  useEffect(() => {
+    if (toasts.every((t) => t.open === false)) return;
+    let frame = 0;
+    const clear = () => {
+      const viewport = viewportRef.current;
+      const active = document.activeElement;
+      if (!viewport || !active?.matches(":focus-visible") || viewport.parentElement?.contains(active)) return;
+      const toast = viewport.getBoundingClientRect();
+      const control = active.getBoundingClientRect();
+      const beside = control.right <= toast.left || control.left >= toast.right;
+      if (beside || control.bottom <= toast.top || control.top >= toast.bottom) return;
+      // A control taller than the space left keeps its top below the page header.
+      const header = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      const distance = Math.min(control.bottom - toast.top + FOCUS_GAP, control.top - header);
+      if (distance > 0) window.scrollBy({ top: distance });
+    };
+    // After the browser's own scroll to the newly focused control.
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(clear);
+    };
+    schedule();
+    document.addEventListener("focusin", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener("focusin", schedule);
+    };
+  }, [viewportRef, toasts]);
+}
+
 export function Toaster() {
   const { toasts } = useToast();
   const viewportRef = useToastFocusReturn(toasts);
+  useFocusClearOfToasts(viewportRef, toasts);
 
   return (
     <ToastProvider>
