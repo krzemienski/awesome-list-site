@@ -119,8 +119,8 @@ export function findTagSuggestion(
   let best: { tag: string; count: number; rank: number } | undefined;
   for (const { tag, count } of tags) {
     if (count < 1 || tag === needle) continue;
-    // The slug as typed too: plural folding turns "dahs" into "dah".
-    const matches = [tag, ...tag.split("-")].map((c) => typo([needle, slug.toLowerCase()], c, maxDistance));
+    // Also with its "s" back: "/tag/dahs" is redirected to "dah" before it gets here.
+    const matches = [tag, ...tag.split("-")].map((c) => typo([needle, `${needle}s`], c, maxDistance));
     const close = matches.filter((m) => m.close).map((m) => m.dist);
     if (!close.length) continue;
     const whole = matches[0].dist;
