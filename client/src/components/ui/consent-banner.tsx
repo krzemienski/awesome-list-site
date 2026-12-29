@@ -232,6 +232,8 @@ export default function ConsentBanner() {
     sendConsentOutcome("shown");
   }, [bannerVisible]);
 
+  const savedChoice = getAnalyticsConsent();
+
   const openSettings = useCallback(() => {
     // The dialog preselects the saved choice; with none saved (the banner
     // was dismissed with Escape) nothing is preselected and Save waits.
@@ -313,9 +315,9 @@ export default function ConsentBanner() {
             {ANALYTICS_VENDORS.includes("Mixpanel")
               ? " Allow and, if you are signed in, analytics can use your account ID, but not your name or email."
               : ""}{" "}
-            {getAnalyticsConsent() === null
+            {savedChoice === null
               ? "You have not chosen yet."
-              : "Your current choice is selected; Cancel keeps it unchanged."}{" "}
+              : `Your saved choice is ${savedChoice === "granted" ? "Allow" : "Decline"}; Cancel keeps it unchanged.`}{" "}
             See our{" "}
             <Link href="/privacy" onClick={() => setSettingsOpen(false)} className="system-consent-banner__privacy-link" data-testid="cookie-settings-privacy-link">
               Privacy Policy
