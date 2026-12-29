@@ -115,7 +115,7 @@ export default function AuditTab() {
     // while the next page loads instead of swapping in the skeleton.
     placeholderData: keepPreviousData,
   });
-  const { data, isLoading, error, refetch, isFetching, isPlaceholderData, dataUpdatedAt } = auditQuery;
+  const { data, isLoading, error, refetch, isFetching, isPaused, isPlaceholderData, dataUpdatedAt } = auditQuery;
   // A fetch started offline is paused, not failed (sweep NEW-002).
   const unavailable = queryUnavailableReason(auditQuery);
 
@@ -319,7 +319,7 @@ export default function AuditTab() {
             {/* Refresh feedback: the log rarely changes between clicks, so name
                 when it was last read instead of leaving the click silent. */}
             <p className="text-xs text-muted-foreground" role="status" data-testid="text-audit-updated">
-              {isFetching ? "Refreshing…" : dataUpdatedAt ? `Updated ${new Date(dataUpdatedAt).toLocaleTimeString()}` : null}
+              {isPaused && data ? "You're offline. The log will refresh when your connection returns." : isFetching ? "Refreshing…" : dataUpdatedAt ? `Updated ${new Date(dataUpdatedAt).toLocaleTimeString()}` : null}
             </p>
           </div>
         </form>
