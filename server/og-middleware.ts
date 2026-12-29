@@ -1145,65 +1145,9 @@ function homeShellChrome(): string {
           ? {
               paragraphs: [
                 "Share a valuable video development tool, library, article, or course with the community. All submissions are reviewed before being published.",
-                "You can preview the submission form without an account, but you must sign in to actually submit a resource.",
+                "Start with the link: sign in to add a title, a description, a category and tags, and to send it for review.",
               ],
-              links: [{ path: "/sign-in", label: "Sign in to submit a resource" }],
-              // BUG-015: real form markup for non-JS crawlers.
-              form: {
-                action: "/submit",
-                heading: "Submit a resource",
-                submitLabel: "Submit resource",
-                // BUG-008 (audit 2): no-JS users saw a live-looking form whose
-                // POST the server swallowed with a silent 200. Render it
-                // read-only with the SAME sign-in prompt the logged-out React
-                // UI shows (SubmitResource.tsx alert-login-required copy), so
-                // the no-JS page tells the truth: sign in first. Crafted POSTs
-                // now get a 405 from the method guard in server/index.ts.
-                readOnly: {
-                  notice: "The form below is read-only. Please",
-                  signInHref: "/sign-in?redirect_url=%2Fsubmit",
-                  signInLabel: "sign in",
-                  signInSuffix: " to submit a resource.",
-                },
-                fields: [
-                  {
-                    name: "title",
-                    label: "Title",
-                    type: "text" as const,
-                    placeholder: "e.g., FFmpeg - Video encoding tool",
-                    required: true,
-                  },
-                  {
-                    name: "url",
-                    label: "URL",
-                    type: "url" as const,
-                    placeholder: "https://example.com/resource",
-                    required: true,
-                  },
-                  {
-                    name: "description",
-                    label: "Description",
-                    type: "textarea" as const,
-                    placeholder:
-                      "Describe what this resource is about and why it's useful...",
-                    required: true,
-                  },
-                  {
-                    name: "category",
-                    label: "Category",
-                    type: "select" as const,
-                    required: true,
-                    options: categories.map((c) => c.name),
-                  },
-                  {
-                    name: "tags",
-                    label: "Tags",
-                    type: "text" as const,
-                    placeholder:
-                      "e.g., video, encoding, streaming (comma-separated)",
-                  },
-                ],
-              },
+              links: [{ path: "/sign-in?redirect_url=%2Fsubmit", label: "Sign in to submit a resource" }],
             }
           : {}),
         ...(path === "/about"

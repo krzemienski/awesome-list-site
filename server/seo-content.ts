@@ -770,33 +770,6 @@ export function renderStaticPageContent(opts: {
   about?: { catalogSummary: string };
   advancedTools?: { tab: string; label: string; summary: string }[];
   policy?: { path: LegalPolicyPath; contactDestination: PreferredContactDestination | null };
-  form?: {
-    action: string;
-    heading?: string;
-    submitLabel: string;
-    /**
-     * BUG-008 (audit 2): when set, the form renders read-only — fields inside
-     * a <fieldset disabled>, NO action/method and NO submit control — plus a
-     * sign-in prompt mirroring the logged-out React UI ("The form below is
-     * read-only. Please sign in…"). A no-JS visitor is never invited into a
-     * POST that would be silently swallowed; crafted POSTs to page routes now
-     * get an explicit 405 from the method guard in server/index.ts.
-     */
-    readOnly?: {
-      notice: string;
-      signInHref: string;
-      signInLabel: string;
-      signInSuffix?: string;
-    };
-    fields: {
-      name: string;
-      label: string;
-      type?: "text" | "url" | "textarea" | "select";
-      placeholder?: string;
-      required?: boolean;
-      options?: string[];
-    }[];
-  };
 }): string {
   const nav: LinkItem[] = [
     { href: internalHref("/"), label: "Home — all categories" },
@@ -824,50 +797,6 @@ export function renderStaticPageContent(opts: {
         )
         .join("")
     : "";
-  // BUG-015: emit a real <form> so non-JS crawlers see the submission fields
-  // (labels, inputs, select) rather than an empty SPA shell. The client
-  // hydrates its own interactive form over this markup.
-  const form = opts.form;
-  const formFieldsHtml = !form
-    ? ""
-    : form.fields
-        .map((f) => {
-          const id = `ssr-${f.name}`;
-          const req = f.required ? " required" : "";
-          const label = `<label for="${id}">${escapeHtml(f.label)}</label>`;
-          if (f.type === "textarea") {
-            return `<p>${label}<textarea id="${id}" name="${escapeHtml(f.name)}" placeholder="${escapeHtml(f.placeholder ?? "")}"${req}></textarea></p>`;
-          }
-          if (f.type === "select") {
-            const opts2 = (f.options ?? [])
-              .map((o) => `<option value="${escapeHtml(o)}">${escapeHtml(o)}</option>`)
-              .join("");
-            return `<p>${label}<select id="${id}" name="${escapeHtml(f.name)}"${req}>${opts2}</select></p>`;
-          }
-          return `<p>${label}<input id="${id}" name="${escapeHtml(f.name)}" type="${escapeHtml(f.type ?? "text")}" placeholder="${escapeHtml(f.placeholder ?? "")}"${req} /></p>`;
-        })
-        .join("");
-  const formHtml = !form
-    ? ""
-    : form.readOnly
-      ? // BUG-008 (audit 2): read-only rendering — fieldset[disabled], no
-        // action/method, no submit control. The fields stay readable for
-        // crawlers, but a no-JS visitor cannot POST into the void; the notice
-        // + sign-in link mirror the logged-out React UI copy exactly.
-        `<h2>${escapeHtml(form.heading ?? "Submit a resource")}</h2>` +
-        `<p class="ssr-form-notice">${escapeHtml(form.readOnly.notice)} <a href="${internalHref(
-          form.readOnly.signInHref,
-        )}">${escapeHtml(form.readOnly.signInLabel)}</a>${escapeHtml(
-          form.readOnly.signInSuffix ?? ".",
-        )}</p>` +
-        `<form class="ssr-form" aria-disabled="true"><fieldset disabled>` +
-        formFieldsHtml +
-        `</fieldset></form>`
-      : `<h2>${escapeHtml(form.heading ?? "Submit a resource")}</h2>` +
-        `<form class="ssr-form" action="${escapeHtml(form.action)}" method="post">` +
-        formFieldsHtml +
-        `<p><button type="submit">${escapeHtml(form.submitLabel)}</button></p>` +
-        `</form>`;
   return shell(
     `<h1>${escapeHtml(opts.heading)}</h1>` +
       (opts.description ? `<p class="ssr-lead">${escapeHtml(opts.description)}</p>` : "") +
@@ -883,7 +812,6 @@ export function renderStaticPageContent(opts: {
         `<p>${escapeHtml(tool.summary)}</p></section>`,
       ).join("") +
       (opts.about ? renderAboutContent(opts.about.catalogSummary) : "") +
-      formHtml +
       faqHtml +
       `<h2>Explore</h2>${linkList(nav)}` +
       (cats.length ? `<h2>Top categories</h2>${linkList(cats)}` : ""),
