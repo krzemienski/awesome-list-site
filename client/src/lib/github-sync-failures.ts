@@ -35,6 +35,6 @@ export function describeEarlierFailures(earlier: SyncJobOutcome[], lastSuccess?:
     [count("unrecorded"), "with no reason recorded"],
     [count("error"), "stopped by an error"],
   ].filter(([n]) => n).map(([n, label]) => `${n} ${label}`);
-  const since = lastSuccess ? ` before the last successful sync (${formatAdminDate(lastSuccess.processedAt ?? lastSuccess.createdAt)})` : "";
+  const since = lastSuccess ? ` before the last completed sync job (${formatAdminDate(lastSuccess.processedAt ?? lastSuccess.createdAt)})` : "";
   return `${earlier.length} earlier job${earlier.length === 1 ? "" : "s"} failed${since}: ${parts.join(", ")}. They need no action.`;
 }

@@ -477,7 +477,7 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
       </details>
 
       <div className="admin-ops-export__cards">
-        <article className="card admin-ops-export-card hoverable">
+        <article className="card admin-ops-export-card">
           <div className="admin-ops-export-card__icon" aria-hidden="true">
             <FileJson className="h-5 w-5" />
           </div>
@@ -498,7 +498,7 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
           </Button>
         </article>
 
-        <article className="card admin-ops-export-card hoverable">
+        <article className="card admin-ops-export-card">
           <div className="admin-ops-export-card__icon" aria-hidden="true">
             <TableProperties className="h-5 w-5" />
           </div>
@@ -520,7 +520,7 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
           </Button>
         </article>
 
-        <article className="card admin-ops-export-card hoverable">
+        <article className="card admin-ops-export-card">
           <div className="admin-ops-export-card__icon" aria-hidden="true">
             <FileText className="h-5 w-5" />
           </div>
@@ -542,7 +542,7 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
           </Button>
         </article>
 
-        <article className="card admin-ops-export-card hoverable">
+        <article className="card admin-ops-export-card">
           <div className="admin-ops-export-card__icon" aria-hidden="true">
             <Database className="h-5 w-5" />
           </div>
