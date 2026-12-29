@@ -314,11 +314,11 @@ export default function Advanced() {
                       type="button"
                       onClick={() => setExportFormat(item.value)}
                       aria-pressed={exportFormat === item.value}
-                      aria-label={item.format}
                       className="discovery-tools-format-option"
                       data-testid={`button-format-${item.value}`}
                     >
                       <Card
+                        role="none"
                         className={
                           exportFormat === item.value
                             ? "discovery-tools-format-card discovery-tools-format-card--selected"
