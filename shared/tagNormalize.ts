@@ -2,6 +2,7 @@ import { TAG_BRAND_CASING, TAG_DISPLAY_ACRONYMS } from "./tagNames";
 
 /** Most tags one listing or search request may filter by. */
 export const MAX_TAG_FILTERS = 10;
+export const TAG_LIMIT_MESSAGE = `${MAX_TAG_FILTERS} tags is the most you can filter by. Remove one to pick another.`;
 
 /**
  * Conservative URL/filter normalization for tags.
