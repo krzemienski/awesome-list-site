@@ -765,6 +765,11 @@ void (async () => {
     listenOptions.reusePort = true;
   }
 
+  // Google's load balancer keeps idle connections for 600 s; Node closes them
+  // after 5 s by default, and a request sent at that moment fails with the
+  // host's own "Server Error" page. The server must be the last to hang up.
+  server.keepAliveTimeout = 620_000;
+
   server.listen(listenOptions, () => {
     logger.info(`Serving on port ${port}`, { mode: isProduction ? 'production' : 'development' });
 
