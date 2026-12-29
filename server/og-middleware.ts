@@ -2300,8 +2300,9 @@ export function ogInjectionMiddleware() {
       res
         .status(404)
         .set("Content-Type", "text/html; charset=utf-8")
+        .set("Cache-Control", "no-store")
         .end(
-          `<!doctype html><html lang="en"><head><meta charset="utf-8">\n    ${buildMetaTags(m)}</head><body></body></html>`,
+          `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n    ${buildMetaTags(m)}</head><body><h1>Page Not Found</h1><p>This address is not valid.</p><p><a href="/">Go to the home page</a> or <a href="/search">search resources</a>.</p></body></html>`,
         );
       return;
     }
