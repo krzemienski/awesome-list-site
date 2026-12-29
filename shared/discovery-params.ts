@@ -3,6 +3,10 @@ import { parseTagFilterValues } from "./tagNormalize";
 import { normalizeSearchQuery, isSearchableQuery, SEARCH_QUERY_MAX_LENGTH } from "./searchNormalize";
 import { RESOURCE_SEARCH_SORT_VALUES, RESOURCE_PROVIDER_VALUES, RESOURCE_FORMAT_VALUES, RESOURCE_SKILL_LEVEL_VALUES } from "./resourceFacets-core";
 
+/** A fixed filter value however it was capitalized in the address; anything else unchanged. */
+const canonicalValue = (values: readonly string[], raw: string | null) =>
+  values.find((value) => value === raw?.toLowerCase()) ?? raw ?? "";
+
 export function readSearchState(search: string) {
   const p = new URLSearchParams(search);
   return {
@@ -11,9 +15,9 @@ export function readSearchState(search: string) {
     subcategory: p.get("subcategory") ?? "",
     subSubcategory: p.get("subSubcategory") ?? "",
     tags: parseTagFilterValues([...p.getAll("tags"), ...p.getAll("tag")]),
-    provider: p.get("provider") ?? "",
-    format: p.get("format") ?? "",
-    skillLevel: p.get("skillLevel") ?? "",
+    provider: canonicalValue(RESOURCE_PROVIDER_VALUES, p.get("provider")),
+    format: canonicalValue(RESOURCE_FORMAT_VALUES, p.get("format")),
+    skillLevel: canonicalValue(RESOURCE_SKILL_LEVEL_VALUES, p.get("skillLevel")),
     sort: p.get("sort") ?? "relevance",
     page: Math.max(1, parsePageNumber(p.get("page")) ?? 1),
   };
