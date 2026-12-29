@@ -396,7 +396,7 @@ export default function ResourceDetail() {
 
   const handleSaveWithNotes = () => {
     saveModeRef.current = notesDialogMode;
-    emptiedNoteRef.current = notesDialogMode === "edit" && !tempNotes;
+    emptiedNoteRef.current = notesDialogMode === "edit" && !tempNotes.trim();
     desiredCollectionIdsRef.current = selectedCollectionIds;
     bookmark.mutate({ notes: tempNotes, remove: false });
   };
