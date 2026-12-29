@@ -169,12 +169,16 @@ export default function PendingResources() {
     // Read before sending: the list may refresh before the answer arrives.
     onMutate: (resourceId) => ({ approvedTitle: titleFor(resourceId), order: pendingResourceIds }),
     onSuccess: (_data, resourceId, { approvedTitle, order }) => {
-      focusNeighbourAfter(resourceId, order);
+      // After Cancel the open dialog, if any, is about another row.
+      const inDialog = approveDialogOpen && resourceToApprove?.id === resourceId;
+      focusNeighbourAfter(resourceId, order, inDialog);
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-resources'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
-      setApproveDialogOpen(false);
-      setResourceToApprove(null);
-      setApproveError(null);
+      if (inDialog) {
+        setApproveDialogOpen(false);
+        setResourceToApprove(null);
+        setApproveError(null);
+      }
       toast({
         title: "Resource approved",
         description: `${approvedTitle ? `"${approvedTitle}"` : "The resource"} is now live in the public catalog.`,
@@ -194,13 +198,16 @@ export default function PendingResources() {
     },
     onMutate: ({ resourceId }) => ({ rejectedTitle: titleFor(resourceId), order: pendingResourceIds }),
     onSuccess: (_data, { resourceId, reason }, { rejectedTitle, order }) => {
-      focusNeighbourAfter(resourceId, order);
+      const inDialog = rejectDialogOpen && resourceToReject?.id === resourceId;
+      focusNeighbourAfter(resourceId, order, inDialog);
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/pending-resources'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
-      setRejectDialogOpen(false);
-      setResourceToReject(null);
-      setRejectionReason("");
-      setRejectError(null);
+      if (inDialog) {
+        setRejectDialogOpen(false);
+        setResourceToReject(null);
+        setRejectionReason("");
+        setRejectError(null);
+      }
       toast({
         title: "Resource rejected",
         description: `${rejectedTitle ? `"${rejectedTitle}"` : "The resource"} was rejected. The contributor will see your reason: "${reason.trim()}"`,
@@ -230,7 +237,7 @@ export default function PendingResources() {
         failed: response.failed
       };
       // The bulk buttons and the result are up there; the next row can be screens away.
-      focusHeadingAfter(ids);
+      focusHeadingAfter(ids, bulkApproveDialogOpen);
       setBulkOutcome(outcome);
       setSelectedResourceIds(new Set());
       setBulkApproveDialogOpen(false);
@@ -272,7 +279,7 @@ export default function PendingResources() {
         succeeded: response.succeeded,
         failed: response.failed
       };
-      focusHeadingAfter(variables.ids);
+      focusHeadingAfter(variables.ids, bulkRejectDialogOpen);
       setBulkOutcome(outcome);
       setSelectedResourceIds(new Set());
       setBulkRejectDialogOpen(false);

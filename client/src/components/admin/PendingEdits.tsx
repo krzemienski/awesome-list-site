@@ -125,13 +125,17 @@ export default function PendingEdits() {
     onMutate: () => ({ order: editIds }),
     onSuccess: (_data, editId, { order }) => {
       const approvedTitle = editToApprove?.id === editId ? editToApprove.resource?.title : undefined;
-      focusNeighbourAfter(editId, order);
+      // After Cancel the open dialog, if any, is about another row.
+      const inDialog = approveDialogOpen && editToApprove?.id === editId;
+      focusNeighbourAfter(editId, order, inDialog);
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/resource-edits'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/resources'] });
-      setApproveDialogOpen(false);
-      setEditToApprove(null);
-      setApproveError(null);
+      if (inDialog) {
+        setApproveDialogOpen(false);
+        setEditToApprove(null);
+        setApproveError(null);
+      }
       toast({
         title: "Edit approved",
         description: `Edit #${editId} was applied to ${approvedTitle ? `"${approvedTitle}"` : "the resource"}.`,
@@ -166,13 +170,16 @@ export default function PendingEdits() {
     onMutate: () => ({ order: editIds }),
     onSuccess: (_data, { editId }, { order }) => {
       const rejectedTitle = editToReject?.id === editId ? editToReject.resource?.title : undefined;
-      focusNeighbourAfter(editId, order);
+      const inDialog = rejectDialogOpen && editToReject?.id === editId;
+      focusNeighbourAfter(editId, order, inDialog);
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/resource-edits'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/stats'] });
-      setRejectDialogOpen(false);
-      setEditToReject(null);
-      setRejectionReason("");
-      setRejectError(null);
+      if (inDialog) {
+        setRejectDialogOpen(false);
+        setEditToReject(null);
+        setRejectionReason("");
+        setRejectError(null);
+      }
       toast({
         title: "Edit rejected",
         description: `Edit #${editId} for ${rejectedTitle ? `"${rejectedTitle}"` : "the resource"} was rejected; the contributor will see your reason.`,

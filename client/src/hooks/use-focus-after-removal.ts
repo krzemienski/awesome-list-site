@@ -4,6 +4,8 @@ import { focusElement, watchForMove } from "@/hooks/focus-handoff";
 interface RemovalPlan {
   removedIds: number[];
   targetId: number | null;
+  /** The decision's dialog is still open and will hand focus back when it closes. */
+  fromDialog: boolean;
 }
 
 /**
@@ -12,7 +14,9 @@ interface RemovalPlan {
  * control on the next row, else the previous one, else the list heading.
  *
  * `plan` takes the row order from when the decision was sent: the list can
- * refresh, without the row, before the answer arrives.
+ * refresh, without the row, before the answer arrives. The dialog may be gone by
+ * then too (Cancel while the answer is on its way): focus then moves only if it
+ * is lost with the row, and closing another dialog is none of its business.
  */
 export function useFocusAfterRemoval(ids: number[], controlTestId: (id: number) => string, headingId: string) {
   const planRef = useRef<RemovalPlan | null>(null);
@@ -22,19 +26,19 @@ export function useFocusAfterRemoval(ids: number[], controlTestId: (id: number) 
 
   const setPlan = (plan: RemovalPlan) => {
     planRef.current = plan;
-    hasMovedRef.current = null;
+    hasMovedRef.current = plan.fromDialog ? null : watchForMove();
   };
 
-  const focusHeadingAfter = (removedIds: number[]) => setPlan({ removedIds, targetId: null });
+  const focusHeadingAfter = (removedIds: number[], fromDialog: boolean) => setPlan({ removedIds, targetId: null, fromDialog });
 
-  const focusNeighbourAfter = (removedId: number, orderWhenSent: number[]) => {
+  const focusNeighbourAfter = (removedId: number, orderWhenSent: number[], fromDialog: boolean) => {
     const index = orderWhenSent.indexOf(removedId);
     const listed = (id: number) => id !== removedId && idsRef.current.includes(id);
     const targetId =
       orderWhenSent.slice(index + 1).find(listed) ??
       orderWhenSent.slice(0, Math.max(index, 0)).reverse().find(listed) ??
       null;
-    setPlan({ removedIds: [removedId], targetId });
+    setPlan({ removedIds: [removedId], targetId, fromDialog });
   };
 
   const focusTarget = ({ targetId }: RemovalPlan) => {
@@ -52,7 +56,7 @@ export function useFocusAfterRemoval(ids: number[], controlTestId: (id: number) 
   /** For the dialog's onCloseAutoFocus. */
   const restoreFocus = (event: Event) => {
     const plan = planRef.current;
-    if (!plan) return;
+    if (!plan?.fromDialog) return;
     event.preventDefault();
     const target = focusTarget(plan);
     if (rowsLeft(plan)) {
