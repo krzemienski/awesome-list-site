@@ -6,7 +6,7 @@ import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { focusElement, focusPageHeading, handoffFocusOnUnmount } from "@/hooks/focus-handoff"
-import { dismissToasts } from "@/hooks/use-toast"
+import { holdToasts } from "@/hooks/use-toast"
 
 const Dialog = DialogPrimitive.Root
 
@@ -56,9 +56,6 @@ function useReturnFocus(
         active instanceof HTMLElement && active !== document.body ? active : null
       parentDialog.current =
         returnTo.current?.closest<HTMLElement>('[role="dialog"], [role="alertdialog"]') ?? null
-      // A toast that stays up would cover the dialog's buttons, and a modal
-      // makes it click-through, so it could not be closed either.
-      dismissToasts()
       onOpenAutoFocus?.(event)
     },
     onCloseAutoFocus: (event: Event) => {
@@ -84,6 +81,12 @@ function useReturnFocus(
       handoffFocusOnUnmount(target, liveParent)
     },
   }
+}
+
+/** Render inside a modal's content: it mounts and unmounts with the dialog. */
+function HoldToasts() {
+  React.useEffect(holdToasts, [])
+  return null
 }
 
 const DialogContent = React.forwardRef<
@@ -132,6 +135,7 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
+      <HoldToasts />
       {children}
       {/* 44x44 hit area centred on the same point the bare 16px icon sat at
           (right/top 24px), so the X does not move; the ring is inset because
@@ -203,6 +207,7 @@ DialogDescription.displayName = DialogPrimitive.Description.displayName
 
 export {
   useReturnFocus,
+  HoldToasts,
   Dialog,
   DialogPortal,
   DialogOverlay,
