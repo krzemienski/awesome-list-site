@@ -1,5 +1,6 @@
 import type { AwesomeListNav, AwesomeListNavNode, ListingLevel } from "@/lib/static-data";
 import { discoveryRedirect, searchPageQuery } from "@shared/discovery-params";
+import { isSearchStopWord } from "@shared/searchNormalize";
 import { normalizeTagFilter, tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 const MAX_DISTANCE = 2;
 
@@ -84,7 +85,7 @@ export function findTaxonomySuggestion(
   let best: { node: AwesomeListNavNode; rank: number } | undefined;
   for (const node of nodesAtLevel(nav, level)) {
     if (!node.slug) continue;
-    const matches = [node.slug, ...node.slug.split("-")].map((c) => typo([needle], c, maxDistance));
+    const matches = [node.slug, ...node.slug.split("-").filter((word) => !isSearchStopWord(word))].map((c) => typo([needle], c, maxDistance));
     const close = matches.filter((m) => m.close).map((m) => m.dist);
     if (!close.length) continue;
     const whole = matches[0].dist;
