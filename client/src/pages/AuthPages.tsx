@@ -3,7 +3,7 @@
  * out of the anonymous entry bundle; the Clerk widgets render through
  * <ClerkSlot>, i.e. inside the lazily mounted Clerk runtime.
  */
-import { lazy, Suspense, useEffect, useLayoutEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { SignIn, SignUp } from "@clerk/react";
 import { useLocation, useSearch } from "wouter";
 import { foldInheritedHashIntoRedirect, sanitizeRedirectParam } from "@/lib/returnUrl";
@@ -19,6 +19,7 @@ import { NEW_MEMBER_LANDING } from "@/lib/auth-navigation";
 import { Button } from "@/components/ui/button";
 import { Alert } from "@/components/ui/alert";
 import { useOnlineStatus } from "@/hooks/use-online-status";
+import { toast } from "@/hooks/use-toast";
 import { useClerkFocusRepair } from "@/hooks/use-clerk-focus-repair";
 import { humanizeApiError, OFFLINE_MESSAGE } from "@/lib/apiError";
 
@@ -28,13 +29,29 @@ const CustomSignIn = lazy(() => import("@/components/auth/CustomSignIn"));
 const SsoCallback = lazy(() => import("@/components/auth/SsoCallback"));
 
 // Clerk's own requests bypass the app API layer, so offline they just hang.
-// Sticky below the page header: on a short phone the button that hangs is a
-// screen below the top of the form.
+// On a short phone this notice is off screen when a button is pressed, so the
+// press says it again where the person is. A DOM listener: the form renders
+// through <ClerkSlot>, outside this part of the React tree.
 function OfflineNotice() {
   const online = useOnlineStatus();
+  const noticeRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const notice = noticeRef.current;
+    const card = notice?.parentElement;
+    if (online || !notice || !card) return;
+    const repeat = ({ target }: MouseEvent) => {
+      const button = target instanceof Element ? target.closest("button") : null;
+      if (!button || /^(show|hide) password$/i.test(button.getAttribute("aria-label") ?? "")) return;
+      const { top, bottom } = notice.getBoundingClientRect();
+      if (top >= 0 && bottom <= window.innerHeight) return;
+      toast({ description: OFFLINE_MESSAGE, variant: "destructive" });
+    };
+    card.addEventListener("click", repeat);
+    return () => card.removeEventListener("click", repeat);
+  }, [online]);
   if (online) return null;
   return (
-    <Alert live="polite" className="sticky top-20 z-10 max-w-md" data-testid="auth-offline-notice">
+    <Alert ref={noticeRef} live="polite" className="max-w-md" data-testid="auth-offline-notice">
       {OFFLINE_MESSAGE}
     </Alert>
   );
