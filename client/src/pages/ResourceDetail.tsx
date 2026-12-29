@@ -255,9 +255,9 @@ export default function ResourceDetail() {
   const relatedQuery = useQuery<RelatedResponse>({
     queryKey: ['/api/resources', id, 'related'],
     queryFn: () => apiRequest(`/api/resources/${id}/related`, { method: "GET" }),
-    // Fetched alongside the resource, not after it: a missing or hidden id
-    // answers 404 here too, same as the resource request.
-    enabled: validId
+    // The resource is usually here at once (seeded by the server document, or
+    // from the list the link was in); a missing or removed one asks nothing.
+    enabled: validId && resource !== undefined
   });
   const relatedResources = relatedQuery.data;
 
