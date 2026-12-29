@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect } from "react";
+import { lazy, Suspense, useState, useEffect, useRef } from "react";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Alert, AlertDescription } from "@/components/ui/alert";
@@ -134,6 +134,13 @@ export default function LinkHealthDashboard() {
   // Run23 NB-040: explicit confirmation before starting a link-check job.
   const [confirmRun, setConfirmRun] = useState(false);
   const [showDetails, setShowDetails] = useState(false);
+  // The extra sections open above "More": keep the pressed button on screen.
+  const moreRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (moreRef.current && moreRef.current === document.activeElement) {
+      void moreRef.current.scrollIntoView({ block: "nearest" });
+    }
+  }, [showDetails]);
   // F10: cancelling a running scan is destructive to its progress — confirm.
   const [confirmCancel, setConfirmCancel] = useState(false);
 
@@ -783,6 +790,7 @@ export default function LinkHealthDashboard() {
 
       <div className="admin-ops-more ops-link-health__more-row">
         <button
+          ref={moreRef}
           type="button"
           className="btn ghost"
           onClick={() => setShowDetails((visible) => !visible)}
