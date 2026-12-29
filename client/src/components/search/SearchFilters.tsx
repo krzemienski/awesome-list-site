@@ -1,3 +1,4 @@
+import { MAX_TAG_FILTERS } from "@shared/tagNormalize";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { Check, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -125,6 +126,7 @@ export default function SearchFilters({ state, facets, onChange, onClear, hideTa
       .sort((a, b) => Number(selected.has(b.value.toLowerCase())) - Number(selected.has(a.value.toLowerCase())));
   }, [allTags, state.tags, tagSearch]);
   const listedTags = tags.slice(0, TAG_LIMIT);
+  const tagsFull = state.tags.length >= MAX_TAG_FILTERS;
   const unlistedTags = tags.length - listedTags.length;
   // When every group would render nothing (e.g. a listing whose resources are
   // all unclassified and untagged), say so instead of opening a blank panel.
@@ -149,8 +151,9 @@ export default function SearchFilters({ state, facets, onChange, onClear, hideTa
       <div className="relative"><Search className="absolute left-2.5 top-3.5 h-4 w-4 text-muted-foreground" /><Input id={`search-filter-tags-${tagSearchId}-${collapsible ? "desktop" : "mobile"}`} name={`search-filter-tags-${collapsible ? "desktop" : "mobile"}`} value={tagSearch} onChange={e => setTagSearch(e.target.value)} placeholder="Find a tag" className="h-11 pl-8" aria-label="Search tags" data-testid="input-search-tags" /></div>
       <div className={cn(tagsScroll && "search-facet-scroll max-h-56 overflow-y-auto overscroll-contain pr-1")}>{listedTags.map(item => {
         const selected = state.tags.some(t => t.toLowerCase() === item.value.toLowerCase());
-        return <button type="button" key={item.value} className="btn ghost search-facet-option" aria-pressed={selected} aria-label={`${item.label} ${item.count} ${item.count === 1 ? "result" : "results"}`} onClick={() => applyChange("tags", selected ? state.tags.filter(t => t.toLowerCase() !== item.value.toLowerCase()) : [...state.tags, item.value])}><span className="flex min-w-0 items-center gap-2"><span aria-hidden="true" className="search-facet-check" data-selected={selected}>{selected && <Check className="h-3 w-3" />}</span><span className="truncate">{item.label}</span></span>{" "}<span className="shrink-0 font-mono text-xs normal-case text-muted-foreground">{item.count}</span></button>;
+        return <button type="button" key={item.value} className="btn ghost search-facet-option" aria-pressed={selected} aria-disabled={(tagsFull && !selected) || undefined} aria-label={`${item.label} ${item.count} ${item.count === 1 ? "result" : "results"}`} onClick={() => (selected || !tagsFull) && applyChange("tags", selected ? state.tags.filter(t => t.toLowerCase() !== item.value.toLowerCase()) : [...state.tags, item.value])}><span className="flex min-w-0 items-center gap-2"><span aria-hidden="true" className="search-facet-check" data-selected={selected}>{selected && <Check className="h-3 w-3" />}</span><span className="truncate">{item.label}</span></span>{" "}<span className="shrink-0 font-mono text-xs normal-case text-muted-foreground">{item.count}</span></button>;
       })}</div>
+      <p className="search-facet-scroll-hint empty:hidden" role="status" data-testid="text-tag-limit">{tagsFull && `${MAX_TAG_FILTERS} tags is the most you can filter by. Remove one to pick another.`}</p>
       {tags.length === 0 && <p className="px-2 text-xs text-muted-foreground" role="status" data-testid="text-no-matching-tags">No tags match "{tagSearch.trim()}".</p>}
       {(tagsScroll || unlistedTags > 0) && <p className="search-facet-scroll-hint" data-testid="text-tag-list-status">
         {unlistedTags > 0 ? `${listedTags.length} of ${tags.length} tags listed` : `${listedTags.length} tags`}

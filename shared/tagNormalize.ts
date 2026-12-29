@@ -1,5 +1,8 @@
 import { TAG_BRAND_CASING, TAG_DISPLAY_ACRONYMS } from "./tagNames";
 
+/** Most tags one listing or search request may filter by. */
+export const MAX_TAG_FILTERS = 10;
+
 /**
  * Conservative URL/filter normalization for tags.
  *
