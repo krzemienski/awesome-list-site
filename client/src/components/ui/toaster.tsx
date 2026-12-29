@@ -129,14 +129,20 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
     const resized = new ResizeObserver(schedule);
     resized.observe(document.body);
     resized.observe(viewport);
+    // A row that leaves inside a table's own scroll box resizes neither.
+    const changed = new MutationObserver(() => {
+      if (viewport.childElementCount > 0) schedule();
+    });
+    changed.observe(document.body, { childList: true, subtree: true });
     document.addEventListener("focusin", schedule);
-    document.addEventListener("scrollend", schedule);
+    document.addEventListener("scrollend", schedule, true);
     window.addEventListener("resize", schedule);
     return () => {
       cancelAnimationFrame(frame);
       resized.disconnect();
+      changed.disconnect();
       document.removeEventListener("focusin", schedule);
-      document.removeEventListener("scrollend", schedule);
+      document.removeEventListener("scrollend", schedule, true);
       window.removeEventListener("resize", schedule);
     };
   }, [viewportRef]);
