@@ -226,8 +226,8 @@ export default function AuditTab() {
       className="admin-ops-audit-shell"
     >
       <div className="space-y-4">
-        <form onSubmit={handleSearch} className="admin-ops-audit-toolbar flex flex-col sm:flex-row sm:items-start gap-3">
-          <div className="relative flex-[2]">
+        <form onSubmit={handleSearch} className="admin-ops-audit-toolbar flex flex-col sm:flex-row sm:flex-wrap sm:items-start gap-3">
+          <div className="relative sm:flex-[2_1_18rem]">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[var(--text-2)]" aria-hidden="true" />
             <Input
               ref={searchInputRef}
@@ -241,7 +241,7 @@ export default function AuditTab() {
               data-testid="input-audit-search"
             />
           </div>
-          {showTools && <div className="flex-1">
+          {showTools && <div className="sm:flex-[1_1_14rem]">
             {/* C3-V5B-08: the icon centres against the input alone, not the
                 wrapper that also grows to hold the error line below; the
                 toolbar aligns to the top so its controls stay level with the
