@@ -313,7 +313,7 @@ export function ResearchRunView({ jobId, focusOnMount, onStartNew, onRelaunchHig
           onConfirm={() => cancel.mutate()}
           onDismiss={() => setConfirmCancel(false)}
         />
-        {cancel.isError && !confirmCancel && (
+        {cancel.isError && active && !confirmCancel && (
           <Alert variant="destructive">
             <AlertCircle className="h-4 w-4" />
             <AlertDescription>{describeWriteError(cancel.error, { outcome: "The run may still be going. Try cancelling again." })}</AlertDescription>
