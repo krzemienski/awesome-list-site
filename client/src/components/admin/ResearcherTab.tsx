@@ -56,7 +56,6 @@ import { apiRequest, ApiError } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { sanitizeDisplay } from "@/lib/sanitize-display";
 import { useToast } from "@/hooks/use-toast";
-import { ToastAction } from "@/components/ui/toast";
 import type { ResearchJob, ResearchDiscovery } from "@shared/schema";
 import "./queues-agent.css";
 import "./research-run.css";
@@ -315,28 +314,16 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
     .filter((name) => name !== "");
 
   const [jobToCancel, setJobToCancel] = useState<number | null>(null);
-  const cancelFailedToast = useRef<ReturnType<typeof toast>>();
   const cancelMutation = useMutation({
     mutationFn: async (jobId: number) => {
       return await apiRequest(`/api/researcher/jobs/${jobId}`, { method: 'DELETE' });
     },
-    // A new try replaces what the last one said.
-    onMutate: () => cancelFailedToast.current?.dismiss(),
     onSuccess: () => {
       setJobToCancel(null);
       void queryClient.invalidateQueries({ queryKey: ['/api/researcher/jobs'] });
       toast({ title: "Job cancelled" });
     },
-    onError: (error, jobId) => {
-      cancelFailedToast.current = toast({
-        title: `Could not cancel job #${jobId}`,
-        description: describeWriteError(error, { outcome: CANCEL_OUTCOME }),
-        variant: "destructive",
-        action: <ToastAction altText="Retry cancellation" onClick={() => {
-          if (!cancelMutation.isPending) cancelMutation.mutate(jobId);
-        }}>Retry</ToastAction>,
-      });
-    },
+    // A failure shows in the dialog, then above the list with its own Retry.
   });
 
   // Bulk approve every pending discovery (server auto-rejects exact-URL
@@ -425,7 +412,8 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
         onConfirm={(id) => cancelMutation.mutate(id)}
         onDismiss={() => setJobToCancel(null)}
       />
-      {cancelMutation.isError && jobToCancel === null && (
+      {/* Gone once the job has ended, however it was cancelled. */}
+      {cancelMutation.isError && jobToCancel === null && (!jobs || activeJobs.some((job) => job.id === cancelMutation.variables)) && (
         <Alert variant="destructive">
           <AlertCircle className="w-4 h-4" />
           <AlertDescription>
