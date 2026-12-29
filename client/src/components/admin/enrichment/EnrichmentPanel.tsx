@@ -28,6 +28,7 @@ export default function EnrichmentPanel() {
   });
   const coverageQuery = useQuery<Coverage>({ queryKey: [COVERAGE_KEY], staleTime: 30_000, refetchOnWindowFocus: true });
   const coverage = coverageQuery.data;
+  const coverageUnavailable = queryUnavailableReason(coverageQuery);
   const totalSpentUsd = jobsQuery.data?.totalSpentUsd;
   const running = jobsQuery.data?.jobs.find(job => isActive(job.status))?.id;
 
@@ -57,15 +58,15 @@ export default function EnrichmentPanel() {
       <div className="queues-agent__canonical">
         <div className="queues-agent__stat-strip">
           <Stat className="queues-agent__stat" label="Complete" value={coverage ? count(coverage.complete) : "—"}
-            sub={coverage ? `of ${count(coverage.approvedTotal)} published resources` : coverageQuery.isError ? "unavailable" : "Loading…"} />
+            sub={coverage ? `of ${count(coverage.approvedTotal)} published resources` : coverageUnavailable ? "unavailable" : "Loading…"} />
           <Stat className="queues-agent__stat" label="Unfinished" value={coverage ? count(coverage.remaining) : "—"} sub="have no complete result yet" />
           <Stat className="queues-agent__stat" label="Total spent" value={totalSpentUsd === undefined ? "—" : asEstimate(usd(totalSpentUsd))} sub="on all enrichment runs" />
         </div>
         <TableShell title={open ? "Run details" : "Start a run"}
           sub={open ? undefined : "Agents read each page and fill in missing or poor details. Anything a person wrote is kept."}>
           <div ref={panelRef} className="p-4">
-            {coverageQuery.isError && !open && (
-              <AdminLoadError subject="the resource counts" error={coverageQuery.error} onRetry={() => { void coverageQuery.refetch(); }}
+            {coverageUnavailable && !open && (
+              <AdminLoadError subject="the resource counts" error={coverageQuery.error} offline={coverageUnavailable === "offline"} onRetry={() => { void coverageQuery.refetch(); }}
                 retrying={coverageQuery.isFetching} testId="error-enrichment-coverage" retryTestId="button-retry-enrichment-coverage" />
             )}
             {open
