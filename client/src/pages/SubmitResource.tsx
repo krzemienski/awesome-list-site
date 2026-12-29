@@ -89,7 +89,7 @@ const submitResourceSchema = z.object({
     // Run21 R4-048: same 2048 cap the server enforces — inline error, not a 400.
     .max(MAX_URL_LENGTH, `URL must be at most ${MAX_URL_LENGTH} characters`)
     .url("Please enter a valid URL")
-    .refine((url) => url.startsWith("https://"), {
+    .refine((url) => /^https:\/\//i.test(url), {
       message: "URL must use HTTPS protocol"
     })
     // C9-V2-01: the same checks the server applies, so they show inline.
