@@ -61,13 +61,15 @@ export function findTaxonomySuggestion(
   const needle = slug.toLowerCase();
   // Two edits turn a short word into an unrelated one ("video", "audio").
   const closeDistance = needle.length >= 8 ? MAX_DISTANCE : 1;
+  // A three-letter slug is within two edits of any "of" or "and".
+  const maxDistance = needle.length >= 6 ? MAX_DISTANCE : needle.length >= 4 ? 1 : 0;
   let best: { node: AwesomeListNavNode; rank: number } | undefined;
   for (const node of nodesAtLevel(nav, level)) {
     if (!node.slug) continue;
     const whole = levenshtein(needle, node.slug);
     const word = Math.min(...node.slug.split("-").map((c) => levenshtein(needle, c)));
     const dist = Math.min(whole, word);
-    if (dist > MAX_DISTANCE) continue;
+    if (dist > maxDistance) continue;
     // Close whole-slug matches rank first; then distance, whole before word.
     const rank = whole <= closeDistance
       ? whole
