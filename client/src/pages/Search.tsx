@@ -364,6 +364,9 @@ export default function Search() {
   const [stillOffline, setStillOffline] = useState(false);
   useEffect(() => {
     if (!offline) { setStillOffline(false); return; }
+    // The offline card replaces the results: a pager link or filter chip that
+    // was just pressed is gone, so its focus moves to the results region.
+    if (lastFacets.current && document.activeElement === document.body) resultsRef.current?.focus({ preventScroll: true });
     // The offline card's Retry keeps focus while offline and unmounts when the
     // connection returns. At that moment, if the control that holds focus is
     // inside the results region (the Retry), start the shared hand-off: it moves
