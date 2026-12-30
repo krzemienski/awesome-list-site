@@ -17,6 +17,7 @@ export const MAX_BATCHES_WITHOUT_SAVES = 2 * ENRICHMENT_AGENTS;
 /** Everything a run can end or retry with, in the words the admin sees. */
 export const REASONS = {
   budget: "The run reached its spending limit. Resume with a new limit to finish the rest.",
+  sharedLimit: "The server restarted, and this run no longer fits in the limit all runs share. Check ENRICHMENT_TOTAL_LIMIT_USD, then resume with a lower limit.",
   noSaves: `The AI service saved nothing in ${MAX_BATCHES_WITHOUT_SAVES} batches in a row, so the run stopped. Check the AI service, then resume.`,
   notSubmitted: "The agent finished without submitting this resource.",
   noAnswer: "The AI service did not complete the request.",

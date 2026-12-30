@@ -129,7 +129,8 @@ every resource is saved, skipped or has failed three times.
 | `enrichmentRun.ts` | Live state of one run: phase, agents, money held and spent |
 | `enrichmentAgent.ts` | Read the pages of a batch and make one Agent SDK request |
 | `enrichmentFields.ts`, `enrichmentSave.ts` | Rules for each field, and the save |
-| `enrichmentProgress.ts` | Numbers for the run view and total spend |
+| `enrichmentBudget.ts` | Request holds, total spend and the shared limit |
+| `enrichmentProgress.ts` | Numbers for the run view |
 | `enrichmentRecovery.ts`, `enrichmentCoverage.ts` | Resume preview, and which resources have a complete result |
 
 - **Fields.** Every save records an outcome per field: `saved`, `kept` or
@@ -143,6 +144,9 @@ every resource is saved, skipped or has failed three times.
   and tags. A new description is not saved.
 - **Spending limit.** Money is held in the database before each request is sent.
   A request whose cost is never reported counts at its full hold.
+- **Shared limit.** With `ENRICHMENT_TOTAL_LIMIT_USD` set, a start or resume is refused
+  (409) when its limit does not fit in what all runs have left. Held money counts. A run
+  that no longer fits after a restart ends as `budget_stopped`.
 - **Restart.** The next server takes over within about 30 seconds. Interrupted
   requests count at their full hold and their unsaved resources go back in the queue.
 - **Stop rules.** A run ends early at its limit, when cancelled, or after 24

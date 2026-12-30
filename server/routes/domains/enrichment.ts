@@ -4,7 +4,8 @@ import type { EnrichmentJob } from "@shared/schema";
 import { insecureHttpRefusal } from "@shared/validation";
 import { cleanEventText, getAgentEventPage, getAgentGraph } from "../../ai/agentEvents";
 import { parseAgentConfigFromRequest, stripJobAuthSecret, validateBaseUrl } from "../../ai/agentRuntime";
-import { enrichmentProgress, totalEnrichmentSpend } from "../../ai/enrichmentProgress";
+import { sharedLimit, totalEnrichmentSpend } from "../../ai/enrichmentBudget";
+import { enrichmentProgress } from "../../ai/enrichmentProgress";
 import { reconcileCounts, recoveryPlan, safeReason } from "../../ai/enrichmentRecovery";
 import { enrichmentService } from "../../ai/enrichmentService";
 import { createLogger } from "../../lib/logger";
@@ -60,8 +61,8 @@ export function registerEnrichmentRoutes(app: Express, context: {
 
   const answerConflict = (res: Response, error: unknown): boolean => {
     const code = (error as { code?: string } | null)?.code ?? "";
-    if (!(error instanceof Error) || !["ENRICHMENT_JOB_ACTIVE", "RECOVERY_CONFLICT", "NOTHING_TO_ENRICH"].includes(code)) return false;
-    refuse(res, 409, error.message, { code });
+    if (!(error instanceof Error) || !["ENRICHMENT_JOB_ACTIVE", "RECOVERY_CONFLICT", "NOTHING_TO_ENRICH", "ENRICHMENT_SHARED_LIMIT"].includes(code)) return false;
+    refuse(res, 409, error.message, { code, leftUsd: (error as { leftUsd?: number }).leftUsd });
     return true;
   };
 
@@ -90,8 +91,8 @@ export function registerEnrichmentRoutes(app: Express, context: {
   app.get("/api/enrichment/jobs", ...guard, asyncHandler(async (req, res) => {
     const query = jobsQuery.safeParse(req.query);
     if (!query.success) return refuse(res, 400, "limit must be a positive integer between 1 and 100");
-    const [jobs, totalSpentUsd] = await Promise.all([enrichmentRepo.listEnrichmentJobs(query.data.limit), totalEnrichmentSpend()]);
-    return res.json({ success: true, jobs: (await reconcileCounts(jobs)).map(view), totalSpentUsd });
+    const [jobs, spend] = await Promise.all([enrichmentRepo.listEnrichmentJobs(query.data.limit), totalEnrichmentSpend()]);
+    return res.json({ success: true, jobs: (await reconcileCounts(jobs)).map(view), totalSpentUsd: spend.spentUsd, totalHeldUsd: spend.heldUsd, sharedLimit: sharedLimit(spend.committedUsd) });
   }));
 
   app.get("/api/enrichment/jobs/:id", ...guard, withJob(async (job, _req, res) => {

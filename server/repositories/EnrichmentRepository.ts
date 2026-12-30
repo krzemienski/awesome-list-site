@@ -30,7 +30,8 @@ import {
 import { db } from "../db";
 import { eq, and, desc, asc, inArray, sql } from "drizzle-orm";
 import { livenessUnchangedSince, ORPHANED_BY_RESTART_MESSAGE, WORKER_ID, type LivenessRow } from "../ai/jobLiveness";
-import { recoveryConflict, recoveryPlan } from "../ai/enrichmentRecovery";
+import { assertWithinSharedLimit, mayContinue } from "../ai/enrichmentBudget";
+import { REASONS, recoveryConflict, recoveryPlan } from "../ai/enrichmentRecovery";
 
 /** Times one resource is attempted in a run before it is reported as failed. */
 export const MAX_ITEM_TRIES = 3;
@@ -116,6 +117,7 @@ export class EnrichmentRepository {
       } else {
         resourceIds = work.resourceIds;
       }
+      await assertWithinSharedLimit(tx, { budgetUsd, model: data.model, batchSize: data.batchSize });
       const [job] = await tx
         .insert(enrichmentJobs)
         .values({ ...data, workerId: WORKER_ID, heartbeatAt: new Date(),
@@ -151,6 +153,14 @@ export class EnrichmentRepository {
           .set({ status: 'failed', errorMessage: ORPHANED_BY_RESTART_MESSAGE, completedAt: new Date(), updatedAt: new Date() })
           .where(owned).returning({ id: enrichmentJobs.id });
         if (closed) await closeOutEnrichmentQueue(tx, orphan.id, 'Not processed: the server restarted');
+        return null;
+      }
+      // Its holds stay on the row, so money its last requests may have spent still counts.
+      if (!await mayContinue(tx, { ...orphan, budgetUsd: orphan.metadata.budgetUsd })) {
+        const [closed] = await tx.update(enrichmentJobs)
+          .set({ status: 'budget_stopped', errorMessage: REASONS.sharedLimit, completedAt: new Date(), updatedAt: new Date() })
+          .where(owned).returning({ id: enrichmentJobs.id });
+        if (closed) await closeOutEnrichmentQueue(tx, orphan.id, 'Not processed: the shared spending limit was reached');
         return null;
       }
       const [job] = await tx.update(enrichmentJobs)
