@@ -206,6 +206,11 @@ export default function CustomSignIn() {
     void run(async () => {
       const created = await signIn.create({ identifier: trimmed });
       if (created.error) return fail(created.error);
+      // As in advance(): the request never arrived, so there is no attempt to send a code for.
+      if (!signIn.status || signIn.status === "needs_identifier") {
+        setProblem({ ...NO_PROBLEM, global: OFFLINE_MESSAGE });
+        return;
+      }
       const sent = next === "reset-code"
         ? await signIn.resetPasswordEmailCode.sendCode()
         : await signIn.emailCode.sendCode();

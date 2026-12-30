@@ -149,9 +149,6 @@ if (typeof window !== "undefined") {
     }
     lastPathSearch = pathSearch;
     pendingPop = true;
-    pendingQueryPop = window.location.pathname === lastPathname;
-    // Read before React renders the entry and may unmount the link.
-    if (returnedLink?.link !== document.activeElement) returnedLink = null;
   });
 }
 
@@ -161,9 +158,6 @@ if (typeof window !== "undefined") {
 // gets focus if the restore left it in view.
 let navigationIsPop = pendingPop;
 let restoringScroll = false;
-// A Back/Forward that changed only the query: see startLinkReturn.
-let pendingQueryPop = false;
-let returnedLink: { link: HTMLElement; from: HTMLElement | null } | null = null;
 
 /** Whether the page was reached by Back or Forward (or as a browser history load). */
 export function arrivedByHistory(): boolean {
@@ -296,7 +290,6 @@ if (typeof window !== "undefined") {
   const push = window.history.pushState.bind(window.history);
   window.history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
     if (!pendingPop && !restoringScroll) saveScroll();
-    saveLeftBy();
     return push(withInAppMark(state), unused, url);
   };
   const replace = window.history.replaceState.bind(window.history);
@@ -393,121 +386,38 @@ function linksWithHref(main: HTMLElement | null, href: string): HTMLAnchorElemen
   return Array.from(main?.querySelectorAll("a") ?? []).filter((link) => link.getAttribute("href") === href);
 }
 
-// The last click in the current entry. Only a push that follows makes it the
-// way the entry was left: a pressed bookmark must not forget the link.
-let lastClick: { key: string; leftBy: string | null } | null = null;
-
 if (typeof window !== "undefined") {
   document.addEventListener("click", (event) => {
     const key = currentScrollKey();
     const main = document.getElementById("main");
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-    if (!key) return;
-    lastClick = { key, leftBy: null };
-    if (!(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin || event.detail !== 0 || !main?.contains(link)) return;
-    // A card links to its resource more than once, so the position counts too.
-    const href = link.getAttribute("href") ?? "";
-    const same = linksWithHref(main, href);
-    lastClick.leftBy = JSON.stringify([href, same.indexOf(link), same.length]);
+    if (!key || !(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin) return;
+    try {
+      if (event.detail !== 0 || !main?.contains(link)) {
+        sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
+        return;
+      }
+      // A card links to its resource more than once, so the position counts too.
+      const href = link.getAttribute("href") ?? "";
+      sessionStorage.setItem(LEFT_BY_KEY_PREFIX + key, JSON.stringify([href, linksWithHref(main, href).indexOf(link)]));
+    } catch {
+      // Storage full/unavailable: Back falls back to the heading.
+    }
   }, true);
 }
 
-function saveLeftBy(): void {
-  const key = currentScrollKey();
-  if (!key) return;
-  const leftBy = lastClick?.key === key ? lastClick.leftBy : null;
-  lastClick = null;
-  try {
-    if (leftBy) sessionStorage.setItem(LEFT_BY_KEY_PREFIX + key, leftBy);
-    else sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
-  } catch {
-    // Storage full/unavailable: Back falls back to the heading.
-  }
-}
-
-function wasLeftByLink(): boolean {
-  const key = currentScrollKey();
-  try {
-    return key !== null && sessionStorage.getItem(LEFT_BY_KEY_PREFIX + key) !== null;
-  } catch {
-    return false;
-  }
-}
-
-// sameCount: a tag revealed by "+N more tags" is gone after Back, and its
-// position would then name another card's tag.
-function linkLeftBy(main: HTMLElement | null, sameCount = false): HTMLElement | null {
+function linkLeftBy(main: HTMLElement | null): HTMLElement | null {
   const key = currentScrollKey();
   if (!key) return null;
   try {
     const raw = sessionStorage.getItem(LEFT_BY_KEY_PREFIX + key);
     if (!raw) return null;
-    const [href, index, count] = JSON.parse(raw) as [string, number, number];
-    const links = linksWithHref(main, href);
-    const link = links[index];
-    return link && inViewport(link) && (!sameCount || links.length === count) ? link : null;
+    const [href, index] = JSON.parse(raw) as [string, number];
+    const link = linksWithHref(main, href)[index];
+    return link && inViewport(link) ? link : null;
   } catch {
     return null;
   }
-}
-
-// Where a visitor who had left the headings goes on: below the fixed header.
-function firstLinkInView(main: HTMLElement | null): HTMLElement | undefined {
-  const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-  return Array.from(main?.querySelectorAll<HTMLElement>("a[href]") ?? []).find(
-    (link) => link.tabIndex >= 0 && link.getBoundingClientRect().top >= headerBottom && inViewport(link),
-  );
-}
-
-// Focus nobody chose: on nothing, or where a page's own script put it (its
-// headings and regions have tabindex="-1").
-function focusIsUnclaimed(main: HTMLElement | null): boolean {
-  const active = document.activeElement;
-  if (!active || active === document.body) return true;
-  return active instanceof HTMLElement && active.tabIndex < 0 && !isTextEntry(active) && main?.contains(active) === true;
-}
-
-// Back/Forward within one page (filters, paging) restores the scroll, while
-// focus stays on the results heading above it, and the next Tab would jump
-// there. Back to an entry left by a link returns focus to that link, once.
-// Forward from there gives it back. Focus the visitor chose (a
-// filter button, an open sheet) is never moved.
-function startLinkReturn(): () => void {
-  let frame = 0;
-  const startedAt = Date.now();
-  function stop() {
-    cancelAnimationFrame(frame);
-    window.removeEventListener("keydown", stop, true);
-    window.removeEventListener("pointerdown", stop, true);
-  }
-  function tick() {
-    const main = document.getElementById("main");
-    const active = document.activeElement;
-    const onReturned = returnedLink !== null && active === returnedLink.link;
-    if (!onReturned && !focusIsUnclaimed(main)) return stop();
-    const busy = restoringScroll || document.querySelector('#main [aria-busy="true"]') !== null;
-    const link = busy ? null : linkLeftBy(main, true);
-    if (link) {
-      stop();
-      const from = onReturned ? returnedLink?.from : active;
-      link.focus({ preventScroll: true });
-      returnedLink = { link, from: from instanceof HTMLElement && from !== document.body ? from : null };
-      return;
-    }
-    if (!busy && !wasLeftByLink()) {
-      stop();
-      if (returnedLink?.from?.isConnected) returnedLink.from.focus({ preventScroll: true });
-      else if (onReturned) firstLinkInView(main)?.focus({ preventScroll: true });
-      returnedLink = null;
-      return;
-    }
-    if (Date.now() - startedAt < (busy ? ROUTE_FOCUS_BUSY_LIMIT_MS : ROUTE_FOCUS_BUDGET_MS)) frame = requestAnimationFrame(tick);
-    else stop();
-  }
-  window.addEventListener("keydown", stop, true);
-  window.addEventListener("pointerdown", stop, true);
-  frame = requestAnimationFrame(tick);
-  return stop;
 }
 
 interface Handoff {
@@ -586,7 +496,7 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
   return stop;
 }
 
-export function useRouteFocus(location: string, search: string): void {
+export function useRouteFocus(location: string): void {
   const lastPath = useRef<string | null>(null);
   const stopHandoff = useRef<() => void>(() => {});
   useEffect(() => {
@@ -609,13 +519,6 @@ export function useRouteFocus(location: string, search: string): void {
       isPop: navigationIsPop,
     });
   }, [location]);
-
-  // An unfinished path hand-off keeps running: on a pop it finds the link itself.
-  useEffect(() => {
-    if (!pendingQueryPop) return;
-    pendingQueryPop = false;
-    return startLinkReturn();
-  }, [location, search]);
 
   // A same-document fragment activation never changes the wouter path, so the
   // effect above does not run. Native clicks also mark the navigation non-pop:
