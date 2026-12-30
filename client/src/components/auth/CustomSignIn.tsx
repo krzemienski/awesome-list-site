@@ -143,8 +143,9 @@ export default function CustomSignIn() {
   const advance = useCallback(async () => {
     if (signIn.status === "complete") return finish();
     // A request that failed while the browser believes it is online (Wi-Fi
-    // without internet) returns no error either; no attempt was created then.
-    if (!signIn.id) {
+    // without internet) returns no error either: Clerk still waits for the
+    // address or the password.
+    if (!signIn.status || signIn.status === "needs_identifier" || signIn.status === "needs_first_factor") {
       setProblem({ ...NO_PROBLEM, global: OFFLINE_MESSAGE });
       return;
     }
