@@ -184,8 +184,10 @@ export default function PendingResources() {
         description: `${approvedTitle ? `"${approvedTitle}"` : "The resource"} is now live in the public catalog.`,
       });
     },
-    onError: (error: Error) => {
-      setApproveError(describeWriteError(error, { fallback: "Failed to approve resource. Please try again.", outcome: NOTHING_CHANGED_OUTCOME }));
+    onError: (error: Error, resourceId, context) => {
+      const message = describeWriteError(error, { fallback: "Failed to approve resource. Please try again.", outcome: NOTHING_CHANGED_OUTCOME });
+      if (approveDialogOpen && resourceToApprove?.id === resourceId) setApproveError(message);
+      else toast({ title: context?.approvedTitle ? `"${context.approvedTitle}" was not approved` : "Not approved", description: message, variant: "destructive" });
     }
   });
 
@@ -213,8 +215,10 @@ export default function PendingResources() {
         description: `${rejectedTitle ? `"${rejectedTitle}"` : "The resource"} was rejected. The contributor will see your reason: "${reason.trim()}"`,
       });
     },
-    onError: (error: Error) => {
-      setRejectError(describeWriteError(error, { fallback: "Failed to reject resource. Please try again.", outcome: NOTHING_CHANGED_OUTCOME }));
+    onError: (error: Error, { resourceId }, context) => {
+      const message = describeWriteError(error, { fallback: "Failed to reject resource. Please try again.", outcome: NOTHING_CHANGED_OUTCOME });
+      if (rejectDialogOpen && resourceToReject?.id === resourceId) setRejectError(message);
+      else toast({ title: context?.rejectedTitle ? `"${context.rejectedTitle}" was not rejected` : "Not rejected", description: message, variant: "destructive" });
     }
   });
 
@@ -254,7 +258,9 @@ export default function PendingResources() {
       });
     },
     onError: (error: Error) => {
-      setBulkApproveError(describeWriteError(error, { fallback: "Failed to approve selected resources. Please try again.", outcome: BULK_WRITE_OUTCOME }));
+      const message = describeWriteError(error, { fallback: "Failed to approve selected resources. Please try again.", outcome: BULK_WRITE_OUTCOME });
+      if (bulkApproveDialogOpen) setBulkApproveError(message);
+      else toast({ title: "Bulk approval failed", description: message, variant: "destructive" });
     }
   });
 
@@ -297,7 +303,9 @@ export default function PendingResources() {
       });
     },
     onError: (error: Error) => {
-      setBulkRejectError(describeWriteError(error, { fallback: "Failed to reject selected resources. Please try again.", outcome: BULK_WRITE_OUTCOME }));
+      const message = describeWriteError(error, { fallback: "Failed to reject selected resources. Please try again.", outcome: BULK_WRITE_OUTCOME });
+      if (bulkRejectDialogOpen) setBulkRejectError(message);
+      else toast({ title: "Bulk rejection failed", description: message, variant: "destructive" });
     }
   });
 
@@ -306,13 +314,19 @@ export default function PendingResources() {
     setViewDetailsOpen(true);
   };
 
+  // While a decision is on its way its buttons are aria-disabled, not disabled:
+  // a disabled one cannot take focus back when its dialog is cancelled.
+  const bulkPending = bulkApproveMutation.isPending || bulkRejectMutation.isPending;
+
   const handleApproveClick = (resource: Resource) => {
+    if (approveMutation.isPending) return;
     setApproveError(null);
     setResourceToApprove(resource);
     setApproveDialogOpen(true);
   };
 
   const handleRejectClick = (resource: Resource) => {
+    if (rejectMutation.isPending) return;
     setRejectError(null);
     setResourceToReject(resource);
     setRejectDialogOpen(true);
@@ -367,6 +381,7 @@ export default function PendingResources() {
   };
 
   const openBulkApproveDialog = () => {
+    if (bulkPending) return;
     const ids = selectedPendingResourceIds.length > 0 ? selectedPendingResourceIds : pendingResourceIds;
     if (ids.length === 0) return;
     setBulkApproveError(
@@ -379,7 +394,7 @@ export default function PendingResources() {
   };
 
   const openBulkRejectDialog = () => {
-    if (selectedPendingResourceIds.length === 0) return;
+    if (bulkPending || selectedPendingResourceIds.length === 0) return;
     setBulkRejectError(
       selectedPendingResourceIds.length > MAX_BULK_RESOURCE_IDS
         ? `Select no more than ${MAX_BULK_RESOURCE_IDS.toLocaleString()} resources at a time.`
@@ -570,7 +585,8 @@ export default function PendingResources() {
             <Button
               variant="ghost"
               onClick={openBulkRejectDialog}
-              disabled={selectedPendingResourceIds.length === 0 || bulkRejectMutation.isPending || bulkApproveMutation.isPending}
+              disabled={selectedPendingResourceIds.length === 0}
+              aria-disabled={bulkPending || undefined}
               title={selectedPendingResourceIds.length === 0 ? "Select rows to bulk reject" : undefined}
               data-testid="button-bulk-reject"
             >
@@ -578,7 +594,8 @@ export default function PendingResources() {
             </Button>
             <Button
               onClick={openBulkApproveDialog}
-              disabled={pendingResources.length === 0 || bulkApproveMutation.isPending || bulkRejectMutation.isPending}
+              disabled={pendingResources.length === 0}
+              aria-disabled={bulkPending || undefined}
               data-testid="button-bulk-approve"
             >
               {selectedPendingResourceIds.length > 0 ? `Approve selected (${selectedPendingResourceIds.length})` : "Approve all"}
@@ -754,7 +771,7 @@ export default function PendingResources() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleApproveClick(resource)}
-                          disabled={approveMutation.isPending}
+                          aria-disabled={approveMutation.isPending || undefined}
                           aria-label={`Approve ${resource.title}`}
                           data-testid={`button-approve-${resource.id}`}
                         >
@@ -764,7 +781,7 @@ export default function PendingResources() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleRejectClick(resource)}
-                          disabled={rejectMutation.isPending}
+                          aria-disabled={rejectMutation.isPending || undefined}
                           aria-label={`Reject ${resource.title}`}
                           data-testid={`button-reject-${resource.id}`}
                         >
