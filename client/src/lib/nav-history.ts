@@ -149,6 +149,7 @@ if (typeof window !== "undefined") {
     }
     lastPathSearch = pathSearch;
     pendingPop = true;
+    pendingQueryPop = window.location.pathname === lastPathname;
   });
 }
 
@@ -158,6 +159,8 @@ if (typeof window !== "undefined") {
 // gets focus if the restore left it in view.
 let navigationIsPop = pendingPop;
 let restoringScroll = false;
+// A Back/Forward that changed only the query and is still owed its focus.
+let pendingQueryPop = false;
 
 /** Whether the page was reached by Back or Forward (or as a browser history load). */
 export function arrivedByHistory(): boolean {
@@ -245,14 +248,16 @@ export function useScrollRestoration(location: string, search: string): void {
 // A path change moves focus to the new page's <h1>, or to the element a
 // #fragment names, so a screen reader names the page and Tab continues from
 // there, as after a full page load. Query-only changes (filters, paging) keep
-// the page's own focus handling. The hand-off retries each frame while the
-// page renders: a loading heading that is replaced, a fragment target that
-// renders after the heading, or a dialog that restores focus to its opener,
-// gets focus moved to the current target. The budget runs on while <main>
-// shows a loading state, so a slow lazy route still gets its heading; if focus
-// is still outside <main> when it runs out (no h1 rendered), <main> takes it.
-// It ends early when the page focuses something in <main> itself, or on any
-// key or pointer input (so the skip link keeps working).
+// the page's own focus handling, but Back to an entry left by a link in it
+// returns focus to that link: the scroll is restored there, and focus left on
+// the results heading above would make the next Tab jump away. The hand-off
+// retries each frame while the page renders: a loading heading that is replaced,
+// a fragment target that renders after the heading, or a dialog that restores
+// focus to its opener, gets focus moved to the current target. The budget runs
+// on while <main> shows a loading state, so a slow lazy route still gets its
+// heading; if focus is still outside <main> when it runs out (no h1 rendered),
+// <main> takes it. It ends early when the page focuses something in <main>
+// itself, or on any key or pointer input (so the skip link keeps working).
 const ROUTE_FOCUS_BUDGET_MS = 4000;
 const ROUTE_FOCUS_BUSY_LIMIT_MS = 20000;
 // Marks focus this hook placed, so only that focus drops the ring
@@ -424,11 +429,13 @@ interface Handoff {
   outgoing: OutgoingHeading;
   fragment: string;
   isPop: boolean;
+  /** Only return focus to the link the entry was left by; else move nothing. */
+  linkOnly?: boolean;
 }
 
 // Moves focus to the route's target (see the comment above) and returns the
 // function that ends the hand-off.
-function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
+function startHandoff({ outgoing, fragment, isPop, linkOnly = false }: Handoff): () => void {
   let placed: HTMLElement | null = null;
   let frame = 0;
   const startedAt = Date.now();
@@ -467,7 +474,7 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
     const busy = loading || restoringScroll;
     // A pop's saved scroll is still being re-applied: choose the target
     // against the final scroll position, not the one on the way there.
-    const next = restoringScroll ? null : routeTarget(main, loading);
+    const next = restoringScroll || linkOnly ? null : routeTarget(main, loading);
     const active = document.activeElement;
     const leftBy = isPop && !busy ? linkLeftBy(main) : null;
     if (leftBy) {
@@ -487,7 +494,7 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
       return;
     }
     stop();
-    if (main && !main.contains(document.activeElement) && (!isPop || inViewport(main))) focusForRoute(main);
+    if (!linkOnly && main && !main.contains(document.activeElement) && (!isPop || inViewport(main))) focusForRoute(main);
   }
   document.addEventListener("focusin", onFocusIn);
   window.addEventListener("keydown", stop, true);
@@ -496,12 +503,19 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
   return stop;
 }
 
-export function useRouteFocus(location: string): void {
+export function useRouteFocus(location: string, search: string): void {
   const lastPath = useRef<string | null>(null);
   const stopHandoff = useRef<() => void>(() => {});
   useEffect(() => {
     const firstRun = lastPath.current === null;
-    if (lastPath.current === location) return;
+    const queryPop = pendingQueryPop;
+    pendingQueryPop = false;
+    if (lastPath.current === location) {
+      if (!queryPop || isTextEntry(document.activeElement)) return;
+      stopHandoff.current();
+      stopHandoff.current = startHandoff({ outgoing: null, fragment: "", isPop: true, linkOnly: true });
+      return;
+    }
     lastPath.current = location;
     // A first load without a #fragment moves nothing; with one, focus goes to
     // its target, or to the h1 when no element has that id.
@@ -518,7 +532,7 @@ export function useRouteFocus(location: string): void {
       fragment: fragmentId(),
       isPop: navigationIsPop,
     });
-  }, [location]);
+  }, [location, search]);
 
   // A same-document fragment activation never changes the wouter path, so the
   // effect above does not run. Native clicks also mark the navigation non-pop:
