@@ -49,7 +49,7 @@ export default function SubmissionHold({ hold, submitLabel, onConfirmed }: {
           <AlertDescription>Choose “{submitLabel}” again to send it.</AlertDescription>
         </Alert>
       ) : (
-        <Alert>
+        <Alert live="assertive">
           <AlertTitle>Weekly limit reached</AlertTitle>
           <AlertDescription>
             <p>

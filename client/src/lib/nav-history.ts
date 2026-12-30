@@ -158,6 +158,9 @@ if (typeof window !== "undefined") {
 // gets focus if the restore left it in view.
 let navigationIsPop = pendingPop;
 let restoringScroll = false;
+// navigationIsPop stays true until the next push, also while typing in a filter
+// box replaces the URL. Counting pops tells a new one from such a replacement.
+let popCount = 0;
 
 /** Whether the page was reached by Back or Forward (or as a browser history load). */
 export function arrivedByHistory(): boolean {
@@ -301,6 +304,7 @@ if (typeof window !== "undefined") {
   for (const type of ["popstate", "pushState", "replaceState"]) {
     window.addEventListener(type, () => {
       if (type !== "replaceState") navigationIsPop = type === "popstate";
+      if (type === "popstate") popCount += 1;
       if (type !== "popstate") {
         const pathSearch = window.location.pathname + window.location.search;
         // A hash-only push is a new history entry (new storage key) but no
@@ -391,9 +395,10 @@ if (typeof window !== "undefined") {
     const key = currentScrollKey();
     const main = document.getElementById("main");
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-    if (!key || !(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin) return;
+    if (!key) return;
     try {
-      if (event.detail !== 0 || !main?.contains(link)) {
+      // A filter button can leave this entry too, so it also ends the link's claim.
+      if (event.detail !== 0 || !(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin || !main?.contains(link)) {
         sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
         return;
       }
@@ -424,11 +429,13 @@ interface Handoff {
   outgoing: OutgoingHeading;
   fragment: string;
   isPop: boolean;
+  /** Back/Forward within one page: only the link it was left by takes focus. */
+  samePage?: boolean;
 }
 
 // Moves focus to the route's target (see the comment above) and returns the
 // function that ends the hand-off.
-function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
+function startHandoff({ outgoing, fragment, isPop, samePage = false }: Handoff): () => void {
   let placed: HTMLElement | null = null;
   let frame = 0;
   const startedAt = Date.now();
@@ -467,7 +474,7 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
     const busy = loading || restoringScroll;
     // A pop's saved scroll is still being re-applied: choose the target
     // against the final scroll position, not the one on the way there.
-    const next = restoringScroll ? null : routeTarget(main, loading);
+    const next = restoringScroll || samePage ? null : routeTarget(main, loading);
     const active = document.activeElement;
     const leftBy = isPop && !busy ? linkLeftBy(main) : null;
     if (leftBy) {
@@ -487,6 +494,7 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
       return;
     }
     stop();
+    if (samePage) return;
     if (main && !main.contains(document.activeElement) && (!isPop || inViewport(main))) focusForRoute(main);
   }
   document.addEventListener("focusin", onFocusIn);
@@ -496,12 +504,22 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
   return stop;
 }
 
-export function useRouteFocus(location: string): void {
+export function useRouteFocus(location: string, search: string): void {
   const lastPath = useRef<string | null>(null);
+  const lastPop = useRef(popCount);
   const stopHandoff = useRef<() => void>(() => {});
   useEffect(() => {
     const firstRun = lastPath.current === null;
-    if (lastPath.current === location) return;
+    const popped = popCount !== lastPop.current;
+    lastPop.current = popCount;
+    if (lastPath.current === location) {
+      // A tag or page link changes only the query. Back must still return a
+      // keyboard user to it, or the next Tab jumps to the top of the list.
+      if (!popped) return;
+      stopHandoff.current();
+      stopHandoff.current = startHandoff({ outgoing: null, fragment: "", isPop: true, samePage: true });
+      return;
+    }
     lastPath.current = location;
     // A first load without a #fragment moves nothing; with one, focus goes to
     // its target, or to the h1 when no element has that id.
@@ -518,7 +536,7 @@ export function useRouteFocus(location: string): void {
       fragment: fragmentId(),
       isPop: navigationIsPop,
     });
-  }, [location]);
+  }, [location, search]);
 
   // A same-document fragment activation never changes the wouter path, so the
   // effect above does not run. Native clicks also mark the navigation non-pop:
