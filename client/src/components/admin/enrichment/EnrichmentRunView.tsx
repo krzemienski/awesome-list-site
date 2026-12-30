@@ -17,7 +17,7 @@ import { describeWriteError } from "@/lib/apiError";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { apiRequest } from "@/lib/queryClient";
 import type { EnrichmentProgress } from "@shared/enrichmentContract";
-import { count, COVERAGE_KEY, isActive, isCostUnknown, JOBS_KEY, resources, shownStatus, usd, type JobResponse } from "./enrichmentApi";
+import { count, COVERAGE_KEY, isActive, isCostUnknown, JOBS_KEY, resources, shownStatus, usd, type JobResponse, type JobsResponse } from "./enrichmentApi";
 import { EnrichmentAgents, EnrichmentTimeline, FailedResources, RecentSaves } from "./EnrichmentRunActivity";
 import { ResumeRun } from "./ResumeRun";
 import "@/components/admin/research-run.css";
@@ -37,13 +37,14 @@ interface Props {
   jobId: number;
   /** Move focus to the heading, after the admin started or opened this run. */
   focusOnMount: boolean;
+  sharedLimit: JobsResponse["sharedLimit"] | undefined;
   blocked: string | null;
   onStarted: (jobId: number) => void;
   onClose: () => void;
 }
 
 /** One enrichment run, live or ended: phases, agents, progress, spend, saves and every agent event. */
-export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onClose }: Props) {
+export function EnrichmentRunView({ jobId, focusOnMount, sharedLimit, blocked, onStarted, onClose }: Props) {
   const queryClient = useQueryClient();
   const heading = useRef<HTMLHeadingElement>(null);
   const [confirming, setConfirming] = useState(false);
@@ -190,7 +191,7 @@ export function EnrichmentRunView({ jobId, focusOnMount, blocked, onStarted, onC
                   {progress.status === "cancelled" ? "The run was cancelled. " : ""}{job.errorMessage ? `${job.errorMessage} ` : ""}
                   {resources(progress.queue.saved)} saved.
                 </p>
-                <ResumeRun data={jobQuery.data} blocked={blocked} onStarted={onStarted} />
+                <ResumeRun data={jobQuery.data} sharedLimit={sharedLimit} blocked={blocked} onStarted={onStarted} />
               </AlertDescription>
             </Alert>
           )}

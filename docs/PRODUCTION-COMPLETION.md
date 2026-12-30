@@ -19,7 +19,7 @@ Rules, each with its reason:
 - For each checkpoint, have someone or an agent other than the builder repeat the main checks, then confirm the result yourself, because builders overlook their own mistakes.
 - Record contribution decisions in the admin panel, and keep contributor credit on GitHub.
 - Never print credentials or personal data.
-- Publish only at the plan's four publish points. Before each one, compare the development and production databases, because Publish makes production match development and has removed a table before. Also check for running jobs, because Publish stops them. The owner makes the Publish click.
+- Release each code task when it is ready, as `RELEASE.md` says; P1 to P4 are milestone checks. When a release changes the schema, compare the development and production databases, because Publish makes production match development and has removed a table before. Do not publish while a job you started or know of is running, because Publish stops it. Replit asks the owner to publish schema changes.
 - Call something done only with evidence from the current live version. Write "unverified" for anything you did not exercise.
 
 Before you start, say in a line what you're about to do; brief updates while you work help the user follow along. Close with a short recap that stands on its own — what you found, what you did, and what's next — so a reader who only sees the last message has the full picture.
@@ -33,7 +33,7 @@ Carry out the master plan in docs/PRODUCTION-COMPLETION.md, from task E1 to task
 2. Work on every task whose dependencies are finished. Run code tasks in parallel where the plan allows it. Run production tasks one at a time, because they share one admin session and one catalog.
 3. Give enrichment priority: E1 to E6, Publish 1, then E7 and E8. Start the full run from the production admin panel, as the administrator would. Do not publish while it runs.
 4. At each checkpoint, repeat the listed checks on the real site. If one fails, fix the cause and repeat that check and the ones next to it before moving on.
-5. Starting a task approves the external actions its description names. Ask the owner only for the Publish click, for an action outside the plan that cannot be undone, or for something only the owner can access. Continue with unrelated tasks while you wait.
+5. Starting a task approves the external actions its description names. Ask the owner only for a publish that Replit refuses, for an action outside the plan that cannot be undone, or for something only the owner can access. Continue with unrelated tasks while you wait.
 6. After each task, update its row in the plan with the date, live version, what you did, what you saw and anything still unverified.
 
 The work is finished when X3 shows current production evidence for every request in the plan. X4 follows 14 full days later and reports each visitor goal as met, missed or too small to judge.
@@ -55,11 +55,11 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| E1 (#764) | Enrich everything by default and run to the end | nothing | background | built Dec 22, checked in development, not live |
-| E2 (#765) | Continue enrichment after a server restart | E1 | background | built Dec 22, checked in development, not live |
-| E3 (#766) | Fill every missing field in one pass | E2 | background | built Dec 22, checked in development, not live |
-| E4 (#767) | Record what each enrichment agent is doing | E1 | background | built Dec 22, checked in development, not live |
-| E5 (#768) | Rebuild the enrichment screen like the Researcher | E4 | background | built Dec 22, checked in development, not live |
+| E1 (#764) | Enrich everything by default and run to the end | nothing | background | live (wave2 merge `f1539002`); signed-in check waits for access |
+| E2 (#765) | Continue enrichment after a server restart | E1 | background | live (wave2 merge `f1539002`); signed-in check waits for access |
+| E3 (#766) | Fill every missing field in one pass | E2 | background | live (wave2 merge `f1539002`); signed-in check waits for access |
+| E4 (#767) | Record what each enrichment agent is doing | E1 | background | live (wave2 merge `f1539002`); signed-in check waits for access |
+| E5 (#768) | Rebuild the enrichment screen like the Researcher | E4 | background | live (wave2 merge `f1539002`); signed-in check waits for access |
 | E6 (#769) | Prove the new enrichment before publishing | E3, E5 | here | done in development Dec 22; see the log |
 | E7 (#771) | Enrich the whole production catalog from the admin panel | P1 | here | done Dec 22 on `36d4cdc66`: 4,243 of 4,243 saved |
 | E8 (#805) | Check every enriched resource independently | E7, C2, C3, Q2 | here | done Dec 23 on `36d4cdc66`: 4,230 of 4,230 current, no exceptions |
@@ -71,56 +71,56 @@ The work is finished when X3 shows current production evidence for every request
 | C1 (#806) | Confirm the 9:00 AM contribution review runs itself | nothing | here | done Dec 23: the Dec 22 scheduled run worked |
 | C2 (#807) | Decide every waiting website submission | nothing | here | done Dec 23: 88 decided (2 approved, 86 rejected), queue at 0 |
 | C3 (#808) | Decide every GitHub proposal and research find | nothing | here | done Dec 23: 176 decided (65 approved, 111 rejected), 10 conflicts listed for C6 |
-| C4 (#809) | Always give contributors a reason for rejection | nothing | background | not started |
-| C5 (#810) | Fix GitHub sync and separate old failures | nothing | background | not started |
-| C6 (#811) | Make the GitHub list match the site | E8, C3, C5, Q1, P3 | here | not started |
-| C7 (#812) | Make research runs more useful and keep them within limits | E6 | background | not started |
+| C4 (#809) | Always give contributors a reason for rejection | nothing | background | live (`0f26c5a3`); signed-in check waits for access |
+| C5 (#810) | Fix GitHub sync and separate old failures | nothing | background | live (`40d76d84`, #541); signed-in check waits for access |
+| C6 (#811) | Make the GitHub list match the site | E8, C3, C5, Q1, P3 | here | Dec 28: every GitHub entry is on the site; 13 site entries are not on GitHub, 10 of them due for removal |
+| C7 (#812) | Make research runs more useful and keep them within limits | E6 | background | live (#540, #544, #570, #573); signed-in check waits for access |
 
 ### Catalog quality
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| Q1 (#772) | Combine duplicate resources | E8 | here | done in production Dec 23: 64 combined; moving saved items is on `wave2`, not live |
+| Q1 (#772) | Combine duplicate resources | E8 | here | done in production Dec 23; 10 combined links rechecked Dec 28 on `ccd37f9b`; moved saves not checked |
 | Q2 (#773) | Resolve broken and suspect resource links | nothing | here | done in production Dec 22 |
-| Q3 (#774) | Keep categories and subcategories valid | E3 | here | production entries corrected Dec 22; the save rule is checked in development, not live |
-| Q4 (#775) | Make tag pages and tag counts agree | nothing | here | done in development Dec 22 on `wave2`, not live |
-| Q5 (#776) | Fix the resource type filters | nothing | background | done in development Dec 22 on `wave2`, not live |
-| Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | done in production Dec 22 |
+| Q3 (#774) | Keep categories and subcategories valid | E3 | here | live (wave2 merge `f1539002`); counts and invalid addresses passed Dec 28 on `ccd37f9b`; save rule signed-in check waits for access |
+| Q4 (#775) | Make tag pages and tag counts agree | nothing | here | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` |
+| Q5 (#776) | Fix the resource type filters | nothing | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` |
+| Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | done in production Dec 22; all five journeys passed again Dec 28 on `ccd37f9b` |
 
 ### Visitors, search and speed
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | done Dec 22; cause found, see the log |
-| V2 (#779) | Separate real visitors from bots | nothing | here | done in development Dec 22, on `wave2`; not live |
-| V3 (#780) | Help Google visitors choose a next resource | nothing | here | done in development Dec 22, on `wave2`; not live |
-| V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | here | done in development Dec 22, on `wave2`; not live |
-| V5 (#782) | Make pages respond faster | nothing | here | done in development Dec 22, on `wave2`; not live |
-| V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | done in development Dec 22, on `wave2`; not live |
-| V7 (#784) | Help searches that currently return nothing useful | Q4 | background | done in development Dec 22, on `wave2`; not live |
-| V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | done in development Dec 22, on `wave2`; four replacements live |
-| V9 (#786) | Stop page crashes and failed page loads | V3 | background | done in development Dec 22, on `wave2`; not live |
-| V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | done in development Dec 23, on `wave2`; not live |
-| V11 (#788) | Find and reduce database connection failures | V5, E2 | background | cause found Dec 23; tag fix on `main`, reconnect fixes on `wave2`; not live |
+| V2 (#779) | Separate real visitors from bots | nothing | here | live (wave2 merge `f1539002`); signed-in check waits for access |
+| V3 (#780) | Help Google visitors choose a next resource | nothing | here | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b`, rechecked on `b6dfb4da` |
+| V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | here | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` |
+| V5 (#782) | Make pages respond faster | nothing | here | live (wave2 merge `f1539002`); speed passed Dec 28 on `ccd37f9b`; open: `Server-Timing` is missing from live responses |
+| V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` at 390 and 1280 px; 768 px not run |
+| V7 (#784) | Help searches that currently return nothing useful | Q4 | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b`; two weak searches in the log |
+| V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` |
+| V9 (#786) | Stop page crashes and failed page loads | V3 | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` |
+| V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` in desktop Chrome; real phone and screen reader not checked |
+| V11 (#788) | Find and reduce database connection failures | V5, E2 | background | live (wave2 merge `f1539002`); production logs wait for access |
 
 ### Accounts and contributing
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| A1 (#789) | Make it easier to finish a submission | nothing | background | done Dec 23 on `wave2`; not live |
-| A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | done Dec 23 on `wave2`; not live |
-| A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | done Dec 23 on `wave2`; not live |
-| A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | done Dec 23 on `wave2`; not live |
-| A5 (#793) | Keep private text out of analytics | V2 | background | done Dec 23 on `wave2`; not live |
+| A1 (#789) | Make it easier to finish a submission | nothing | background | live (wave2 merge `f1539002`); signed-out steps passed Dec 28 on `ccd37f9b`; submission signed-in check waits for access |
+| A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | live (wave2 merge `f1539002`); sign-in form passed Dec 28 on `ccd37f9b`; sign-in signed-in check waits for access |
+| A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | live (wave2 merge `f1539002`); signed-in check waits for access |
+| A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | live (wave2 merge `f1539002`); return link passed Dec 28 on `ccd37f9b`; progress signed-in check waits for access |
+| A5 (#793) | Keep private text out of analytics | V2 | background | live (wave2 merge `f1539002`); no vendor request after declining, Dec 28 on `ccd37f9b`; member pages not checked |
 
 ### Admin panel
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| M1 (#794) | Make every admin control and section clear | C7 | background | not started |
-| M2 (#795) | Fix every admin screen on laptop and phone | A3, C4, C5, M1, M3, M4 | background | not started |
-| M3 (#796) | Show correct job costs and link counts | C7, C4, M1 | background | not started |
-| M4 (#797) | Show who changed what in the admin panel | C4, M3, Q3 | background | not started |
+| M1 (#794) | Make every admin control and section clear | C7 | background | live (#539, #557, #576); signed-in check waits for access |
+| M2 (#795) | Fix every admin screen on laptop and phone | A3, C4, C5, M1, M3, M4 | background | live (#545, #575); signed-in check waits for access |
+| M3 (#796) | Show correct job costs and link counts | C7, C4, M1 | background | live (#533, #540, #542, #543, #555); signed-in check waits for access |
+| M4 (#797) | Show who changed what in the admin panel | C4, M3, Q3 | background | live (#555); signed-in check waits for access |
 
 ### Checks and final proof
 
@@ -136,8 +136,8 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | P1 (#770) | Publish 1: put the new enrichment live | E6 | here | done Dec 22, live as `36d4cdc66` |
-| P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | ready Dec 23; waits for the owner's Publish click |
-| P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | not started |
+| P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | live; migration 0065 not checked in production |
+| P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | live; its checks wait for C4, C5, C7, A1–A5 and M1–M4 |
 | P4 (#802) | Publish 4: fixes from the full check | X2 | here | not started |
 
 ## Log
@@ -162,6 +162,19 @@ All checks were done in the real admin screen or against the running API, with C
 - Measured cost is about $0.0011 per resource, so about $4.50 for the whole catalog.
 - Development spend counted against the $10: $0.3730, of which $0.3320 is interrupted requests counted at their full hold.
 - Unverified: a run that fails completely, a run of thousands of resources, and everything on the live site.
+
+**Spend** (Haiku 5.5 estimates against the $10 limit, as recorded on December 23; not read again since):
+
+| Item | Amount |
+|---|---|
+| Development | $5.80 |
+| Production, runs 43 and 44 | $3.59 |
+| Production, runs 45 to 48 | $0.17 |
+| Total | about $9.56 |
+| Failed run 38, December 18, before the limit was approved | $1.19, not in the total |
+| Left | about $0.44, or nothing if run 38 counts |
+
+Until the owner says that run 38 does not count, no paid enrichment starts.
 
 ### December 22: V1, why traffic fell on December 13–17
 
@@ -761,6 +774,23 @@ Unverified:
 - Migration 0065 moves saved items from combined resources to the kept ones. A production backup was taken first: `20261223T103613Z-c034618d`, 45 tables, 210,117 rows. It holds 20 bookmarks and 7 favorites.
 - No link, enrichment, research or GitHub job was running in production.
 - The merged build was used in production mode on the development database: 14 visitor pages and all 19 admin screens at 1366 and 390 pixels. No page was wider than the screen and no server error was logged. Old links, search, quick search, type counts and the Back position worked.
+
+### December 28: signed-out checks on the live site
+
+Two agents checked version `ccd37f9b` signed out, in desktop Chrome at 390, 768 and 1280 px: 44 checks passed, 1 failed, 1 was not run. The main agent repeated 11 addresses and 6 searches from the first group.
+
+- **Failed (V5):** live pages do not send the `Server-Timing` header. The same code sends it when run locally, so the hosting layer probably removes it. The cause is not confirmed.
+- **Not run (V6):** time to first content at 768 px.
+- **Speed:** first byte for 20 addresses was 0.31 s in the middle and 0.52 s at worst. First content took 2.3 s or less.
+- **Weak searches (V7):** "online video converter" lists a podcast editor first, and "sdi" finds one resource.
+- **Not recorded:** a safety check blocked the export of the network logs, so there is no list of requests.
+- Later the same day #579 to #582 went live as `b6dfb4da`. Seven pages at 390 and 1280 px loaded without errors, and a next choice opened the right page. The other checks above were not repeated on that version.
+
+**Contributions.** Thirteen entries were published on December 27 and 28 that are not on GitHub. Each source was opened. Ten do not fit the catalog and the owner asked for their removal: 191715, 191716, 191717, 191727, 191741, 191768, 191769, 191770, 191771 and 191805. They were still public at the last check. Three stay: 191753, 191767 and 191811. Who approved them is not known.
+
+**Shared limit (E1).** `ENRICHMENT_TOTAL_LIMIT_USD` refuses a run that could pass the limit all runs share (#578). It was checked locally without paid requests. The production value starts at `0`, which refuses every start and resume, until the owner decides whether run 38 counts.
+
+**Missing evidence.** The 241-item checklist is not in the repository, the Replit workspace or on the machine used. The descriptions of tasks #764 to #812 are in the Replit workspace, in `.local/tasks/`.
 
 ## What can run in tandem
 

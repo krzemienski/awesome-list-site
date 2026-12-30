@@ -38,6 +38,7 @@ these in the **Secrets** pane instead of a file.
 | `AI_INTEGRATIONS_ANTHROPIC_API_KEY` | ❌ (AI features) | – | `server/ai/anthropicConfig.ts` |
 | `AI_INTEGRATIONS_ANTHROPIC_BASE_URL` | ❌ | Anthropic default | `server/ai/anthropicConfig.ts` |
 | `ANTHROPIC_API_KEY` | ❌ (fallback) | – | `server/ai/anthropicConfig.ts` |
+| `ENRICHMENT_TOTAL_LIMIT_USD` | ❌ | no shared limit | `server/ai/enrichmentBudget.ts` |
 | `AI_INTEGRATIONS_OPENAI_API_KEY` | ❌ (embeddings) | – | `server/ai/embeddingService.ts` |
 | `AI_INTEGRATIONS_OPENAI_BASE_URL` | ❌ | OpenAI default | `server/ai/embeddingService.ts` |
 | `OPENAI_API_KEY` | ❌ | – | `server/ai/embeddingService.ts`, `server/config.ts` |
@@ -211,6 +212,18 @@ Optional custom Anthropic base URL (proxy/self-host).
 ### `ANTHROPIC_API_KEY`
 Direct Anthropic key, used when neither the router nor the managed integration
 is configured (last in precedence; `server/ai/anthropicConfig.ts`).
+
+### `ENRICHMENT_TOTAL_LIMIT_USD`
+Dollar limit that all enrichment runs in this database share, for example
+`4.20`. Starting or resuming a run answers 409 when recorded spend, money held
+for unsettled requests, the new run's own limit and a reserve add up to more.
+The reserve covers the last response of each agent and grows with model price
+and batch size: $0.07 for Haiku 5.5 and 10 resources. It is an estimate, so
+leave a margin below an amount that must never be passed. A run that no longer
+fits when another server takes it over after a restart is stopped. A value that
+is not a plain amount (also an empty one) refuses every run. Leave it unset for
+no shared limit. It counts enrichment in this database only: subtract spend in
+another environment by hand. The Researcher and URL analysis are not included.
 
 ### `AI_INTEGRATIONS_OPENAI_API_KEY`
 OpenAI key used by the embedding service (`server/ai/embeddingService.ts`).

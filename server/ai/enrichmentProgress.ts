@@ -20,14 +20,6 @@ function spendOf(job: EnrichmentJob): EnrichmentSpend {
   };
 }
 
-/** Everything spent on enrichment by all runs in this database, including requests in flight. */
-export async function totalEnrichmentSpend(): Promise<number> {
-  const { rows } = await db.execute<{ usd: number }>(sql`
-    SELECT coalesce(sum((metadata->'agent'->>'estimatedCostUsd')::numeric), 0)::float AS usd
-    FROM enrichment_jobs`);
-  return rows[0].usd;
-}
-
 export async function enrichmentProgress(job: EnrichmentJob): Promise<EnrichmentProgress> {
   const [counts, perAgent, saves, failures] = await Promise.all([
     db.execute<EnrichmentProgress["queue"] & { recent: number }>(sql`
