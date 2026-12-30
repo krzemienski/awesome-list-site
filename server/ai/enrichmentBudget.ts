@@ -27,7 +27,7 @@ function overshootReserve(model: string, batchSize: number): number {
  * cost is not known yet, and what is committed: an active run counts at its whole
  * limit. Ended runs keep their holds, because that money may have been spent.
  */
-export async function totalEnrichmentSpend(executor: Executor = db, exceptJobId = 0): Promise<{ spentUsd: number; heldUsd: number; committedUsd: number }> {
+export async function totalEnrichmentSpend(executor: Executor = db): Promise<{ spentUsd: number; heldUsd: number; committedUsd: number }> {
   const { rows } = await executor.execute<{ spentUsd: number; heldUsd: number; committedUsd: number }>(sql`
     SELECT coalesce(sum(spent), 0)::float AS "spentUsd", coalesce(sum(held), 0)::float AS "heldUsd",
       coalesce(sum(CASE WHEN active THEN greatest(spent + held, budget) ELSE spent + held END), 0)::float AS "committedUsd"
@@ -36,7 +36,7 @@ export async function totalEnrichmentSpend(executor: Executor = db, exceptJobId 
         coalesce((metadata->'agent'->>'estimatedCostUsd')::numeric, 0) AS spent,
         coalesce((SELECT sum(hold.value::numeric) FROM jsonb_each_text(
           CASE WHEN jsonb_typeof(metadata->'reservations') = 'object' THEN metadata->'reservations' ELSE '{}'::jsonb END) AS hold), 0) AS held
-      FROM enrichment_jobs WHERE id <> ${exceptJobId}
+      FROM enrichment_jobs
     ) AS runs`);
   return rows[0];
 }
@@ -45,7 +45,8 @@ export async function totalEnrichmentSpend(executor: Executor = db, exceptJobId 
 function limitSetting(): number | null | undefined {
   const setting = process.env.ENRICHMENT_TOTAL_LIMIT_USD;
   if (setting === undefined) return undefined;
-  return /^\d+(\.\d+)?$/.test(setting.trim()) ? Number(setting) : null;
+  const amount = /^\d+(\.\d+)?$/.test(setting.trim()) ? Number(setting) : NaN;
+  return Number.isFinite(amount) ? amount : null;
 }
 
 /**
@@ -75,13 +76,14 @@ export async function assertWithinSharedLimit(executor: Executor, run: { budgetU
 
 /**
  * Whether a run may continue after a restart: the setting can have been added or
- * lowered since it started. The reserve counts here too, for the same reason.
+ * lowered since it started. The run is still active, so the total holds it at its
+ * whole limit, or at what it really spent when that is more.
  */
-export async function mayContinue(executor: Executor, job: { id: number; budgetUsd: number; model: string | null; batchSize: number | null }): Promise<boolean> {
+export async function mayContinue(executor: Executor, job: { model: string | null; batchSize: number | null }): Promise<boolean> {
   const limitUsd = limitSetting();
   if (limitUsd === undefined) return true;
   if (limitUsd === null) return false;
-  const { committedUsd } = await totalEnrichmentSpend(executor, job.id);
+  const { committedUsd } = await totalEnrichmentSpend(executor);
   const reserve = overshootReserve(job.model ?? defaultEnrichmentModel(), job.batchSize ?? DEFAULT_BATCH_SIZE);
-  return committedUsd + job.budgetUsd + reserve <= limitUsd + 1e-6;
+  return committedUsd + reserve <= limitUsd + 1e-6;
 }

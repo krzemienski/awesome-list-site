@@ -156,7 +156,7 @@ export class EnrichmentRepository {
         return null;
       }
       // Its holds stay on the row, so money its last requests may have spent still counts.
-      if (!await mayContinue(tx, { ...orphan, budgetUsd: orphan.metadata.budgetUsd })) {
+      if (!await mayContinue(tx, orphan)) {
         const [closed] = await tx.update(enrichmentJobs)
           .set({ status: 'budget_stopped', errorMessage: REASONS.sharedLimit, completedAt: new Date(), updatedAt: new Date() })
           .where(owned).returning({ id: enrichmentJobs.id });
