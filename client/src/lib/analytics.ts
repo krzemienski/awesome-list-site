@@ -178,7 +178,14 @@ export const initGA = () => {
     window.dataLayer.push(arguments);
   };
   window.gtag('js', new Date());
-  window.gtag('consent', 'default', { analytics_storage: 'granted' });
+  // The visitor allowed analytics, not advertising. Without the ad_* denials
+  // gtag also calls stats.g.doubleclick.net, which the CSP rightly blocks.
+  window.gtag('consent', 'default', {
+    analytics_storage: 'granted',
+    ad_storage: 'denied',
+    ad_user_data: 'denied',
+    ad_personalization: 'denied',
+  });
   const configParams: Record<string, unknown> = { send_page_view: false };
   if (import.meta.env.DEV) configParams.debug_mode = true;
   // Audit 2 BUG-039: _ga* cookies default to secure:false. gtag exposes
