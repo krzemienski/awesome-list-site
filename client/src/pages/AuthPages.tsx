@@ -28,6 +28,9 @@ const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 const CustomSignIn = lazy(() => import("@/components/auth/CustomSignIn"));
 const SsoCallback = lazy(() => import("@/components/auth/SsoCallback"));
 
+/** This much of the notice can be under the header with its text still in view. */
+const NOTICE_PADDING = 16;
+
 // Clerk's own requests bypass the app API layer, so offline they just hang.
 // On a short phone this notice is off screen when a button is pressed, so the
 // press says it again where the person is. A DOM listener: the form renders
@@ -39,6 +42,9 @@ function OfflineNotice() {
     const notice = noticeRef.current;
     const card = notice?.parentElement;
     if (online || !notice || !card) return;
+    // Set when the browser's own validation stops a submit.
+    let blocked = false;
+    const block = () => { blocked = true; };
     const repeat = (event: MouseEvent) => {
       // Clerk swaps the pressed icon before this runs, so the target may have
       // left its button; the event's path still holds it.
@@ -46,19 +52,26 @@ function OfflineNotice() {
       if (!button || /^(show|hide) password$/i.test(button.getAttribute("aria-label") ?? "")) return;
       const { top, bottom } = notice.getBoundingClientRect();
       const header = parseFloat(getComputedStyle(notice).getPropertyValue("--header-height")) || 0;
-      if (top >= header && bottom <= window.innerHeight) return;
-      // A press that finds a mistake in the form moves to that field: one thing
-      // at a time, and the message would land on the button left behind.
-      const form = button.type === "submit" ? button.form : null;
+      if (top >= header - NOTICE_PADDING && bottom <= window.innerHeight) return;
+      // A form that refuses the press says why at the field: one thing at a
+      // time. Our own form marks the field (it is noValidate); Clerk's leaves it
+      // to the browser, and sends the rest even when a field looks wrong.
+      const form = button.form;
+      blocked = false;
       requestAnimationFrame(() => {
-        const marked = form?.noValidate ? '[aria-invalid="true"]' : '[aria-invalid="true"], :invalid';
-        if (!document.activeElement?.matches('[aria-invalid="true"]') && !form?.querySelector(marked)) {
-          toast({ description: OFFLINE_MESSAGE, variant: "destructive" });
-        }
+        const marked = button.type === "submit"
+          ? form?.querySelector('[aria-invalid="true"]')
+          : document.activeElement?.closest('[aria-invalid="true"]');
+        if (blocked || (form?.noValidate && marked)) return;
+        toast({ description: OFFLINE_MESSAGE, variant: "destructive" });
       });
     };
     card.addEventListener("click", repeat);
-    return () => card.removeEventListener("click", repeat);
+    card.addEventListener("invalid", block, true);
+    return () => {
+      card.removeEventListener("click", repeat);
+      card.removeEventListener("invalid", block, true);
+    };
   }, [online]);
   if (online) return null;
   return (
