@@ -878,6 +878,7 @@ export default function TaxonomyListing({ level }: Props) {
          <ViewModeToggle
            value={view}
            onChange={(mode) => {
+             rememberScroll();
              setView(mode);
              safeSetItem("awesome-list-view-mode", mode);
            }}
