@@ -7,6 +7,7 @@ import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@
 import { Clock, Folder, Grid2X2, Info, Loader2, Plus, Search, WifiOff, X } from "lucide-react";
 import { useLocation } from "wouter";
 import { ApiError, apiRequest } from "@/lib/queryClient";
+import { historyMoves } from "@/lib/nav-history";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { trackSearch, trackResourceCardOpened } from "@/lib/analytics";
 import { useDebounce } from "@/hooks/useDebounce";
@@ -128,6 +129,7 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
   const inputRef = useRef<HTMLInputElement>(null);
   // The palette is mounted by MainLayout only after its trigger opens it, so
   // activeElement here is the real opener (header button or shortcut target).
+  const openedAt = useRef(historyMoves());
   const openerRef = useRef<HTMLElement | null>(
     opener ?? (document.activeElement instanceof HTMLElement ? document.activeElement : null),
   );
@@ -242,9 +244,10 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
   };
 
   const restoreOpenerFocus = (event: Event) => {
-    // Back or a followed link closed the palette and replaced its opener: focus
-    // that already has its place on the new page stays there.
-    if (!openerRef.current?.isConnected && document.getElementById("main")?.contains(document.activeElement)) {
+    // Back or a followed link closed the palette: focus that already has its
+    // place on the new page stays there.
+    const moved = !openerRef.current?.isConnected || historyMoves() !== openedAt.current;
+    if (moved && document.getElementById("main")?.contains(document.activeElement)) {
       event.preventDefault();
       return;
     }
