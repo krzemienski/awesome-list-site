@@ -141,9 +141,10 @@ export default function PendingEdits() {
         description: `Edit #${editId} was applied to ${approvedTitle ? `"${approvedTitle}"` : "the resource"}.`,
       });
     },
-    onError: (error: Error) => {
+    onError: (error: Error, editId) => {
+      const inDialog = approveDialogOpen && editToApprove?.id === editId;
       const duplicate = duplicateFrom(error);
-      if (duplicate) {
+      if (duplicate && inDialog) {
         setDuplicateId(duplicate.conflictingResourceId);
         setApproveError(duplicate.message);
         return;
@@ -151,11 +152,14 @@ export default function PendingEdits() {
       // 409: the server found the resource changed and marked this edit
       // superseded, so the queue the admin is looking at is stale.
       if (error instanceof ApiError && error.status === 409) {
-        setApproveSuperseded(true);
+        if (inDialog) setApproveSuperseded(true);
         void queryClient.invalidateQueries({ queryKey: ['/api/admin/resource-edits'] });
         void queryClient.invalidateQueries({ queryKey: [RECENT_EDITS_KEY] });
       }
-      setApproveError(describeWriteError(error, { fallback: "Failed to approve edit. Please try again.", outcome: NOTHING_CHANGED_OUTCOME }));
+      const message = duplicate?.message ??
+        describeWriteError(error, { fallback: "Failed to approve edit. Please try again.", outcome: NOTHING_CHANGED_OUTCOME });
+      if (inDialog) setApproveError(message);
+      else toast({ title: `Edit #${editId} was not approved`, description: message, variant: "destructive" });
       // The dialog remains open so the inline error can be read and retried.
     }
   });
@@ -185,8 +189,10 @@ export default function PendingEdits() {
         description: `Edit #${editId} for ${rejectedTitle ? `"${rejectedTitle}"` : "the resource"} was rejected; the contributor will see your reason.`,
       });
     },
-    onError: (error: Error) => {
-      setRejectError(describeWriteError(error, { fallback: "Failed to reject edit. Please try again.", outcome: NOTHING_CHANGED_OUTCOME }));
+    onError: (error: Error, { editId }) => {
+      const message = describeWriteError(error, { fallback: "Failed to reject edit. Please try again.", outcome: NOTHING_CHANGED_OUTCOME });
+      if (rejectDialogOpen && editToReject?.id === editId) setRejectError(message);
+      else toast({ title: `Edit #${editId} was not rejected`, description: message, variant: "destructive" });
     }
   });
 
@@ -195,7 +201,10 @@ export default function PendingEdits() {
     setViewDetailsOpen(true);
   };
 
+  // While a decision is on its way its buttons are aria-disabled, not disabled:
+  // a disabled one cannot take focus back when its dialog is cancelled.
   const handleApproveClick = (edit: ResourceEditWithResource) => {
+    if (approveMutation.isPending) return;
     setDuplicateId(null);
     setApproveError(null);
     setEditToApprove(edit);
@@ -203,6 +212,7 @@ export default function PendingEdits() {
   };
 
   const handleRejectClick = (edit: ResourceEditWithResource) => {
+    if (rejectMutation.isPending) return;
     setRejectError(null);
     setEditToReject(edit);
     setRejectDialogOpen(true);
@@ -513,7 +523,7 @@ export default function PendingEdits() {
                           variant="outline"
                           size="sm"
                           onClick={() => handleApproveClick(edit)}
-                          disabled={approveMutation.isPending}
+                          aria-disabled={approveMutation.isPending || undefined}
                           aria-label={`Approve edit for ${title}`}
                           data-testid={`button-approve-edit-${edit.id}`}
                         >
@@ -523,7 +533,7 @@ export default function PendingEdits() {
                           variant="ghost"
                           size="sm"
                           onClick={() => handleRejectClick(edit)}
-                          disabled={rejectMutation.isPending}
+                          aria-disabled={rejectMutation.isPending || undefined}
                           aria-label={`Reject edit for ${title}`}
                           data-testid={`button-reject-edit-${edit.id}`}
                         >

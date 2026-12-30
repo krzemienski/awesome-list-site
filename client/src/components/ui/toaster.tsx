@@ -104,12 +104,16 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
   useEffect(() => {
     const viewport = viewportRef.current;
     if (!viewport) return;
+    // Its measured place must be its final one. The reduced-motion styles give
+    // every element a very short transition, which would lag behind a lift.
+    viewport.style.transitionProperty = "none";
     let lifted = 0;
     const lift = (distance: number) => {
       lifted = distance;
       viewport.style.transform = distance ? `translateY(${-distance}px)` : "";
     };
     let lastUsed: Element | null = null;
+    let pressed: Element | null = null;
     let isNew = false;
     let reached = false; // the pointer moved onto a toast, rather than resting where one appeared
     let placedInDialog: Element | null = null; // the dialog control a new toast was placed for
@@ -129,13 +133,17 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
       if (firstTime) placedInDialog = control?.closest("[role=dialog], [role=alertdialog]") ? control : null;
       if (!control?.isConnected) return lift(0);
       const toasts = viewport.getBoundingClientRect();
-      const { top, bottom, left, right } = control.getBoundingClientRect();
-      const covers = (distance: number) =>
-        right > toasts.left && left < toasts.right &&
-        bottom > toasts.top + lifted - distance && top < toasts.bottom + lifted - distance;
-      if (!firstTime && !covers(lifted)) return;
-      const above = toasts.bottom + lifted - top + FOCUS_GAP;
-      lift(covers(0) && toasts.top + lifted - above >= 0 ? above : 0);
+      const covers = (box: DOMRect, distance: number) =>
+        box.right > toasts.left && box.left < toasts.right &&
+        box.bottom > toasts.top + lifted - distance && box.top < toasts.bottom + lifted - distance;
+      const used = control.getBoundingClientRect();
+      if (!firstTime && !covers(used, lifted)) return;
+      // A form can move focus to a field: keep clear of the button pressed, too.
+      const boxes = pressed?.isConnected && pressed !== control ? [used, pressed.getBoundingClientRect()] : [used];
+      const places = [0, ...boxes.map((box) => toasts.bottom + lifted - box.top + FOCUS_GAP)]
+        .filter((distance) => distance === 0 || (distance > 0 && toasts.top + lifted - distance >= 0));
+      lift(places.find((distance) => !boxes.some((box) => covers(box, distance))) ??
+        places.find((distance) => !covers(used, distance)) ?? 0);
     };
     const schedule = () => {
       cancelAnimationFrame(frame);
@@ -160,6 +168,10 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
     });
     changed.observe(document.body, { childList: true, subtree: true });
     const reach = () => { reached = true; };
+    const press = ({ target }: MouseEvent) => {
+      if (target instanceof Element && !viewport.contains(target)) pressed = target.closest("button, a[href]");
+    };
+    document.addEventListener("click", press, true);
     viewport.addEventListener("pointermove", reach);
     viewport.addEventListener("pointerdown", reach);
     document.addEventListener("focusin", used);
@@ -169,6 +181,7 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
       cancelAnimationFrame(frame);
       arrived.disconnect();
       changed.disconnect();
+      document.removeEventListener("click", press, true);
       viewport.removeEventListener("pointermove", reach);
       viewport.removeEventListener("pointerdown", reach);
       document.removeEventListener("focusin", used);
