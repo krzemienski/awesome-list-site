@@ -412,6 +412,8 @@ if (typeof window !== "undefined") {
 }
 
 function linkLeftBy(main: HTMLElement | null): HTMLElement | null {
+  // An open dialog traps focus: taking it would only start a tug of war.
+  if (document.activeElement?.closest('[role="dialog"], [role="alertdialog"]')) return null;
   const key = currentScrollKey();
   if (!key) return null;
   try {
