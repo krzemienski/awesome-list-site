@@ -396,6 +396,8 @@ Enrichment request bodies:
 - `POST /api/enrichment/jobs/:id/resume`: `budgetUsd` and the `fingerprint` from
   `recovery` in the current `GET /api/enrichment/jobs/:id` response. An outdated
   fingerprint gets `409`. The response is a new run over what was not saved.
+- Start and resume answer `409` when the run could pass `ENRICHMENT_TOTAL_LIMIT_USD`,
+  the limit all runs share; `GET /api/enrichment/jobs` returns it as `sharedLimit`.
 - `GET /api/enrichment/jobs/:id/events` takes `limit` (1 to 500, default 200),
   `afterSeq` and `beforeSeq`.
 

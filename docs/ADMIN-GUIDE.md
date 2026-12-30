@@ -285,6 +285,9 @@ Automatically enrich resources with metadata using Claude AI.
 The run continues on the server if you leave the page, and after a server restart.
 The model, endpoint and batch size are optional settings. If **Start enrichment** is
 disabled, the reason is shown on the form.
+All runs together also share one spending limit, the `ENRICHMENT_TOTAL_LIMIT_USD` setting: when
+a run could pass it, **Start enrichment** and **Resume** are refused and the form shows the amount
+left. To allow more spending, raise that setting and publish; `0` refuses every run.
 Only one enrichment run can be active at a time.
 
 ### Watching a run

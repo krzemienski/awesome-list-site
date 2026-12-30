@@ -788,9 +788,9 @@ Two agents checked version `ccd37f9b` signed out, in desktop Chrome at 390, 768 
 
 **Contributions.** Thirteen entries were published on December 27 and 28 that are not on GitHub. Each source was opened. Ten do not fit the catalog and the owner asked for their removal: 191715, 191716, 191717, 191727, 191741, 191768, 191769, 191770, 191771 and 191805. They were still public at the last check. Three stay: 191753, 191767 and 191811. Who approved them is not known.
 
-**Shared limit (E1).** `ENRICHMENT_TOTAL_LIMIT_USD` refuses a run that could pass the limit all runs share (#578). It was checked locally without paid requests. The production value is not set.
+**Shared limit (E1).** `ENRICHMENT_TOTAL_LIMIT_USD` refuses a run that could pass the limit all runs share (#578). It was checked locally without paid requests. The production value starts at `0`, which refuses every start and resume, until the owner decides whether run 38 counts.
 
-**Missing evidence.** The 241-item checklist and the descriptions of tasks #764 to #812 are not in the repository, the Replit workspace or on the machine used. The checklist will be rebuilt.
+**Missing evidence.** The 241-item checklist is not in the repository, the Replit workspace or on the machine used. The descriptions of tasks #764 to #812 are in the Replit workspace, in `.local/tasks/`.
 
 ## What can run in tandem
 
