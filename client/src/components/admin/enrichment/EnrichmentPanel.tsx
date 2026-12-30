@@ -6,7 +6,7 @@ import { Stat, TableShell } from "@/components/admin/AdminOpsPrimitives";
 import { focusElement } from "@/hooks/focus-handoff";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { apiRequest } from "@/lib/queryClient";
-import { count, COVERAGE_KEY, isActive, JOBS_KEY, JOBS_LISTED, usd, type Coverage, type JobsResponse } from "./enrichmentApi";
+import { count, COVERAGE_KEY, isActive, JOBS_KEY, JOBS_LISTED, sharedLimitUsedUp, usd, type Coverage, type JobsResponse } from "./enrichmentApi";
 import { EnrichmentHistory } from "./EnrichmentHistory";
 import { EnrichmentLauncher } from "./EnrichmentLauncher";
 import { EnrichmentRunView } from "./EnrichmentRunView";
@@ -39,7 +39,7 @@ export default function EnrichmentPanel() {
 
   const blocked = running ? `Run #${running} is still going.`
     : queryUnavailableReason(jobsQuery) ? "The run history did not load, so a run could already be going. Retry it below first."
-      : jobsQuery.isLoading ? "Checking for a run in progress…" : null;
+      : jobsQuery.isLoading ? "Checking for a run in progress…" : jobsQuery.data ? sharedLimitUsedUp(jobsQuery.data) : null;
   const started = (id: number) => {
     setOpen({ id, focus: true });
     void queryClient.invalidateQueries({ queryKey: [JOBS_KEY] });

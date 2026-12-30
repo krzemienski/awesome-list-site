@@ -26,6 +26,11 @@ export const suggestedLimit = (n: number, shared: EnrichmentSharedLimit | null |
 export const sharedLimitText = ({ limitUsd, leftUsd }: EnrichmentSharedLimit) => limitUsd === null
   ? "The limit all runs share is not a valid amount, so no run can start. Correct ENRICHMENT_TOTAL_LIMIT_USD first."
   : `All runs share a limit of $${limitUsd.toFixed(2)}. A run with the default model and batch size can use at most $${leftUsd.toFixed(2)} now.`;
+/** Why the shared limit leaves no run at all, whatever its model or batch size. */
+export const sharedLimitUsedUp = ({ sharedLimit, totalSpentUsd, totalHeldUsd }: Pick<JobsResponse, "sharedLimit" | "totalSpentUsd" | "totalHeldUsd">) =>
+  !sharedLimit ? null
+    : sharedLimit.limitUsd === null ? "No run can start until ENRICHMENT_TOTAL_LIMIT_USD is a valid amount."
+      : totalSpentUsd + totalHeldUsd >= sharedLimit.limitUsd ? "The limit all runs share is used up, so no run can start." : null;
 export const limitProblem = (text: string) => {
   const value = Number(text);
   return !text.trim() || !Number.isFinite(value) || value < 0.01 ? "Enter a spending limit of at least $0.01." : null;
