@@ -73,7 +73,7 @@ The work is finished when X3 shows current production evidence for every request
 | C3 (#808) | Decide every GitHub proposal and research find | nothing | here | done Dec 23: 176 decided (65 approved, 111 rejected), 10 conflicts listed for C6 |
 | C4 (#809) | Always give contributors a reason for rejection | nothing | background | live (`0f26c5a3`); signed-in check waits for access |
 | C5 (#810) | Fix GitHub sync and separate old failures | nothing | background | live (`40d76d84`, #541); signed-in check waits for access |
-| C6 (#811) | Make the GitHub list match the site | E8, C3, C5, Q1, P3 | here | Dec 28: every GitHub entry is on the site; 13 site entries are not on GitHub, 10 of them due for removal |
+| C6 (#811) | Make the GitHub list match the site | E8, C3, C5, Q1, P3 | here | Dec 30: site and GitHub hold the same 4,173 addresses; the admin comparison was not run |
 | C7 (#812) | Make research runs more useful and keep them within limits | E6 | background | live (#540, #544, #570, #573); signed-in check waits for access |
 
 ### Catalog quality
@@ -83,9 +83,9 @@ The work is finished when X3 shows current production evidence for every request
 | Q1 (#772) | Combine duplicate resources | E8 | here | done in production Dec 23; 10 combined links rechecked Dec 28 on `ccd37f9b`; moved saves not checked |
 | Q2 (#773) | Resolve broken and suspect resource links | nothing | here | done in production Dec 22 |
 | Q3 (#774) | Keep categories and subcategories valid | E3 | here | live (wave2 merge `f1539002`); counts and invalid addresses passed Dec 28 on `ccd37f9b`; save rule signed-in check waits for access |
-| Q4 (#775) | Make tag pages and tag counts agree | nothing | here | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` |
-| Q5 (#776) | Fix the resource type filters | nothing | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` |
-| Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | done in production Dec 22; all five journeys passed again Dec 28 on `ccd37f9b` |
+| Q4 (#775) | Make tag pages and tag counts agree | nothing | here | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b`; names such as "Ndi" corrected on `task/listing-back-position`, not live |
+| Q5 (#776) | Fix the resource type filters | nothing | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` |
+| Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | done in production Dec 22; two of five journeys passed Dec 30 on `471bb43b`, all five on Dec 28 |
 
 ### Visitors, search and speed
 
@@ -93,14 +93,14 @@ The work is finished when X3 shows current production evidence for every request
 |---|---|---|---|---|
 | V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | done Dec 22; cause found, see the log |
 | V2 (#779) | Separate real visitors from bots | nothing | here | live (wave2 merge `f1539002`); signed-in check waits for access |
-| V3 (#780) | Help Google visitors choose a next resource | nothing | here | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b`, rechecked on `b6dfb4da` |
-| V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | here | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` |
-| V5 (#782) | Make pages respond faster | nothing | here | live (wave2 merge `f1539002`); speed passed Dec 28 on `ccd37f9b`; open: `Server-Timing` is missing from live responses |
-| V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` at 390 and 1280 px; 768 px not run |
-| V7 (#784) | Help searches that currently return nothing useful | Q4 | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b`; two weak searches in the log |
-| V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` |
-| V9 (#786) | Stop page crashes and failed page loads | V3 | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` |
-| V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | live (wave2 merge `f1539002`); passed Dec 28 on `ccd37f9b` in desktop Chrome; real phone and screen reader not checked |
+| V3 (#780) | Help Google visitors choose a next resource | nothing | here | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` |
+| V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | here | live (wave2 merge `f1539002`); Dec 30 on `471bb43b`: Back after a filter loses the place; fixed on `task/listing-back-position`, not live |
+| V5 (#782) | Make pages respond faster | nothing | here | live (wave2 merge `f1539002`); speed passed Dec 30 on `471bb43b`; open: `Server-Timing` is missing from live responses |
+| V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` at all three widths |
+| V7 (#784) | Help searches that currently return nothing useful | Q4 | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b`; "online video converter" still lists a podcast editor first |
+| V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` |
+| V9 (#786) | Stop page crashes and failed page loads | V3 | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` |
+| V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` in desktop Chrome; real phone and screen reader not checked |
 | V11 (#788) | Find and reduce database connection failures | V5, E2 | background | live (wave2 merge `f1539002`); production logs wait for access |
 
 ### Accounts and contributing
@@ -791,6 +791,21 @@ Two agents checked version `ccd37f9b` signed out, in desktop Chrome at 390, 768 
 **Shared limit (E1).** `ENRICHMENT_TOTAL_LIMIT_USD` refuses a run that could pass the limit all runs share (#578). It was checked locally without paid requests. The production value starts at `0`, which refuses every start and resume, until the owner decides whether run 38 counts.
 
 **Missing evidence.** The 241-item checklist is not in the repository, the Replit workspace or on the machine used. The descriptions of tasks #764 to #812 are in the Replit workspace, in `.local/tasks/`.
+
+### December 30: signed-out pass on the live site
+
+Version `471bb43b`, signed out, desktop Chrome at 390, 768 and 1280 px. Two agents checked 18 groups: 15 passed. Of the 3 marked failed, 1 was a site defect and 2 were mistakes in the instructions (Share copies a link and opens no dialog; the rejected entry 191715 answers 404, not 410).
+
+- **Defect (V4):** choosing a filter on a listing and pressing Back returned near the top of the list. The loading state shortened the page before the position was saved. Fixed for every filter on `task/listing-back-position`: locally, Back after a tag, kind, page or resource click returned to 1800 px exactly, and the old code returned to 558.
+- **Tag names (Q4):** NDI, SDI, MXF, EDL and others were shown as "Ndi" and so on. Added on the same branch.
+- **Speed (V5, V6):** first byte for 20 addresses was 0.28 s in the middle and 0.67 s at worst. Largest content appeared in 0.75 s or less.
+- **Counts:** the API lists 4,173 different resources, and so do the sitemap and the GitHub list.
+- **Keyboard at 768 px:** only the first four Tab stops were checked. The full keyboard run covered 390 and 1280 px.
+- **Analytics (A5):** no request after declining, but the site also turns analytics off for automated browsers, so this alone proves little.
+
+**Changed since December 28.** Fixes #584 to #588 and #590 are live. So is the shared spending limit (#578, #589), set to $0. Eight of the ten entries marked for removal are gone; 191741 and 191769 are still public with new descriptions. GitHub proposals 292, 293, 320, 321 and 326 to 330 are closed; 337, 338 and 339 are new and undecided. The results of the full checks behind #584 to #590 were not available for this log.
+
+**X3 is not met.** The signed-in checks still need access, and any release starts the final pass again.
 
 ## What can run in tandem
 

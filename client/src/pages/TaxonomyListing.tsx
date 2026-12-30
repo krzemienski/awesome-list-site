@@ -409,7 +409,8 @@ export default function TaxonomyListing({ level }: Props) {
   const searchInputRef = useRef<HTMLInputElement>(null);
   const toolsToggleRef = useRef<HTMLButtonElement>(null);
   const pendingResultsFocusRef = useRef<false | "if-lost" | "always">(false);
-  const pendingPageScrollRef = useRef<{ page: number; scrollKey: string; offset: number } | null>(null);
+  const pendingPageScrollRef = useRef<number | null>(null);
+  const outgoingScrollRef = useRef<{ scrollKey: string; offset: number } | null>(null);
   const offlineRouteRef = useRef<string | null>(null);
   const pendingAnalyticsRef = useRef<{
     signature: string;
@@ -431,6 +432,18 @@ export default function TaxonomyListing({ level }: Props) {
   const filterSheetOpenRef = useRef(false);
   const requestResultsFocus = (mode: "if-lost" | "always" = "if-lost") => {
     pendingResultsFocusRef.current = mode;
+    rememberScroll();
+  };
+  // Where the visitor was when they chose a page or filter, for Back. Read at
+  // the click: the loading state shortens the document before the URL changes,
+  // and the browser then moves the page up. Matches nav-history's entry key.
+  const rememberScroll = () => {
+    const browserWindow: Window & { navigation?: { currentEntry?: { key?: string } | null } } = window;
+    const entryKey = browserWindow.navigation?.currentEntry?.key;
+    outgoingScrollRef.current = {
+      scrollKey: `scrollpos:${entryKey ? `${entryKey}:` : ""}${window.location.pathname}${window.location.search}`,
+      offset: window.scrollY,
+    };
   };
 
   // Task #393: GA4 `category_view` / Mixpanel `category_viewed`. Keyed on the
@@ -543,9 +556,20 @@ export default function TaxonomyListing({ level }: Props) {
     // its replacement flag while the URL still names the unavailable page.
     if (paginationReady && page > totalPages) return;
     if (page > 1 && !paginationReady && strictUrlPage(new URLSearchParams(window.location.search).get("page")) === page) return;
+    const outgoingScroll = outgoingScrollRef.current;
+    outgoingScrollRef.current = null;
     if (current !== stateHref) {
       const shouldPush = urlSyncInitialized.current && !fromUrl && !replaceNextUrlSync.current && pushSnapshot.current !== snapshot;
       window.history[shouldPush ? "pushState" : "replaceState"]({}, "", stateHref);
+      if (shouldPush && outgoingScroll) {
+        // pushState's automatic save may see a loading-clamped offset instead
+        // of the outgoing entry's pre-click position.
+        try {
+          sessionStorage.setItem(outgoingScroll.scrollKey, String(outgoingScroll.offset));
+        } catch {
+          // Storage unavailable: restoration degrades as in nav-history.
+        }
+      }
       // Cleared only by the write it was set for: the page clamp sets it in
       // the same commit as a sync that has nothing to write yet.
       replaceNextUrlSync.current = false;
@@ -555,14 +579,7 @@ export default function TaxonomyListing({ level }: Props) {
     pushSnapshot.current = snapshot;
     const scrollToPage = pendingPageScrollRef.current;
     pendingPageScrollRef.current = null;
-    if (!fromUrl && scrollToPage?.page === page) {
-      // pushState's automatic save may see a loading-clamped offset instead
-      // of the outgoing entry's pre-click position captured below.
-      try {
-        sessionStorage.setItem(scrollToPage.scrollKey, String(scrollToPage.offset));
-      } catch {
-        // Storage unavailable: restoration degrades as in nav-history.
-      }
+    if (!fromUrl && scrollToPage === page) {
       // Push before destination scrolling, including instant reduced motion.
       resultsRef.current?.scrollIntoView({ block: "start", behavior: scrollBehavior() });
     }
@@ -765,14 +782,7 @@ export default function TaxonomyListing({ level }: Props) {
     requestResultsFocus();
   };
   const onPage = (nextPage: number) => {
-    // Match nav-history's entry key before setPage can shorten the document.
-    const browserWindow: Window & { navigation?: { currentEntry?: { key?: string } | null } } = window;
-    const entryKey = browserWindow.navigation?.currentEntry?.key;
-    pendingPageScrollRef.current = {
-      page: nextPage,
-      scrollKey: `scrollpos:${entryKey ? `${entryKey}:` : ""}${window.location.pathname}${window.location.search}`,
-      offset: window.scrollY,
-    };
+    pendingPageScrollRef.current = nextPage;
     setPage(nextPage);
     requestResultsFocus("always");
   };
