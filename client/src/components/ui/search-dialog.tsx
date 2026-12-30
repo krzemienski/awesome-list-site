@@ -242,6 +242,12 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
   };
 
   const restoreOpenerFocus = (event: Event) => {
+    // Back or a followed link closed the palette and replaced its opener: focus
+    // that already has its place on the new page stays there.
+    if (!openerRef.current?.isConnected && document.getElementById("main")?.contains(document.activeElement)) {
+      event.preventDefault();
+      return;
+    }
     if (focusPaletteOpener(openerRef.current)) event.preventDefault();
   };
 

@@ -45,6 +45,12 @@
   line-height: normal;
 }
 
+/* The button ends where the page ends, so a ring outside it would be cut off. */
+.ops-github-panel > .admin-ops-more > button:focus-visible,
+.ops-link-health > .admin-ops-more > button:focus-visible {
+  outline-offset: -2px;
+}
+
 .ops-github-panel__repository-card,
 .ops-github-panel__status-card,
 .ops-link-health__summary-card,

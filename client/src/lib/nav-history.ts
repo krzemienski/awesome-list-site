@@ -162,6 +162,11 @@ let restoringScroll = false;
 // box replaces the URL. Counting pops tells a new one from such a replacement.
 let popCount = 0;
 
+/** How many times Back or Forward has moved between pages since this document loaded. */
+export function historyMoves(): number {
+  return popCount;
+}
+
 /** Whether the page was reached by Back or Forward (or as a browser history load). */
 export function arrivedByHistory(): boolean {
   return navigationIsPop;

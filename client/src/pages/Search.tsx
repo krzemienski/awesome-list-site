@@ -2,7 +2,7 @@ import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import { ResourceCardSkeleton } from "@/components/ui/skeletons";
 import "@/styles/pages/discovery.css";
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { Link, useSearch } from "wouter";
 import { useQuery } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
@@ -92,8 +92,9 @@ export default function Search() {
   // The URL is the source of truth for reloads, router links, and Back/Forward.
   // Wouter's useSearch reacts to both its own navigation and patched History
   // API writes, so every query-string navigation rehydrates the whole filter
-  // state rather than relying only on the native popstate event.
-  useEffect(() => {
+  // state rather than relying only on the native popstate event. A layout effect:
+  // Back restores its scroll on the next frame, which must show the new page.
+  useLayoutEffect(() => {
     const next = readState(searchString);
     setState(next);
     setInput(next.q);
