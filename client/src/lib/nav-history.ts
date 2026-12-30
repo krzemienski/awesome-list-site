@@ -296,6 +296,7 @@ if (typeof window !== "undefined") {
   const push = window.history.pushState.bind(window.history);
   window.history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
     if (!pendingPop && !restoringScroll) saveScroll();
+    saveLeftBy();
     return push(withInAppMark(state), unused, url);
   };
   const replace = window.history.replaceState.bind(window.history);
@@ -392,26 +393,36 @@ function linksWithHref(main: HTMLElement | null, href: string): HTMLAnchorElemen
   return Array.from(main?.querySelectorAll("a") ?? []).filter((link) => link.getAttribute("href") === href);
 }
 
+// The last click in the current entry. Only a push that follows makes it the
+// way the entry was left: a pressed bookmark must not forget the link.
+let lastClick: { key: string; leftBy: string | null } | null = null;
+
 if (typeof window !== "undefined") {
   document.addEventListener("click", (event) => {
     const key = currentScrollKey();
     const main = document.getElementById("main");
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
     if (!key) return;
-    try {
-      // Any other click (a filter button) means the entry is no longer left by that link.
-      if (!(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin || event.detail !== 0 || !main?.contains(link)) {
-        sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
-        return;
-      }
-      // A card links to its resource more than once, so the position counts too.
-      const href = link.getAttribute("href") ?? "";
-      const same = linksWithHref(main, href);
-      sessionStorage.setItem(LEFT_BY_KEY_PREFIX + key, JSON.stringify([href, same.indexOf(link), same.length]));
-    } catch {
-      // Storage full/unavailable: Back falls back to the heading.
-    }
+    lastClick = { key, leftBy: null };
+    if (!(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin || event.detail !== 0 || !main?.contains(link)) return;
+    // A card links to its resource more than once, so the position counts too.
+    const href = link.getAttribute("href") ?? "";
+    const same = linksWithHref(main, href);
+    lastClick.leftBy = JSON.stringify([href, same.indexOf(link), same.length]);
   }, true);
+}
+
+function saveLeftBy(): void {
+  const key = currentScrollKey();
+  if (!key) return;
+  const leftBy = lastClick?.key === key ? lastClick.leftBy : null;
+  lastClick = null;
+  try {
+    if (leftBy) sessionStorage.setItem(LEFT_BY_KEY_PREFIX + key, leftBy);
+    else sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
+  } catch {
+    // Storage full/unavailable: Back falls back to the heading.
+  }
 }
 
 function wasLeftByLink(): boolean {
@@ -440,6 +451,14 @@ function linkLeftBy(main: HTMLElement | null, sameCount = false): HTMLElement | 
   }
 }
 
+// Where a visitor who had left the headings goes on: below the fixed header.
+function firstLinkInView(main: HTMLElement | null): HTMLElement | undefined {
+  const headerBottom = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+  return Array.from(main?.querySelectorAll<HTMLElement>("a[href]") ?? []).find(
+    (link) => link.tabIndex >= 0 && link.getBoundingClientRect().top >= headerBottom && inViewport(link),
+  );
+}
+
 // Focus nobody chose: on nothing, or where a page's own script put it (its
 // headings and regions have tabindex="-1").
 function focusIsUnclaimed(main: HTMLElement | null): boolean {
@@ -451,7 +470,7 @@ function focusIsUnclaimed(main: HTMLElement | null): boolean {
 // Back/Forward within one page (filters, paging) restores the scroll, while
 // focus stays on the results heading above it, and the next Tab would jump
 // there. Back to an entry left by a link returns focus to that link, once.
-// Forward from there gives it back to the heading. Focus the visitor chose (a
+// Forward from there gives it back. Focus the visitor chose (a
 // filter button, an open sheet) is never moved.
 function startLinkReturn(): () => void {
   let frame = 0;
@@ -478,6 +497,7 @@ function startLinkReturn(): () => void {
     if (!busy && !wasLeftByLink()) {
       stop();
       if (returnedLink?.from?.isConnected) returnedLink.from.focus({ preventScroll: true });
+      else if (onReturned) firstLinkInView(main)?.focus({ preventScroll: true });
       returnedLink = null;
       return;
     }
