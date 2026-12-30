@@ -1,6 +1,0 @@
-uid=54_0 RootWebArea "All Categories — Awesome Video" url="https://awesome.video/categories"
-  uid=55_0 listbox orientation="vertical"
-    uid=55_1 option "Name (A–Z)" focusable focused selectable selected value="Name (A–Z)"
-    uid=55_2 option "Name (Z–A)" selectable value="Name (Z–A)"
-    uid=55_3 option "Most resources" selectable value="Most resources"
-    uid=55_4 option "Fewest resources" selectable value="Fewest resources"

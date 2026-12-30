@@ -1,2 +1,0 @@
-<meta name="description" content="Discover 4,100+ curated video development resources — codecs, players, encoders, and streaming tools — across 9 categories on Awesome Video." data-react-helmet="true" />
-<link rel="canonical" href="https://awesome.video/" data-react-helmet="true" />

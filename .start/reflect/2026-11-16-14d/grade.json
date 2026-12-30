@@ -1,8 +1,0 @@
-{"overall": "6/12", "dimensions": [
- {"name": "Behaviour", "score": "pass"},
- {"name": "Improvement", "score": "partial", "note": "te4f81 diff lacks ---/+++ headers; body keeps stale qa-cleanup.ts refs and counts; 3ohzb7 Diff B owner mint unconditional vs SKILL.md:87-88 'when the owner authorizes'"},
- {"name": "Proof", "score": "partial", "note": "3ohzb7 body says audit credentials have 'no pointer' but SKILL.md:87 names them; body still cites dropped d62dd71e, f84183a0"},
- {"name": "Faithfulness", "score": "partial", "note": "tracker proposal tasks still pending; prod-recheck/pr-reviewer were deferred at clustering, filed under dropped in validation"},
- {"name": "Readability", "score": "fail", "note": "Diff A, old counts, stale senlyi collision note remain in verbatim bodies; errata H2 siblings; dropped list and backup question duplicated"},
- {"name": "Consistency/open questions", "score": "partial", "note": "te4f81 2 'ask owner' and 5 'report BLOCKED' conflict with never-blocked rule; open questions omit 3ohzb7 sanctioned-route question and the T3 denial of the dotenv read Diff B's mint needs"}
-]}
