@@ -133,7 +133,8 @@ const buildContentSecurityPolicy = (nonce: string): string =>
     // Task #232: api-js.mixpanel.com is mixpanel-browser's default ingest
     // host; api.mixpanel.com covers config fallbacks.
     // PostHog ingest + assets (feature flags, replay, surveys).
-    `connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com https://api-js.mixpanel.com https://api.mixpanel.com https://us.i.posthog.com https://us-assets.i.posthog.com https://*.amplitude.com https://replit.com https://replit-cdn.com https://i.replit.com https://challenges.cloudflare.com${clerkDevelopmentConnectSources}`,
+    // GA4 also posts to the bare analytics.google.com, which the wildcard does not match.
+    `connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://analytics.google.com https://www.googletagmanager.com https://www.google.com https://api-js.mixpanel.com https://api.mixpanel.com https://us.i.posthog.com https://us-assets.i.posthog.com https://*.amplitude.com https://replit.com https://replit-cdn.com https://i.replit.com https://challenges.cloudflare.com${clerkDevelopmentConnectSources}`,
     // Turnstile renders inside an iframe from challenges.cloudflare.com;
     // without an explicit frame-src it falls back to default-src 'self'
     // and the widget is blocked silently (Turnstile error 300030).
@@ -763,6 +764,11 @@ void (async () => {
   if (platform === 'linux') {
     listenOptions.reusePort = true;
   }
+
+  // Google's load balancer keeps idle connections for 600 s; Node closes them
+  // after 5 s by default, and a request sent at that moment fails with the
+  // host's own "Server Error" page. The server must be the last to hang up.
+  server.keepAliveTimeout = 620_000;
 
   server.listen(listenOptions, () => {
     logger.info(`Serving on port ${port}`, { mode: isProduction ? 'production' : 'development' });

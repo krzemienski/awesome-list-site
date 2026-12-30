@@ -107,6 +107,7 @@ export default function ConsentBanner() {
   // leave that choice exactly as it was.
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [draft, setDraft] = useState<"granted" | "denied" | "">("");
+  const [savedChoice, setSavedChoice] = useState(getAnalyticsConsent);
   // True once the visitor picked a radio in the open dialog; a deliberate,
   // unsaved pick must survive a decision made in another tab.
   const draftEditedRef = useRef(false);
@@ -236,6 +237,7 @@ export default function ConsentBanner() {
     // The dialog preselects the saved choice; with none saved (the banner
     // was dismissed with Escape) nothing is preselected and Save waits.
     draftEditedRef.current = false;
+    setSavedChoice(getAnalyticsConsent());
     setDraft(getAnalyticsConsent() ?? "");
     setSettingsOpen(true);
   }, []);
@@ -255,6 +257,7 @@ export default function ConsentBanner() {
   useEffect(() => {
     const apply = () => {
       const stored = getAnalyticsConsent();
+      setSavedChoice(stored);
       if (stored === null) return;
       if (!choiceMade) closeBanner();
       if (settingsOpen && !draftEditedRef.current) setDraft(stored);
@@ -313,7 +316,10 @@ export default function ConsentBanner() {
             {ANALYTICS_VENDORS.includes("Mixpanel")
               ? " Allow and, if you are signed in, analytics can use your account ID, but not your name or email."
               : ""}{" "}
-            Your current choice is selected; Cancel keeps it unchanged. See our{" "}
+            {savedChoice === null
+              ? "You have not chosen yet."
+              : `Your saved choice is ${savedChoice === "granted" ? "Allow" : "Decline"}; Cancel keeps it unchanged.`}{" "}
+            See our{" "}
             <Link href="/privacy" onClick={() => setSettingsOpen(false)} className="system-consent-banner__privacy-link" data-testid="cookie-settings-privacy-link">
               Privacy Policy
             </Link>

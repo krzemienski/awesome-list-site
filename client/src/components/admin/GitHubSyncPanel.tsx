@@ -14,6 +14,7 @@ import { Folder, RefreshCw, CheckCircle2, XCircle, Clock, ExternalLink, Activity
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useKeepPressedInView } from "@/hooks/use-keep-pressed-in-view";
 import { apiRequest } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { queryUnavailableReason } from "@/lib/query-availability";
@@ -94,6 +95,7 @@ export default function GitHubSyncPanel() {
   // commit — both need an explicit confirmation step before firing.
   const [confirmAction, setConfirmAction] = useState<"import" | "export" | null>(null);
   const [showDetails, setShowDetails] = useState(false);
+  const moreRef = useKeepPressedInView(showDetails);
   const [selectedHistory, setSelectedHistory] = useState<SyncHistory | null>(null);
 
   // BUG-042 (run25): validate the repo reference BEFORE queueing a sync job —
@@ -590,6 +592,7 @@ export default function GitHubSyncPanel() {
 
       <div className="admin-ops-more">
         <button
+          ref={moreRef}
           type="button"
           className="btn ghost"
           onClick={() => setShowDetails((visible) => !visible)}

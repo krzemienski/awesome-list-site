@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import type { Contribution, Difference, Review } from '@shared/contribution-review';
 import { apiRequest } from '@/lib/queryClient';
+import { describeLoadError, describeWriteError } from '@/lib/apiError';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
@@ -33,7 +34,7 @@ function PullDetail({ pull, repo, stage }: { pull: Contribution; repo: string; s
   return (
     <details className="border-b py-3">
       <summary className="cursor-pointer font-medium">
-        #{pull.number} {pull.title} · @{pull.author} · {pull.files.length} files
+        #{pull.number} {pull.title} · @{pull.author} · {pull.files.length} {pull.files.length === 1 ? "file" : "files"}
       </summary>
       <div className="space-y-2 pt-2">
         <a className="underline" href={`${repo}/pull/${pull.number}/files`} target="_blank" rel="noreferrer">
@@ -169,7 +170,7 @@ export default function ContributionReview() {
         </Button>
         {error && (
           <p role="alert" className="text-destructive">
-            {error.message}
+            {preview.error ? describeLoadError(preview.error) : describeWriteError(apply.error)}
           </p>
         )}
         {apply.isPending && <p role="status">Rechecking the catalog and GitHub…</p>}

@@ -5,6 +5,7 @@ import { Button } from "@/components/ui/button";
 import { formatAdminDateTime } from "@/lib/utils";
 import { Stat } from "@/components/admin/AdminOpsPrimitives";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
+import { queryUnavailableReason } from "@/lib/query-availability";
 import type { DigestJobStatus } from "@shared/notifications";
 import "@/styles/pages/admin-ops-github-links.css";
 
@@ -41,6 +42,8 @@ export default function DigestQueueHealth() {
   // A failed poll after a good load keeps the last snapshot on screen but
   // marks it stale; it never silently pretends to be current.
   const staleSnapshot = query.isError && query.data !== undefined;
+  // A fetch started offline is paused, not failed.
+  const unavailable = queryUnavailableReason(query);
   const total = query.data
     ? Object.values(query.data.queue).reduce(
       (sum, statuses) => sum + Object.entries(statuses).reduce(
@@ -67,7 +70,9 @@ export default function DigestQueueHealth() {
             aria-live="polite"
             data-testid="text-digest-health-updated"
           >
-            {query.dataUpdatedAt
+            {query.isPaused && query.data
+              ? `You're offline. Showing data from ${formatUpdatedAt(query.dataUpdatedAt)}; it will refresh when your connection returns.`
+              : query.dataUpdatedAt
               ? `${staleSnapshot ? "Last good update" : "Updated"} ${formatUpdatedAt(query.dataUpdatedAt)} · refreshes every ${DIGEST_HEALTH_POLL_MS / 1000}s`
               : `Refreshes every ${DIGEST_HEALTH_POLL_MS / 1000}s`}
           </p>
@@ -92,10 +97,11 @@ export default function DigestQueueHealth() {
             <div className="skeleton h-16 w-full" />
             <div className="skeleton h-28 w-full" />
           </div>
-        ) : query.isError && !query.data ? (
+        ) : unavailable && !query.data ? (
           <AdminLoadError
             subject="digest delivery health"
             error={query.error}
+            offline={unavailable === "offline"}
             onRetry={() => { void query.refetch(); }}
             retrying={query.isFetching}
             testId="alert-digest-health-error"

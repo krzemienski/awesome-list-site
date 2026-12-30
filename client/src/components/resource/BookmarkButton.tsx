@@ -50,6 +50,7 @@ function BookmarkButton({
   // BUG-021 (run25): remembers whether the in-flight save came from the edit
   // dialog so the success toast says "Notes saved", not "Bookmark added".
   const saveModeRef = useRef<"add" | "edit">("add");
+  const bookmarkButtonRef = useRef<HTMLButtonElement>(null);
   const { toast } = useToast();
 
   // BUG-021 review fix: not every surface can thread bookmark state through
@@ -231,6 +232,7 @@ function BookmarkButton({
   return (
     <>
       <Button
+        ref={bookmarkButtonRef}
         variant="ghost"
         size={size}
         className={cn(
@@ -288,6 +290,12 @@ function BookmarkButton({
       <BookmarkNotesDialog
         open={notesDialogOpen}
         onOpenChange={setNotesDialogOpen}
+        // Emptying the note removes the pen that opened the dialog.
+        onCloseAutoFocus={(event) => {
+          if (dialogMode !== "edit" || notes) return;
+          event.preventDefault();
+          bookmarkButtonRef.current?.focus({ preventScroll: true });
+        }}
         mode={dialogMode}
         notes={tempNotes}
         onNotesChange={setTempNotes}

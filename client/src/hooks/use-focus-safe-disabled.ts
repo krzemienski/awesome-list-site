@@ -23,10 +23,12 @@ export function useFocusSafeDisabled({
   onClick,
 }: Pick<FocusSafeProps, "disabled" | "aria-disabled" | "onFocus" | "onBlur" | "onClick">): FocusSafeProps {
   const [focused, setFocused] = React.useState(false);
-  // A focused node removed from the DOM fires no blur; once the button is
-  // enabled again, a stale flag must not keep it aria-disabled later on.
+  const element = React.useRef<HTMLButtonElement | null>(null);
+  // A focused node removed from the DOM fires no blur, so ask the document once
+  // the button is enabled again. A button that kept focus gets no new focus
+  // event: clearing the flag here would drop focus on its second press.
   React.useEffect(() => {
-    if (!disabled) setFocused(false);
+    if (!disabled) setFocused(element.current !== null && element.current === document.activeElement);
   }, [disabled]);
   const holdFocus = Boolean(disabled) && focused;
   return {
@@ -34,6 +36,7 @@ export function useFocusSafeDisabled({
     "aria-disabled": holdFocus ? true : ariaDisabled,
     "data-focus-held": holdFocus ? "" : undefined,
     onFocus: (event) => {
+      element.current = event.currentTarget;
       setFocused(true);
       onFocus?.(event);
     },

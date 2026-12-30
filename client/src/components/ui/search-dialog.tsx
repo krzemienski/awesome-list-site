@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";
 import { useCommandState } from "cmdk";
@@ -10,6 +10,7 @@ import { ApiError, apiRequest } from "@/lib/queryClient";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { trackSearch, trackResourceCardOpened } from "@/lib/analytics";
 import { useDebounce } from "@/hooks/useDebounce";
+import { lazyOptional } from "@/lib/lazy-optional";
 import { isSearchableQuery, normalizeSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@shared/searchNormalize";
 import { searchCategoryMatches } from "@shared/search-category-matches";
 import { fetchAwesomeListNav, visibleNavCategories } from "@/lib/static-data";
@@ -17,7 +18,7 @@ import "./../../styles/shell/palette.css";
 
 const ContactPaletteItem =
   import.meta.env.VITE_CONTACT_VARIANT === "b" || import.meta.env.VITE_CONTACT_VARIANT === "e"
-    ? lazy(() => import("@/components/contact/contact-palette-item").then((module) => ({ default: module.ContactPaletteItem })))
+    ? lazyOptional(() => import("@/components/contact/contact-palette-item"), (module) => module.ContactPaletteItem)
     : null;
 
 interface SearchDialogProps {
@@ -266,7 +267,7 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
         );
       })}
       {ContactPaletteItem && !catalogPending ? (
-        <Suspense fallback={null}><ContactPaletteItem closePalette={() => setIsOpen(false)} /></Suspense>
+        <ContactPaletteItem closePalette={() => setIsOpen(false)} />
       ) : null}
     </CommandGroup>
   );

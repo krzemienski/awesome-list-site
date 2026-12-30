@@ -44,6 +44,8 @@
   /* Half the min height: a pill on one line, a rounded box when it wraps. */
   border-radius: 1.375rem;
   font-size: 0.75rem;
+  /* Two lines still fit the min height, so the results below do not move. */
+  line-height: 1.3;
   /* A long tag or search wraps, so the remove icon stays on screen. */
   max-width: 100%;
   padding-block: 0.25rem;

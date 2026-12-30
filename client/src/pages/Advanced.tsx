@@ -111,6 +111,8 @@ export default function Advanced() {
   if (isLoading && tab !== "recommendations") {
     return (
       <div className="discovery-tools-page discovery-tools-page--advanced">
+        {/* Same order as the loaded page, so React keeps the masthead in place. */}
+        <SEOHead title={advancedSeoTitle} description={advancedSeoDescription} />
         <div className="discovery-tools-masthead">
           <div className="discovery-tools-title-row">
             <Sparkles className="discovery-tools-masthead-icon" aria-hidden="true" />
@@ -314,11 +316,11 @@ export default function Advanced() {
                       type="button"
                       onClick={() => setExportFormat(item.value)}
                       aria-pressed={exportFormat === item.value}
-                      aria-label={item.format}
                       className="discovery-tools-format-option"
                       data-testid={`button-format-${item.value}`}
                     >
                       <Card
+                        role="none"
                         className={
                           exportFormat === item.value
                             ? "discovery-tools-format-card discovery-tools-format-card--selected"

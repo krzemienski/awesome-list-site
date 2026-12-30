@@ -202,7 +202,9 @@ export function registerUserFeatureRoutes(
       
       // BUG-021: echo the canonical saved state so surfaces holding local
       // bookmark state (e.g. BookmarkButton) can sync notes after an edit.
-      const saved = await userFeatureRepo.addBookmark(userId, resourceId, notes, savedAt);
+      // A note of only whitespace is no note; other text is stored as typed.
+      const note = (typeof notes === "string" && !notes.trim() ? "" : notes) as string | undefined;
+      const saved = await userFeatureRepo.addBookmark(userId, resourceId, note, savedAt);
       res.json({ message: 'Bookmark added successfully', isBookmarked: true, notes: saved.notes ?? '' });
     } catch (error) {
       if (isForeignKeyViolation(error)) {

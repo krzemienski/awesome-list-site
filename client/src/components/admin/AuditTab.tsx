@@ -115,7 +115,7 @@ export default function AuditTab() {
     // while the next page loads instead of swapping in the skeleton.
     placeholderData: keepPreviousData,
   });
-  const { data, isLoading, error, refetch, isFetching, isPlaceholderData, dataUpdatedAt } = auditQuery;
+  const { data, isLoading, error, refetch, isFetching, isPaused, isPlaceholderData, dataUpdatedAt } = auditQuery;
   // A fetch started offline is paused, not failed (sweep NEW-002).
   const unavailable = queryUnavailableReason(auditQuery);
 
@@ -226,22 +226,22 @@ export default function AuditTab() {
       className="admin-ops-audit-shell"
     >
       <div className="space-y-4">
-        <form onSubmit={handleSearch} className="admin-ops-audit-toolbar flex flex-col sm:flex-row sm:items-start gap-3">
-          <div className="relative flex-[2]">
+        <form onSubmit={handleSearch} className="admin-ops-audit-toolbar flex flex-col sm:flex-row sm:flex-wrap sm:items-start gap-3">
+          <div className="relative sm:flex-[2_1_18rem]">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-[var(--text-2)]" aria-hidden="true" />
             <Input
               ref={searchInputRef}
               type="search"
               value={searchText}
               onChange={(e) => setSearchText(e.target.value)}
-              placeholder="Search by person, item, action or reason"
+              placeholder="Person, item or reason"
               aria-label="Search the audit log"
               maxLength={200}
               className="pl-10"
               data-testid="input-audit-search"
             />
           </div>
-          {showTools && <div className="flex-1">
+          {showTools && <div className="sm:flex-[1_1_14rem]">
             {/* C3-V5B-08: the icon centres against the input alone, not the
                 wrapper that also grows to hold the error line below; the
                 toolbar aligns to the top so its controls stay level with the
@@ -319,7 +319,7 @@ export default function AuditTab() {
             {/* Refresh feedback: the log rarely changes between clicks, so name
                 when it was last read instead of leaving the click silent. */}
             <p className="text-xs text-muted-foreground" role="status" data-testid="text-audit-updated">
-              {isFetching ? "Refreshing…" : dataUpdatedAt ? `Updated ${new Date(dataUpdatedAt).toLocaleTimeString()}` : null}
+              {isPaused && data ? "You're offline. The log will refresh when your connection returns." : isFetching ? "Refreshing…" : dataUpdatedAt ? `Updated ${new Date(dataUpdatedAt).toLocaleTimeString()}` : null}
             </p>
           </div>
         </form>
@@ -352,99 +352,98 @@ export default function AuditTab() {
               </TableRow>
             </TableHeader>
             <TableBody>
-              {data?.logs && data.logs.length > 0 ? (
-                data.logs.map((log) => (
-                  <TableRow
-                    key={log.id}
-                    className="admin-ops-clickable-row cursor-pointer"
-                    onClick={() => setSelectedLog(log)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
+              {data?.logs?.map((log) => (
+                <TableRow
+                  key={log.id}
+                  className="admin-ops-clickable-row cursor-pointer"
+                  onClick={() => setSelectedLog(log)}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      setSelectedLog(log);
+                    }
+                  }}
+                  tabIndex={0}
+                  aria-label={`${auditActionInfo(log.action).label}: ${targetLabel(log)}. View details for audit entry ${log.id}`}
+                  data-testid={`row-audit-log-${log.id}`}
+                >
+                  <TableCell className="text-xs text-muted-foreground">
+                     <span>TX#{log.id}</span>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      className="admin-ops-audit-detail-button ml-1 h-8 w-8"
+                      aria-label={`View details for audit entry ${log.id}`}
+                      data-testid={`button-audit-detail-${log.id}`}
+                      onClick={(event) => {
+                        event.stopPropagation();
                         setSelectedLog(log);
-                      }
-                    }}
-                    tabIndex={0}
-                    aria-label={`${auditActionInfo(log.action).label}: ${targetLabel(log)}. View details for audit entry ${log.id}`}
-                    data-testid={`row-audit-log-${log.id}`}
-                  >
-                    <TableCell className="text-xs text-muted-foreground">
-                       <span>TX#{log.id}</span>
-                      <Button
-                        type="button"
-                        variant="ghost"
-                        size="icon"
-                        className="admin-ops-audit-detail-button ml-1 h-8 w-8"
-                        aria-label={`View details for audit entry ${log.id}`}
-                        data-testid={`button-audit-detail-${log.id}`}
-                        onClick={(event) => {
-                          event.stopPropagation();
-                          setSelectedLog(log);
-                        }}
-                      >
-                        <Eye className="h-3.5 w-3.5" aria-hidden="true" />
-                      </Button>
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground max-w-[160px] truncate">
-                      {actorLabel(log)}
-                    </TableCell>
-                    <TableCell className="text-sm">
-                      {auditActionInfo(log.action).label}
-                      {entryNote(log) && entryNote(log) !== targetLabel(log) && (
-                        <span className="admin-ops-audit-note" title={maskEmails(entryNote(log))}>{maskEmails(entryNote(log))}</span>
-                      )}
-                    </TableCell>
-                    <TableCell className="text-sm" title={targetLabel(log)}>
-                       {targetLabel(log)}
-                    </TableCell>
-                    <TableCell>
-                      <StatusChip status={auditActionInfo(log.action).outcome} className="text-xs">
-                        {auditActionInfo(log.action).outcome}
-                      </StatusChip>
-                    </TableCell>
-                    <TableCell className="text-xs text-muted-foreground">
-                       {formatRelativeAgo(log.createdAt)}
-                    </TableCell>
-                  </TableRow>
-                ))
-              ) : (
-                <TableRow>
-                  <TableCell colSpan={6} className="text-center py-8 text-muted-foreground">
-                    <div className="flex flex-col items-center gap-3">
-                      <p>
-                        {appliedSearch || appliedFilter
-                          ? "No audit log entries match. Try fewer words or clear the search."
-                          : "No audit log entries found"}
-                      </p>
-                      {appliedSearch || appliedFilter ? (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="min-h-[44px] sm:min-h-9"
-                          onClick={clearFilter}
-                        >
-                          Clear search
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          className="min-h-[44px] sm:min-h-9"
-                          onClick={() => { if (!isFetching) void refetch(); }}
-                          aria-disabled={isFetching}
-                        >
-                          Refresh
-                        </Button>
-                      )}
-                    </div>
+                      }}
+                    >
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    </Button>
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground max-w-[160px] truncate">
+                    {actorLabel(log)}
+                  </TableCell>
+                  <TableCell className="text-sm">
+                    {auditActionInfo(log.action).label}
+                    {entryNote(log) && entryNote(log) !== targetLabel(log) && (
+                      <span className="admin-ops-audit-note" title={maskEmails(entryNote(log))}>{maskEmails(entryNote(log))}</span>
+                    )}
+                  </TableCell>
+                  <TableCell className="text-sm" title={targetLabel(log)}>
+                     {targetLabel(log)}
+                  </TableCell>
+                  <TableCell>
+                    <StatusChip status={auditActionInfo(log.action).outcome} className="text-xs">
+                      {auditActionInfo(log.action).outcome}
+                    </StatusChip>
+                  </TableCell>
+                  <TableCell className="text-xs text-muted-foreground">
+                     {formatRelativeAgo(log.createdAt)}
                   </TableCell>
                 </TableRow>
-              )}
+              ))}
             </TableBody>
           </Table>
         </div>
+        {/* Outside the horizontally scrolling table: a cell spanning its full
+            width cut the message off on a phone. */}
+        {!data?.logs?.length && (
+          <div className="flex flex-col items-center gap-3 px-4 py-8 text-center text-sm text-muted-foreground">
+            <p>
+              {isPlaceholderData
+                ? isPaused ? "Waiting for a connection to load these entries." : "Loading entries…"
+                : appliedSearch || appliedFilter
+                ? "No audit log entries match. Try fewer words or clear the search."
+                : "No audit log entries found"}
+            </p>
+            {appliedSearch || appliedFilter ? (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-[44px] sm:min-h-9"
+                onClick={clearFilter}
+              >
+                Clear search
+              </Button>
+            ) : (
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                className="min-h-[44px] sm:min-h-9"
+                onClick={() => { if (!isFetching) void refetch(); }}
+                aria-disabled={isFetching}
+              >
+                Refresh
+              </Button>
+            )}
+          </div>
+        )}
         </>
         )}
 
@@ -454,6 +453,9 @@ export default function AuditTab() {
             <p className="text-sm text-muted-foreground" data-testid="text-audit-range">
               {/* C6-V5B-01: format every number alike and don't print "1–1". */}
               {(() => {
+                // Offline, a new page or search keeps the old rows: don't
+                // number them as the page that hasn't loaded.
+                if (isPaused && isPlaceholderData) return "Waiting for a connection to load this page.";
                 const first = offset + 1;
                 const last = Math.min(offset + (data.logs?.length || 0), data.total);
                 const range = first === last ? first.toLocaleString() : `${first.toLocaleString()}–${last.toLocaleString()}`;

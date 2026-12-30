@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, type RefObject } from "react";
 import { useToast } from "@/hooks/use-toast";
 import { focusElement, focusPageHeading, handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import {
@@ -89,9 +89,99 @@ function useToastFocusReturn(toasts: ReturnType<typeof useToast>["toasts"]) {
   return viewportRef;
 }
 
+const FOCUS_GAP = 16;
+
+/**
+ * Keeps the toasts from covering the control in use. A new toast that would
+ * cover it (it has focus, by keyboard, click or tap) goes above it, and then
+ * stays there: a toast that moves takes Undo away from the finger. If that
+ * control was in a dialog, it is placed again for the one behind it once the
+ * dialog has closed. Later it moves only for a control that shows keyboard
+ * focus, and never once the person has moved the pointer or focus onto it. The
+ * page is not scrolled instead: at its end nothing is left to scroll.
+ */
+function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    if (!viewport) return;
+    let lifted = 0;
+    const lift = (distance: number) => {
+      lifted = distance;
+      viewport.style.transform = distance ? `translateY(${-distance}px)` : "";
+    };
+    let lastUsed: Element | null = null;
+    let isNew = false;
+    let reached = false; // the pointer moved onto a toast, rather than resting where one appeared
+    let placedInDialog: Element | null = null; // the dialog control a new toast was placed for
+    let frame = 0;
+    const place = () => {
+      // That dialog has closed since: place the toast for the control behind it.
+      const dialogClosed = placedInDialog !== null && !placedInDialog.isConnected && !reached;
+      const firstTime = isNew || dialogClosed;
+      isNew = false;
+      if (!viewport.querySelector("li")) return lift(0);
+      if (viewport.parentElement?.contains(document.activeElement)) return;
+      if (!firstTime && reached && viewport.querySelector("li:hover")) return;
+      // A button that disables itself drops its focus; it is still the one in use.
+      const focused = document.activeElement;
+      const control = focused === document.body ? lastUsed : focused;
+      if (!firstTime && !control?.matches(":focus-visible")) return;
+      if (firstTime) placedInDialog = control?.closest("[role=dialog], [role=alertdialog]") ? control : null;
+      if (!control?.isConnected) return lift(0);
+      const toasts = viewport.getBoundingClientRect();
+      const { top, bottom, left, right } = control.getBoundingClientRect();
+      const covers = (distance: number) =>
+        right > toasts.left && left < toasts.right &&
+        bottom > toasts.top + lifted - distance && top < toasts.bottom + lifted - distance;
+      if (!firstTime && !covers(lifted)) return;
+      const above = toasts.bottom + lifted - top + FOCUS_GAP;
+      lift(covers(0) && toasts.top + lifted - above >= 0 ? above : 0);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(place);
+    };
+    const used = ({ target }: FocusEvent) => {
+      if (target instanceof Element && !viewport.parentElement?.contains(target)) lastUsed = target;
+      schedule();
+    };
+    const arrived = new MutationObserver((changes) => {
+      if (changes.some(({ addedNodes }) => addedNodes.length > 0)) {
+        isNew = true;
+        placedInDialog = null;
+        reached = false;
+      }
+      schedule();
+    });
+    arrived.observe(viewport, { childList: true });
+    // Rows that leave after an action move the focused control.
+    const changed = new MutationObserver(() => {
+      if (viewport.childElementCount > 0) schedule();
+    });
+    changed.observe(document.body, { childList: true, subtree: true });
+    const reach = () => { reached = true; };
+    viewport.addEventListener("pointermove", reach);
+    viewport.addEventListener("pointerdown", reach);
+    document.addEventListener("focusin", used);
+    document.addEventListener("scrollend", schedule, true);
+    window.addEventListener("resize", schedule);
+    return () => {
+      cancelAnimationFrame(frame);
+      arrived.disconnect();
+      changed.disconnect();
+      viewport.removeEventListener("pointermove", reach);
+      viewport.removeEventListener("pointerdown", reach);
+      document.removeEventListener("focusin", used);
+      document.removeEventListener("scrollend", schedule, true);
+      window.removeEventListener("resize", schedule);
+    };
+  }, [viewportRef]);
+}
+
 export function Toaster() {
   const { toasts } = useToast();
   const viewportRef = useToastFocusReturn(toasts);
+  useToastsClearOfFocus(viewportRef);
 
   return (
     <ToastProvider>

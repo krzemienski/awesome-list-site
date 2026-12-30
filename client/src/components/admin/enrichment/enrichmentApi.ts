@@ -2,6 +2,8 @@ import type { EnrichmentJob } from "@shared/schema";
 import type { EnrichmentField, EnrichmentSharedLimit } from "@shared/enrichmentContract";
 
 export const JOBS_KEY = "/api/enrichment/jobs";
+/** The most runs the server lists at once. */
+export const JOBS_LISTED = 100;
 export const COVERAGE_KEY = "/api/admin/enrichment/coverage";
 
 export interface JobsResponse { jobs: EnrichmentJob[]; totalSpentUsd: number; totalHeldUsd: number; sharedLimit: EnrichmentSharedLimit | null }
@@ -14,6 +16,8 @@ export interface Coverage { approvedTotal: number; complete: number; remaining: 
 export const isActive = (status: string) => status === "pending" || status === "processing";
 export const count = (n: number) => n.toLocaleString("en-US");
 export const resources = (n: number) => `${count(n)} ${n === 1 ? "resource" : "resources"}`;
+/** A stored zero that no service reported means nobody knows. */
+export const isCostUnknown = (amount: number | undefined, basis: string | null | undefined) => !amount && basis !== "reported";
 export const usd = (n: number) => `$${n.toFixed(n < 1 ? 4 : 2)}`;
 
 /** Room for retries and for requests a restart interrupts (those count at their full hold), up to $8 for the whole catalog or what the shared limit leaves. */

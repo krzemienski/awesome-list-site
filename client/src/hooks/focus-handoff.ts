@@ -91,3 +91,60 @@ export function handoffFocusToSiblingControl(
     return peers.slice(index + 1).find(live) ?? peers.slice(0, index).reverse().find(live);
   });
 }
+
+/**
+ * For an Undo in a toast that brings a removed card back: call on click, then
+ * call the result once the restore has succeeded. It focuses `selector` when
+ * that renders, unless the person has moved since (a press, or a key that moved
+ * focus). Nothing happens on a page where `selector` never renders.
+ */
+export function followRestoredControl(selector: string): () => void {
+  if (!document.activeElement?.closest(".system-toast-viewport")) return () => undefined;
+  let keyed = false;
+  let moved = false;
+  const onKey = () => { keyed = true; };
+  // The toast's own hand-back moves focus with no key pressed.
+  const onFocus = () => { moved ||= keyed; };
+  const onPress = () => { moved = true; };
+  const stop = () => {
+    document.removeEventListener("keydown", onKey, true);
+    document.removeEventListener("focusin", onFocus, true);
+    document.removeEventListener("pointerdown", onPress, true);
+  };
+  document.addEventListener("keydown", onKey, true);
+  document.addEventListener("focusin", onFocus, true);
+  document.addEventListener("pointerdown", onPress, true);
+  // A restore that fails never calls back.
+  const expire = window.setTimeout(stop, GIVE_UP_MS);
+  return () => {
+    const giveUp = Date.now() + 5000;
+    const tick = () => {
+      const target = document.querySelector<HTMLElement>(selector);
+      if (!moved && !target && Date.now() < giveUp) {
+        requestAnimationFrame(tick);
+        return;
+      }
+      if (!moved) focusElement(target);
+      window.clearTimeout(expire);
+      stop();
+    };
+    requestAnimationFrame(tick);
+  };
+}
+
+const MOVES = ["wheel", "touchmove", "pointerdown", "keydown"] as const;
+
+/** Watches from now on; the returned function says whether the person has scrolled, pressed or typed since. */
+export function watchForMove(): () => boolean {
+  let moved = false;
+  const stop = () => MOVES.forEach((type) => document.removeEventListener(type, onMove, true));
+  const onMove = () => {
+    moved = true;
+    stop();
+  };
+  MOVES.forEach((type) => document.addEventListener(type, onMove, { capture: true, passive: true }));
+  return () => {
+    stop();
+    return moved;
+  };
+}

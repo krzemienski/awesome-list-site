@@ -20,6 +20,8 @@ const actionTypes = {
   UPDATE_TOAST: "UPDATE_TOAST",
   DISMISS_TOAST: "DISMISS_TOAST",
   REMOVE_TOAST: "REMOVE_TOAST",
+  SET_ASIDE: "SET_ASIDE",
+  BRING_BACK: "BRING_BACK",
 } as const
 
 let count = 0
@@ -48,9 +50,14 @@ type Action =
       type: ActionType["REMOVE_TOAST"]
       toastId?: ToasterToast["id"]
     }
+  | {
+      type: ActionType["SET_ASIDE"] | ActionType["BRING_BACK"]
+    }
 
 interface State {
   toasts: ToasterToast[]
+  /** Out of sight while a dialog is open; back when the last one closes. */
+  aside: ToasterToast[]
 }
 
 const toastTimeouts = new Map<string, ReturnType<typeof setTimeout>>()
@@ -75,7 +82,9 @@ export const reducer = (state: State, action: Action): State => {
   switch (action.type) {
     case "ADD_TOAST":
       return {
-        ...state,
+        // A newer message replaces the older one, also one that waits behind a
+        // dialog: its Undo could otherwise overwrite what was saved since.
+        aside: [],
         toasts: [action.toast, ...state.toasts].slice(0, TOAST_LIMIT),
       }
 
@@ -102,6 +111,7 @@ export const reducer = (state: State, action: Action): State => {
 
       return {
         ...state,
+        aside: state.aside.filter((t) => t.id !== toastId),
         toasts: state.toasts.map((t) =>
           t.id === toastId || toastId === undefined
             ? {
@@ -117,18 +127,28 @@ export const reducer = (state: State, action: Action): State => {
         return {
           ...state,
           toasts: [],
+          aside: [],
         }
       }
       return {
         ...state,
         toasts: state.toasts.filter((t) => t.id !== action.toastId),
       }
+    case "SET_ASIDE": {
+      const keep = state.toasts.filter((t) => t.action && t.open !== false)
+      return {
+        toasts: state.toasts.filter((t) => !keep.includes(t)),
+        aside: [...state.aside, ...keep],
+      }
+    }
+    case "BRING_BACK":
+      return { toasts: [...state.aside, ...state.toasts].slice(0, TOAST_LIMIT), aside: [] }
   }
 }
 
 const listeners: Array<(state: State) => void> = []
 
-let memoryState: State = { toasts: [] }
+let memoryState: State = { toasts: [], aside: [] }
 
 function dispatch(action: Action) {
   memoryState = reducer(memoryState, action)
@@ -174,18 +194,37 @@ function toast({ ...props }: ToastOptions) {
   }
 }
 
+let openDialogs = 0
+
+/**
+ * A toast that stays up would cover a dialog's buttons, and a modal makes it
+ * click-through, so it could not be closed either. One with an action (Undo)
+ * is set aside; a plain message is dismissed. Returns the release for when the
+ * dialog leaves.
+ */
+function holdToasts() {
+  openDialogs++
+  dispatch({ type: "SET_ASIDE" })
+  dispatch({ type: "DISMISS_TOAST" })
+  return () => {
+    if (--openDialogs === 0) dispatch({ type: "BRING_BACK" })
+  }
+}
+
 function useToast() {
   const [state, setState] = React.useState<State>(memoryState)
 
   React.useEffect(() => {
     listeners.push(setState)
+    // Catch up with anything sent before this effect ran.
+    setState(memoryState)
     return () => {
       const index = listeners.indexOf(setState)
       if (index > -1) {
         listeners.splice(index, 1)
       }
     }
-  }, [state])
+  }, [])
 
   return {
     ...state,
@@ -194,4 +233,4 @@ function useToast() {
   }
 }
 
-export { useToast, toast }
+export { useToast, toast, holdToasts }

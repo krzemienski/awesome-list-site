@@ -164,6 +164,7 @@ export default function GuestBookmarkMerge() {
         if (!outcome) return;
         if (outcome.merged > 0) {
           void queryClient.invalidateQueries({ queryKey: ["/api/bookmarks"] });
+          void queryClient.invalidateQueries({ queryKey: ["/api/user/progress"] });
           notifyCrossTabSync();
         }
         // An interrupted run belongs to an account that is no longer signed

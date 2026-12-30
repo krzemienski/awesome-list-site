@@ -1145,65 +1145,9 @@ function homeShellChrome(): string {
           ? {
               paragraphs: [
                 "Share a valuable video development tool, library, article, or course with the community. All submissions are reviewed before being published.",
-                "You can preview the submission form without an account, but you must sign in to actually submit a resource.",
+                "Start with the link: sign in to add a title, a description, a category and tags, and to send it for review.",
               ],
-              links: [{ path: "/sign-in", label: "Sign in to submit a resource" }],
-              // BUG-015: real form markup for non-JS crawlers.
-              form: {
-                action: "/submit",
-                heading: "Submit a resource",
-                submitLabel: "Submit resource",
-                // BUG-008 (audit 2): no-JS users saw a live-looking form whose
-                // POST the server swallowed with a silent 200. Render it
-                // read-only with the SAME sign-in prompt the logged-out React
-                // UI shows (SubmitResource.tsx alert-login-required copy), so
-                // the no-JS page tells the truth: sign in first. Crafted POSTs
-                // now get a 405 from the method guard in server/index.ts.
-                readOnly: {
-                  notice: "The form below is read-only. Please",
-                  signInHref: "/sign-in?redirect_url=%2Fsubmit",
-                  signInLabel: "sign in",
-                  signInSuffix: " to submit a resource.",
-                },
-                fields: [
-                  {
-                    name: "title",
-                    label: "Title",
-                    type: "text" as const,
-                    placeholder: "e.g., FFmpeg - Video encoding tool",
-                    required: true,
-                  },
-                  {
-                    name: "url",
-                    label: "URL",
-                    type: "url" as const,
-                    placeholder: "https://example.com/resource",
-                    required: true,
-                  },
-                  {
-                    name: "description",
-                    label: "Description",
-                    type: "textarea" as const,
-                    placeholder:
-                      "Describe what this resource is about and why it's useful...",
-                    required: true,
-                  },
-                  {
-                    name: "category",
-                    label: "Category",
-                    type: "select" as const,
-                    required: true,
-                    options: categories.map((c) => c.name),
-                  },
-                  {
-                    name: "tags",
-                    label: "Tags",
-                    type: "text" as const,
-                    placeholder:
-                      "e.g., video, encoding, streaming (comma-separated)",
-                  },
-                ],
-              },
+              links: [{ path: "/sign-in?redirect_url=%2Fsubmit", label: "Sign in to submit a resource" }],
             }
           : {}),
         ...(path === "/about"
@@ -2300,8 +2244,9 @@ export function ogInjectionMiddleware() {
       res
         .status(404)
         .set("Content-Type", "text/html; charset=utf-8")
+        .set("Cache-Control", "no-store")
         .end(
-          `<!doctype html><html lang="en"><head><meta charset="utf-8">\n    ${buildMetaTags(m)}</head><body></body></html>`,
+          `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">\n    ${buildMetaTags(m)}</head><body><h1>Page Not Found</h1><p>This address is not valid.</p><p><a href="/">Go to the home page</a> or <a href="/search">search resources</a>.</p></body></html>`,
         );
       return;
     }
@@ -2525,12 +2470,19 @@ export function ogInjectionMiddleware() {
         if (target) return res.redirect(301, target);
       }
     }
+    // Fixed-target redirects drop the visitor's query but keep campaign tags.
+    const withCampaign = (to: string) => {
+      const tags = new URLSearchParams();
+      new URLSearchParams(rawQuery).forEach((value, key) => { if (key.startsWith("utm_")) tags.append(key, value); });
+      const query = tags.toString();
+      return query ? `${to}${to.includes("?") ? "&" : "?"}${query}` : to;
+    };
     // /recommendations is now a real page (see staticRoutes) — no redirect.
     // /settings is now a real hub page (see staticRoutes) — no redirect.
     if (/^\/journey\/?$/.test(urlPath)) {
       // Bare /journey (no id) — canonical listing is /journeys. Exact-match so
       // this never hijacks the /journey/:id detail route.
-      return res.redirect(301, "/journeys");
+      return res.redirect(301, withCampaign("/journeys"));
     }
     // R5-051: ONE bare-prefix policy — taxonomy prefixes without a slug 301
     // to the category index (/categories), not home or a 404. /tag is included
@@ -2541,23 +2493,23 @@ export function ogInjectionMiddleware() {
       urlPath === "/sub-subcategory" ||
       urlPath === "/tag"
     ) {
-      return res.redirect(301, "/categories");
+      return res.redirect(301, withCampaign("/categories"));
     }
     // R5-042: submissions moved into the profile — keep the legacy URL alive.
     // The auth gate in server/index.ts then 302s anonymous visitors to
     // /sign-in?redirect_url=… exactly like a direct /profile visit.
     if (urlPath === "/submissions") {
-      return res.redirect(301, "/profile?tab=submissions");
+      return res.redirect(301, withCampaign("/profile?tab=submissions"));
     }
     if (urlPath === "/favorites") {
       // Run17 BUG-055: favorites and bookmarks are different collections — the
       // old 301 → /bookmarks sent users to the wrong list. Canonical home for
       // favorites is the profile Favorites tab (client route mirrors this).
-      return res.redirect(301, "/profile?tab=favorites");
+      return res.redirect(301, withCampaign("/profile?tab=favorites"));
     }
     if (urlPath === "/account") {
       // /account was never a route; canonical is the profile page (BUG-016).
-      return res.redirect(301, "/profile");
+      return res.redirect(301, withCampaign("/profile"));
     }
     // Task #307: the legacy auth pages 301 to the Clerk-backed routes. A
     // validated relative ?next= return path is carried over as Clerk's
@@ -2565,10 +2517,7 @@ export function ogInjectionMiddleware() {
     const legacyAuthTarget = (to: "/sign-in" | "/sign-up") => {
       const next = new URL(req.originalUrl, "http://x").searchParams.get("next");
       const safeNext = next && /^\/(?![/\\])/.test(next) ? next : null;
-      const target = new URLSearchParams(safeNext ? { redirect_url: safeNext } : {});
-      new URLSearchParams(rawQuery).forEach((value, key) => { if (key.startsWith("utm_")) target.append(key, value); });
-      const query = target.toString();
-      return query ? `${to}?${query}` : to;
+      return withCampaign(safeNext ? `${to}?${new URLSearchParams({ redirect_url: safeNext })}` : to);
     };
     // BUG-009 / R3-08: /auth/* and /signup were never routes either; every
     // alias shares the same ?next= carry-over (mirrors client LegacyAuthRedirect).

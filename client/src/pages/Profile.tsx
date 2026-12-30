@@ -681,6 +681,7 @@ export default function Profile({ user }: ProfileProps) {
             </CardHeader>
             <CardContent>
               <ScrollArea
+                type="auto"
                 className="h-[400px] pr-4"
                 // C3-V4-01: NB-018 — without this the table box sizes to the
                 // row's content and clips the trailing actions at 390px.
@@ -782,6 +783,7 @@ export default function Profile({ user }: ProfileProps) {
             </CardHeader>
             <CardContent>
               <ScrollArea
+                type="auto"
                 className="h-[400px] pr-4"
                 // C3-V4-01: NB-018 — without this the table box sizes to the
                 // row's content and clips the trailing actions at 390px.

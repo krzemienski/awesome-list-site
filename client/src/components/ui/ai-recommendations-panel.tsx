@@ -231,7 +231,12 @@ export default function AIRecommendationsPanel({
 
   useEffect(() => {
     const candidates = restoreFocusRef.current;
-    if (!candidates) return;
+    if (!candidates) {
+      // The hidden list opens above the cards and can push the focused one off screen.
+      const focused = document.activeElement?.closest('[data-testid="recommendations-list"]') && document.activeElement;
+      if (focused) void focused.scrollIntoView({ block: "nearest" });
+      return;
+    }
     restoreFocusRef.current = null;
     for (const id of candidates) {
       if (focusElement(document.querySelector<HTMLElement>(`[data-testid="restore-hidden-${id}"]`))) return;

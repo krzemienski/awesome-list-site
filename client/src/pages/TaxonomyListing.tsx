@@ -37,7 +37,8 @@ import "@/styles/pages/taxonomy.css";
 import { pageAdjustedMessage, strictUrlPage } from "@/lib/page-param";
 import { safeGetItem, safeSetItem } from "@/lib/safeStorage";
 import { normalizeTag, parseTagsParam } from "@/lib/tags";
-import { tagDisplayName } from "@shared/tagNormalize";
+import { MAX_TAG_FILTERS, TAG_LIMIT_MESSAGE, tagDisplayName } from "@shared/tagNormalize";
+import { toast } from "@/hooks/use-toast";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { useDebounce } from "@/hooks/useDebounce";
 import { useContactConfig } from "@/lib/contact";
@@ -221,6 +222,8 @@ export default function TaxonomyListing({ level }: Props) {
   const [hydratedRoute, setHydratedRoute] = useState(routeKey);
   const stateQuery = listingQuery({ searchTerm, selection, general, tags, provider, format, skillLevel, sort, kind, page, view });
   if (toolsOpen) stateQuery.set("tools", "1");
+  // Campaign tags stay in the address, as on /tag and /search.
+  params.forEach((value, key) => { if (key.startsWith("utm_")) stateQuery.append(key, value); });
   if (hydratedRoute !== routeKey) {
     setHydratedRoute(routeKey);
     // C8-V1-02: wouter reports our own canonicalising rewrite (?sort=asc ->
@@ -678,6 +681,11 @@ export default function TaxonomyListing({ level }: Props) {
   const onFacetChange = (key: FacetKey, value: string | string[]) => {
     const next = { ...currentFilterState };
     if (key === "tags" && Array.isArray(value)) {
+      // Cards and the tag menu add tags too: the server refuses an eleventh.
+      if (value.length > Math.max(MAX_TAG_FILTERS, tags.length)) {
+        toast({ description: TAG_LIMIT_MESSAGE });
+        return;
+      }
       const previous = new Set(tags.map(normalizeTag));
       const incoming = new Set(value.map(normalizeTag));
       const added = value.find(tag => !previous.has(normalizeTag(tag)));
@@ -770,6 +778,8 @@ export default function TaxonomyListing({ level }: Props) {
   };
   const makeHref = (nextPage: number) => {
     const next = new URLSearchParams(window.location.search);
+    // Pager links never carry campaign tags.
+    for (const key of Array.from(next.keys())) if (key.startsWith("utm_")) next.delete(key);
     if (nextPage > 1) next.set("page", String(nextPage)); else next.delete("page");
     return `${routeFor(level, slug)}${next.size ? `?${next}` : ""}`;
   };

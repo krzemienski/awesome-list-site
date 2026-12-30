@@ -17,7 +17,7 @@ import { describeWriteError } from "@/lib/apiError";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { apiRequest } from "@/lib/queryClient";
 import type { EnrichmentProgress } from "@shared/enrichmentContract";
-import { count, COVERAGE_KEY, isActive, JOBS_KEY, resources, shownStatus, usd, type JobResponse, type JobsResponse } from "./enrichmentApi";
+import { count, COVERAGE_KEY, isActive, isCostUnknown, JOBS_KEY, resources, shownStatus, usd, type JobResponse, type JobsResponse } from "./enrichmentApi";
 import { EnrichmentAgents, EnrichmentTimeline, FailedResources, RecentSaves } from "./EnrichmentRunActivity";
 import { ResumeRun } from "./ResumeRun";
 import "@/components/admin/research-run.css";
@@ -98,8 +98,12 @@ export function EnrichmentRunView({ jobId, focusOnMount, sharedLimit, blocked, o
   });
 
   const failedQuery = !progress && queryUnavailableReason(progressQuery) ? progressQuery : !job && queryUnavailableReason(jobQuery) ? jobQuery : null;
-  const settled = progress ? progress.queue.saved + progress.queue.skipped + progress.queue.failed : 0;
+  const outcomes = progress ? progress.queue.saved + progress.queue.skipped + progress.queue.failed : 0;
+  // The oldest runs stored an outcome per attempt, so one resource can be counted twice.
+  const countsAttempts = !!progress && outcomes > progress.queue.total;
+  const settled = countsAttempts ? progress.queue.total : outcomes;
   const spend = progress?.spend;
+  const costUnknown = !active && settled > 0 && isCostUnknown(spend?.usd, spend?.basis);
   const model = (job?.metadata?.agent as { model?: string } | undefined)?.model ?? job?.model;
 
   return (
@@ -151,18 +155,19 @@ export function EnrichmentRunView({ jobId, focusOnMount, sharedLimit, blocked, o
                   active && `${count(progress.queue.waiting)} waiting`,
                   active && progress.queue.retrying > 0 && `${count(progress.queue.retrying)} of them to try again`,
                   progress.queue.notReached > 0 && `${count(progress.queue.notReached)} not reached`,
+                  countsAttempts && "this old run counted a resource again on each attempt",
                 ].filter(Boolean).join(" · ")}
               </dd>
             </div>
             <div>
               <dt className="text-xs text-muted-foreground">Spend</dt>
-              <dd className="text-sm font-medium">{asEstimate(usd(spend.usd))}{spend.limitUsd !== null && ` of ${usd(spend.limitUsd)}`}</dd>
+              <dd className="text-sm font-medium">{costUnknown ? "Not recorded" : asEstimate(usd(spend.usd))}{spend.limitUsd !== null && ` of ${usd(spend.limitUsd)}`}</dd>
               {spend.limitUsd ? <Progress value={Math.min(100, (spend.usd / spend.limitUsd) * 100)} className="mt-1 h-1.5" aria-label="Spend against the limit" /> : null}
               <dd className="mt-1 text-xs text-muted-foreground">
                 {[
                   active && spend.reservedUsd > 0 && `${usd(spend.reservedUsd)} held for running requests`,
                   spend.assumedUsd > 0 && `includes ${usd(spend.assumedUsd)} counted at the held amount, because the service did not report it`,
-                  spend.assumedUsd === 0 && spend.basis !== "reported" && settled > 0 && "the service did not report the full cost",
+                  !costUnknown && spend.assumedUsd === 0 && spend.basis !== "reported" && settled > 0 && "the service did not report the full cost",
                 ].filter(Boolean).join(" · ")}
               </dd>
             </div>

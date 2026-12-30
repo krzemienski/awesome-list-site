@@ -3,7 +3,7 @@ import * as AlertDialogPrimitive from "@radix-ui/react-alert-dialog"
 
 import { cn } from "@/lib/utils"
 import { buttonVariants } from "@/components/ui/button"
-import { useReturnFocus } from "@/components/ui/dialog"
+import { HoldToasts, useReturnFocus } from "@/components/ui/dialog"
 import { useFocusSafeDisabled } from "@/hooks/use-focus-safe-disabled"
 
 const AlertDialog = AlertDialogPrimitive.Root
@@ -30,7 +30,7 @@ AlertDialogOverlay.displayName = AlertDialogPrimitive.Overlay.displayName
 const AlertDialogContent = React.forwardRef<
   React.ElementRef<typeof AlertDialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof AlertDialogPrimitive.Content>
->(({ className, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
+>(({ className, children, onOpenAutoFocus, onCloseAutoFocus, ...props }, ref) => {
   const returnFocus = useReturnFocus(onOpenAutoFocus, onCloseAutoFocus)
   return (
   <AlertDialogPortal>
@@ -50,7 +50,10 @@ const AlertDialogContent = React.forwardRef<
         className
       )}
       {...props}
-    />
+    >
+      <HoldToasts />
+      {children}
+    </AlertDialogPrimitive.Content>
   </AlertDialogPortal>
   )
 })

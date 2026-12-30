@@ -6,6 +6,7 @@ import { X } from "lucide-react"
 
 import { cn } from "@/lib/utils"
 import { focusElement, focusPageHeading, handoffFocusOnUnmount } from "@/hooks/focus-handoff"
+import { holdToasts } from "@/hooks/use-toast"
 
 const Dialog = DialogPrimitive.Root
 
@@ -82,11 +83,18 @@ function useReturnFocus(
   }
 }
 
+/** Render inside a modal's content: it mounts and unmounts with the dialog. */
+function HoldToasts() {
+  React.useEffect(holdToasts, [])
+  return null
+}
+
 const DialogContent = React.forwardRef<
   React.ElementRef<typeof DialogPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DialogPrimitive.Content>
 >(({ className, children, onOpenAutoFocus, onCloseAutoFocus, onFocus, ...props }, ref) => {
   const opening = React.useRef(false)
+  const pressing = React.useRef(false)
   const returnFocus = useReturnFocus((event) => {
     opening.current = true
     onOpenAutoFocus?.(event)
@@ -97,6 +105,12 @@ const DialogContent = React.forwardRef<
     <DialogPrimitive.Content
       ref={ref}
       {...returnFocus}
+      // A press focuses the control in the same task. Scrolling then would move
+      // it from under the pointer, and the click would be lost.
+      onMouseDownCapture={() => {
+        pressing.current = true
+        setTimeout(() => { pressing.current = false }, 0)
+      }}
       // Radix moves focus around the dialog without scrolling; in a long one
       // the control could end up below the visible part.
       onFocus={(event) => {
@@ -104,7 +118,7 @@ const DialogContent = React.forwardRef<
         const box = event.currentTarget
         const justOpened = opening.current
         opening.current = false
-        if (event.target === box || !box.contains(event.target)) return
+        if (pressing.current || event.target === box || !box.contains(event.target)) return
         const seen = box.getBoundingClientRect(), at = event.target.getBoundingClientRect()
         if (at.bottom <= seen.bottom && at.top >= seen.top) return
         // A dialog opens at its top, even when its first control is far down.
@@ -121,6 +135,7 @@ const DialogContent = React.forwardRef<
       )}
       {...props}
     >
+      <HoldToasts />
       {children}
       {/* 44x44 hit area centred on the same point the bare 16px icon sat at
           (right/top 24px), so the X does not move; the ring is inset because
@@ -192,6 +207,7 @@ DialogDescription.displayName = DialogPrimitive.Description.displayName
 
 export {
   useReturnFocus,
+  HoldToasts,
   Dialog,
   DialogPortal,
   DialogOverlay,

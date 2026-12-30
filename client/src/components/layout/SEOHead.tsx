@@ -81,6 +81,14 @@ function useCommitted(): boolean {
   return committed;
 }
 
+// The server's structured data describes the address it rendered, only.
+const servedPath = typeof window === "undefined" ? "" : window.location.pathname;
+
+function dropServedSchema(): void {
+  if (window.location.pathname === servedPath) return;
+  document.head.querySelectorAll('script[type="application/ld+json"]').forEach((script) => script.remove());
+}
+
 /** A page kept mounted for another address may still get its own title. */
 const SAME_TITLE_SETTLE_MS = 300;
 
@@ -89,6 +97,7 @@ function TitleAnnouncer({ title }: { title: string }) {
   const seen = useRef<{ title: string; path: string } | null>(null);
   const timer = useRef<number>();
   useEffect(() => {
+    dropServedSchema();
     const path = window.location.pathname;
     const sameTitle = seen.current?.title === title;
     if (sameTitle && seen.current?.path === path) return;

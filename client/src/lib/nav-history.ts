@@ -159,6 +159,11 @@ if (typeof window !== "undefined") {
 let navigationIsPop = pendingPop;
 let restoringScroll = false;
 
+/** Whether the page was reached by Back or Forward (or as a browser history load). */
+export function arrivedByHistory(): boolean {
+  return navigationIsPop;
+}
+
 // `location` is wouter's path; `search` its query. Positions are keyed by
 // both, so a Back/Forward that only changes the query (?page=2 → ?page=3)
 // must re-run the restore too. Forward query-only changes (filters, typing,
@@ -271,6 +276,9 @@ function visibleHeading(): HTMLElement | undefined {
 // it reads the same (one "You're offline" state replacing another).
 type OutgoingHeading = { el: HTMLElement; text: string | null } | null;
 let outgoingHeading: OutgoingHeading = null;
+// The page's own field that had focus when it was left (Enter in the sign-in
+// form). It can still hold focus when the route effect runs.
+let outgoingField: Element | null = null;
 let lastPathname = typeof window !== "undefined" ? window.location.pathname : "";
 
 // The scroll listener saves one animation frame after a scroll, so a push made
@@ -309,6 +317,8 @@ if (typeof window !== "undefined") {
       lastPathname = window.location.pathname;
       const el = visibleHeading();
       outgoingHeading = el ? { el, text: el.textContent } : null;
+      const active = document.activeElement;
+      outgoingField = isTextEntry(active) && document.getElementById("main")?.contains(active) ? active : null;
     });
   }
   // A native #fragment link creates its entry without going through wouter.
@@ -446,6 +456,12 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
     return heading && (!isPop || inViewport(heading)) ? heading : null;
   }
   function tick() {
+    // The page that was left is still on screen: wait for it to go.
+    if (outgoingField && document.activeElement === outgoingField && outgoingField.getClientRects().length > 0) {
+      if (Date.now() - startedAt < ROUTE_FOCUS_BUDGET_MS) frame = requestAnimationFrame(tick);
+      else stop();
+      return;
+    }
     const main = document.getElementById("main");
     const loading = document.querySelector('#main [aria-busy="true"]') !== null;
     const busy = loading || restoringScroll;
@@ -492,7 +508,7 @@ export function useRouteFocus(location: string): void {
     if (firstRun && !fragmentId()) return;
     // A page that mounted in this same commit may already have focused its
     // search box (a clicked link is never a text field).
-    if (isTextEntry(document.activeElement)) return;
+    if (isTextEntry(document.activeElement) && document.activeElement !== outgoingField) return;
     // A WAI-ARIA tab that changes the URL keeps focus: the user is still on the
     // tablist, and moving to the heading would drop them off it.
     if (isTabInMain(document.activeElement)) return;

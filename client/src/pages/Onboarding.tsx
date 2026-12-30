@@ -217,7 +217,11 @@ export default function Onboarding() {
       nextErrors.preferredResourceTypes = "Choose at least one format";
     }
     setErrors(nextErrors);
-    return Object.keys(nextErrors).length === 0;
+    const valid = Object.keys(nextErrors).length === 0;
+    // The message sits under the section's heading, which can be above the
+    // screen when Next is pressed below a long list.
+    if (!valid) requestAnimationFrame(() => focusPreferenceSection(currentStep));
+    return valid;
   };
 
   const navigateStep = (nextStep: number, replace = false) => {

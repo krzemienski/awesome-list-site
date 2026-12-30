@@ -42,7 +42,9 @@ export function TaxonomyCard({
       data-testid={linkTestId}
       className="block h-full outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg)] rounded-[var(--radius)]"
     >
-      <Card hoverable className="h-full">
+      {/* Chrome takes no link name from inside an <article>, which left
+          every card a bare "link". */}
+      <Card hoverable className="h-full" role="none">
         <CardHeader className="p-4 sm:p-5 space-y-1.5">
           <span
             className="flex items-center justify-center shrink-0"

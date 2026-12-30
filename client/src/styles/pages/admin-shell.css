@@ -64,6 +64,8 @@
 /* The strip itself is the canonical `.tabs` / `.tab` (ui/tabs.tsx); only the
    icon size is admin-specific. */
 .admin-dashboard .admin-dashboard__tabs svg { width: 12px; height: 12px; }
+/* The strip scrolls and is exactly as tall as its tabs, so an outset ring is cut off. */
+.admin-dashboard .admin-dashboard__tabs [role="tab"]:focus-visible { outline-offset: -3px; }
 .admin-dashboard [role="tabpanel"] { margin-top: 0; }
 
 .admin-dashboard__settings-menu {

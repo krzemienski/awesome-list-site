@@ -16,6 +16,7 @@ import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import { useToast } from "@/hooks/use-toast";
 import { apiRequest } from "@/lib/queryClient";
 import { formatAdminDateTime, maskEmail } from "@/lib/utils";
+import { queryUnavailableReason } from "@/lib/query-availability";
 import { describeWriteError, NOTHING_CHANGED_OUTCOME } from "@/lib/apiError";
 
 type ReportStatus = "open" | "resolved" | "dismissed";
@@ -60,6 +61,8 @@ export default function LinkReportsPanel() {
 
   const reports = reportsQuery.data?.reports ?? [];
   const openCount = reportsQuery.data?.openCount;
+  // A fetch started offline is paused, not failed: without this it read as "no reports".
+  const unavailable = queryUnavailableReason(reportsQuery);
 
   const handle = useMutation({
     mutationFn: (args: { report: AdminLinkReport; status: "resolved" | "dismissed" }) =>
@@ -114,10 +117,11 @@ export default function LinkReportsPanel() {
         <CardDescription>Links that signed-in members reported as broken from a resource page.</CardDescription>
       </CardHeader>
       <CardContent className="space-y-3">
-        {reportsQuery.isError && (
+        {unavailable && (
           <AdminLoadError
             subject="member link reports"
             error={reportsQuery.error}
+            offline={unavailable === "offline"}
             onRetry={() => { void reportsQuery.refetch(); }}
             retrying={reportsQuery.isFetching}
             testId="alert-link-reports-error"
@@ -130,7 +134,7 @@ export default function LinkReportsPanel() {
         )}
         {reportsQuery.isLoading ? (
           <p role="status" className="text-sm text-muted-foreground">Loading reports…</p>
-        ) : !reportsQuery.isError && reports.length === 0 ? (
+        ) : !unavailable && reports.length === 0 ? (
           <p className="text-sm text-muted-foreground" data-testid="link-reports-empty">
             {status === "open" ? "No open reports." : `No ${status} reports.`}
           </p>

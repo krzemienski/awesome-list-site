@@ -708,6 +708,8 @@
 
 .admin-ops-backup__contents {
   display: grid;
+  /* The table scrolls sideways inside the card instead of widening it. */
+  grid-template-columns: minmax(0, 1fr);
   gap: 0.5rem;
   padding: 1rem 1.25rem;
 }
