@@ -75,6 +75,8 @@ export class AwesomeVideoApp extends Container<AppEnv> {
       NODE_ENV: "production",
       PORT: "5000",
       DISABLE_BACKGROUND_JOBS: "1",
+      // Paid enrichment starts from the primary deployment only.
+      ENRICHMENT_TOTAL_LIMIT_USD: "0",
       PUBLIC_SITE_URL: "https://awesome.video",
     };
   }

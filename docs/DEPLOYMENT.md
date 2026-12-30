@@ -160,7 +160,8 @@ How the Worker runs the container (`deploy/cloudflare/src/index.ts`):
 
 - `standard-1` instance, `max_instances: 1`, sleeps after 1h idle.
 - Forces `NODE_ENV=production`, `PORT=5000`, `DISABLE_BACKGROUND_JOBS=1`
-  (Replit owns the schedulers until cutover) and
+  (Replit owns the schedulers until cutover),
+  `ENRICHMENT_TOTAL_LIMIT_USD=0` (paid enrichment starts on Replit only) and
   `PUBLIC_SITE_URL=https://awesome.video` (canonical URLs stay on the apex).
 - Forwards only the Worker secrets named in `CONTAINER_ENV`. Add a name
   there before relying on a new runtime variable; anything else bound to the
