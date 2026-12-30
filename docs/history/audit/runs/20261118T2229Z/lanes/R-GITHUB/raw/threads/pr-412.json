@@ -1,0 +1,25 @@
+{
+ "number": 412,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix(submit): the success card takes focus once per submit, not on every render (LG-038)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/412",
+ "mergedAt": "2026-11-14T03:10:06Z",
+ "updatedAt": "2026-11-17T07:25:00Z",
+ "headRefOid": "7d971b130c14905f762279d7a78e3def57efd7a4",
+ "mergeCommit": "5f29bfd829be6617a23320f81feb1a22f43a5505",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-14T03:11:30Z"
+  }
+ ],
+ "threadCount": 0,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": []
+}

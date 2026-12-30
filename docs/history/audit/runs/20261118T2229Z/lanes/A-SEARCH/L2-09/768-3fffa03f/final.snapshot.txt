@@ -1,0 +1,652 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - button "Toggle sidebar" [ref=e7]
+        - StaticText "Toggle sidebar"
+      - link "AWESOME.VIDEO home" [ref=e8]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e9]
+        - StaticText "Search 4,058 resources"
+      - button "Sign in, account menu" [expanded=false, ref=e10]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - generic
+      - main
+        - navigation "Breadcrumb" [ref=e12]
+          - list
+            - listitem [level=1]
+              - link "Home" [ref=e127]
+            - listitem [level=1]
+              - link "Search" [disabled, ref=e128]
+        - sectionheader
+          - image
+          - heading "Search" [level=1, ref=e22]
+          - paragraph
+            - StaticText "A precise index of tools, standards, and ideas for video developers."
+          - generic
+            - image
+            - textbox "Search resources" [ref=e69]: video
+              - StaticText "video"
+          - StaticText "Sort"
+          - combobox "Sort results" [expanded=false, ref=e23]: Name A–Z
+            - generic [ref=e70] clickable [cursor:pointer, onclick]
+              - StaticText "Name A–Z"
+        - button "Remove Category: Encoding & Codecs" [ref=e13]
+          - StaticText "Category: Encoding & Codecs"
+          - image
+        - button "Clear all" [ref=e24]
+        - button "Filters 1" [expanded=false, ref=e25]
+          - image
+          - StaticText "Filters"
+          - StaticText "1"
+        - region "Search results" [ref=e14]
+          - paragraph
+            - StaticText "Page 2 of 14 · showing 25–48 of 318 results for “video”"
+          - article [ref=e26] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Batch Py Remux" [ref=e129]
+                - image
+              - button "Bookmark on this device — no sign-in required: Batch Py Remux" [ref=e130]
+                - image
+            - heading "Batch Py Remux" [level=2, ref=e71]
+              - link "Batch Py Remux" [ref=e131]
+            - paragraph
+              - StaticText "Convert mkv video to hevc (h.265)."
+            - link "View details for Batch Py Remux" [ref=e72]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link Batch Py Remux (opens in new tab)" [ref=e132]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Batch Py Remux (opens in new tab)"
+              - button "Suggest an edit: Batch Py Remux" [ref=e133]
+                - image
+          - article [ref=e27] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: bdcalculator" [ref=e134]
+                - image
+              - button "Bookmark on this device — no sign-in required: bdcalculator" [ref=e135]
+                - image
+            - heading "bdcalculator" [level=2, ref=e73]
+              - link "bdcalculator" [ref=e136]
+            - paragraph
+              - StaticText "BD-rate calculator for comparing bitrate-quality performance of video codecs."
+            - link "View details for bdcalculator" [ref=e74]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link bdcalculator (opens in new tab)" [ref=e137]
+                - image
+                - StaticText "Open Link"
+                - StaticText "bdcalculator (opens in new tab)"
+              - button "Suggest an edit: bdcalculator" [ref=e138]
+                - image
+          - article [ref=e28] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Beamr Content-Adaptive Bitrate Encoding" [ref=e139]
+                - image
+              - button "Bookmark on this device — no sign-in required: Beamr Content-Adaptive Bitrate Encoding" [ref=e140]
+                - image
+            - heading "Beamr Content-Adaptive Bitrate Encoding" [level=2, ref=e75]
+              - link "Beamr Content-Adaptive Bitrate Encoding" [ref=e141]
+            - paragraph
+              - StaticText "Beamr's Content-Adaptive Bitrate (CABR) technology is integrated into Encoding.com's platform, allowing for streaming video with the highest possible picture quality while reducing bitrate by up to 50%. This technology is valuable for efficient video delivery and storage."
+            - link "View details for Beamr Content-Adaptive Bitrate Encoding" [ref=e76]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link Beamr Content-Adaptive Bitrate Encoding (opens in new tab)" [ref=e142]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Beamr Content-Adaptive Bitrate Encoding (opens in new tab)"
+              - button "Suggest an edit: Beamr Content-Adaptive Bitrate Encoding" [ref=e143]
+                - image
+          - article [ref=e29] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Benchmarking Conventional and Learned Video Codecs (Low-Delay)" [ref=e144]
+                - image
+              - button "Bookmark on this device — no sign-in required: Benchmarking Conventional and Learned Video Codecs (Low-Delay)" [ref=e145]
+                - image
+            - heading "Benchmarking Conventional and Learned Video Codecs (Low-Delay)" [level=2, ref=e77]
+              - link "Benchmarking Conventional and Learned Video Codecs (Low-Delay)" [ref=e146]
+            - paragraph
+              - StaticText "Academic study benchmarking VVC VTM, JVET ECM, libaom AV1, AVM and neural DCVC codecs in low-delay config with BD-rate on PSNR/SSIM/VMAF."
+            - link "View details for Benchmarking Conventional and Learned Video Codecs (Low-Delay)" [ref=e78]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - generic
+              - link "Open Link Benchmarking Conventional and Learned Video Codecs (Low-Delay) (opens in new tab)" [ref=e147]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Benchmarking Conventional and Learned Video Codecs (Low-Delay) (opens in new tab)"
+              - button "Suggest an edit: Benchmarking Conventional and Learned Video Codecs (Low-Delay)" [ref=e148]
+                - image
+          - article [ref=e30] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [ref=e149]
+                - image
+              - button "Bookmark on this device — no sign-in required: Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [ref=e150]
+                - image
+            - heading "Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [level=2, ref=e79]
+              - link "Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [ref=e151]
+            - paragraph
+              - StaticText "Academic benchmark comparing traditional (HEVC/VVC) and learned video codecs under low-delay configuration constraints."
+            - link "View details for Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [ref=e80]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - generic
+              - link "Open Link Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration (opens in new tab)" [ref=e152]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration (opens in new tab)"
+              - button "Suggest an edit: Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [ref=e153]
+                - image
+          - article [ref=e31] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Bento" [ref=e154]
+                - image
+              - button "Bookmark on this device — no sign-in required: Bento" [ref=e155]
+                - image
+            - heading "Bento" [level=2, ref=e81]
+              - link "Bento" [ref=e156]
+            - paragraph
+              - StaticText "Bento is an open-source, high-speed serverless video transcoding pipeline designed for deployment on Amazon Web Services (AWS). It offers a fast and simple solution for individuals and small businesses needing efficient video transcoding capabilities."
+            - link "View details for Bento" [ref=e82]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link Bento (opens in new tab)" [ref=e157]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Bento (opens in new tab)"
+              - button "Suggest an edit: Bento" [ref=e158]
+                - image
+          - article [ref=e32] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Bento (serverless video transcoding)" [ref=e159]
+                - image
+              - button "Bookmark on this device — no sign-in required: Bento (serverless video transcoding)" [ref=e160]
+                - image
+            - heading "Bento (serverless video transcoding)" [level=2, ref=e83]
+              - link "Bento (serverless video transcoding)" [ref=e161]
+            - paragraph
+              - StaticText "Serverless parallel-chunked Lambda video transcoding pipeline achieving hours-to-minutes speedup using S3, DynamoDB, and Serverless Framework."
+            - link "View details for Bento (serverless video transcoding)" [ref=e84]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - generic
+              - link "Open Link Bento (serverless video transcoding) (opens in new tab)" [ref=e162]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Bento (serverless video transcoding) (opens in new tab)"
+              - button "Suggest an edit: Bento (serverless video transcoding)" [ref=e163]
+                - image
+          - article [ref=e33] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Bitrate Viewer" [ref=e164]
+                - image
+              - button "Bookmark on this device — no sign-in required: Bitrate Viewer" [ref=e165]
+                - image
+            - heading "Bitrate Viewer" [level=2, ref=e85]
+              - link "Bitrate Viewer" [ref=e166]
+            - paragraph
+              - StaticText "Bitrate Viewer is a free Windows application that allows users to analyze the bitrate of H.264 encoded video files. It provides a graphical representation of bitrate distribution, aiding in the assessment of video quality and encoding efficiency."
+            - link "View details for Bitrate Viewer" [ref=e86]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link Bitrate Viewer (opens in new tab)" [ref=e167]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Bitrate Viewer (opens in new tab)"
+              - button "Suggest an edit: Bitrate Viewer" [ref=e168]
+                - image
+          - article [ref=e34] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: ButtleOFX" [ref=e169]
+                - image
+              - button "Bookmark on this device — no sign-in required: ButtleOFX" [ref=e170]
+                - image
+            - heading "ButtleOFX" [level=2, ref=e87]
+              - link "ButtleOFX" [ref=e171]
+            - paragraph
+              - StaticText "An open source nodal video compositing software built on top of OpenFX. It provides a user-friendly interface to apply and connect video effects (an experimental alternative to commercial compositors)."
+            - link "View details for ButtleOFX" [ref=e88]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link ButtleOFX (opens in new tab)" [ref=e172]
+                - image
+                - StaticText "Open Link"
+                - StaticText "ButtleOFX (opens in new tab)"
+              - button "Suggest an edit: ButtleOFX" [ref=e173]
+                - image
+          - article [ref=e35] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: C3: High-Fidelity Neural Video/Image Compression" [ref=e174]
+                - image
+              - button "Bookmark on this device — no sign-in required: C3: High-Fidelity Neural Video/Image Compression" [ref=e175]
+                - image
+            - heading "C3: High-Fidelity Neural Video/Image Compression" [level=2, ref=e89]
+              - link "C3: High-Fidelity Neural Video/Image Compression" [ref=e176]
+            - paragraph
+              - StaticText "DeepMind's per-instance overfit neural codec achieving low decode complexity at comparable rate-distortion to standard baselines, with published code."
+            - link "View details for C3: High-Fidelity Neural Video/Image Compression" [ref=e90]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link C3: High-Fidelity Neural Video/Image Compression (opens in new tab)" [ref=e177]
+                - image
+                - StaticText "Open Link"
+                - StaticText "C3: High-Fidelity Neural Video/Image Compression (opens in new tab)"
+              - button "Suggest an edit: C3: High-Fidelity Neural Video/Image Compression" [ref=e178]
+                - image
+          - article [ref=e36] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Can FFmpeg extract closed caption data" [ref=e179]
+                - image
+              - button "Bookmark on this device — no sign-in required: Can FFmpeg extract closed caption data" [ref=e180]
+                - image
+            - heading "Can FFmpeg extract closed caption data" [level=2, ref=e91]
+              - link "Can FFmpeg extract closed caption data" [ref=e181]
+            - paragraph
+              - StaticText "I am currently using ffmpeg to convert videos in various formats to flv files. One request has also come up and that is to get closed caption info out o the file as well."
+            - link "View details for Can FFmpeg extract closed caption data" [ref=e92]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - generic
+              - link "Open Link Can FFmpeg extract closed caption data (opens in new tab)" [ref=e182]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Can FFmpeg extract closed caption data (opens in new tab)"
+              - button "Suggest an edit: Can FFmpeg extract closed caption data" [ref=e183]
+                - image
+          - article [ref=e37] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: CDN Transcode Sample (GitHub)" [ref=e184]
+                - image
+              - button "Bookmark on this device — no sign-in required: CDN Transcode Sample (GitHub)" [ref=e185]
+                - image
+            - heading "CDN Transcode Sample (GitHub)" [level=2, ref=e93]
+              - link "CDN Transcode Sample (GitHub)" [ref=e186]
+            - paragraph
+              - StaticText "Media transcoding is a key function for live video broadcasting, streaming, and video on demand use cases in a CDN network."
+            - link "View details for CDN Transcode Sample (GitHub)" [ref=e94]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link CDN Transcode Sample (GitHub) (opens in new tab)" [ref=e187]
+                - image
+                - StaticText "Open Link"
+                - StaticText "CDN Transcode Sample (GitHub) (opens in new tab)"
+              - button "Suggest an edit: CDN Transcode Sample (GitHub)" [ref=e188]
+                - image
+          - article [ref=e38] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: CineForm SDK" [ref=e189]
+                - image
+              - button "Bookmark on this device — no sign-in required: CineForm SDK" [ref=e190]
+                - image
+            - heading "CineForm SDK" [level=2, ref=e95]
+              - link "CineForm SDK" [ref=e191]
+            - paragraph
+              - StaticText "GoPro’s CineForm codec SDK, open-sourced, providing tools and libraries for the CineForm HD wavelet-based video codec used for high-fidelity video compression."
+            - link "View details for CineForm SDK" [ref=e96]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - generic
+              - link "Open Link CineForm SDK (opens in new tab)" [ref=e192]
+                - image
+                - StaticText "Open Link"
+                - StaticText "CineForm SDK (opens in new tab)"
+              - button "Suggest an edit: CineForm SDK" [ref=e193]
+                - image
+          - article [ref=e39] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Cisco Thor Video Codec" [ref=e194]
+                - image
+              - button "Bookmark on this device — no sign-in required: Cisco Thor Video Codec" [ref=e195]
+                - image
+            - heading "Cisco Thor Video Codec" [level=2, ref=e97]
+              - link "Cisco Thor Video Codec" [ref=e196]
+            - paragraph
+              - StaticText "Thor was an experimental video codec developed by Cisco as a candidate for the NETVC (Next-Gen Video) initiative. While Thor itself is not used as-is, some of its technology contributed to the development of AV1. It's a piece of codec research history with source available for study."
+            - link "View details for Cisco Thor Video Codec" [ref=e98]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "STANDARDS"
+            - generic
+              - link "Open Link Cisco Thor Video Codec (opens in new tab)" [ref=e197]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Cisco Thor Video Codec (opens in new tab)"
+              - button "Suggest an edit: Cisco Thor Video Codec" [ref=e198]
+                - image
+          - article [ref=e40] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Cloud Transcoder" [ref=e199]
+                - image
+              - button "Bookmark on this device — no sign-in required: Cloud Transcoder" [ref=e200]
+                - image
+            - heading "Cloud Transcoder" [level=2, ref=e99]
+              - link "Cloud Transcoder" [ref=e201]
+            - paragraph
+              - StaticText "Transcoding long (>1 hour) videos quickly and cost-effectively on GCP to adaptive HLS and MP4 mezzanine files. Up to 40x $ savings."
+            - link "View details for Cloud Transcoder" [ref=e100]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link Cloud Transcoder (opens in new tab)" [ref=e202]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Cloud Transcoder (opens in new tab)"
+              - button "Suggest an edit: Cloud Transcoder" [ref=e203]
+                - image
+          - article [ref=e41] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: CloudTranscode" [ref=e204]
+                - image
+              - button "Bookmark on this device — no sign-in required: CloudTranscode" [ref=e205]
+                - image
+            - heading "CloudTranscode" [level=2, ref=e101]
+              - link "CloudTranscode" [ref=e206]
+            - paragraph
+              - StaticText "Distributed videos and images encoding/transcoding using Amazon SFN, FFMpeg and ImageMagic"
+            - link "View details for CloudTranscode" [ref=e102]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link CloudTranscode (opens in new tab)" [ref=e207]
+                - image
+                - StaticText "Open Link"
+                - StaticText "CloudTranscode (opens in new tab)"
+              - button "Suggest an edit: CloudTranscode" [ref=e208]
+                - image
+          - article [ref=e42] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: clustercode" [ref=e209]
+                - image
+              - button "Bookmark on this device — no sign-in required: clustercode" [ref=e210]
+                - image
+            - heading "clustercode" [level=2, ref=e103]
+              - link "clustercode" [ref=e211]
+            - paragraph
+              - StaticText "Kubernetes-native distributed video encoding cluster using RWX PVC-based storage."
+            - link "View details for clustercode" [ref=e104]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link clustercode (opens in new tab)" [ref=e212]
+                - image
+                - StaticText "Open Link"
+                - StaticText "clustercode (opens in new tab)"
+              - button "Suggest an edit: clustercode" [ref=e213]
+                - image
+          - article [ref=e43] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Codem Transcode" [ref=e214]
+                - image
+              - button "Bookmark on this device — no sign-in required: Codem Transcode" [ref=e215]
+                - image
+            - heading "Codem Transcode" [level=2, ref=e105]
+              - link "Codem Transcode" [ref=e216]
+            - paragraph
+              - StaticText "Offline video transcoder written in node.js."
+            - link "View details for Codem Transcode" [ref=e106]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link Codem Transcode (opens in new tab)" [ref=e217]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Codem Transcode (opens in new tab)"
+              - button "Suggest an edit: Codem Transcode" [ref=e218]
+                - image
+          - article [ref=e44] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Comparative Evaluation of VVC, HEVC, H.264, AV1, and VP9 Encoders for Low-Delay Video Applications" [ref=e219]
+                - image
+              - button "Bookmark on this device — no sign-in required: Comparative Evaluation of VVC, HEVC, H.264, AV1, and VP9 Encoders for Low-Delay Video Applications" [ref=e220]
+                - image
+            - heading "Comparative Evaluation of VVC, HEVC, H.264, AV1, and VP9 Encoders for Low-Delay Video Applications" [level=2, ref=e107]
+              - link "Comparative Evaluation of VVC, HEVC, H.264, AV1, and VP9 Encoders for Low-Delay Video Applications" [ref=e221]
+            - paragraph
+              - StaticText "IEEE paper benchmarking five codec encoders (VVC, HEVC, H.264, AV1, VP9) specifically for low-delay video applications."
+            - link "View details for Comparative Evaluation of VVC, HEVC, H.264, AV1, and VP9 Encoders for Low-Delay Video Applications" [ref=e108]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "STANDARDS"
+            - generic
+              - link "Open Link Comparative Evaluation of VVC, HEVC, H.264, AV1, and VP9 Encoders for Low-Delay Video Applications (opens in new tab)" [ref=e222]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Comparative Evaluation of VVC, HEVC, H.264, AV1, and VP9 Encoders for Low-Delay Video Applications (opens in new tab)"
+              - button "Suggest an edit: Comparative Evaluation of VVC, HEVC, H.264, AV1, and VP9 Encoders for Low-Delay Video Applications" [ref=e223]
+                - image
+          - article [ref=e45] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Comparing Video Encoders — Methodology Guide" [ref=e224]
+                - image
+              - button "Bookmark on this device — no sign-in required: Comparing Video Encoders — Methodology Guide" [ref=e225]
+                - image
+            - heading "Comparing Video Encoders — Methodology Guide" [level=2, ref=e109]
+              - link "Comparing Video Encoders — Methodology Guide" [ref=e226]
+            - paragraph
+              - StaticText "Practitioner guide to fair encoder comparison using SSIMULACRA2 and XPSNR: CRF sweeps, score aggregation, and common benchmarking pitfalls."
+            - link "View details for Comparing Video Encoders — Methodology Guide" [ref=e110]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - generic
+              - link "Open Link Comparing Video Encoders — Methodology Guide (opens in new tab)" [ref=e227]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Comparing Video Encoders — Methodology Guide (opens in new tab)"
+              - button "Suggest an edit: Comparing Video Encoders — Methodology Guide" [ref=e228]
+                - image
+          - article [ref=e46] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: CompressAI" [ref=e229]
+                - image
+              - button "Bookmark on this device — no sign-in required: CompressAI" [ref=e230]
+                - image
+            - heading "CompressAI" [level=2, ref=e111]
+              - link "CompressAI" [ref=e231]
+            - paragraph
+              - StaticText "CompressAI is a PyTorch library and evaluation platform for end-to-end compression research. It provides custom operations, layers, models, and tools to research, develop, and evaluate image and video compression codecs. CompressAI includes pre-trained models and evaluation tools to compare learned methods with traditional codecs, facilitating advancements in compression technology."
+            - link "View details for CompressAI" [ref=e112]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - generic
+              - link "Open Link CompressAI (opens in new tab)" [ref=e232]
+                - image
+                - StaticText "Open Link"
+                - StaticText "CompressAI (opens in new tab)"
+              - button "Suggest an edit: CompressAI" [ref=e233]
+                - image
+          - article [ref=e47] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: CompressAI" [ref=e234]
+                - image
+              - button "Bookmark on this device — no sign-in required: CompressAI" [ref=e235]
+                - image
+            - heading "CompressAI" [level=2, ref=e113]
+              - link "CompressAI" [ref=e236]
+            - paragraph
+              - StaticText "InterDigital’s PyTorch library and evaluation platform for end-to-end learned image and video compression, with reference models, training code, and codec benchmarks."
+            - link "View details for CompressAI" [ref=e114]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - generic
+              - link "Open Link CompressAI (opens in new tab)" [ref=e237]
+                - image
+                - StaticText "Open Link"
+                - StaticText "CompressAI (opens in new tab)"
+              - button "Suggest an edit: CompressAI" [ref=e238]
+                - image
+          - article [ref=e48] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: CompressAI-Vision: Video Compression for Machines Benchmark" [ref=e239]
+                - image
+              - button "Bookmark on this device — no sign-in required: CompressAI-Vision: Video Compression for Machines Benchmark" [ref=e240]
+                - image
+            - heading "CompressAI-Vision: Video Compression for Machines Benchmark" [level=2, ref=e115]
+              - link "CompressAI-Vision: Video Compression for Machines Benchmark" [ref=e241]
+            - paragraph
+              - StaticText "Paper + framework for designing, testing and comparing \"video coding for machines\" pipelines, mixing neural CompressAI models against VVC/H.266 for machine-vision tasks."
+            - link "View details for CompressAI-Vision: Video Compression for Machines Benchmark" [ref=e116]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - generic
+              - link "Open Link CompressAI-Vision: Video Compression for Machines Benchmark (opens in new tab)" [ref=e242]
+                - image
+                - StaticText "Open Link"
+                - StaticText "CompressAI-Vision: Video Compression for Machines Benchmark (opens in new tab)"
+              - button "Suggest an edit: CompressAI-Vision: Video Compression for Machines Benchmark" [ref=e243]
+                - image
+          - article [ref=e49] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Content-Driven Frame-Level Bit Prediction for Rate Control in Versatile Video Coding" [ref=e244]
+                - image
+              - button "Bookmark on this device — no sign-in required: Content-Driven Frame-Level Bit Prediction for Rate Control in Versatile Video Coding" [ref=e245]
+                - image
+            - heading "Content-Driven Frame-Level Bit Prediction for Rate Control in Versatile Video Coding" [level=2, ref=e117]
+              - link "Content-Driven Frame-Level Bit Prediction for Rate Control in Versatile Video Coding" [ref=e246]
+            - paragraph
+              - StaticText "Academic paper on frame-level rate control for VVC, building on VVenC rate-capping for real-time-oriented bit allocation."
+            - link "View details for Content-Driven Frame-Level Bit Prediction for Rate Control in Versatile Video Coding" [ref=e118]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - generic
+              - link "Open Link Content-Driven Frame-Level Bit Prediction for Rate Control in Versatile Video Coding (opens in new tab)" [ref=e247]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Content-Driven Frame-Level Bit Prediction for Rate Control in Versatile Video Coding (opens in new tab)"
+              - button "Suggest an edit: Content-Driven Frame-Level Bit Prediction for Rate Control in Versatile Video Coding" [ref=e248]
+                - image
+          - navigation "Pagination" [ref=e50]
+            - link "Previous" [ref=e119]
+              - image
+              - StaticText "Previous"
+            - link "Go to page 1" [ref=e120]
+              - StaticText "1"
+            - link "Page 2, current page" [ref=e121]
+              - StaticText "2"
+            - link "Go to page 3" [ref=e122]
+              - StaticText "3"
+            - link "Go to page 14" [ref=e123]
+              - StaticText "14"
+            - link "Next" [ref=e124]
+              - StaticText "Next"
+              - image
+            - StaticText "Page "
+            - StaticText "2"
+            - StaticText " of "
+            - StaticText "14"
+            - LabelText [ref=e125] clickable [cursor:pointer]
+              - StaticText "Go to page"
+            - textbox "Page number, 1 to 14" [ref=e126]: 2
+              - StaticText "2"
+      - contentinfo
+        - StaticText "── INDEX"
+        - link "awesome.video home" [ref=e15]
+          - StaticText "awesome.video"
+        - paragraph
+          - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+        - heading "INDEXED" [level=2, ref=e16]
+        - paragraph
+          - StaticText "4,058"
+        - paragraph
+          - StaticText "9 categories"
+          - LineBreak "\n"
+          - StaticText "99 subcategories"
+          - LineBreak "\n"
+          - StaticText "live"
+        - navigation "Explore categories" [ref=e17]
+          - heading "EXPLORE" [level=2, ref=e51]
+          - link "Community & Events" [ref=e52]
+          - link "Encoding & Codecs" [ref=e53]
+          - link "General Tools" [ref=e54]
+          - link "Infrastructure & Delivery" [ref=e55]
+          - link "Intro & Learning" [ref=e56]
+          - link "Media Tools" [ref=e57]
+          - link "Players & Clients" [ref=e58]
+          - link "Protocols & Transport" [ref=e59]
+          - link "Standards & Industry" [ref=e60]
+        - heading "SOURCE" [level=2, ref=e18]
+        - link "krzemienski/ awesome-video" [ref=e19]
+          - StaticText "krzemienski"
+          - StaticText "/"
+          - StaticText "awesome-video"
+        - paragraph
+          - StaticText "Open-source."
+          - link "PRs welcome" [ref=e61]
+          - StaticText "."
+          - LineBreak "\n"
+          - StaticText "Indexed automatically from README.md."
+        - button "Contact maintainers" [ref=e20]
+        - StaticText "© "
+        - StaticText "2026"
+        - StaticText " "
+        - StaticText "awesome.video"
+        - StaticText " · content CC0, code MIT"
+        - navigation "Site policies" [ref=e21]
+          - link "About" [ref=e62]
+          - link "Terms" [ref=e63]
+          - link "Privacy" [ref=e64]
+          - link "Code of Conduct" [ref=e65]
+            - StaticText "Conduct"
+          - button "Cookie settings" [ref=e66]
+          - link "Issues ↗" [ref=e67]
+          - link "Sitemap" [ref=e68]
+        - StaticText "built with the awesome-list framework"
+  - region "Analytics consent" [ref=e4]
+    - paragraph
+      - StaticText "We use analytics (Google Analytics, Mixpanel, PostHog, and Amplitude) to understand how the site is used — only if you allow it. Decline and none of them load. Unless you decline, our host Replit counts page views without cookies; Decline stops that on this browser. Allow and, if you are signed in, your name and email are attached to your analytics profile. See our"
+      - link "Privacy Policy" [ref=e11]
+      - StaticText "."
+    - button "Decline" [ref=e5]
+    - button "Allow analytics" [ref=e6]

@@ -1,0 +1,41 @@
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+web_search = "live"
+
+model = "gpt-6-astra"
+model_context_window = 600000
+model_reasoning_effort = "high"
+plan_mode_reasoning_effort = "xhigh"
+[mcp_servers.github]
+command = "npx"
+args = [
+    "-y",
+    "@modelcontextprotocol/server-github",
+]
+
+[mcp_servers.replit]
+url = "https://mcp.replit.com/server/mcp"
+
+[features]
+multi_agent = true
+
+[agents]
+max_depth = 1
+
+[agents.explorer]
+description = "Read-only codebase explorer for gathering evidence before changes are proposed."
+config_file = "agents/explorer.toml"
+
+[agents.reviewer]
+description = "PR reviewer focused on correctness, security, and missing tests."
+config_file = "agents/reviewer.toml"
+
+[agents.docs_researcher]
+description = "Documentation specialist that verifies APIs, framework behavior, and release notes."
+config_file = "agents/docs-researcher.toml"
+
+[shell_environment_policy]
+inherit = "core"
+
+[shell_environment_policy.set]
+OMC_GIT_GUARDRAILS = "0"

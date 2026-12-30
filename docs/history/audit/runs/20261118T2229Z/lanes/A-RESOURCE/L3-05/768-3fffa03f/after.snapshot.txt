@@ -1,0 +1,175 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - button "Toggle sidebar" [ref=e4]
+        - StaticText "Toggle sidebar"
+      - link "AWESOME.VIDEO home" [ref=e5]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e6]
+        - StaticText "Search 4,058 resources"
+      - button "Sign in, account menu" [expanded=false, ref=e7]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - generic
+      - main
+        - navigation "Breadcrumb" [ref=e8]
+          - list
+            - listitem [level=1]
+              - link "Home" [ref=e57]
+            - listitem [level=1]
+              - button "Show 2 hidden breadcrumb levels" [expanded=false, ref=e58]
+                - StaticText "Show "
+                - StaticText "2 hidden breadcrumb levels"
+            - listitem [level=1]
+              - link "livekit-audio-egress" [disabled, ref=e59]
+        - generic
+          - button "Back" [ref=e46]
+            - image
+            - StaticText "Back"
+          - StaticText "RESOURCE · DETAIL"
+          - heading "livekit-audio-egress" [level=1, ref=e16]
+          - link "INFRASTRUCTURE & DELIVERY" [ref=e17]
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+          - StaticText "TOOLS & SDKS"
+          - link "LIVE STREAMING SERVERS" [ref=e18]
+            - StaticText "LIVE STREAMING SERVERS"
+          - navigation "MORE LIKE THIS" [ref=e19]
+            - heading "MORE LIKE THIS" [level=2, ref=e47]
+            - list
+              - listitem [level=1]
+                - link "LiveKit Egress — WebRTC Recording and Export Service" [ref=e63]
+                  - StaticText "LiveKit Egress — WebRTC Recording and Export Service"
+              - listitem [level=1]
+                - link "LiveKit" [ref=e64]
+                  - StaticText "LiveKit"
+              - listitem [level=1]
+                - link "mediasoup" [ref=e65]
+                  - StaticText "mediasoup"
+          - generic
+            - heading "DESCRIPTION" [level=2, ref=e48]
+            - paragraph
+              - StaticText "Lightweight audio-only room composite egress for LiveKit, for recording or forwarding room audio without a full video composite."
+          - link "View on GitHub" [ref=e20]
+          - button "Favorite · account — sign in required" [ref=e21]
+            - image
+            - StaticText "Favorite"
+            - StaticText "· account"
+          - button "Bookmark · this device — no sign-in required" [ref=e22]
+            - image
+            - StaticText "Bookmark"
+            - StaticText "· this device"
+          - button "Share this resource" [ref=e23]
+            - image
+            - StaticText "Share"
+          - button "Suggest Edit" [ref=e24]
+            - image
+            - StaticText "Suggest Edit"
+          - button "Report broken link" [ref=e25]
+            - StaticText "Report broken link"
+          - navigation "KEEP EXPLORING" [ref=e26]
+            - heading "KEEP EXPLORING" [level=2, ref=e49]
+            - button "Search all resources" [ref=e50]
+              - StaticText "Search all resources"
+            - heading "In this collection" [level=3, ref=e51]
+            - link "More in Live Streaming Servers" [ref=e52]
+              - StaticText "More in Live Streaming Servers"
+            - link "View all in Infrastructure & Delivery" [ref=e53]
+              - StaticText "View all in Infrastructure & Delivery"
+          - region "Related Resources" [ref=e27]
+            - article
+              - heading "Related Resources" [level=2, ref=e60]
+                - image
+                - StaticText "Related Resources"
+              - StaticText "Resources you might find interesting"
+              - link "OpenRTMP Server 45% MATCH Rust-based RTMP/RTMPS and Enhanced RTMP media server for OBS and FFmpeg, with REST API, live statistics, Docker support, and clustering. Why recommended: Same subcategory: Live Streaming Servers" [ref=e61]
+                - StaticText "OpenRTMP Server"
+                - StaticText "45"
+                - StaticText "% MATCH"
+                - paragraph
+                  - StaticText "Rust-based RTMP/RTMPS and Enhanced RTMP media server for OBS and FFmpeg, with REST API, live statistics, Docker support, and clustering."
+                - StaticText "Why recommended:"
+                - StaticText "Same subcategory: Live Streaming Servers"
+              - link "ion-sfu 45% MATCH Go-based WebRTC Selective Forwarding Unit built on the Pion ecosystem, offering a code-oriented basis for custom real-time conferencing and video streaming services. Why recommended: Same subcategory: Live Streaming Servers" [ref=e62]
+                - StaticText "ion-sfu"
+                - StaticText "45"
+                - StaticText "% MATCH"
+                - paragraph
+                  - StaticText "Go-based WebRTC Selective Forwarding Unit built on the Pion ecosystem, offering a code-oriented basis for custom real-time conferencing and video streaming services."
+                - StaticText "Why recommended:"
+                - StaticText "Same subcategory: Live Streaming Servers"
+          - article
+            - heading "RESOURCE DETAILS" [level=2, ref=e54]
+            - DescriptionList
+              - term "Category path"
+              - definition
+                - StaticText "Infrastructure & Delivery"
+                - image
+                - StaticText "Live Streaming Servers"
+              - term "Classification"
+              - definition
+                - StaticText "Not yet classified"
+            - paragraph
+              - StaticText "livekit-audio-egress is cataloged in Infrastructure & Delivery and Live Streaming Servers."
+            - heading "CANONICAL URL" [level=2, ref=e55]
+            - link "https://github.com/nostrnests/livekit-audio-egress ↗" [ref=e56]
+              - StaticText "https://github.com/nostrnests/livekit-audio-egress ↗"
+            - image
+            - StaticText "Added on "
+            - StaticText "Nov 3, 2026"
+      - contentinfo
+        - StaticText "── INDEX"
+        - link "awesome.video home" [ref=e9]
+          - StaticText "awesome.video"
+        - paragraph
+          - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+        - heading "INDEXED" [level=2, ref=e10]
+        - paragraph
+          - StaticText "4,058"
+        - paragraph
+          - StaticText "9 categories"
+          - LineBreak "\n"
+          - StaticText "99 subcategories"
+          - LineBreak "\n"
+          - StaticText "live"
+        - navigation "Explore categories" [ref=e11]
+          - heading "EXPLORE" [level=2, ref=e28]
+          - link "Community & Events" [ref=e29]
+          - link "Encoding & Codecs" [ref=e30]
+          - link "General Tools" [ref=e31]
+          - link "Infrastructure & Delivery" [ref=e32]
+          - link "Intro & Learning" [ref=e33]
+          - link "Media Tools" [ref=e34]
+          - link "Players & Clients" [ref=e35]
+          - link "Protocols & Transport" [ref=e36]
+          - link "Standards & Industry" [ref=e37]
+        - heading "SOURCE" [level=2, ref=e12]
+        - link "krzemienski/ awesome-video" [ref=e13]
+          - StaticText "krzemienski"
+          - StaticText "/"
+          - StaticText "awesome-video"
+        - paragraph
+          - StaticText "Open-source."
+          - link "PRs welcome" [ref=e38]
+          - StaticText "."
+          - LineBreak "\n"
+          - StaticText "Indexed automatically from README.md."
+        - button "Contact maintainers" [ref=e14]
+        - StaticText "© "
+        - StaticText "2026"
+        - StaticText " "
+        - StaticText "awesome.video"
+        - StaticText " · content CC0, code MIT"
+        - navigation "Site policies" [ref=e15]
+          - link "About" [ref=e39]
+          - link "Terms" [ref=e40]
+          - link "Privacy" [ref=e41]
+          - link "Code of Conduct" [ref=e42]
+            - StaticText "Conduct"
+          - button "Cookie settings" [ref=e43]
+          - link "Issues ↗" [ref=e44]
+          - link "Sitemap" [ref=e45]
+        - StaticText "built with the awesome-list framework"

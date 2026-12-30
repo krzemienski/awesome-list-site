@@ -1,0 +1,1017 @@
+{
+  "endpoint": "https://awesome.video/api/admin/traffic?days=28",
+  "fetchedAt": "2026-11-18T22:39:02.285Z",
+  "status": 200,
+  "headers": {
+    "date": "Wed, 18 Nov 2026 22:39:02 GMT",
+    "cache-control": "private, no-store",
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "days": 28,
+    "totals": [
+      {
+        "template": "category",
+        "class": "bot-ai",
+        "statusClass": "2xx",
+        "count": 1396
+      },
+      {
+        "template": "category",
+        "class": "bot-ai",
+        "statusClass": "3xx",
+        "count": 3
+      },
+      {
+        "template": "category",
+        "class": "bot-ai",
+        "statusClass": "4xx",
+        "count": 8
+      },
+      {
+        "template": "category",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 1977
+      },
+      {
+        "template": "category",
+        "class": "bot-other",
+        "statusClass": "3xx",
+        "count": 38
+      },
+      {
+        "template": "category",
+        "class": "bot-other",
+        "statusClass": "4xx",
+        "count": 17
+      },
+      {
+        "template": "category",
+        "class": "bot-search",
+        "statusClass": "2xx",
+        "count": 155
+      },
+      {
+        "template": "category",
+        "class": "bot-search",
+        "statusClass": "3xx",
+        "count": 1
+      },
+      {
+        "template": "category",
+        "class": "bot-search",
+        "statusClass": "4xx",
+        "count": 4
+      },
+      {
+        "template": "category",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 3111
+      },
+      {
+        "template": "category",
+        "class": "human",
+        "statusClass": "3xx",
+        "count": 33
+      },
+      {
+        "template": "category",
+        "class": "human",
+        "statusClass": "4xx",
+        "count": 23
+      },
+      {
+        "template": "category",
+        "class": "human",
+        "statusClass": "5xx",
+        "count": 49
+      },
+      {
+        "template": "category",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 584
+      },
+      {
+        "template": "category",
+        "class": "qa",
+        "statusClass": "3xx",
+        "count": 44
+      },
+      {
+        "template": "category",
+        "class": "qa",
+        "statusClass": "4xx",
+        "count": 12
+      },
+      {
+        "template": "collection",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 22
+      },
+      {
+        "template": "collection",
+        "class": "bot-other",
+        "statusClass": "4xx",
+        "count": 3
+      },
+      {
+        "template": "collection",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 20
+      },
+      {
+        "template": "collection",
+        "class": "human",
+        "statusClass": "4xx",
+        "count": 19
+      },
+      {
+        "template": "collection",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 67
+      },
+      {
+        "template": "collection",
+        "class": "qa",
+        "statusClass": "4xx",
+        "count": 25
+      },
+      {
+        "template": "home",
+        "class": "bot-ai",
+        "statusClass": "2xx",
+        "count": 56
+      },
+      {
+        "template": "home",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 10631
+      },
+      {
+        "template": "home",
+        "class": "bot-other",
+        "statusClass": "3xx",
+        "count": 2
+      },
+      {
+        "template": "home",
+        "class": "bot-search",
+        "statusClass": "2xx",
+        "count": 455
+      },
+      {
+        "template": "home",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 5555
+      },
+      {
+        "template": "home",
+        "class": "human",
+        "statusClass": "3xx",
+        "count": 2
+      },
+      {
+        "template": "home",
+        "class": "human",
+        "statusClass": "5xx",
+        "count": 5
+      },
+      {
+        "template": "home",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 1334
+      },
+      {
+        "template": "journey",
+        "class": "bot-ai",
+        "statusClass": "2xx",
+        "count": 43
+      },
+      {
+        "template": "journey",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 191
+      },
+      {
+        "template": "journey",
+        "class": "bot-other",
+        "statusClass": "4xx",
+        "count": 2
+      },
+      {
+        "template": "journey",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 180
+      },
+      {
+        "template": "journey",
+        "class": "human",
+        "statusClass": "3xx",
+        "count": 3
+      },
+      {
+        "template": "journey",
+        "class": "human",
+        "statusClass": "4xx",
+        "count": 17
+      },
+      {
+        "template": "journey",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 119
+      },
+      {
+        "template": "journeys",
+        "class": "bot-ai",
+        "statusClass": "2xx",
+        "count": 10
+      },
+      {
+        "template": "journeys",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 97
+      },
+      {
+        "template": "journeys",
+        "class": "bot-search",
+        "statusClass": "2xx",
+        "count": 3
+      },
+      {
+        "template": "journeys",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 289
+      },
+      {
+        "template": "journeys",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 36
+      },
+      {
+        "template": "other",
+        "class": "bot-ai",
+        "statusClass": "2xx",
+        "count": 92
+      },
+      {
+        "template": "other",
+        "class": "bot-ai",
+        "statusClass": "3xx",
+        "count": 1
+      },
+      {
+        "template": "other",
+        "class": "bot-ai",
+        "statusClass": "4xx",
+        "count": 81
+      },
+      {
+        "template": "other",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 4282
+      },
+      {
+        "template": "other",
+        "class": "bot-other",
+        "statusClass": "3xx",
+        "count": 693
+      },
+      {
+        "template": "other",
+        "class": "bot-other",
+        "statusClass": "4xx",
+        "count": 451
+      },
+      {
+        "template": "other",
+        "class": "bot-search",
+        "statusClass": "2xx",
+        "count": 36
+      },
+      {
+        "template": "other",
+        "class": "bot-search",
+        "statusClass": "3xx",
+        "count": 20
+      },
+      {
+        "template": "other",
+        "class": "bot-search",
+        "statusClass": "4xx",
+        "count": 51
+      },
+      {
+        "template": "other",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 3341
+      },
+      {
+        "template": "other",
+        "class": "human",
+        "statusClass": "3xx",
+        "count": 1063
+      },
+      {
+        "template": "other",
+        "class": "human",
+        "statusClass": "4xx",
+        "count": 1598
+      },
+      {
+        "template": "other",
+        "class": "human",
+        "statusClass": "5xx",
+        "count": 1
+      },
+      {
+        "template": "other",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 6181
+      },
+      {
+        "template": "other",
+        "class": "qa",
+        "statusClass": "3xx",
+        "count": 1047
+      },
+      {
+        "template": "other",
+        "class": "qa",
+        "statusClass": "4xx",
+        "count": 38
+      },
+      {
+        "template": "resource",
+        "class": "bot-ai",
+        "statusClass": "2xx",
+        "count": 32849
+      },
+      {
+        "template": "resource",
+        "class": "bot-ai",
+        "statusClass": "3xx",
+        "count": 166
+      },
+      {
+        "template": "resource",
+        "class": "bot-ai",
+        "statusClass": "4xx",
+        "count": 5541
+      },
+      {
+        "template": "resource",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 36329
+      },
+      {
+        "template": "resource",
+        "class": "bot-other",
+        "statusClass": "3xx",
+        "count": 310
+      },
+      {
+        "template": "resource",
+        "class": "bot-other",
+        "statusClass": "4xx",
+        "count": 332
+      },
+      {
+        "template": "resource",
+        "class": "bot-other",
+        "statusClass": "5xx",
+        "count": 1
+      },
+      {
+        "template": "resource",
+        "class": "bot-search",
+        "statusClass": "2xx",
+        "count": 3772
+      },
+      {
+        "template": "resource",
+        "class": "bot-search",
+        "statusClass": "3xx",
+        "count": 17
+      },
+      {
+        "template": "resource",
+        "class": "bot-search",
+        "statusClass": "4xx",
+        "count": 152
+      },
+      {
+        "template": "resource",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 71403
+      },
+      {
+        "template": "resource",
+        "class": "human",
+        "statusClass": "3xx",
+        "count": 457
+      },
+      {
+        "template": "resource",
+        "class": "human",
+        "statusClass": "4xx",
+        "count": 1348
+      },
+      {
+        "template": "resource",
+        "class": "human",
+        "statusClass": "5xx",
+        "count": 94
+      },
+      {
+        "template": "resource",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 1344
+      },
+      {
+        "template": "resource",
+        "class": "qa",
+        "statusClass": "3xx",
+        "count": 157
+      },
+      {
+        "template": "resource",
+        "class": "qa",
+        "statusClass": "4xx",
+        "count": 94
+      },
+      {
+        "template": "search",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 363
+      },
+      {
+        "template": "search",
+        "class": "bot-search",
+        "statusClass": "2xx",
+        "count": 81
+      },
+      {
+        "template": "search",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 224
+      },
+      {
+        "template": "search",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 759
+      },
+      {
+        "template": "subcategory",
+        "class": "bot-ai",
+        "statusClass": "2xx",
+        "count": 1637
+      },
+      {
+        "template": "subcategory",
+        "class": "bot-ai",
+        "statusClass": "4xx",
+        "count": 26
+      },
+      {
+        "template": "subcategory",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 2173
+      },
+      {
+        "template": "subcategory",
+        "class": "bot-other",
+        "statusClass": "3xx",
+        "count": 1
+      },
+      {
+        "template": "subcategory",
+        "class": "bot-other",
+        "statusClass": "4xx",
+        "count": 5
+      },
+      {
+        "template": "subcategory",
+        "class": "bot-search",
+        "statusClass": "2xx",
+        "count": 184
+      },
+      {
+        "template": "subcategory",
+        "class": "bot-search",
+        "statusClass": "4xx",
+        "count": 1
+      },
+      {
+        "template": "subcategory",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 3757
+      },
+      {
+        "template": "subcategory",
+        "class": "human",
+        "statusClass": "3xx",
+        "count": 9
+      },
+      {
+        "template": "subcategory",
+        "class": "human",
+        "statusClass": "4xx",
+        "count": 5
+      },
+      {
+        "template": "subcategory",
+        "class": "human",
+        "statusClass": "5xx",
+        "count": 69
+      },
+      {
+        "template": "subcategory",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 475
+      },
+      {
+        "template": "subsubcategory",
+        "class": "bot-ai",
+        "statusClass": "2xx",
+        "count": 883
+      },
+      {
+        "template": "subsubcategory",
+        "class": "bot-ai",
+        "statusClass": "3xx",
+        "count": 436
+      },
+      {
+        "template": "subsubcategory",
+        "class": "bot-ai",
+        "statusClass": "4xx",
+        "count": 13
+      },
+      {
+        "template": "subsubcategory",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 643
+      },
+      {
+        "template": "subsubcategory",
+        "class": "bot-other",
+        "statusClass": "3xx",
+        "count": 8
+      },
+      {
+        "template": "subsubcategory",
+        "class": "bot-other",
+        "statusClass": "4xx",
+        "count": 4
+      },
+      {
+        "template": "subsubcategory",
+        "class": "bot-search",
+        "statusClass": "2xx",
+        "count": 73
+      },
+      {
+        "template": "subsubcategory",
+        "class": "bot-search",
+        "statusClass": "3xx",
+        "count": 23
+      },
+      {
+        "template": "subsubcategory",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 805
+      },
+      {
+        "template": "subsubcategory",
+        "class": "human",
+        "statusClass": "3xx",
+        "count": 2
+      },
+      {
+        "template": "subsubcategory",
+        "class": "human",
+        "statusClass": "4xx",
+        "count": 1
+      },
+      {
+        "template": "subsubcategory",
+        "class": "human",
+        "statusClass": "5xx",
+        "count": 5
+      },
+      {
+        "template": "subsubcategory",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 216
+      },
+      {
+        "template": "tag",
+        "class": "bot-ai",
+        "statusClass": "2xx",
+        "count": 5144
+      },
+      {
+        "template": "tag",
+        "class": "bot-ai",
+        "statusClass": "3xx",
+        "count": 8
+      },
+      {
+        "template": "tag",
+        "class": "bot-ai",
+        "statusClass": "4xx",
+        "count": 50
+      },
+      {
+        "template": "tag",
+        "class": "bot-other",
+        "statusClass": "2xx",
+        "count": 25360
+      },
+      {
+        "template": "tag",
+        "class": "bot-other",
+        "statusClass": "3xx",
+        "count": 18
+      },
+      {
+        "template": "tag",
+        "class": "bot-other",
+        "statusClass": "4xx",
+        "count": 17
+      },
+      {
+        "template": "tag",
+        "class": "bot-other",
+        "statusClass": "5xx",
+        "count": 1
+      },
+      {
+        "template": "tag",
+        "class": "bot-search",
+        "statusClass": "2xx",
+        "count": 417
+      },
+      {
+        "template": "tag",
+        "class": "bot-search",
+        "statusClass": "3xx",
+        "count": 28
+      },
+      {
+        "template": "tag",
+        "class": "bot-search",
+        "statusClass": "4xx",
+        "count": 1
+      },
+      {
+        "template": "tag",
+        "class": "human",
+        "statusClass": "2xx",
+        "count": 9144
+      },
+      {
+        "template": "tag",
+        "class": "human",
+        "statusClass": "3xx",
+        "count": 21
+      },
+      {
+        "template": "tag",
+        "class": "human",
+        "statusClass": "4xx",
+        "count": 42
+      },
+      {
+        "template": "tag",
+        "class": "human",
+        "statusClass": "5xx",
+        "count": 2
+      },
+      {
+        "template": "tag",
+        "class": "qa",
+        "statusClass": "2xx",
+        "count": 268
+      },
+      {
+        "template": "tag",
+        "class": "qa",
+        "statusClass": "4xx",
+        "count": 2
+      }
+    ],
+    "series": [
+      {
+        "day": "2026-11-07",
+        "class": "bot-ai",
+        "count": 36
+      },
+      {
+        "day": "2026-11-07",
+        "class": "bot-other",
+        "count": 34
+      },
+      {
+        "day": "2026-11-07",
+        "class": "bot-search",
+        "count": 2
+      },
+      {
+        "day": "2026-11-07",
+        "class": "human",
+        "count": 137
+      },
+      {
+        "day": "2026-11-07",
+        "class": "qa",
+        "count": 124
+      },
+      {
+        "day": "2026-11-08",
+        "class": "bot-ai",
+        "count": 4079
+      },
+      {
+        "day": "2026-11-08",
+        "class": "bot-other",
+        "count": 5775
+      },
+      {
+        "day": "2026-11-08",
+        "class": "bot-search",
+        "count": 389
+      },
+      {
+        "day": "2026-11-08",
+        "class": "human",
+        "count": 12919
+      },
+      {
+        "day": "2026-11-08",
+        "class": "qa",
+        "count": 140
+      },
+      {
+        "day": "2026-11-09",
+        "class": "bot-ai",
+        "count": 6386
+      },
+      {
+        "day": "2026-11-09",
+        "class": "bot-other",
+        "count": 2422
+      },
+      {
+        "day": "2026-11-09",
+        "class": "bot-search",
+        "count": 412
+      },
+      {
+        "day": "2026-11-09",
+        "class": "human",
+        "count": 11123
+      },
+      {
+        "day": "2026-11-10",
+        "class": "bot-ai",
+        "count": 3778
+      },
+      {
+        "day": "2026-11-10",
+        "class": "bot-other",
+        "count": 5479
+      },
+      {
+        "day": "2026-11-10",
+        "class": "bot-search",
+        "count": 482
+      },
+      {
+        "day": "2026-11-10",
+        "class": "human",
+        "count": 6616
+      },
+      {
+        "day": "2026-11-10",
+        "class": "qa",
+        "count": 305
+      },
+      {
+        "day": "2026-11-11",
+        "class": "bot-ai",
+        "count": 3928
+      },
+      {
+        "day": "2026-11-11",
+        "class": "bot-other",
+        "count": 5067
+      },
+      {
+        "day": "2026-11-11",
+        "class": "bot-search",
+        "count": 460
+      },
+      {
+        "day": "2026-11-11",
+        "class": "human",
+        "count": 6466
+      },
+      {
+        "day": "2026-11-12",
+        "class": "bot-ai",
+        "count": 6438
+      },
+      {
+        "day": "2026-11-12",
+        "class": "bot-other",
+        "count": 6887
+      },
+      {
+        "day": "2026-11-12",
+        "class": "bot-search",
+        "count": 436
+      },
+      {
+        "day": "2026-11-12",
+        "class": "human",
+        "count": 8902
+      },
+      {
+        "day": "2026-11-12",
+        "class": "qa",
+        "count": 24
+      },
+      {
+        "day": "2026-11-13",
+        "class": "bot-ai",
+        "count": 3847
+      },
+      {
+        "day": "2026-11-13",
+        "class": "bot-other",
+        "count": 17914
+      },
+      {
+        "day": "2026-11-13",
+        "class": "bot-search",
+        "count": 473
+      },
+      {
+        "day": "2026-11-13",
+        "class": "human",
+        "count": 8338
+      },
+      {
+        "day": "2026-11-13",
+        "class": "qa",
+        "count": 3615
+      },
+      {
+        "day": "2026-11-14",
+        "class": "bot-ai",
+        "count": 3913
+      },
+      {
+        "day": "2026-11-14",
+        "class": "bot-other",
+        "count": 13182
+      },
+      {
+        "day": "2026-11-14",
+        "class": "bot-search",
+        "count": 607
+      },
+      {
+        "day": "2026-11-14",
+        "class": "human",
+        "count": 8541
+      },
+      {
+        "day": "2026-11-14",
+        "class": "qa",
+        "count": 4735
+      },
+      {
+        "day": "2026-11-15",
+        "class": "bot-ai",
+        "count": 3798
+      },
+      {
+        "day": "2026-11-15",
+        "class": "bot-other",
+        "count": 5676
+      },
+      {
+        "day": "2026-11-15",
+        "class": "bot-search",
+        "count": 595
+      },
+      {
+        "day": "2026-11-15",
+        "class": "human",
+        "count": 9107
+      },
+      {
+        "day": "2026-11-15",
+        "class": "qa",
+        "count": 3526
+      },
+      {
+        "day": "2026-11-16",
+        "class": "bot-ai",
+        "count": 3913
+      },
+      {
+        "day": "2026-11-16",
+        "class": "bot-other",
+        "count": 10496
+      },
+      {
+        "day": "2026-11-16",
+        "class": "bot-search",
+        "count": 504
+      },
+      {
+        "day": "2026-11-16",
+        "class": "human",
+        "count": 8931
+      },
+      {
+        "day": "2026-11-17",
+        "class": "bot-ai",
+        "count": 3747
+      },
+      {
+        "day": "2026-11-17",
+        "class": "bot-other",
+        "count": 8028
+      },
+      {
+        "day": "2026-11-17",
+        "class": "bot-search",
+        "count": 535
+      },
+      {
+        "day": "2026-11-17",
+        "class": "human",
+        "count": 13899
+      },
+      {
+        "day": "2026-11-18",
+        "class": "bot-ai",
+        "count": 4580
+      },
+      {
+        "day": "2026-11-18",
+        "class": "bot-other",
+        "count": 3011
+      },
+      {
+        "day": "2026-11-18",
+        "class": "bot-search",
+        "count": 579
+      },
+      {
+        "day": "2026-11-18",
+        "class": "human",
+        "count": 7718
+      },
+      {
+        "day": "2026-11-18",
+        "class": "qa",
+        "count": 333
+      }
+    ]
+  }
+}

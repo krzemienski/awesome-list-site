@@ -1,0 +1,12 @@
+# Production verify: deploy 8caba993 (PR #161)
+
+`/api/version` returned `8caba99366327db325ed256147c5a4730dbcd13a` before, during and after the checks. Owner session in agent-browser; evidence in `.local/verify-evidence/rem1029/deploy-8caba993/`.
+
+- **NEW-013 / SH-32 hit-test: PASS.** At 1440, scroll 0, every tab that is inside the strip hit-tests to its own tab (`elementFromPoint` at each centre; Overview to Users), and none is covered. The arrows are now outside the strip: right arrow x1276-1320, strip x40-1276. A real click selects GitHub, Audit and Research after one arrow click (#github, #audit, #research), and Link Health selected directly.
+- **Behaviour change to know about (not a failure):** with the arrows now beside the strip, GitHub, Link Health, Audit and Research sit past the strip's right edge at scroll 0 (offscreen) instead of half-covered. A click on them from `#overview` without first scrolling does nothing, because they are not visible; before the fix a sliver of GitHub was clickable. Link Health selected directly from #overview in my run because its position was inside the clickable area at that moment; reliable access is the arrow or keyboard.
+- **Arrows: PASS.** With real clicks: right arrow scrolls 0 to 371 (max) and disappears at the end, the left arrow appears; left returns to 0 and disappears. (Synthetic DOM clicks on the arrows did nothing; real clicks work.)
+- **Strip at 820 and 390: PASS.** 820: container x40-754, strip x40-710, arrow x710-754, tabs all one row (top 294, height 44); 390: container x20-324, strip x20-280, arrow x280-324, one row (top 307, height 44). No horizontal overflow (814/814 and 384/384). Screenshots strip-1440/820/390.png.
+- **NEW-014 / home "+ N more": PASS.** `a.home-subcategory-more` is 24px at 1440 (8 of 8 links), 44px at 820 and 390.
+- **NEW-011 / ResourceManager focus: PASS.** On my own QA row, with a real click on the row's Delete: Cancel and Escape both return `document.activeElement` to that same Delete button (visibility visible). Cancel on the Add dialog returns focus to Add; Cancel after `?create=1` focuses `button-add-resource`; a confirmed delete lands on the "Resources table, scrollable" region. My first attempt showed focus on the page heading only because I opened the dialog with a synthetic `.click()`, which does not focus the button, so no opener was recorded; a real click is the supported path.
+
+QA cleanup: resources 190425 and 190426 deleted; both return 404; none left in pending, approved or rejected. Never used /logout.

@@ -1,0 +1,658 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - button "Toggle sidebar" [ref=e7]
+        - StaticText "Toggle sidebar"
+      - link "AWESOME.VIDEO home" [ref=e8]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e9]
+        - StaticText "Search 4,058 resources"
+      - button "Sign in, account menu" [expanded=false, ref=e10]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - main
+      - navigation "Breadcrumb" [ref=e12]
+        - list
+          - listitem [level=1]
+            - link "Home" [ref=e126]
+          - listitem [level=1]
+            - link "Search" [disabled, ref=e127]
+      - sectionheader
+        - image
+        - heading "Search" [level=1, ref=e22]
+        - paragraph
+          - StaticText "A precise index of tools, standards, and ideas for video developers."
+        - generic
+          - image
+          - textbox "Search resources" [ref=e69]: hls
+            - StaticText "hls"
+        - StaticText "Sort"
+        - combobox "Sort results" [expanded=false, ref=e23]: Relevance
+          - generic [ref=e70] clickable [cursor:pointer, onclick]
+            - StaticText "Relevance"
+      - button "Remove Category: Protocols & Transport" [ref=e13]
+        - StaticText "Category: Protocols & Transport"
+        - image
+      - button "Clear all" [ref=e24]
+      - button "Filters 1" [expanded=false, ref=e25]
+        - image
+        - StaticText "Filters"
+        - StaticText "1"
+      - region "Search results" [ref=e14]
+        - paragraph
+          - StaticText "Page 1 of 6 · showing 1–24 of 141 results for “hls”"
+        - article [ref=e26] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: hls-dash-dl" [ref=e128]
+              - image
+            - button "Bookmark on this device — no sign-in required: hls-dash-dl" [ref=e129]
+              - image
+          - heading "hls-dash-dl" [level=2, ref=e71]
+            - link "hls-dash-dl" [ref=e130]
+          - paragraph
+            - StaticText "hls-dash-dl is a tool for downloading HLS (.m3u8) and DASH (.mpd) video streams. It supports multiple audio and subtitle tracks, and provides options for quality selection and decryption of encrypted streams."
+          - link "View details for hls-dash-dl" [ref=e72]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link hls-dash-dl (opens in new tab)" [ref=e131]
+              - image
+              - StaticText "Open Link"
+              - StaticText "hls-dash-dl (opens in new tab)"
+            - button "Suggest an edit: hls-dash-dl" [ref=e132]
+              - image
+        - article [ref=e27] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: swift-hls-kit — pure Swift HLS library" [ref=e133]
+              - image
+            - button "Bookmark on this device — no sign-in required: swift-hls-kit — pure Swift HLS library" [ref=e134]
+              - image
+          - heading "swift-hls-kit — pure Swift HLS library" [level=2, ref=e73]
+            - link "swift-hls-kit — pure Swift HLS library" [ref=e135]
+          - paragraph
+            - StaticText "Pure Swift HLS library to parse/generate/validate M3U8 with LL-HLS, MV-HEVC, SCTE-35 and HLS Interstitials injection."
+          - link "View details for swift-hls-kit — pure Swift HLS library" [ref=e74]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "LIBRARIES"
+          - generic
+            - link "Open Link swift-hls-kit — pure Swift HLS library (opens in new tab)" [ref=e136]
+              - image
+              - StaticText "Open Link"
+              - StaticText "swift-hls-kit — pure Swift HLS library (opens in new tab)"
+            - button "Suggest an edit: swift-hls-kit — pure Swift HLS library" [ref=e137]
+              - image
+        - article [ref=e28] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: hls-parser (kuu)" [ref=e138]
+              - image
+            - button "Bookmark on this device — no sign-in required: hls-parser (kuu)" [ref=e139]
+              - image
+          - heading "hls-parser (kuu)" [level=2, ref=e75]
+            - link "hls-parser (kuu)" [ref=e140]
+          - paragraph
+            - StaticText "JavaScript library to read and write HLS playlists with Low-Latency HLS support."
+          - link "View details for hls-parser (kuu)" [ref=e76]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "LIBRARIES"
+          - generic
+            - link "Open Link hls-parser (kuu) (opens in new tab)" [ref=e141]
+              - image
+              - StaticText "Open Link"
+              - StaticText "hls-parser (kuu) (opens in new tab)"
+            - button "Suggest an edit: hls-parser (kuu)" [ref=e142]
+              - image
+        - article [ref=e29] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: hls-m3u8 — Go HLS Manifest Library" [ref=e143]
+              - image
+            - button "Bookmark on this device — no sign-in required: hls-m3u8 — Go HLS Manifest Library" [ref=e144]
+              - image
+          - heading "hls-m3u8 — Go HLS Manifest Library" [level=2, ref=e77]
+            - link "hls-m3u8 — Go HLS Manifest Library" [ref=e145]
+          - paragraph
+            - StaticText "Go HLS m3u8 parse+generate library, an actively maintained replacement for the archived grafov/m3u8."
+          - link "View details for hls-m3u8 — Go HLS Manifest Library" [ref=e78]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "LIBRARIES"
+          - generic
+            - link "Open Link hls-m3u8 — Go HLS Manifest Library (opens in new tab)" [ref=e146]
+              - image
+              - StaticText "Open Link"
+              - StaticText "hls-m3u8 — Go HLS Manifest Library (opens in new tab)"
+            - button "Suggest an edit: hls-m3u8 — Go HLS Manifest Library" [ref=e147]
+              - image
+        - article [ref=e30] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: Guide to Mobile Video Streaming with HLS" [ref=e148]
+              - image
+            - button "Bookmark on this device — no sign-in required: Guide to Mobile Video Streaming with HLS" [ref=e149]
+              - image
+          - heading "Guide to Mobile Video Streaming with HLS" [level=2, ref=e79]
+            - link "Guide to Mobile Video Streaming with HLS" [ref=e150]
+          - paragraph
+            - StaticText "HTTP Live Streaming, also known as HLS, is the most common format used today for streaming video. If you're building a video streaming application today, you should probably use HLS. Apple created the HLS standard in 2009, and it is the required streaming format for iOS devices. Since then, Android"
+          - link "View details for Guide to Mobile Video Streaming with HLS" [ref=e80]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "PROTOCOLS"
+          - generic
+            - link "Open Link Guide to Mobile Video Streaming with HLS (opens in new tab)" [ref=e151]
+              - image
+              - StaticText "Open Link"
+              - StaticText "Guide to Mobile Video Streaming with HLS (opens in new tab)"
+            - button "Suggest an edit: Guide to Mobile Video Streaming with HLS" [ref=e152]
+              - image
+        - article [ref=e31] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: hls-vod-too — on-demand HLS with partial transcode" [ref=e153]
+              - image
+            - button "Bookmark on this device — no sign-in required: hls-vod-too — on-demand HLS with partial transcode" [ref=e154]
+              - image
+          - heading "hls-vod-too — on-demand HLS with partial transcode" [level=2, ref=e81]
+            - link "hls-vod-too — on-demand HLS with partial transcode" [ref=e155]
+          - paragraph
+            - StaticText "Node on-demand HLS VOD server that transcodes only played segments, with instant seek and a shared transcode cache."
+          - link "View details for hls-vod-too — on-demand HLS with partial transcode" [ref=e82]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link hls-vod-too — on-demand HLS with partial transcode (opens in new tab)" [ref=e156]
+              - image
+              - StaticText "Open Link"
+              - StaticText "hls-vod-too — on-demand HLS with partial transcode (opens in new tab)"
+            - button "Suggest an edit: hls-vod-too — on-demand HLS with partial transcode" [ref=e157]
+              - image
+        - article [ref=e32] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: Apple HLS Tools" [ref=e158]
+              - image
+            - button "Bookmark on this device — no sign-in required: Apple HLS Tools" [ref=e159]
+              - image
+          - heading "Apple HLS Tools" [level=2, ref=e83]
+            - link "Apple HLS Tools" [ref=e160]
+          - paragraph
+            - StaticText "Apple's HLS Tools assist developers in creating and validating HTTP Live Streaming (HLS) content for Apple devices."
+          - link "View details for Apple HLS Tools" [ref=e84]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link Apple HLS Tools (opens in new tab)" [ref=e161]
+              - image
+              - StaticText "Open Link"
+              - StaticText "Apple HLS Tools (opens in new tab)"
+            - button "Suggest an edit: Apple HLS Tools" [ref=e162]
+              - image
+        - article [ref=e33] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: Mux HLS Streams" [ref=e163]
+              - image
+            - button "Bookmark on this device — no sign-in required: Mux HLS Streams" [ref=e164]
+              - image
+          - heading "Mux HLS Streams" [level=2, ref=e85]
+            - link "Mux HLS Streams" [ref=e165]
+          - paragraph
+            - StaticText "Mux offers a set of test HLS streams, primarily used by hls.js and hosted by Mux, for testing and development."
+          - link "View details for Mux HLS Streams" [ref=e86]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "PROTOCOLS"
+          - generic
+            - link "Open Link Mux HLS Streams (opens in new tab)" [ref=e166]
+              - image
+              - StaticText "Open Link"
+              - StaticText "Mux HLS Streams (opens in new tab)"
+            - button "Suggest an edit: Mux HLS Streams" [ref=e167]
+              - image
+        - article [ref=e34] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: HLS-Stream-Creator" [ref=e168]
+              - image
+            - button "Bookmark on this device — no sign-in required: HLS-Stream-Creator" [ref=e169]
+              - image
+          - heading "HLS-Stream-Creator" [level=2, ref=e87]
+            - link "HLS-Stream-Creator" [ref=e170]
+          - paragraph
+            - StaticText "Simple no-dependency bash script that segments a media file and builds an M3U8 playlist for HLS serving."
+          - link "View details for HLS-Stream-Creator" [ref=e88]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link HLS-Stream-Creator (opens in new tab)" [ref=e171]
+              - image
+              - StaticText "Open Link"
+              - StaticText "HLS-Stream-Creator (opens in new tab)"
+            - button "Suggest an edit: HLS-Stream-Creator" [ref=e172]
+              - image
+        - article [ref=e35] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: Videojs Contrib HLS" [ref=e173]
+              - image
+            - button "Bookmark on this device — no sign-in required: Videojs Contrib HLS" [ref=e174]
+              - image
+          - heading "Videojs Contrib HLS" [level=2, ref=e89]
+            - link "Videojs Contrib HLS" [ref=e175]
+          - paragraph
+            - StaticText "An HLS library for video.js that enables HLS playback in environments where it's not natively supported. It integrates seamlessly with video.js, providing features like adaptive bitrate selection, AES-128 segment encryption, and support for multiple audio tracks."
+          - link "View details for Videojs Contrib HLS" [ref=e90]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "LIBRARIES"
+          - generic
+            - link "Open Link Videojs Contrib HLS (opens in new tab)" [ref=e176]
+              - image
+              - StaticText "Open Link"
+              - StaticText "Videojs Contrib HLS (opens in new tab)"
+            - button "Suggest an edit: Videojs Contrib HLS" [ref=e177]
+              - image
+        - article [ref=e36] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: hls-playlist-generator" [ref=e178]
+              - image
+            - button "Bookmark on this device — no sign-in required: hls-playlist-generator" [ref=e179]
+              - image
+          - heading "hls-playlist-generator" [level=2, ref=e91]
+            - link "hls-playlist-generator" [ref=e180]
+          - paragraph
+            - StaticText "CLI tool that generates accurate HLS segment lengths from real keyframes and writes a proper .m3u8 playlist."
+          - link "View details for hls-playlist-generator" [ref=e92]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link hls-playlist-generator (opens in new tab)" [ref=e181]
+              - image
+              - StaticText "Open Link"
+              - StaticText "hls-playlist-generator (opens in new tab)"
+            - button "Suggest an edit: hls-playlist-generator" [ref=e182]
+              - image
+        - article [ref=e37] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: Bento4 HLS Documentation" [ref=e183]
+              - image
+            - button "Bookmark on this device — no sign-in required: Bento4 HLS Documentation" [ref=e184]
+              - image
+          - heading "Bento4 HLS Documentation" [level=2, ref=e93]
+            - link "Bento4 HLS Documentation" [ref=e185]
+          - paragraph
+            - StaticText "Bento4 developer documentation for HLS-specific tools, including utilities for creating, analyzing, and manipulating HTTP Live Streaming playlists and segments."
+          - link "View details for Bento4 HLS Documentation" [ref=e94]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "PROTOCOLS"
+          - generic
+            - link "Open Link Bento4 HLS Documentation (opens in new tab)" [ref=e186]
+              - image
+              - StaticText "Open Link"
+              - StaticText "Bento4 HLS Documentation (opens in new tab)"
+            - button "Suggest an edit: Bento4 HLS Documentation" [ref=e187]
+              - image
+        - article [ref=e38] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: LL-HLS ABR Demo (hls.js)" [ref=e188]
+              - image
+            - button "Bookmark on this device — no sign-in required: LL-HLS ABR Demo (hls.js)" [ref=e189]
+              - image
+          - heading "LL-HLS ABR Demo (hls.js)" [level=2, ref=e95]
+            - link "LL-HLS ABR Demo (hls.js)" [ref=e190]
+          - paragraph
+            - StaticText "Interactive companion demo to the ACM MM'22 study comparing low-latency ABR behaviour in LL-HLS and LL-DASH implementations."
+          - link "View details for LL-HLS ABR Demo (hls.js)" [ref=e96]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "PROTOCOLS"
+          - generic
+            - link "Open Link LL-HLS ABR Demo (hls.js) (opens in new tab)" [ref=e191]
+              - image
+              - StaticText "Open Link"
+              - StaticText "LL-HLS ABR Demo (hls.js) (opens in new tab)"
+            - button "Suggest an edit: LL-HLS ABR Demo (hls.js)" [ref=e192]
+              - image
+        - article [ref=e39] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: HLS (HTTP Live Streaming)" [ref=e193]
+              - image
+            - button "Bookmark on this device — no sign-in required: HLS (HTTP Live Streaming)" [ref=e194]
+              - image
+          - heading "HLS (HTTP Live Streaming)" [level=2, ref=e97]
+            - link "HLS (HTTP Live Streaming)" [ref=e195]
+          - paragraph
+            - StaticText "HLS is a streaming protocol developed by Apple that delivers video content over HTTP. It is widely supported across various devices and platforms, making it a popular choice for delivering live and on-demand video content. HLS supports adaptive bitrate streaming, allowing for dynamic adjustment of video quality based on network conditions."
+          - link "View details for HLS (HTTP Live Streaming)" [ref=e98]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "PROTOCOLS"
+          - generic
+            - link "Open Link HLS (HTTP Live Streaming) (opens in new tab)" [ref=e196]
+              - image
+              - StaticText "Open Link"
+              - StaticText "HLS (HTTP Live Streaming) (opens in new tab)"
+            - button "Suggest an edit: HLS (HTTP Live Streaming)" [ref=e197]
+              - image
+        - article [ref=e40] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: gohlslib — Go HLS client & muxer library" [ref=e198]
+              - image
+            - button "Bookmark on this device — no sign-in required: gohlslib — Go HLS client & muxer library" [ref=e199]
+              - image
+          - heading "gohlslib — Go HLS client & muxer library" [level=2, ref=e99]
+            - link "gohlslib — Go HLS client & muxer library" [ref=e200]
+          - paragraph
+            - StaticText "Pure-Go HLS library (from MediaMTX project) with client and muxer; outputs MPEG-TS, fMP4, or LL-HLS, supports AV1/VP9/H265/H264/Opus/AAC."
+          - link "View details for gohlslib — Go HLS client & muxer library" [ref=e100]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "LIBRARIES"
+          - generic
+            - link "Open Link gohlslib — Go HLS client & muxer library (opens in new tab)" [ref=e201]
+              - image
+              - StaticText "Open Link"
+              - StaticText "gohlslib — Go HLS client & muxer library (opens in new tab)"
+            - button "Suggest an edit: gohlslib — Go HLS client & muxer library" [ref=e202]
+              - image
+        - article [ref=e41] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: HLS-Tools (Apple official bundle mirror)" [ref=e203]
+              - image
+            - button "Bookmark on this device — no sign-in required: HLS-Tools (Apple official bundle mirror)" [ref=e204]
+              - image
+          - heading "HLS-Tools (Apple official bundle mirror)" [level=2, ref=e101]
+            - link "HLS-Tools (Apple official bundle mirror)" [ref=e205]
+          - paragraph
+            - StaticText "Mirror of Apple's official HLS Tools bundle: Media Stream Segmenter, Media Stream Validator, Variant Playlist Creator, and ID3 Tag Generator."
+          - link "View details for HLS-Tools (Apple official bundle mirror)" [ref=e102]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link HLS-Tools (Apple official bundle mirror) (opens in new tab)" [ref=e206]
+              - image
+              - StaticText "Open Link"
+              - StaticText "HLS-Tools (Apple official bundle mirror) (opens in new tab)"
+            - button "Suggest an edit: HLS-Tools (Apple official bundle mirror)" [ref=e207]
+              - image
+        - article [ref=e42] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: OvenMediaEngine Low-Latency HLS Configuration" [ref=e208]
+              - image
+            - button "Bookmark on this device — no sign-in required: OvenMediaEngine Low-Latency HLS Configuration" [ref=e209]
+              - image
+          - heading "OvenMediaEngine Low-Latency HLS Configuration" [level=2, ref=e103]
+            - link "OvenMediaEngine Low-Latency HLS Configuration" [ref=e210]
+          - paragraph
+            - StaticText "Concrete LL-HLS publisher configuration for OvenMediaEngine, including the HTTP/2 requirement and part/segment tuning — the most documented OSS LL-HLS origin."
+          - link "View details for OvenMediaEngine Low-Latency HLS Configuration" [ref=e104]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link OvenMediaEngine Low-Latency HLS Configuration (opens in new tab)" [ref=e211]
+              - image
+              - StaticText "Open Link"
+              - StaticText "OvenMediaEngine Low-Latency HLS Configuration (opens in new tab)"
+            - button "Suggest an edit: OvenMediaEngine Low-Latency HLS Configuration" [ref=e212]
+              - image
+        - article [ref=e43] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: Hlsq" [ref=e213]
+              - image
+            - button "Bookmark on this device — no sign-in required: Hlsq" [ref=e214]
+              - image
+          - heading "Hlsq" [level=2, ref=e105]
+            - link "Hlsq" [ref=e215]
+          - paragraph
+            - StaticText "A CLI for adding some color to your HLS manifests along with some basic filtering."
+          - link "View details for Hlsq" [ref=e106]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link Hlsq (opens in new tab)" [ref=e216]
+              - image
+              - StaticText "Open Link"
+              - StaticText "Hlsq (opens in new tab)"
+            - button "Suggest an edit: Hlsq" [ref=e217]
+              - image
+        - article [ref=e44] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: Hlsdl" [ref=e218]
+              - image
+            - button "Bookmark on this device — no sign-in required: Hlsdl" [ref=e219]
+              - image
+          - heading "Hlsdl" [level=2, ref=e107]
+            - link "Hlsdl" [ref=e220]
+          - paragraph
+            - StaticText "C program to download VoD HLS (.m3u8) files."
+          - link "View details for Hlsdl" [ref=e108]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link Hlsdl (opens in new tab)" [ref=e221]
+              - image
+              - StaticText "Open Link"
+              - StaticText "Hlsdl (opens in new tab)"
+            - button "Suggest an edit: Hlsdl" [ref=e222]
+              - image
+        - article [ref=e45] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: HLS JS" [ref=e223]
+              - image
+            - button "Bookmark on this device — no sign-in required: HLS JS" [ref=e224]
+              - image
+          - heading "HLS JS" [level=2, ref=e109]
+            - link "HLS JS" [ref=e225]
+          - paragraph
+            - StaticText "JavaScript HLS client using Media Source Extension"
+          - link "View details for HLS JS" [ref=e110]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link HLS JS (opens in new tab)" [ref=e226]
+              - image
+              - StaticText "Open Link"
+              - StaticText "HLS JS (opens in new tab)"
+            - button "Suggest an edit: HLS JS" [ref=e227]
+              - image
+        - article [ref=e46] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: HLSion" [ref=e228]
+              - image
+            - button "Bookmark on this device — no sign-in required: HLSion" [ref=e229]
+              - image
+          - heading "HLSion" [level=2, ref=e111]
+            - link "HLSion" [ref=e230]
+          - paragraph
+            - StaticText "HTTP Live Streaming (HLS) download manager to offline playback."
+          - link "View details for HLSion" [ref=e112]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link HLSion (opens in new tab)" [ref=e231]
+              - image
+              - StaticText "Open Link"
+              - StaticText "HLSion (opens in new tab)"
+            - button "Suggest an edit: HLSion" [ref=e232]
+              - image
+        - article [ref=e47] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: go-m3u8" [ref=e233]
+              - image
+            - button "Bookmark on this device — no sign-in required: go-m3u8" [ref=e234]
+              - image
+          - heading "go-m3u8" [level=2, ref=e113]
+            - link "go-m3u8" [ref=e235]
+          - paragraph
+            - StaticText "Go HLS parser implementing the HLS Internet-Draft v20, parses from File/Reader/string."
+          - link "View details for go-m3u8" [ref=e114]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "LIBRARIES"
+          - generic
+            - link "Open Link go-m3u8 (opens in new tab)" [ref=e236]
+              - image
+              - StaticText "Open Link"
+              - StaticText "go-m3u8 (opens in new tab)"
+            - button "Suggest an edit: go-m3u8" [ref=e237]
+              - image
+        - article [ref=e48] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: HLS Get" [ref=e238]
+              - image
+            - button "Bookmark on this device — no sign-in required: HLS Get" [ref=e239]
+              - image
+          - heading "HLS Get" [level=2, ref=e115]
+            - link "HLS Get" [ref=e240]
+          - paragraph
+            - StaticText "An asynchronous terminal-based hls video stream (m3u8) downloader & combiner, with AES-128 decryption support."
+          - link "View details for HLS Get" [ref=e116]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "TOOLS & SDKS"
+          - generic
+            - link "Open Link HLS Get (opens in new tab)" [ref=e241]
+              - image
+              - StaticText "Open Link"
+              - StaticText "HLS Get (opens in new tab)"
+            - button "Suggest an edit: HLS Get" [ref=e242]
+              - image
+        - article [ref=e49] clickable [cursor:pointer]
+          - generic
+            - button "Favorite to your account — sign in required: HLSCore" [ref=e243]
+              - image
+            - button "Bookmark on this device — no sign-in required: HLSCore" [ref=e244]
+              - image
+          - heading "HLSCore" [level=2, ref=e117]
+            - link "HLSCore" [ref=e245]
+          - paragraph
+            - StaticText "A collection of Swift packages for working with HLS"
+          - link "View details for HLSCore" [ref=e118]
+            - image
+            - StaticText "VIEW DETAILS"
+          - StaticText "PROTOCOLS & TRANSPORT"
+          - StaticText "LIBRARIES"
+          - generic
+            - link "Open Link HLSCore (opens in new tab)" [ref=e246]
+              - image
+              - StaticText "Open Link"
+              - StaticText "HLSCore (opens in new tab)"
+            - button "Suggest an edit: HLSCore" [ref=e247]
+              - image
+        - navigation "Pagination" [ref=e50]
+          - generic [disabled]
+            - image
+            - StaticText "Previous"
+          - link "Page 1, current page" [ref=e119]
+            - StaticText "1"
+          - link "Go to page 2" [ref=e120]
+            - StaticText "2"
+          - link "Go to page 3" [ref=e121]
+            - StaticText "3"
+          - link "Go to page 4" [ref=e122]
+            - StaticText "4"
+          - link "Go to page 5" [ref=e123]
+            - StaticText "5"
+          - link "Go to page 6" [ref=e124]
+            - StaticText "6"
+          - link "Next" [ref=e125]
+            - StaticText "Next"
+            - image
+          - StaticText "Page "
+          - StaticText "1"
+          - StaticText " of "
+          - StaticText "6"
+    - contentinfo
+      - StaticText "── INDEX"
+      - link "awesome.video home" [ref=e15]
+        - StaticText "awesome.video"
+      - paragraph
+        - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+      - heading "INDEXED" [level=2, ref=e16]
+      - paragraph
+        - StaticText "4,058"
+      - paragraph
+        - StaticText "9 categories"
+        - LineBreak "\n"
+        - StaticText "99 subcategories"
+        - LineBreak "\n"
+        - StaticText "live"
+      - navigation "Explore categories" [ref=e17]
+        - heading "EXPLORE" [level=2, ref=e51]
+        - link "Community & Events" [ref=e52]
+        - link "Encoding & Codecs" [ref=e53]
+        - link "General Tools" [ref=e54]
+        - link "Infrastructure & Delivery" [ref=e55]
+        - link "Intro & Learning" [ref=e56]
+        - link "Media Tools" [ref=e57]
+        - link "Players & Clients" [ref=e58]
+        - link "Protocols & Transport" [ref=e59]
+        - link "Standards & Industry" [ref=e60]
+      - heading "SOURCE" [level=2, ref=e18]
+      - link "krzemienski/ awesome-video" [ref=e19]
+        - StaticText "krzemienski"
+        - StaticText "/"
+        - StaticText "awesome-video"
+      - paragraph
+        - StaticText "Open-source."
+        - link "PRs welcome" [ref=e61]
+        - StaticText "."
+        - LineBreak "\n"
+        - StaticText "Indexed automatically from README.md."
+      - button "Contact maintainers" [ref=e20]
+      - StaticText "© "
+      - StaticText "2026"
+      - StaticText " "
+      - StaticText "awesome.video"
+      - StaticText " · content CC0, code MIT"
+      - navigation "Site policies" [ref=e21]
+        - link "About" [ref=e62]
+        - link "Terms" [ref=e63]
+        - link "Privacy" [ref=e64]
+        - link "Code of Conduct" [ref=e65]
+          - StaticText "Conduct"
+        - button "Cookie settings" [ref=e66]
+        - link "Issues ↗" [ref=e67]
+        - link "Sitemap" [ref=e68]
+      - StaticText "built with the awesome-list framework"
+  - region "Analytics consent" [ref=e4]
+    - paragraph
+      - StaticText "We use analytics (Google Analytics, Mixpanel, PostHog, and Amplitude) to understand how the site is used — only if you allow it. Decline and none of them load. Unless you decline, our host Replit counts page views without cookies; Decline stops that on this browser. Allow and, if you are signed in, your name and email are attached to your analytics profile. See our"
+      - link "Privacy Policy" [ref=e11]
+      - StaticText "."
+    - button "Decline" [ref=e5]
+    - button "Allow analytics" [ref=e6]
