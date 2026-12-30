@@ -246,8 +246,7 @@ docker compose exec app node -v
 
 ## Verifying a Docker run
 
-Use these steps to confirm a Docker deployment works end to end. The maintained
-`scripts/verify-docker-deployment.sh` automates the same checks.
+Use these steps to confirm a Docker deployment works end to end.
 
 1. **Clean start**
    ```bash
@@ -311,8 +310,7 @@ The build and server run **without** `REPL_ID`. The Replit-only Vite plugins are
 dynamically imported only when it is defined; authentication remains Clerk-based
 in both cases.
 
-To verify a clean, non-Replit build on any machine (script equivalent:
-`scripts/verify-non-replit-build.sh`):
+To verify a clean, non-Replit build on any machine:
 
 ```bash
 # 1. Ensure REPL_ID is not set and start from a clean tree

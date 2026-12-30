@@ -11,7 +11,7 @@ A production-ready React application for browsing and discovering over 4,000 cur
 - **Catalog/taxonomy reads** (`/api/awesome-list`, known taxonomy-filter variants, nav, category/tag trees) use `public, max-age=60, must-revalidate` plus ETags. Unknown filter slugs retain `max-age=0` so they cannot create unbounded server-cache keys.
 - **Anonymous `/api/public/*` successful reads** use `public, max-age=60` and ETag revalidation; resource 404s are `no-store` so an approval can become visible immediately. Authenticated responses remain non-public.
 
-**Production status**: see `docs/history/reports/prod-ops-2026-11-06/PLAN.md` (ground truth and open defects B1-B14) for the current state.
+**Production status**: see `docs/PRODUCTION-COMPLETION.md` for the current plan and its log.
 
 ## Taxonomy listing API
 

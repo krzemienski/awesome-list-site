@@ -1,11 +1,6 @@
 # AI Researcher
 
-Short reference for the surviving AI researcher flow. The grand multi-agent
-"Research" feature that was scoped in earlier drafts of this document was
-never shipped and has been removed from the codebase, along with the
-`CostDashboard`, `ResearchPanel`, `server/routes/admin/research.ts`, and
-`server/modules/research` files that referenced it. The surviving feature
-is the simpler **AI Researcher** described below.
+Short reference for the admin AI researcher flow.
 
 ## What it does
 
@@ -21,8 +16,8 @@ log entry sourced as `ai_researcher`.
 ## Surface area
 
 - **Backend**: `server/ai/researchService.ts`, `server/ai/webResearch.ts`,
-  and the `/api/researcher/*` routes registered directly in
-  `server/routes.ts`.
+  and the `/api/researcher/*` routes in
+  `server/routes/domains/ai-jobs.ts`.
 - **Frontend**: `client/src/components/admin/ResearcherTab.tsx`, mounted as
   the `researcher` tab in `client/src/pages/AdminDashboard.tsx`.
 
