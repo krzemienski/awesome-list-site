@@ -1698,7 +1698,8 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
   }
 
   /**
-   * Bulk-approve every pending discovery (optionally scoped to one job).
+   * Bulk-approve every pending discovery, optionally only those of one job or
+   * only the given ids (the ones an admin was shown when confirming).
    * Sequential on purpose: approveDiscovery runs ensureSubSubcategoryExists,
    * which must not race against itself creating the same taxonomy node.
    * Discoveries whose URL already exists in resources (possible across
@@ -1708,14 +1709,16 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
    * and the set is updated as the batch approves so intra-batch dupes are
    * caught too.
    */
-  async approveAllPendingDiscoveries(jobId?: number, actorId?: string): Promise<{
+  async approveAllPendingDiscoveries(scope: { jobId?: number; ids?: number[] }, actorId?: string): Promise<{
     approved: number;
     skippedDuplicates: number;
     failed: Array<{ id: number; title: string; error: string }>;
   }> {
-    const where = jobId != null
-      ? and(eq(researchDiscoveries.status, 'pending_review'), eq(researchDiscoveries.jobId, jobId))
-      : eq(researchDiscoveries.status, 'pending_review');
+    const where = and(
+      eq(researchDiscoveries.status, 'pending_review'),
+      scope.jobId != null ? eq(researchDiscoveries.jobId, scope.jobId) : undefined,
+      scope.ids ? inArray(researchDiscoveries.id, scope.ids) : undefined,
+    );
     const pending = await db
       .select({ id: researchDiscoveries.id, url: researchDiscoveries.url, title: researchDiscoveries.title })
       .from(researchDiscoveries)
