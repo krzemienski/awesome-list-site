@@ -55,90 +55,90 @@ The work is finished when X3 shows current production evidence for every request
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| E1 (#764) | Enrich everything by default and run to the end | nothing | background | live (wave2 merge `f1539002`); signed-in check waits for access |
-| E2 (#765) | Continue enrichment after a server restart | E1 | background | live (wave2 merge `f1539002`); signed-in check waits for access |
-| E3 (#766) | Fill every missing field in one pass | E2 | background | live (wave2 merge `f1539002`); signed-in check waits for access |
-| E4 (#767) | Record what each enrichment agent is doing | E1 | background | live (wave2 merge `f1539002`); signed-in check waits for access |
-| E5 (#768) | Rebuild the enrichment screen like the Researcher | E4 | background | live (wave2 merge `f1539002`); signed-in check waits for access |
-| E6 (#769) | Prove the new enrichment before publishing | E3, E5 | here | done in development Dec 22; see the log |
-| E7 (#771) | Enrich the whole production catalog from the admin panel | P1 | here | done Dec 22 on `36d4cdc66`: 4,243 of 4,243 saved |
-| E8 (#805) | Check every enriched resource independently | E7, C2, C3, Q2 | here | done Dec 23 on `36d4cdc66`: 4,230 of 4,230 current, no exceptions |
+| E1 (#764) | Enrich everything by default and run to the end | nothing | background | partly proven, Dec 31. Not seen or open: No run since the limit all runs share went live; at $0 none can start |
+| E2 (#765) | Continue enrichment after a server restart | E1 | background | partly proven, Dec 31. Not seen or open: A restart during a paid production run |
+| E3 (#766) | Fill every missing field in one pass | E2 | background | partly proven, Dec 31. Not seen or open: 91 entries without tags (all added Dec 30, after the last run), 155 without subcategory, 449 without a known format |
+| E4 (#767) | Record what each enrichment agent is doing | E1 | background | proven, Dec 31 |
+| E5 (#768) | Rebuild the enrichment screen like the Researcher | E4 | background | partly proven, Dec 31. Not seen or open: Start confirm: the $0 limit keeps Start disabled (L7-15 UNVERIFIED) |
+| E6 (#769) | Prove the new enrichment before publishing | E3, E5 | here | done; confirmed from the log, Dec 31. Not seen or open: No run since the shared limit |
+| E7 (#771) | Enrich the whole production catalog from the admin panel | P1 | here | partly proven, Dec 31. Not seen or open: 109 newer entries wait for a paid run; budget used up |
+| E8 (#805) | Check every enriched resource independently | E7, C2, C3, Q2 | here | partly proven, Dec 31. Not seen or open: The same 109 entries; no fresh independent check of all entries |
 
 ### Contributions, GitHub and Researcher
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| C1 (#806) | Confirm the 9:00 AM contribution review runs itself | nothing | here | done Dec 23: the Dec 22 scheduled run worked |
-| C2 (#807) | Decide every waiting website submission | nothing | here | done Dec 23: 88 decided (2 approved, 86 rejected), queue at 0 |
-| C3 (#808) | Decide every GitHub proposal and research find | nothing | here | done Dec 23: 176 decided (65 approved, 111 rejected), 10 conflicts listed for C6 |
-| C4 (#809) | Always give contributors a reason for rejection | nothing | background | live (`0f26c5a3`); signed-in check waits for access |
-| C5 (#810) | Fix GitHub sync and separate old failures | nothing | background | live (`40d76d84`, #541); signed-in check waits for access |
-| C6 (#811) | Make the GitHub list match the site | E8, C3, C5, Q1, P3 | here | Dec 30: site and GitHub hold the same 4,173 addresses; the admin comparison was not run |
-| C7 (#812) | Make research runs more useful and keep them within limits | E6 | background | live (#540, #544, #570, #573); signed-in check waits for access |
+| C1 (#806) | Confirm the 9:00 AM contribution review runs itself | nothing | here | proven, Dec 31. Not seen or open: Today's 9:00 AM run is read before the report |
+| C2 (#807) | Decide every waiting website submission | nothing | here | waits for the owner, Dec 31. Not seen or open: 192171 Motion Transfer, 192175 Make Viral AI |
+| C3 (#808) | Decide every GitHub proposal and research find | nothing | here | waits for the owner, Dec 31. Not seen or open: List PRs 345, 346, 347; issues 291, 322 and older |
+| C4 (#809) | Always give contributors a reason for rejection | nothing | background | proven, Dec 31. Not seen or open: An old item without a reason |
+| C5 (#810) | Fix GitHub sync and separate old failures | nothing | background | proven, Dec 31. Not seen or open: A real import or export was not confirmed |
+| C6 (#811) | Make the GitHub list match the site | E8, C3, C5, Q1, P3 | here | partly proven, Dec 31. Not seen or open: The admin comparison still proposes 1 edit (a dash in TapGrid) and the import preview 1,047 updates, nearly all closing slashes and full stops; PRs 345-347 open; contributor credit not checked again |
+| C7 (#812) | Make research runs more useful and keep them within limits | E6 | background | proven, Dec 31. Not seen or open: Six old runs went over their turn cap and are marked so |
 
 ### Catalog quality
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| Q1 (#772) | Combine duplicate resources | E8 | here | done in production Dec 23; 10 combined links rechecked Dec 28 on `ccd37f9b`; moved saves not checked |
-| Q2 (#773) | Resolve broken and suspect resource links | nothing | here | done in production Dec 22 |
-| Q3 (#774) | Keep categories and subcategories valid | E3 | here | live (wave2 merge `f1539002`); counts and invalid addresses passed Dec 28 on `ccd37f9b`; save rule signed-in check waits for access |
-| Q4 (#775) | Make tag pages and tag counts agree | nothing | here | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b`; names such as "Ndi" corrected on `task/listing-back-position`, not live |
-| Q5 (#776) | Fix the resource type filters | nothing | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` |
-| Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | done in production Dec 22; two of five journeys passed Dec 30 on `471bb43b`, all five on Dec 28 |
+| Q1 (#772) | Combine duplicate resources | E8 | here | proven, Dec 31 |
+| Q2 (#773) | Resolve broken and suspect resource links | nothing | here | proven, Dec 31. Not seen or open: Some sites refuse the scanner |
+| Q3 (#774) | Keep categories and subcategories valid | E3 | here | proven, Dec 31 |
+| Q4 (#775) | Make tag pages and tag counts agree | nothing | here | proven, Dec 31. Not seen or open: Ten tag names with odd capitals (cosmetic) |
+| Q5 (#776) | Fix the resource type filters | nothing | background | proven, Dec 31 |
+| Q6 (#777) | Replace withdrawn resources in learning journeys | nothing | here | proven, Dec 31 |
 
 ### Visitors, search and speed
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | done Dec 22; cause found, see the log |
-| V2 (#779) | Separate real visitors from bots | nothing | here | live (wave2 merge `f1539002`); signed-in check waits for access |
-| V3 (#780) | Help Google visitors choose a next resource | nothing | here | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` |
-| V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | here | live (wave2 merge `f1539002`); Dec 30 on `471bb43b`: Back after a filter loses the place; fixed on `task/listing-back-position`, not live |
-| V5 (#782) | Make pages respond faster | nothing | here | live (wave2 merge `f1539002`); speed passed Dec 30 on `471bb43b`; open: `Server-Timing` is missing from live responses |
-| V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` at all three widths |
-| V7 (#784) | Help searches that currently return nothing useful | Q4 | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b`; "online video converter" still lists a podcast editor first |
-| V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` |
-| V9 (#786) | Stop page crashes and failed page loads | V3 | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` |
-| V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | live (wave2 merge `f1539002`); passed Dec 30 on `471bb43b` in desktop Chrome; real phone and screen reader not checked |
-| V11 (#788) | Find and reduce database connection failures | V5, E2 | background | live (wave2 merge `f1539002`); production logs wait for access |
+| V1 (#778) | Find out why traffic fell on December 13–17 | nothing | here | done; most likely cause found, Dec 31. Not seen or open: No notice from the registrar was found; renewal is the owner's |
+| V2 (#779) | Separate real visitors from bots | nothing | here | proven, Dec 31. Not seen or open: The "human" group still holds bots that do not say so; only Amplitude marks internal visits |
+| V3 (#780) | Help Google visitors choose a next resource | nothing | here | proven, Dec 31. Not seen or open: Whether visitors use it: X4 |
+| V4 (#781) | Give laptop visitors a clear path beyond one page | Q5 | here | proven, Dec 31 |
+| V5 (#782) | Make pages respond faster | nothing | here | proven, Dec 31. Not seen or open: The host removes Server-Timing |
+| V6 (#783) | Show useful content sooner and respond faster to clicks | V4, V5 | background | proven, Dec 31. Not seen or open: Measured in a desktop browser, no real phone |
+| V7 (#784) | Help searches that currently return nothing useful | Q4 | background | proven, Dec 31. Not seen or open: "online video converter" lists a podcast editor first |
+| V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | proven, Dec 31 |
+| V9 (#786) | Stop page crashes and failed page loads | V3 | background | partly proven, Dec 31. Not seen or open: Old browser, extension error loop and outdated files were shown on a local build only (Dec 22) |
+| V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | partly proven, Dec 31. Not seen or open: Real phone, screen reader |
+| V11 (#788) | Find and reduce database connection failures | V5, E2 | background | open, Dec 31. Not seen or open: 24 h log of this version ends 2027-01-01 08:39:03Z |
 
 ### Accounts and contributing
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| A1 (#789) | Make it easier to finish a submission | nothing | background | live (wave2 merge `f1539002`); signed-out steps passed Dec 28 on `ccd37f9b`; submission signed-in check waits for access |
-| A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | live (wave2 merge `f1539002`); sign-in form passed Dec 28 on `ccd37f9b`; sign-in signed-in check waits for access |
-| A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | live (wave2 merge `f1539002`); signed-in check waits for access |
-| A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | live (wave2 merge `f1539002`); return link passed Dec 28 on `ccd37f9b`; progress signed-in check waits for access |
-| A5 (#793) | Keep private text out of analytics | V2 | background | live (wave2 merge `f1539002`); no vendor request after declining, Dec 28 on `ccd37f9b`; member pages not checked |
+| A1 (#789) | Make it easier to finish a submission | nothing | background | proven, Dec 31 |
+| A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | partly proven, Dec 31. Not seen or open: Finished Google or GitHub sign-in; reset mail on this version (passed on ba268c8) |
+| A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | partly proven, Dec 31. Not seen or open: Three accepted edits, then a refusal (member's limit until Jan 5); a real confirmation mail |
+| A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | partly proven, Dec 31. Not seen or open: Finishing a step; the test member has none |
+| A5 (#793) | Keep private text out of analytics | V2 | background | proven, Dec 31. Not seen or open: An old saved ?q= link still sends its words once; words in the site's own search go to Google and Replit by decision; requests inside browser workers were not recorded |
 
 ### Admin panel
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| M1 (#794) | Make every admin control and section clear | C7 | background | live (#539, #557, #576); signed-in check waits for access |
-| M2 (#795) | Fix every admin screen on laptop and phone | A3, C4, C5, M1, M3, M4 | background | live (#545, #575); signed-in check waits for access |
-| M3 (#796) | Show correct job costs and link counts | C7, C4, M1 | background | live (#533, #540, #542, #543, #555); signed-in check waits for access |
-| M4 (#797) | Show who changed what in the admin panel | C4, M3, Q3 | background | live (#555); signed-in check waits for access |
+| M1 (#794) | Make every admin control and section clear | C7 | background | proven, Dec 31 |
+| M2 (#795) | Fix every admin screen on laptop and phone | A3, C4, C5, M1, M3, M4 | background | partly proven, Dec 31. Not seen or open: M-export: the JSON download holds user accounts and was not pressed |
+| M3 (#796) | Show correct job costs and link counts | C7, C4, M1 | background | partly proven, Dec 31. Not seen or open: Cost of a cancelled run and limits after a restart: seen in development only |
+| M4 (#797) | Show who changed what in the admin panel | C4, M3, Q3 | background | proven, Dec 31 |
 
 ### Checks and final proof
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| X1 (#798) | Check what was really delivered last week | nothing | here | done Dec 23 on `36d4cdc66`; every open item has a task |
-| X2 (#801) | Complete the full website check | P3, X1 | here | not started |
-| X3 (#803) | Accept the complete result on one live version | P4, C1, C6 | here | not started |
-| X4 (#804) | Measure the visitor results after 14 days | X3 | here | not started |
+| X1 (#798) | Check what was really delivered last week | nothing | here | done; confirmed from the log, Dec 31. Not seen or open: The other items are covered by X2, not listed one by one |
+| X2 (#801) | Complete the full website check | P3, X1 | here | partly proven, Dec 31. Not seen or open: The results span four versions, repeated wherever a publish reached them; 18 UNVERIFIED results in 7 rows |
+| X3 (#803) | Accept the complete result on one live version | P4, C1, C6 | here | open, Dec 31. Not seen or open: V11, and the owner's acceptance |
+| X4 (#804) | Measure the visitor results after 14 days | X3 | here | not due, Dec 31. Not seen or open: 14 full days after X3 |
 
 ### Publishes
 
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
-| P1 (#770) | Publish 1: put the new enrichment live | E6 | here | done Dec 22, live as `36d4cdc66` |
-| P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | live; migration 0065 not checked in production |
-| P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | live; its checks wait for C4, C5, C7, A1–A5 and M1–M4 |
-| P4 (#802) | Publish 4: fixes from the full check | X2 | here | not started |
+| P1 (#770) | Publish 1: put the new enrichment live | E6 | here | proven, Dec 31 |
+| P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | partly proven, Dec 31. Not seen or open: Its checks V9, V10 and V11 are not complete |
+| P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | partly proven, Dec 31. Not seen or open: A2, A3, A4, M2 and M3 are partly open |
+| P4 (#802) | Publish 4: fixes from the full check | X2 | here | proven, Dec 31 |
 
 ## Log
 
@@ -806,6 +806,25 @@ Version `471bb43b`, signed out, desktop Chrome at 390, 768 and 1280 px. Two agen
 **Changed since December 28.** Fixes #584 to #588 and #590 are live. So is the shared spending limit (#578, #589), set to $0. Eight of the ten entries marked for removal are gone; 191741 and 191769 are still public with new descriptions. GitHub proposals 292, 293, 320, 321 and 326 to 330 are closed; 337, 338 and 339 are new and undecided. The results of the full checks behind #584 to #590 were not available for this log.
 
 **X3 is not met.** The signed-in checks still need access, and any release starts the final pass again.
+
+### December 31: full pass, final fixes and the 49-task table
+
+Live version `3b70150a` (#596), since December 31, 08:39:03 UTC. The table above was filled that day, then corrected after an independent agent tried to disprove it.
+
+**The full check (X2).** All 241 checklist items and the 19 admin screens at two widths have a result: 636 of 654 passed, 18 could not be fully shown, none failed. A second agent then tried to disprove the table: several claims were corrected, and 11 results that a release had touched were repeated. The results come from four versions (`ba268c8a`, `32690a52`, `0198afba`, `3b70150a`). Every item that a later release touched was repeated on that release.
+
+**Released.** #586 to #591 and #594 to #596. The last three:
+- #594: searches with extra everyday words ("best hls tool") find results and say what was searched instead; Back closes a dialog and keeps the place in the list; "More" in the admin panel stays on screen; Google Signals is off.
+- #595: on a phone, the sign-in message and a refused field on the submit page are brought into view.
+- #596: words typed in "Search your contributions" no longer reach Google and Replit. They were in the page address (`?q=`), which the automatic page views send. The address now carries a random key (`?find=`), the words stay in the tab, and sign-out forgets them. Found by repeating the member privacy check (A5).
+
+**Data, read December 31.** 4,267 public entries, no duplicate address. The GitHub list has the same 4,267 entries and no word differs in any title or description. The import preview would still rewrite 1,047 entries, nearly all for a closing slash or full stop. 109 entries added since the last enrichment run are not enriched; 91 of them have no tags. That needs a paid run, and the shared limit is $0.
+
+**Speed.** First byte, middle value: tag pages 0.42 s, category pages 0.27 s, resource pages 0.28 s (1.62, 0.34 and 0.36 s on December 27 before release 1).
+
+**Still to read:** the error log of the first 24 hours of `3b70150a`, until January 1, 2027, 08:39:03 UTC (V11).
+
+**Not shown on the live site:** a paid run (start, restart, a full one), a finished Google or GitHub sign-in, a new account and its confirmation mail, finishing a journey step, a real phone, a screen reader, old browsers, and the account data export.
 
 ## What can run in tandem
 
