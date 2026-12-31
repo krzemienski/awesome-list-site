@@ -353,7 +353,8 @@ export class AdminRepository {
    */
   async storeValidationResult(result: ValidationStorageItem): Promise<void> {
     if (result.type === 'awesome-lint') {
-      latestValidationResults.awesomeLint = result.result;
+      // Its own date: lastUpdated also moves with every link check.
+      latestValidationResults.awesomeLint = { ...result.result, checkedAt: result.timestamp };
     } else if (result.type === 'link-check') {
       latestValidationResults.linkCheck = result.result;
     }

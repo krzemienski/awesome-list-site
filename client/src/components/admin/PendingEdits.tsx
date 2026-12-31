@@ -9,6 +9,7 @@ import { queryUnavailableReason } from "@/lib/query-availability";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { RECENT_EDITS_KEY, RecentResourceEdits } from "@/components/admin/RecentResourceEdits";
 import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { useFocusAfterRemoval } from "@/hooks/use-focus-after-removal";
 import { TableScrollHint } from "@/components/admin/AdminOpsPrimitives";
 import { useHorizontalScrollCue } from "@/hooks/use-horizontal-scroll-cue";
@@ -99,6 +100,7 @@ export default function PendingEdits() {
   const { data: edits = [], isLoading, refetch, isFetching } = editsQuery;
   // C9-V5A-03: a fetch paused while offline is not an empty queue.
   const unavailable = queryUnavailableReason(editsQuery);
+  const online = useOnlineStatus();
   const [recheckState, setRecheckState] = useState<'idle' | 'checking' | 'checked' | 'offline'>('idle');
   // A fresh response ends an earlier "You're offline" note, as in Approvals.
   const { dataUpdatedAt } = editsQuery;
@@ -378,7 +380,9 @@ export default function PendingEdits() {
         </div>
         {/* An empty queue is a sentence, not a header-only table that clips
             on a phone with nothing to scroll to (same as Approvals). */}
-        <p className="py-12 text-center text-sm text-[var(--text-2)]" data-testid="text-pending-edits-empty">No pending edits.</p>
+        <p className="py-12 text-center text-sm text-[var(--text-2)]" data-testid="text-pending-edits-empty">
+          {online && recheckState !== 'offline' ? 'No pending edits.' : 'No pending edits at the last check.'}
+        </p>
         <p
           className={`system-state-note${recheckState === 'offline' ? ' font-medium text-[var(--accent-ink)]' : ''}`}
           role="status"
