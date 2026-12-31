@@ -148,7 +148,15 @@ type ConflictResolution =
  *   placement would undo the curation and make every re-Pull an update again.
  *   The cost: when a README deletes a `####` heading but keeps its parent,
  *   its rows stay at that level until an admin moves them.
+ * - url, title and description keep the stored value when the export would write
+ *   both the same way: the formatter drops a closing slash and adds a full stop,
+ *   and reading our own list back must not count that as an edit.
  */
+const listFormatter = new AwesomeListFormatter([], { title: "" });
+function listedAlike(a: string, b: string, field: "url" | "title" | "description", title: string): boolean {
+  const listed = (value: string) => listFormatter.formatResource({ title, url: "https://example.org", description: "", [field]: value });
+  return a === b || listed(a) === listed(b);
+}
 function importChanges(existing: CatalogRow, incoming: Partial<Resource>): Partial<ImportedFields> {
   const category = incoming.category ?? existing.category;
   const categoryKept = category === existing.category;
@@ -158,11 +166,13 @@ function importChanges(existing: CatalogRow, incoming: Partial<Resource>): Parti
   const subSubcategory = categoryKept && subcategory === existing.subcategory
     ? incoming.subSubcategory ?? existing.subSubcategory
     : incoming.subSubcategory ?? null;
+  const keepIfAlike = (field: "url" | "title" | "description", value: string) =>
+    listedAlike(existing[field], value, field, existing.title) ? existing[field] : value;
   const next: ImportedFields = {
-    url: incoming.url ?? existing.url,
-    title: incoming.title ?? existing.title,
+    url: keepIfAlike("url", incoming.url ?? existing.url),
+    title: keepIfAlike("title", incoming.title ?? existing.title),
     description: (incoming.description?.length ?? 0) > existing.description.length
-      ? incoming.description!
+      ? keepIfAlike("description", incoming.description!)
       : existing.description,
     category,
     subcategory,
