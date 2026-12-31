@@ -21,6 +21,7 @@
 import { sendCategoryPathError } from "../../repositories/categoryPath";
 import type { Express, RequestHandler } from "express";
 import { sql } from "drizzle-orm";
+import { z } from "zod";
 import { db } from "../../db";
 import { registerEnrichmentRoutes } from "./enrichment";
 import {
@@ -49,6 +50,8 @@ import { resourceAuditLog } from "@shared/schema";
 import { DEFAULT_RESEARCH_BUDGET_USD, DEFAULT_RESEARCH_TURNS, MAX_RESEARCH_BUDGET_USD, MAX_RESEARCH_TURNS } from "@shared/researcherContract";
 
 const logger = createLogger("ai-jobs");
+
+const bulkApproval = z.object({ ids: z.array(z.number().int().positive()).min(1).max(5000).optional() });
 
 /**
  * Dependencies the AI job handlers need from the composing module. These mirror
@@ -490,13 +493,15 @@ export function registerAiJobsRoutes(
     }
   }));
 
-  // Bulk approve: every pending discovery (optionally scoped to one job).
+  // Bulk approve: every pending discovery, or only those of one job (jobId) or
+  // the listed ones (ids).
   // Registered before the /:id routes are matched by method+path anyway, but
   // 'approve-all' would also parse as :id — keep it above them for clarity.
   app.post('/api/researcher/discoveries/approve-all', isAuthenticated, isAdmin, asyncHandler(async (req: any, res) => {
     try {
       const { researchService } = await import('../../ai/researchService');
-      const rawJobId = req.body?.jobId;
+      const input: { jobId?: unknown; ids?: unknown } = req.body ?? {};
+      const rawJobId = input.jobId;
       let jobId: number | undefined;
       if (rawJobId !== undefined && rawJobId !== null && rawJobId !== '') {
         const n = Number(rawJobId);
@@ -505,8 +510,12 @@ export function registerAiJobsRoutes(
         }
         jobId = n;
       }
+      const body = bulkApproval.safeParse(input);
+      if (!body.success) {
+        return res.status(400).json({ success: false, message: 'ids must be a list of 1 to 5000 positive integers' });
+      }
       // The acting admin is stamped as approvedBy + audit performer per resource.
-      const result = await researchService.approveAllPendingDiscoveries(jobId, req.dbUser?.id);
+      const result = await researchService.approveAllPendingDiscoveries({ jobId, ids: body.data.ids }, req.dbUser?.id);
       res.json({ success: true, ...result });
     } catch (error: any) {
       res.status(500).json({ message: 'Failed to bulk-approve discoveries', error: error.message });
