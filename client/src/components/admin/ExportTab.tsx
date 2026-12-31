@@ -34,6 +34,7 @@ import {
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Link as RouterLink } from "wouter";
 import { apiRequest, ApiError } from "@/lib/queryClient";
+import { exportFileName, triggerBlobDownload } from "@/lib/download";
 import { describeWriteError } from "@/lib/apiError";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { formatAdminDateTime } from "@/lib/utils";
@@ -77,23 +78,6 @@ const EXPORT_ACTIONS = new Set(["catalog.exported", "database.exported", "resour
 const EXPORT_TITLE = "Awesome Video";
 const EXPORT_DESCRIPTION =
   "A curated list of awesome video streaming resources, tools, frameworks, and learning materials.";
-
-function triggerBlobDownload(blob: Blob, filename: string) {
-  const url = window.URL.createObjectURL(blob);
-  const anchor = document.createElement("a");
-  anchor.href = url;
-  anchor.download = filename;
-  document.body.appendChild(anchor);
-  anchor.click();
-  window.URL.revokeObjectURL(url);
-  document.body.removeChild(anchor);
-}
-
-function exportFileName(response: Response, fallback: string) {
-  const disposition = response.headers.get("Content-Disposition");
-  const match = disposition?.match(/filename="?([^";]+)"?/i);
-  return match?.[1] ?? fallback;
-}
 
 export default function ExportTab({ validationStatus: propValidationStatus }: ExportTabProps) {
   const { toast } = useToast();
@@ -767,7 +751,10 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
             <header className="admin-ops-validation-panel__header">
               <div>
                 <h2>Validation Results</h2>
-                <p>Awesome-lint compliance check on exported markdown</p>
+                <p>
+                  Awesome-lint compliance check on exported markdown
+                  {validationStatus.awesomeLint.checkedAt ? `, ${formatAdminDateTime(validationStatus.awesomeLint.checkedAt)}` : ""}
+                </p>
               </div>
               <StatusChip status={validationStatus.awesomeLint.valid ? "Passed" : "Failed"} />
             </header>
