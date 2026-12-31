@@ -517,7 +517,9 @@ export function useRouteFocus(location: string, search: string): void {
   const stopHandoff = useRef<() => void>(() => {});
   useEffect(() => {
     const firstRun = lastPath.current === null;
-    const popped = popCount !== lastPop.current;
+    // A Back that kept the address does not run this effect; the next push must
+    // not be taken for it.
+    const popped = navigationIsPop && popCount !== lastPop.current;
     lastPop.current = popCount;
     if (lastPath.current === location) {
       // A tag or page link changes only the query. Back must still return a
