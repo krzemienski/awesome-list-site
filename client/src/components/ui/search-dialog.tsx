@@ -531,7 +531,7 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
                   <>
                     {renderRecentSearches(true)}
                     {results.length > 0 && (
-                      <CommandGroup heading={resourceQuery.data?.search?.mode === "fuzzy" ? "No exact matches. Close spellings" : "Resources"} className="search-palette-group">
+                      <CommandGroup heading={resourceQuery.data?.search?.mode === "fuzzy" ? "No exact matches. Closest results" : "Resources"} className="search-palette-group">
                         {results.map((resource, index) => (
                           <CommandItem
                             key={`resource-${resource.id}`}

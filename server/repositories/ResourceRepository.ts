@@ -853,13 +853,6 @@ export class ResourceRepository {
         };
       }
 
-      if (plainQuery) {
-        const plain = await this.listResources({ ...options, search: plainQuery });
-        return plain.total > 0 && plain.search?.mode === "fts"
-          ? { ...plain, search: { mode: "fuzzy", suggestion: plainQuery } }
-          : plain;
-      }
-
       // Only a strict miss reaches application scoring. The scoring
       // pool intentionally omits selectable facet filters so disjunctive facet
       // counts can still broaden one facet at a time; the result-id query below
@@ -911,6 +904,12 @@ export class ResourceRepository {
         if (corrected.total > 0 && corrected.search?.mode === "fts") {
           return { ...corrected, search: { mode: "fuzzy", suggestion: correctedQuery } };
         }
+      }
+      if (plainQuery) {
+        const plain = await this.listResources({ ...options, search: plainQuery });
+        return plain.total > 0 && plain.search?.mode === "fts"
+          ? { ...plain, search: { mode: "fuzzy", suggestion: plainQuery } }
+          : plain;
       }
       const fuzzyMatches = scoreFuzzyCandidates(normalizedSearch, fuzzyCandidates, sort);
       const fuzzyTextIds = fuzzyMatches.map((match) => match.id);
