@@ -48,7 +48,7 @@ const ROUTES: AuditedRoute[] = [
   { method: "POST", path: /^\/api\/researcher\/discoveries\/approve-all$/, entry: (_m, body, res) => ({
     action: "discovery.approved_all",
     notes: `Approved ${res.approved ?? 0} research finds${body.jobId ? ` from run #${body.jobId}` : ""}${res.failed?.length ? `; ${res.failed.length} could not be approved` : ""}.`,
-    changes: { ...item("Research finds", body.jobId ?? "all", body.jobId ? `Finds from run #${body.jobId}` : "All waiting finds"), approved: res.approved, duplicates: res.skippedDuplicates, failed: res.failed?.length },
+    changes: { ...item("Research finds", body.jobId ?? "listed", body.jobId ? `Finds from run #${body.jobId}` : "Listed finds"), ids: body.ids, approved: res.approved, duplicates: res.skippedDuplicates, failed: res.failed?.length },
   }) },
   { method: "POST", path: /^\/api\/researcher\/discoveries\/(\d+)\/reject$/, entry: ([id], body, res) => ({
     action: "discovery.rejected", notes: `Rejected “${text(res.discovery?.title) ?? `find #${id}`}”: ${text(body.reason, 500)}`,

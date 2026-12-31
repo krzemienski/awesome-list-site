@@ -34,7 +34,7 @@ All endpoints require `isAuthenticated` + `isAdmin`.
 | `GET` | `/api/researcher/jobs/:id/events` | Poll the event log for a job (progress updates shown in the Researcher tab). Accepts `?afterSeq`. |
 | `DELETE` | `/api/researcher/jobs/:id` | Cancel a running job. |
 | `GET` | `/api/researcher/discoveries?jobId=` | List discoveries. With `jobId`, returns discoveries for that job; without it, returns all pending discoveries. |
-| `POST` | `/api/researcher/discoveries/approve-all` | Bulk-approve all pending discoveries. Optional body: `{ jobId }` to scope to one job. |
+| `POST` | `/api/researcher/discoveries/approve-all` | Bulk-approve pending discoveries. Body: `{ ids }` (1 to 5000 discovery ids) or `{ jobId }` for one job; one of them is required. |
 | `POST` | `/api/researcher/discoveries/:id/approve` | Approve a discovery and insert it as a resource. |
 | `POST` | `/api/researcher/discoveries/:id/reject` | Reject a discovery. Body: `{ reason }`. |
 

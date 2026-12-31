@@ -493,8 +493,9 @@ export function registerAiJobsRoutes(
     }
   }));
 
-  // Bulk approve: every pending discovery, or only those of one job (jobId) or
-  // the listed ones (ids).
+  // Bulk approve the pending discoveries that are listed (ids) or belong to one
+  // job (jobId). A request naming neither is refused: it would also publish
+  // finds nobody has seen.
   // Registered before the /:id routes are matched by method+path anyway, but
   // 'approve-all' would also parse as :id — keep it above them for clarity.
   app.post('/api/researcher/discoveries/approve-all', isAuthenticated, isAdmin, asyncHandler(async (req: any, res) => {
@@ -513,6 +514,9 @@ export function registerAiJobsRoutes(
       const body = bulkApproval.safeParse(input);
       if (!body.success) {
         return res.status(400).json({ success: false, message: 'ids must be a list of 1 to 5000 positive integers' });
+      }
+      if (!body.data.ids && jobId === undefined) {
+        return res.status(400).json({ success: false, message: 'Name the discoveries to approve: ids or jobId' });
       }
       // The acting admin is stamped as approvedBy + audit performer per resource.
       const result = await researchService.approveAllPendingDiscoveries({ jobId, ids: body.data.ids }, req.dbUser?.id);
