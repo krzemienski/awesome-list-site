@@ -275,10 +275,13 @@ export default function ConsentBanner() {
     };
     const onStorage = (e: StorageEvent) => {
       if (e.key !== "analytics-consent" && e.key !== null) return;
-      if (getAnalyticsConsent() === "granted") startAnalytics();
-      else stopAnalytics();
+      const granted = getAnalyticsConsent() === "granted";
+      if (!granted) stopAnalytics();
       window.dispatchEvent(new Event("analytics-consent-changed"));
       apply();
+      // Two quick changes arrive as two events that both read the last choice:
+      // only the one that brought the grant starts the tools.
+      if (granted && e.newValue === "granted") startAnalytics();
     };
     window.addEventListener("storage", onStorage);
     // Render/open read the preference before this listener existed; re-read
