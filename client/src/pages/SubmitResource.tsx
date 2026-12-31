@@ -280,7 +280,9 @@ export default function SubmitResource() {
       if (!field) return;
       const { top, bottom } = field.getBoundingClientRect();
       const headerSpace = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-      if (top >= headerSpace && bottom <= window.innerHeight) return;
+      // The field's margin is the height of the cookie banner, while it shows.
+      const bannerSpace = parseFloat(getComputedStyle(field).scrollMarginBottom) || 0;
+      if (top >= headerSpace && bottom <= window.innerHeight - bannerSpace) return;
       // Centered, not at the nearest edge: a phone keyboard covers the bottom.
       void field.scrollIntoView({ block: "center", behavior: scrollBehavior() });
     });
