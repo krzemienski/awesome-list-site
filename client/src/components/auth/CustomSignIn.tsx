@@ -142,6 +142,13 @@ export default function CustomSignIn() {
   // say the account needs something this form cannot do.
   const advance = useCallback(async () => {
     if (signIn.status === "complete") return finish();
+    // A request that failed while the browser believes it is online (Wi-Fi
+    // without internet) returns no error either: Clerk still waits for the
+    // address or the password.
+    if (!signIn.status || signIn.status === "needs_identifier" || signIn.status === "needs_first_factor") {
+      setProblem({ ...NO_PROBLEM, global: OFFLINE_MESSAGE });
+      return;
+    }
     const canEmailTrust = signIn.supportedSecondFactors?.some((factor) => factor.strategy === "email_code");
     if (signIn.status === "needs_client_trust" && canEmailTrust) return sendTrustCode();
     setProblem({ ...NO_PROBLEM, global: UNSUPPORTED_STEP });
@@ -199,6 +206,11 @@ export default function CustomSignIn() {
     void run(async () => {
       const created = await signIn.create({ identifier: trimmed });
       if (created.error) return fail(created.error);
+      // As in advance(): the request never arrived, so there is no attempt to send a code for.
+      if (!signIn.status || signIn.status === "needs_identifier") {
+        setProblem({ ...NO_PROBLEM, global: OFFLINE_MESSAGE });
+        return;
+      }
       const sent = next === "reset-code"
         ? await signIn.resetPasswordEmailCode.sendCode()
         : await signIn.emailCode.sendCode();
