@@ -122,6 +122,44 @@ function saveScroll(): void {
   }
 }
 
+// Re-applies a saved offset once the page is tall enough for it, holding saves
+// meanwhile. Returns the function that abandons it.
+function restoreScroll(saved: number): () => void {
+  restoringScroll = true;
+  let cancelled = false;
+  const deadline = Date.now() + 4000;
+  const tryRestore = () => {
+    if (cancelled) return;
+    const maxScroll =
+      document.documentElement.scrollHeight - window.innerHeight;
+    if (maxScroll >= saved) {
+      // "instant": under CSS scroll-behavior: smooth a plain scrollTo
+      // animates, and focus would be chosen against the starting offset.
+      window.scrollTo({ top: saved, behavior: "instant" });
+      restoringScroll = false;
+    } else if (Date.now() < deadline) {
+      requestAnimationFrame(tryRestore);
+    } else {
+      // Content never grew that tall (e.g. list shrank) — best effort.
+      window.scrollTo({ top: Math.max(0, maxScroll), behavior: "instant" });
+      restoringScroll = false;
+    }
+  };
+  requestAnimationFrame(tryRestore);
+  return () => {
+    cancelled = true;
+    restoringScroll = false;
+  };
+}
+
+// The restore a same-URL traversal started; the next navigation abandons it.
+let cancelSameUrlRestore: (() => void) | null = null;
+
+function abandonSameUrlRestore(): void {
+  cancelSameUrlRestore?.();
+  cancelSameUrlRestore = null;
+}
+
 // The pop flag MUST be set before React re-renders for the new location.
 // wouter subscribes to popstate during mount, so a listener registered in a
 // useEffect lands AFTER wouter's in the dispatch order — React 18 then
@@ -138,18 +176,21 @@ let pendingPop =
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => {
     const pathSearch = window.location.pathname + window.location.search;
+    abandonSameUrlRestore();
+    popCount += 1;
     if (pathSearch === lastPathSearch) {
       // Hash-only (or same-URL) traversal: the route does not change, so the
       // restore effect never runs and must not be left owed to the next
       // path navigation. Re-apply this entry's offset here (0 included), and
-      // leave the position only when nothing was saved for it.
+      // leave the position only when nothing was saved for it. The view can
+      // still change (admin #tabs), so wait for it: scrolling now would stop
+      // at the bottom of the shorter view being left.
       const saved = savedScroll();
-      if (saved !== null) window.scrollTo({ top: saved, behavior: "instant" });
+      if (saved !== null) cancelSameUrlRestore = restoreScroll(saved);
       return;
     }
     lastPathSearch = pathSearch;
     pendingPop = true;
-    popCount += 1;
   });
 }
 
@@ -161,7 +202,7 @@ let navigationIsPop = pendingPop;
 let restoringScroll = false;
 let popCount = 0;
 
-/** How many times Back or Forward has changed the page or its query since this document loaded. */
+/** How many times Back or Forward has moved (page, query or #tab) since this document loaded. */
 export function historyMoves(): number {
   return popCount;
 }
@@ -221,31 +262,7 @@ export function useScrollRestoration(location: string, search: string): void {
       return;
     }
 
-    restoringScroll = true;
-    let cancelled = false;
-    const deadline = Date.now() + 4000;
-    const tryRestore = () => {
-      if (cancelled) return;
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll >= saved) {
-        // "instant": under CSS scroll-behavior: smooth a plain scrollTo
-        // animates, and focus would be chosen against the starting offset.
-        window.scrollTo({ top: saved, behavior: "instant" });
-        restoringScroll = false;
-      } else if (Date.now() < deadline) {
-        requestAnimationFrame(tryRestore);
-      } else {
-        // Content never grew that tall (e.g. list shrank) — best effort.
-        window.scrollTo({ top: Math.max(0, maxScroll), behavior: "instant" });
-        restoringScroll = false;
-      }
-    };
-    requestAnimationFrame(tryRestore);
-    return () => {
-      cancelled = true;
-      restoringScroll = false;
-    };
+    return restoreScroll(saved);
   }, [location, search]);
 }
 
@@ -296,6 +313,7 @@ let lastPathname = typeof window !== "undefined" ? window.location.pathname : ""
 if (typeof window !== "undefined") {
   const push = window.history.pushState.bind(window.history);
   window.history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
+    abandonSameUrlRestore();
     if (!pendingPop && !restoringScroll) saveScroll();
     return push(withInAppMark(state), unused, url);
   };
