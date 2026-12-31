@@ -503,7 +503,7 @@ Three layers sit between a visitor and the database. Each has its own rule.
   `server/cache/publicCache.ts` holds catalog bodies, nav, taxonomy and the
   `route-meta` namespace under a caller-supplied TTL, normally 60 s. Concurrent
   misses share one loader, a failed loader is never replaced by stale data,
-  and the cache is bounded (4,096 entries, 48 MiB, 64 rebuilds in flight). A
+  and the cache is bounded (8,192 entries, 48 MiB, 64 rebuilds in flight). A
   miss past the 64 waits up to 5 s for a rebuild slot (at most 512 waiters)
   instead of being turned away at once; after 5 s without a slot, or with 512
   already waiting, it still gets a 503. The cache is per process, not shared
