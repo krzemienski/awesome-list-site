@@ -809,13 +809,14 @@ Version `471bb43b`, signed out, desktop Chrome at 390, 768 and 1280 px. Two agen
 
 ### December 31: full pass, final fixes and the 49-task table
 
-Live version `0198afba` (#595), since December 31, 06:59:30 UTC. The table above was filled that day, then corrected after an independent agent tried to disprove it.
+Live version `3b70150a` (#596), since December 31, 08:39:03 UTC. The table above was filled that day, then corrected after an independent agent tried to disprove it.
 
-**The full check (X2).** All 241 checklist items and the 19 admin screens at two widths have a result: 635 of 653 passed, 18 could not be fully shown, none failed. The results come from three versions (`ba268c8a`, `32690a52`, `0198afba`). Every item that a later release touched was repeated on that release.
+**The full check (X2).** All 241 checklist items and the 19 admin screens at two widths have a result: 635 of 653 passed, 18 could not be fully shown, none failed. The results come from four versions (`ba268c8a`, `32690a52`, `0198afba`, `3b70150a`). Every item that a later release touched was repeated on that release.
 
-**Released.** #586 to #591, #594 and #595. The last two:
+**Released.** #586 to #591 and #594 to #596. The last three:
 - #594: searches with extra everyday words ("best hls tool") find results and say what was searched instead; Back closes a dialog and keeps the place in the list; "More" in the admin panel stays on screen; Google Signals is off.
 - #595: on a phone, the sign-in message and a refused field on the submit page are brought into view.
+- #596: words typed in "Search your contributions" no longer reach Google and Replit. They were in the page address (`?q=`), which the automatic page views send. The address now carries a random key (`?find=`), the words stay in the tab, and sign-out forgets them. Found by repeating the member privacy check (A5).
 
 **Data, read December 31.** 4,267 public entries, no duplicate address. The GitHub list has the same 4,267 entries and no word differs in any title or description. The import preview would still rewrite 1,047 entries, nearly all for a closing slash or full stop. 109 entries added since the last enrichment run are not enriched; 91 of them have no tags. That needs a paid run, and the shared limit is $0.
 

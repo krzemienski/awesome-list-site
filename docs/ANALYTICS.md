@@ -476,7 +476,10 @@ taxonomy further down and are not repeated here.
 Helpers live in `client/src/lib/analytics-contributions.ts`. The suggest-edit
 funnel is product-only (like its pre-existing `resource_edit_submitted` step)
 so every step lives in the same tools; the rest go to all four. No proposed
-edit text, contribution search text or URLs beyond a hostname are sent.
+edit text, contribution search text or URLs beyond a hostname are sent. The
+automatic page views send the page address, so the contributions search keeps
+its text out of it (`client/src/lib/private-search.ts`): never put private text
+in a query parameter.
 
 | Catalog event (product name) | GA4 name | Tools | Properties | Helper / source |
 |---|---|---|---|---|
