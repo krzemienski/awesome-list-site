@@ -466,7 +466,8 @@ function withoutQualifiers(query: string): string | undefined {
   const names = (word: string) => isLiteralSearchToken(word) || !isSearchStopWord(word);
   // "hls tutorial for" and "how do I the tool" lose their loose ends.
   const plain = kept.slice(kept.findIndex(names), kept.findLastIndex(names) + 1).join(" ");
-  return isSearchableQuery(plain) ? plain : undefined;
+  // "top 10" would leave a bare number.
+  return isSearchableQuery(plain) && /\p{L}/u.test(plain) ? plain : undefined;
 }
 
 /** How many top-ranked fuzzy matches the did-you-mean suggestion considers. */
