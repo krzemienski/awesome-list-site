@@ -202,6 +202,16 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
     trackSearch(trimmed, resourceQuery.data.total, "search_palette");
   }, [trimmed, resourceQuery.data]);
 
+  // The offline Retry disappears when the connection returns. If it had focus,
+  // the search field takes over; focus anywhere else is left alone.
+  useEffect(() => {
+    if (!resourcesOffline) return;
+    return () => {
+      const active = document.activeElement;
+      if (!active || active === document.body || active.getAttribute("role") === "dialog") inputRef.current?.focus();
+    };
+  }, [resourcesOffline]);
+
   // R2-L10: load persisted recent searches whenever the dialog opens.
   useEffect(() => {
     if (isOpen) setRecentSearches(readRecentSearches());
