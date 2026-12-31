@@ -834,6 +834,7 @@ Each line: what was checked on the live site, and what was not.
 - #599 (`2ae08e59`), research "Approve all": approves only the finds that were on screen. Tried on a local copy with a third find arriving late. Not yet tried live, because no find was waiting.
 - #600 (`b4054df6`), admin messages: GitHub shows 52 finished jobs, the same as its history; a users export that fails says so; the enrichment search says "No resources match." with nothing chosen. Not tried live: a busy server, which was tried on a local copy.
 - #603 (`b2d2d1ad`), Link Health counts: with a cancelled scan as the newest, the cards show scan #137 and 0 broken at 1366 and 390; the text says that 16 were recorded and none is listed any more.
+- #602 (`5d070ded`), import preview of our own list: 11 updates instead of about 1,048, none added, nothing written.
 
 **Server log, December 31 08:39 to 20:40 UTC.** No failed request. Two error records, both 08:43 UTC and both one failed database query of the enrichment restart check, which tried again by itself. 708 warnings that the page cache was full; 10 warnings of enrichment database retries; the rest are refused bot requests and removed entries.
 
