@@ -168,6 +168,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
   const [showJobDetails, setShowJobDetails] = useState(false);
   const review = useDiscoveryReview();
   const [confirmApproveAll, setConfirmApproveAll] = useState(false);
+  const [approveAllIds, setApproveAllIds] = useState<number[]>([]);
 
   const [isPolling, setIsPolling] = useState(false);
 
@@ -341,11 +342,12 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
     // A failure shows in the dialog, then above the list with its own Retry.
   });
 
-  // Bulk approve every pending discovery (server auto-rejects exact-URL
+  // Bulk approve the discoveries that were listed when the confirmation opened,
+  // so a find a running job adds meanwhile waits for its own review (server auto-rejects exact-URL
   // duplicates instead of double-inserting them as resources).
   const approveAllMutation = useMutation({
-    mutationFn: async () => {
-      return await apiRequest('/api/researcher/discoveries/approve-all', { method: 'POST', body: JSON.stringify({}) });
+    mutationFn: async (ids: number[]) => {
+      return await apiRequest('/api/researcher/discoveries/approve-all', { method: 'POST', body: JSON.stringify({ ids }) });
     },
     onSuccess: (data: any) => {
       setConfirmApproveAll(false);
@@ -588,7 +590,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                   <Button
                     size="sm"
                     className={`${OK_SOLID_BUTTON} shrink-0`}
-                    onClick={() => setConfirmApproveAll(true)}
+                    onClick={() => { setApproveAllIds(pendingDiscoveries.map((d) => d.id)); setConfirmApproveAll(true); }}
                     disabled={approveAllMutation.isPending}
                     data-testid="button-approve-all"
                   >
@@ -606,7 +608,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                   <AlertDialogHeader>
                     <AlertDialogTitle>Approve all pending discoveries?</AlertDialogTitle>
                     <AlertDialogDescription>
-                      This approves all {pendingDiscoveries?.length ?? 0} pending discoveries and publishes them as live resources. Discoveries whose URL already exists in the database are skipped as duplicates. This cannot be undone in bulk — each resource would need to be removed individually.
+                      This approves the {approveAllIds.length} listed {approveAllIds.length === 1 ? 'discovery' : 'discoveries'} and publishes them as live resources. Discoveries whose URL already exists in the database are skipped as duplicates. This cannot be undone in bulk — each resource would need to be removed individually.
                     </AlertDialogDescription>
                   </AlertDialogHeader>
                   {approveAllMutation.isError && (
@@ -621,7 +623,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
                       data-testid="button-confirm-approve-all"
                       onClick={(event) => {
                         event.preventDefault();
-                        approveAllMutation.mutate();
+                        approveAllMutation.mutate(approveAllIds);
                       }}
                       disabled={approveAllMutation.isPending}
                     >
