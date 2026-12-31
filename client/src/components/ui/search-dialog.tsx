@@ -430,6 +430,17 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
               <WifiOff aria-hidden="true" />
               <strong>You’re offline</strong>
               <span>Resource results will load when your connection is back.</span>
+              <button
+                type="button"
+                onKeyDown={keepNativeEnter}
+                onClick={() => {
+                  // Unmounts once the search runs, like "Try again" above.
+                  inputRef.current?.focus();
+                  void resourceQuery.refetch();
+                }}
+              >
+                Retry
+              </button>
             </div>
           )}
           {categoriesQuery.isError && (
@@ -529,7 +540,6 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
               {showResults ? (
                 !listHasRows ? null : (
                   <>
-                    {renderRecentSearches(true)}
                     {results.length > 0 && (
                       <CommandGroup heading={resourceQuery.data?.search?.mode === "fuzzy" ? "No exact matches. Closest results" : "Resources"} className="search-palette-group">
                         {results.map((resource, index) => (
@@ -621,6 +631,9 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
                         {renderDefaultJumps()}
                       </>
                     )}
+                    {/* Last: the first row is highlighted and opened by Enter,
+                        and that must be a result, not an earlier search. */}
+                    {renderRecentSearches(true)}
                   </>
                 )
               ) : (
