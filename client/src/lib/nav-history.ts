@@ -149,6 +149,7 @@ if (typeof window !== "undefined") {
     }
     lastPathSearch = pathSearch;
     pendingPop = true;
+    popCount += 1;
   });
 }
 
@@ -158,6 +159,12 @@ if (typeof window !== "undefined") {
 // gets focus if the restore left it in view.
 let navigationIsPop = pendingPop;
 let restoringScroll = false;
+let popCount = 0;
+
+/** How many times Back or Forward has changed the page or its query since this document loaded. */
+export function historyMoves(): number {
+  return popCount;
+}
 
 /** Whether the page was reached by Back or Forward (or as a browser history load). */
 export function arrivedByHistory(): boolean {

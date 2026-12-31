@@ -1,5 +1,5 @@
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { focusElement } from "@/hooks/focus-handoff";
 import { pageAdjustedMessage, pageNoticeFor, parsePageFromSearch } from "@/lib/page-param";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
@@ -431,7 +431,8 @@ export default function Contributions() {
   const [withdrawTarget, setWithdrawTarget] =
     useState<ContributionItem | null>(null);
 
-  useEffect(() => {
+  // A layout effect, as in Search: Back restores its scroll on the next frame.
+  useLayoutEffect(() => {
     const next = readState(searchString);
     setState(next);
     setSearchInput(next.q);
