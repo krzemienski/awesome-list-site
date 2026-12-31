@@ -41,3 +41,13 @@ export function privateSearchText(key: string | null): string {
   const text = key ? saved()[key] : undefined;
   return typeof text === "string" ? text : "";
 }
+
+/** At sign-out: the next person in this tab must not see these searches. */
+export function forgetPrivateSearches(): void {
+  texts = {};
+  try {
+    window.sessionStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // Storage is blocked: nothing was saved.
+  }
+}
