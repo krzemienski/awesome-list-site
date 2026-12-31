@@ -8,6 +8,7 @@ import { humanizeApiError, OFFLINE_MESSAGE } from "@/lib/apiError";
 import { navigateAfterAuth, ssoCallbackUrl, ssoRedirectUrl, standardFormHref } from "@/lib/auth-navigation";
 import { clerkReason, describeNewPasswordError, describeSignInError, isAlreadySignedIn, type ClerkErrorLike } from "@/lib/clerk-errors";
 import { requestedReturnPath } from "@/lib/returnUrl";
+import { scrollBehavior } from "@/lib/scroll-behavior";
 import { AuthField } from "./forms/AuthField";
 import { CodeStep } from "./forms/CodeStep";
 import { OAuthButtons, type OAuthProvider } from "./forms/OAuthButtons";
@@ -47,6 +48,7 @@ export default function CustomSignIn() {
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
   const newPasswordRef = useRef<HTMLInputElement>(null);
+  const alertRef = useRef<HTMLDivElement>(null);
   const stepRef = useRef(step);
   stepRef.current = step;
   const finishing = useRef(false);
@@ -89,6 +91,11 @@ export default function CustomSignIn() {
     else if (returning.current) emailRef.current?.focus();
     returning.current = false;
   }, [problem, step]);
+
+  // The box is above the form: on a phone it is off screen when a button is pressed.
+  useEffect(() => {
+    if (problem.global) alertRef.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+  }, [problem]);
 
   const fail = useCallback(
     (failure: ClerkErrorLike) => {
@@ -329,7 +336,7 @@ export default function CustomSignIn() {
         <span key={attempt}>{fieldMessage}</span>
       </p>
       {problem.global && (
-        <Alert variant="destructive" live="assertive" data-testid="text-sign-in-error">
+        <Alert ref={alertRef} variant="destructive" live="assertive" className="scroll-mt-20" data-testid="text-sign-in-error">
           {problem.global}
         </Alert>
       )}
