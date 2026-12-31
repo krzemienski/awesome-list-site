@@ -41,8 +41,9 @@ type AutoFocusHandler = (event: Event) => void
  * it, unless the consumer handled close focus itself. When the confirm
  * removed that control (a cancelled job's "Cancel" button, a deleted row's
  * action), fall back to the dialog it was opened from, else the page heading,
- * rather than <body> (C22-EN-24). When Back or Forward removed it, useRouteFocus
- * places focus: the heading would scroll the restored page to its top.
+ * rather than <body> (C22-EN-24). When Back or Forward removed it, the list
+ * keeps its restored scroll: the heading takes focus without scrolling, and on
+ * another page useRouteFocus places focus.
  */
 function useReturnFocus(
   onOpenAutoFocus?: AutoFocusHandler,
@@ -51,10 +52,10 @@ function useReturnFocus(
   const returnTo = React.useRef<HTMLElement | null>(null)
   // A dialog opened from inside another dialog must keep focus in that one.
   const parentDialog = React.useRef<HTMLElement | null>(null)
-  const openedAt = React.useRef(0)
+  const openedAt = React.useRef({ moves: 0, path: "" })
   return {
     onOpenAutoFocus: (event: Event) => {
-      openedAt.current = historyMoves()
+      openedAt.current = { moves: historyMoves(), path: window.location.pathname }
       const active = document.activeElement
       returnTo.current =
         active instanceof HTMLElement && active !== document.body ? active : null
@@ -70,7 +71,10 @@ function useReturnFocus(
       parentDialog.current = null
       if (event.defaultPrevented || !target) return
       event.preventDefault()
-      if (!target.isConnected && historyMoves() !== openedAt.current) return
+      if (!target.isConnected && historyMoves() !== openedAt.current.moves) {
+        if (window.location.pathname === openedAt.current.path) focusPageHeading({ preventScroll: true })
+        return
+      }
       // A parent that is itself closing (exit animation) is about to unmount.
       const liveParent = () =>
         parent?.isConnected && parent.getAttribute("data-state") !== "closed" ? parent : null
