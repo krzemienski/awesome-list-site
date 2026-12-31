@@ -826,6 +826,17 @@ Live version `3b70150a` (#596), since December 31, 08:39:03 UTC. The table above
 
 **Not shown on the live site:** a paid run (start, restart, a full one), a finished Google or GitHub sign-in, a new account and its confirmation mail, finishing a journey step, a real phone, a screen reader, old browsers, and the account data export.
 
+### December 31: releases after the full pass
+
+Each line: what was checked on the live site, and what was not.
+
+- #598 (`95d321b6`), link check time: after a cancelled scan "Next due" is the last completed scan plus 24 hours (January 1, 19:38:53 UTC), the time the scheduler really uses.
+- #599 (`2ae08e59`), research "Approve all": approves only the finds that were on screen. Tried on a local copy with a third find arriving late. Not yet tried live, because no find was waiting.
+- #600 (`b4054df6`), admin messages: GitHub shows 52 finished jobs, the same as its history; a users export that fails says so; the enrichment search says "No resources match." with nothing chosen. Not tried live: a busy server, which was tried on a local copy.
+- #603 (`b2d2d1ad`), Link Health counts: with a cancelled scan as the newest, the cards show scan #137 and 0 broken at 1366 and 390; the text says that 16 were recorded and none is listed any more.
+
+**Server log, December 31 08:39 to 20:40 UTC.** No failed request. Two error records, both 08:43 UTC and both one failed database query of the enrichment restart check, which tried again by itself. 708 warnings that the page cache was full; 10 warnings of enrichment database retries; the rest are refused bot requests and removed entries.
+
 ## What can run in tandem
 
 A step starts when all tasks it waits for finish. Tasks on the same line do not wait for each other.
