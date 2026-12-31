@@ -101,7 +101,7 @@ The work is finished when X3 shows current production evidence for every request
 | V8 (#785) | Help visitors who arrive at removed or incorrect links | V5 | background | proven, Dec 31 |
 | V9 (#786) | Stop page crashes and failed page loads | V3 | background | partly proven, Dec 31. Not seen or open: Old browser, extension error loop and outdated files were shown on a local build only (Dec 22) |
 | V10 (#787) | Fix the remaining phone and accessibility problems | V4, V7, X1 | background | partly proven, Dec 31. Not seen or open: Real phone, screen reader |
-| V11 (#788) | Find and reduce database connection failures | V5, E2 | background | open, Dec 31. Not seen or open: 24 h log of this version ends 2027-01-01 06:59:30Z |
+| V11 (#788) | Find and reduce database connection failures | V5, E2 | background | open, Dec 31. Not seen or open: 24 h log of this version ends 2027-01-01 08:39:03Z |
 
 ### Accounts and contributing
 
@@ -111,7 +111,7 @@ The work is finished when X3 shows current production evidence for every request
 | A2 (#790) | Make sign-in clear and keep the visitor's action | nothing | background | partly proven, Dec 31. Not seen or open: Finished Google or GitHub sign-in; reset mail on this version (passed on ba268c8) |
 | A3 (#791) | Stop bulk submissions from filling the review queue | A1, C2 | background | partly proven, Dec 31. Not seen or open: Three accepted edits, then a refusal (member's limit until Jan 5); a real confirmation mail |
 | A4 (#792) | Help people continue and finish learning journeys | A2, Q6 | background | partly proven, Dec 31. Not seen or open: Finishing a step; the test member has none |
-| A5 (#793) | Keep private text out of analytics | V2 | background | partly proven, Dec 31. Not seen or open: The member text check was not repeated on this version; search words go to Google and Replit by decision |
+| A5 (#793) | Keep private text out of analytics | V2 | background | proven, Dec 31. Not seen or open: An old saved ?q= link still sends its words once; words in the site's own search go to Google and Replit by decision; requests inside browser workers were not recorded |
 
 ### Admin panel
 
@@ -127,7 +127,7 @@ The work is finished when X3 shows current production evidence for every request
 | Task | Work | Waits for | Runs | Status |
 |---|---|---|---|---|
 | X1 (#798) | Check what was really delivered last week | nothing | here | done; confirmed from the log, Dec 31. Not seen or open: The other items are covered by X2, not listed one by one |
-| X2 (#801) | Complete the full website check | P3, X1 | here | partly proven, Dec 31. Not seen or open: The results span three versions, repeated wherever a publish reached them; 18 UNVERIFIED results in 7 rows |
+| X2 (#801) | Complete the full website check | P3, X1 | here | partly proven, Dec 31. Not seen or open: The results span four versions, repeated wherever a publish reached them; 18 UNVERIFIED results in 7 rows |
 | X3 (#803) | Accept the complete result on one live version | P4, C1, C6 | here | open, Dec 31. Not seen or open: V11, and the owner's acceptance |
 | X4 (#804) | Measure the visitor results after 14 days | X3 | here | not due, Dec 31. Not seen or open: 14 full days after X3 |
 
@@ -137,7 +137,7 @@ The work is finished when X3 shows current production evidence for every request
 |---|---|---|---|---|
 | P1 (#770) | Publish 1: put the new enrichment live | E6 | here | proven, Dec 31 |
 | P2 (#799) | Publish 2: faster pages and better browsing | E8, Q3, Q4, Q5, V1, V2, V3, V4, V5, V6, V7, V8, V9, V10, V11 | here | partly proven, Dec 31. Not seen or open: Its checks V9, V10 and V11 are not complete |
-| P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | partly proven, Dec 31. Not seen or open: A2, A3, A4, A5, M2 and M3 are partly open |
+| P3 (#800) | Publish 3: accounts, contributions and admin | P2, A1, A2, A3, A4, A5, C4, C5, C7, M1, M2, M3, M4 | here | partly proven, Dec 31. Not seen or open: A2, A3, A4, M2 and M3 are partly open |
 | P4 (#802) | Publish 4: fixes from the full check | X2 | here | proven, Dec 31 |
 
 ## Log
@@ -811,7 +811,7 @@ Version `471bb43b`, signed out, desktop Chrome at 390, 768 and 1280 px. Two agen
 
 Live version `3b70150a` (#596), since December 31, 08:39:03 UTC. The table above was filled that day, then corrected after an independent agent tried to disprove it.
 
-**The full check (X2).** All 241 checklist items and the 19 admin screens at two widths have a result: 635 of 653 passed, 18 could not be fully shown, none failed. The results come from four versions (`ba268c8a`, `32690a52`, `0198afba`, `3b70150a`). Every item that a later release touched was repeated on that release.
+**The full check (X2).** All 241 checklist items and the 19 admin screens at two widths have a result: 636 of 654 passed, 18 could not be fully shown, none failed. A second agent then tried to disprove the table: several claims were corrected, and 11 results that a release had touched were repeated. The results come from four versions (`ba268c8a`, `32690a52`, `0198afba`, `3b70150a`). Every item that a later release touched was repeated on that release.
 
 **Released.** #586 to #591 and #594 to #596. The last three:
 - #594: searches with extra everyday words ("best hls tool") find results and say what was searched instead; Back closes a dialog and keeps the place in the list; "More" in the admin panel stays on screen; Google Signals is off.
@@ -821,6 +821,8 @@ Live version `3b70150a` (#596), since December 31, 08:39:03 UTC. The table above
 **Data, read December 31.** 4,267 public entries, no duplicate address. The GitHub list has the same 4,267 entries and no word differs in any title or description. The import preview would still rewrite 1,047 entries, nearly all for a closing slash or full stop. 109 entries added since the last enrichment run are not enriched; 91 of them have no tags. That needs a paid run, and the shared limit is $0.
 
 **Speed.** First byte, middle value: tag pages 0.42 s, category pages 0.27 s, resource pages 0.28 s (1.62, 0.34 and 0.36 s on December 27 before release 1).
+
+**Still to read:** the error log of the first 24 hours of `3b70150a`, until January 1, 2027, 08:39:03 UTC (V11).
 
 **Not shown on the live site:** a paid run (start, restart, a full one), a finished Google or GitHub sign-in, a new account and its confirmation mail, finishing a journey step, a real phone, a screen reader, old browsers, and the account data export.
 
