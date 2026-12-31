@@ -7,6 +7,7 @@ import SEOHead from "@/components/layout/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { queryUnavailableReason } from "@/lib/query-availability";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { trackNotificationMarkedRead, trackNotificationOpened, trackNotificationsMarkedAllRead } from "@/lib/analytics-notifications";
 import "@/styles/pages/account.css";
@@ -41,6 +42,7 @@ export default function Notifications() {
 
   const mutationError = readMutation.error ?? allMutation.error;
   const unavailable = queryUnavailableReason(query);
+  const online = useOnlineStatus();
 
   return (
     <div className="account-page account-page--form space-y-8 px-4 py-8 sm:px-6">
@@ -79,6 +81,11 @@ export default function Notifications() {
       {mutationError ? (
         <p className="account-notification-error p-3 text-sm" role="alert">
           We couldn’t update the read state. Try again.
+        </p>
+      ) : null}
+      {!online && query.data ? (
+        <p className="rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm" role="status" data-testid="notifications-stale">
+          You’re offline — showing your notifications from the last check.
         </p>
       ) : null}
       {query.isLoading ? (
