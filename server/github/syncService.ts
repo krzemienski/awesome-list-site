@@ -166,13 +166,14 @@ function importChanges(existing: CatalogRow, incoming: Partial<Resource>): Parti
   const subSubcategory = categoryKept && subcategory === existing.subcategory
     ? incoming.subSubcategory ?? existing.subSubcategory
     : incoming.subSubcategory ?? null;
-  const keepIfAlike = (field: "url" | "title" | "description", value: string) =>
-    listedAlike(existing[field], value, field, existing.title) ? existing[field] : value;
+  const keepIfAlike = (field: "url" | "title" | "description", value: string, title: string) =>
+    listedAlike(existing[field], value, field, title) ? existing[field] : value;
+  const title = keepIfAlike("title", incoming.title ?? existing.title, existing.title);
   const next: ImportedFields = {
-    url: keepIfAlike("url", incoming.url ?? existing.url),
-    title: keepIfAlike("title", incoming.title ?? existing.title),
+    url: keepIfAlike("url", incoming.url ?? existing.url, title),
+    title,
     description: (incoming.description?.length ?? 0) > existing.description.length
-      ? keepIfAlike("description", incoming.description!)
+      ? keepIfAlike("description", incoming.description!, title)
       : existing.description,
     category,
     subcategory,
