@@ -13,6 +13,7 @@ import { linkHealthJobs } from "@shared/schema";
 import { db } from "../../db";
 import { asyncHandler } from "../../middleware/asyncHandler";
 import { linkHealthIntervalHours } from "../../jobs/linkHealthScheduler";
+import { nextScanDueAt } from "../../services/linkHealthService";
 import {
   applyRemediationPlan,
   buildRemediationPlan,
@@ -34,8 +35,8 @@ async function scheduleSnapshot() {
     .orderBy(desc(linkHealthJobs.id))
     .limit(1);
   const intervalHours = linkHealthIntervalHours();
-  const nextDueAt = intervalHours && latest
-    ? new Date(latest.createdAt.getTime() + intervalHours * 3600_000).toISOString()
+  const nextDueAt = intervalHours
+    ? nextScanDueAt(latest, lastCompleted, intervalHours)?.toISOString() ?? null
     : null;
   return {
     intervalHours,
