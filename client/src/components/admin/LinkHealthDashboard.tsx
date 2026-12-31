@@ -283,14 +283,16 @@ export default function LinkHealthDashboard() {
   // zero — binding the summary cards to it read as "0 healthy / 0% health" for
   // the whole ~20-minute sweep. Keep showing the LAST COMPLETED job's results
   // (with a "last completed" note) until the new run lands.
-  const lastCompletedJob = jobs
+  // The status read can know a finished scan before the history does.
+  const lastCompletedJob = (latestJob ? [latestJob, ...jobs] : jobs)
     .filter((job) => job.status === 'completed')
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
-  const summaryJob = isJobInProgress || isTerminalWithoutResults ? lastCompletedJob : latestJob;
+  const summaryJob = lastCompletedJob;
   const lastScanMinutes = lastCompletedJob ? scanMinutes(lastCompletedJob) : null;
-  // A finished scan's problem counts come from the listed rows; otherwise they
-  // are the totals saved on the job.
-  const countsFromListedLinks = !isJobInProgress && !isTerminalWithoutResults;
+  // The listed rows are those of the last completed scan, also while a new scan
+  // runs or after one was cancelled. The totals saved on the job include links
+  // already hidden from the catalog, so they are only the fallback.
+  const countsFromListedLinks = summaryJob !== undefined;
   // Counts shown before their sources resolve would flip once they land, and an
   // empty list read before problem links arrive is not an all-clear.
   const countsLoading = isStatusLoading || isHistoryLoading || (countsFromListedLinks && isLinksLoading);
@@ -492,9 +494,9 @@ export default function LinkHealthDashboard() {
       ) : lastCompletedJob ? (
         <p className="text-xs text-muted-foreground" data-testid="text-link-health-count-source">
           {countsFromListedLinks && brokenLinksData
-            ? `Counts are from scan #${latestJob?.id} (${formatAdminDateTime(checkTime(latestJob ?? lastCompletedJob).at)}). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.${
-                (latestJob?.brokenLinks ?? 0) !== summaryCounts.broken
-                  ? ` When it finished, the scan recorded ${(latestJob?.brokenLinks ?? 0).toLocaleString()} broken; ${summaryCounts.broken.toLocaleString()} of those resources are still listed.`
+            ? `Counts are from scan #${lastCompletedJob.id} (${formatAdminDateTime(checkTime(lastCompletedJob).at)}). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.${
+                (lastCompletedJob.brokenLinks ?? 0) !== summaryCounts.broken
+                  ? ` When it finished, the scan recorded ${(lastCompletedJob.brokenLinks ?? 0).toLocaleString()} broken; ${summaryCounts.broken.toLocaleString()} of those resources are still listed.`
                   : ""
               }`
             : `Counts are the totals saved when scan #${lastCompletedJob.id} finished (${formatAdminDateTime(checkTime(lastCompletedJob).at)}). Redirect links are also counted in another card.`}
