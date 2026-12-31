@@ -378,7 +378,9 @@ export default function PendingEdits() {
         </div>
         {/* An empty queue is a sentence, not a header-only table that clips
             on a phone with nothing to scroll to (same as Approvals). */}
-        <p className="py-12 text-center text-sm text-[var(--text-2)]" data-testid="text-pending-edits-empty">No pending edits.</p>
+        <p className="py-12 text-center text-sm text-[var(--text-2)]" data-testid="text-pending-edits-empty">
+          {recheckState === 'offline' ? 'No pending edits at the last check.' : 'No pending edits.'}
+        </p>
         <p
           className={`system-state-note${recheckState === 'offline' ? ' font-medium text-[var(--accent-ink)]' : ''}`}
           role="status"

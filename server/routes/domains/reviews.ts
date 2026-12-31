@@ -5,8 +5,10 @@ import { decide, reviewQueue } from "../../github/reviewQueue";
 import { ReviewConflict } from "../../github/contributions";
 import { ReviewPaused, sendPause } from "../../github/reviewLimits";
 import { asyncHandler } from "../../middleware/asyncHandler";
-import { runHeavyWork } from "../../ops/heavyWork";
+import { HeavyWorkBusyError, runHeavyWork } from "../../ops/heavyWork";
 import { stripInvisible } from "@shared/validation";
+
+const BUSY = "The server is busy with another large job, such as a backup or an export.";
 
 const decision = z
   .object({
@@ -104,6 +106,8 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
           message:
             error instanceof ReviewConflict
               ? error.message
+              : error instanceof HeavyWorkBusyError
+              ? `${BUSY} Retry in a moment.`
               : "Cannot read the full queue. Check GitHub access and retry.",
         });
       }
@@ -129,6 +133,8 @@ export function registerReviews(app: Express, auth: RequestHandler, admin: Reque
           message:
             error instanceof ReviewConflict
               ? error.message
+              : error instanceof HeavyWorkBusyError
+              ? `${BUSY} Nothing was decided. Retry in a moment.`
               : "Could not confirm decision. Refresh the preview and check history.",
         });
       }

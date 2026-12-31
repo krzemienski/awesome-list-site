@@ -15,6 +15,14 @@ export type HeavyWorkLabel =
   | "automatic-seed"
   | "manual-seed";
 
+/** No slot was free, so the work never started. */
+export class HeavyWorkBusyError extends ServiceUnavailableError {
+  constructor(message: string) {
+    super(message);
+    Object.setPrototypeOf(this, HeavyWorkBusyError.prototype);
+  }
+}
+
 type Waiter = {
   resolve: () => void;
   reject: (error: Error) => void;
@@ -52,7 +60,7 @@ async function acquire(label: HeavyWorkLabel): Promise<void> {
   }
   if (queue.length >= MAX_QUEUED) {
     metric(label).rejected++;
-    throw new ServiceUnavailableError("A heavy operation is already in progress");
+    throw new HeavyWorkBusyError("A heavy operation is already in progress");
   }
   await new Promise<void>((resolve, reject) => {
     const waiter: Waiter = {
@@ -62,7 +70,7 @@ async function acquire(label: HeavyWorkLabel): Promise<void> {
         const index = queue.indexOf(waiter);
         if (index >= 0) queue.splice(index, 1);
         metric(label).rejected++;
-        reject(new ServiceUnavailableError("Heavy operation capacity is temporarily full"));
+        reject(new HeavyWorkBusyError("Heavy operation capacity is temporarily full"));
       }, QUEUE_TIMEOUT_MS),
     };
     queue.push(waiter);
