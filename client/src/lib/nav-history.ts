@@ -159,12 +159,9 @@ if (typeof window !== "undefined") {
 // gets focus if the restore left it in view.
 let navigationIsPop = pendingPop;
 let restoringScroll = false;
-// navigationIsPop stays true until the next push, also while typing in a filter
-// box replaces the URL. Counting pops tells a new one from such a replacement.
-// A pop that keeps path and query runs no route effect, so it is not counted.
 let popCount = 0;
 
-/** How many times Back or Forward has moved between pages since this document loaded. */
+/** How many times Back or Forward has changed the page or its query since this document loaded. */
 export function historyMoves(): number {
   return popCount;
 }
@@ -300,7 +297,6 @@ if (typeof window !== "undefined") {
   const push = window.history.pushState.bind(window.history);
   window.history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
     if (!pendingPop && !restoringScroll) saveScroll();
-    endClaimOnPush();
     return push(withInAppMark(state), unused, url);
   };
   const replace = window.history.replaceState.bind(window.history);
@@ -365,11 +361,6 @@ function focusForRoute(el: HTMLElement): boolean {
   return true;
 }
 
-/** The first heading on screen, for a list page that nobody left by a link. */
-function headingInView(main: HTMLElement | null): HTMLElement | null {
-  return Array.from(main?.querySelectorAll<HTMLElement>("h1, h2, h3") ?? []).find((el) => inViewport(el)) ?? null;
-}
-
 function inViewport(el: HTMLElement): boolean {
   const { top, bottom } = el.getBoundingClientRect();
   return bottom > 0 && top < window.innerHeight;
@@ -397,20 +388,6 @@ function isTabInMain(element: Element | null): boolean {
 // by, so Back returns focus to it and Tab goes on from their place, not from the
 // page heading. Mouse clicks clear it: they have a detail count, keys have none.
 const LEFT_BY_KEY_PREFIX = "leftby:";
-// The entry on which something other than a link was pressed last. A filter
-// leaves the entry and ends its link's claim; "+2 more tags" does not.
-let pressedOn: string | null = null;
-
-function endClaimOnPush(): void {
-  if (pressedOn && pressedOn === currentScrollKey()) {
-    try {
-      sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + pressedOn);
-    } catch {
-      // Storage unavailable: there is no claim to end.
-    }
-  }
-  pressedOn = null;
-}
 
 function linksWithHref(main: HTMLElement | null, href: string): HTMLAnchorElement[] {
   return Array.from(main?.querySelectorAll("a") ?? []).filter((link) => link.getAttribute("href") === href);
@@ -421,11 +398,9 @@ if (typeof window !== "undefined") {
     const key = currentScrollKey();
     const main = document.getElementById("main");
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-    if (!key) return;
-    pressedOn = link ? null : key;
-    if (!link) return;
+    if (!key || !(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin) return;
     try {
-      if (event.detail !== 0 || !(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin || !main?.contains(link)) {
+      if (event.detail !== 0 || !main?.contains(link)) {
         sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
         return;
       }
@@ -439,8 +414,6 @@ if (typeof window !== "undefined") {
 }
 
 function linkLeftBy(main: HTMLElement | null): HTMLElement | null {
-  // An open dialog traps focus: taking it would only start a tug of war.
-  if (document.activeElement?.closest('[role="dialog"], [role="alertdialog"]')) return null;
   const key = currentScrollKey();
   if (!key) return null;
   try {
@@ -458,13 +431,11 @@ interface Handoff {
   outgoing: OutgoingHeading;
   fragment: string;
   isPop: boolean;
-  /** Back/Forward within one page: only the link it was left by takes focus. */
-  samePage?: boolean;
 }
 
 // Moves focus to the route's target (see the comment above) and returns the
 // function that ends the hand-off.
-function startHandoff({ outgoing, fragment, isPop, samePage = false }: Handoff): () => void {
+function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
   let placed: HTMLElement | null = null;
   let frame = 0;
   const startedAt = Date.now();
@@ -503,21 +474,13 @@ function startHandoff({ outgoing, fragment, isPop, samePage = false }: Handoff):
     const busy = loading || restoringScroll;
     // A pop's saved scroll is still being re-applied: choose the target
     // against the final scroll position, not the one on the way there.
-    const next = restoringScroll || samePage ? null : routeTarget(main, loading);
+    const next = restoringScroll ? null : routeTarget(main, loading);
     const active = document.activeElement;
     const leftBy = isPop && !busy ? linkLeftBy(main) : null;
     if (leftBy) {
       // Unmarked focus, so its ring shows; onFocusIn ends the hand-off.
       leftBy.focus({ preventScroll: true });
       if (document.activeElement === leftBy) return;
-    }
-    // A pager link keeps its element, and its focus, on the page shown next.
-    if (samePage && !busy && active instanceof HTMLAnchorElement && main?.contains(active) && !inViewport(active)) {
-      const heading = headingInView(main);
-      if (heading && focusForRoute(heading)) {
-        stop();
-        return;
-      }
     }
     if (next && next !== active && (!placed || active === placed || !main?.contains(active)) && focusForRoute(next)) {
       // A fragment link or first load scrolls to its target, which may only
@@ -531,7 +494,6 @@ function startHandoff({ outgoing, fragment, isPop, samePage = false }: Handoff):
       return;
     }
     stop();
-    if (samePage) return;
     if (main && !main.contains(document.activeElement) && (!isPop || inViewport(main))) focusForRoute(main);
   }
   document.addEventListener("focusin", onFocusIn);
@@ -541,22 +503,12 @@ function startHandoff({ outgoing, fragment, isPop, samePage = false }: Handoff):
   return stop;
 }
 
-export function useRouteFocus(location: string, search: string): void {
+export function useRouteFocus(location: string): void {
   const lastPath = useRef<string | null>(null);
-  const lastPop = useRef(popCount);
   const stopHandoff = useRef<() => void>(() => {});
   useEffect(() => {
     const firstRun = lastPath.current === null;
-    const popped = popCount !== lastPop.current;
-    lastPop.current = popCount;
-    if (lastPath.current === location) {
-      // A tag or page link changes only the query. Back must still return a
-      // keyboard user to it, or the next Tab jumps to the top of the list.
-      if (!popped) return;
-      stopHandoff.current();
-      stopHandoff.current = startHandoff({ outgoing: null, fragment: "", isPop: true, samePage: true });
-      return;
-    }
+    if (lastPath.current === location) return;
     lastPath.current = location;
     // A first load without a #fragment moves nothing; with one, focus goes to
     // its target, or to the h1 when no element has that id.
@@ -573,7 +525,7 @@ export function useRouteFocus(location: string, search: string): void {
       fragment: fragmentId(),
       isPop: navigationIsPop,
     });
-  }, [location, search]);
+  }, [location]);
 
   // A same-document fragment activation never changes the wouter path, so the
   // effect above does not run. Native clicks also mark the navigation non-pop:
