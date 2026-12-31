@@ -898,7 +898,7 @@ function Router({
   // of the top; forward navigations still start at the top.
   useScrollRestoration(location, search);
   // PG-01: announce in-app navigations by focusing the new page's h1.
-  useRouteFocus(location);
+  useRouteFocus(location, search);
 
   // Run22 BUG-008: the chrome (sidebar/header) renders from a ~few-KB nav
   // tree; the 2.7MB corpus is only fetched on routes whose CONTENT needs it
