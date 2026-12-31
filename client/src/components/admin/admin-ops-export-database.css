@@ -726,8 +726,9 @@
 }
 
 /* Long table names wrap rather than push the second column out again. */
-.admin-ops-backup__contents .admin-ops-table td {
+.admin-ops-database .admin-ops-backup__contents .admin-ops-table td {
   overflow-wrap: anywhere;
+  white-space: normal;
 }
 
 .admin-ops-backup__toggle {
