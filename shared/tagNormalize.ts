@@ -163,6 +163,8 @@ export function tagLandingPath(tag: string): string {
 }
 
 function displayWord(word: string): string {
+  // ITU recommendation series: "BT.2100", "BS.1770".
+  if (/^b[st]\.\d/.test(word)) return word.slice(0, 2).toUpperCase() + word.slice(2);
   // Brackets and "&" join words rather than belong to one: "(h.264)", "r&d".
   return word
     .split(/([()&])/)
@@ -185,7 +187,9 @@ export function tagDisplayName(tag: string): string {
       if (i === 0) return label;
       // A standard's part number stays attached: "ISO/IEC 23009-1", "BT.2100-2".
       const isPart = /^\d{1,2}$/.test(word) && /^(?:[a-z]+\.)?\d{2,}$/.test(words[i - 1]);
-      return (isPart ? "-" : " ") + label;
+      // The ITU sector is part of the body's name: "ITU-R", "ITU-T".
+      const isSector = i === 1 && words[0] === "itu" && (word === "r" || word === "t");
+      return (isPart || isSector ? "-" : " ") + label;
     })
     .join("");
 }

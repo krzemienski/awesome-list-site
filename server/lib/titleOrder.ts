@@ -4,21 +4,26 @@
  * The SQL key and the TypeScript comparator express the same rule so database
  * listings, in-memory sorts and exports agree. The id tie-breaker keeps page
  * boundaries deterministic when titles differ only by case or repeat exactly.
+ *
+ * The micro sign (and Greek mu) sorts as "u", as those projects spell
+ * themselves ("µStreamer (ustreamer)"), rather than after "z".
  */
 import { asc, desc, sql } from "drizzle-orm";
 import { resources } from "@shared/schema";
 
-const titleSortKey = sql`lower(${resources.title})`;
+const titleSortKey = sql`translate(lower(${resources.title}), 'µμ', 'uu')`;
 
 export const titleOrderAsc = [asc(titleSortKey), asc(resources.id)];
 export const titleOrderDesc = [desc(titleSortKey), desc(resources.id)];
+
+const sortKey = (title: string) => title.toLowerCase().replace(/[µμ]/g, "u");
 
 export function compareTitles(
   left: { title: string; id: number },
   right: { title: string; id: number },
 ): number {
-  const a = left.title.toLowerCase();
-  const b = right.title.toLowerCase();
+  const a = sortKey(left.title);
+  const b = sortKey(right.title);
   if (a !== b) return a < b ? -1 : 1;
   return left.id - right.id;
 }
