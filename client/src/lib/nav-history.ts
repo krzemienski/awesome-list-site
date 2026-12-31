@@ -300,6 +300,7 @@ if (typeof window !== "undefined") {
   const push = window.history.pushState.bind(window.history);
   window.history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
     if (!pendingPop && !restoringScroll) saveScroll();
+    endClaimOnPush();
     return push(withInAppMark(state), unused, url);
   };
   const replace = window.history.replaceState.bind(window.history);
@@ -364,6 +365,11 @@ function focusForRoute(el: HTMLElement): boolean {
   return true;
 }
 
+/** The first heading on screen, for a list page that nobody left by a link. */
+function headingInView(main: HTMLElement | null): HTMLElement | null {
+  return Array.from(main?.querySelectorAll<HTMLElement>("h1, h2, h3") ?? []).find((el) => inViewport(el)) ?? null;
+}
+
 function inViewport(el: HTMLElement): boolean {
   const { top, bottom } = el.getBoundingClientRect();
   return bottom > 0 && top < window.innerHeight;
@@ -391,6 +397,20 @@ function isTabInMain(element: Element | null): boolean {
 // by, so Back returns focus to it and Tab goes on from their place, not from the
 // page heading. Mouse clicks clear it: they have a detail count, keys have none.
 const LEFT_BY_KEY_PREFIX = "leftby:";
+// The entry on which something other than a link was pressed last. A filter
+// leaves the entry and ends its link's claim; "+2 more tags" does not.
+let pressedOn: string | null = null;
+
+function endClaimOnPush(): void {
+  if (pressedOn && pressedOn === currentScrollKey()) {
+    try {
+      sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + pressedOn);
+    } catch {
+      // Storage unavailable: there is no claim to end.
+    }
+  }
+  pressedOn = null;
+}
 
 function linksWithHref(main: HTMLElement | null, href: string): HTMLAnchorElement[] {
   return Array.from(main?.querySelectorAll("a") ?? []).filter((link) => link.getAttribute("href") === href);
@@ -402,8 +422,9 @@ if (typeof window !== "undefined") {
     const main = document.getElementById("main");
     const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
     if (!key) return;
+    pressedOn = link ? null : key;
+    if (!link) return;
     try {
-      // A filter button can leave this entry too, so it also ends the link's claim.
       if (event.detail !== 0 || !(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin || !main?.contains(link)) {
         sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
         return;
@@ -489,6 +510,14 @@ function startHandoff({ outgoing, fragment, isPop, samePage = false }: Handoff):
       // Unmarked focus, so its ring shows; onFocusIn ends the hand-off.
       leftBy.focus({ preventScroll: true });
       if (document.activeElement === leftBy) return;
+    }
+    // A pager link keeps its element, and its focus, on the page shown next.
+    if (samePage && !busy && active instanceof HTMLAnchorElement && main?.contains(active) && !inViewport(active)) {
+      const heading = headingInView(main);
+      if (heading && focusForRoute(heading)) {
+        stop();
+        return;
+      }
     }
     if (next && next !== active && (!placed || active === placed || !main?.contains(active)) && focusForRoute(next)) {
       // A fragment link or first load scrolls to its target, which may only
