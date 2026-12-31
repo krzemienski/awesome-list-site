@@ -3,6 +3,8 @@
  */
 
 export interface ValidationResult {
+  /** When the check ran; absent on results saved before it was recorded. */
+  checkedAt?: string;
   valid: boolean;
   errors: Array<{
     line: number;

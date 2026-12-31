@@ -30,7 +30,7 @@ export function ResourcePicker({ picked, onChange }: { picked: PickedResource[];
         placeholder="Search by title or topic" data-testid="input-enrich-search" />
       {query.isError && <p role="alert" className="text-xs text-destructive">{describeLoadError(query.error)}</p>}
       {query.isPaused && <p role="status" className="text-xs text-muted-foreground">You&apos;re offline. The search will run when your connection returns.</p>}
-      {search.length > 1 && query.isSuccess && found.length === 0 && <p className="text-xs text-muted-foreground">No other resources match.</p>}
+      {search.length > 1 && query.isSuccess && found.length === 0 && <p className="text-xs text-muted-foreground">{picked.length > 0 ? "No other resources match." : "No resources match."}</p>}
       {found.length > 0 && (
         <ul className="space-y-1" aria-label="Search results">
           {found.map(row => (
