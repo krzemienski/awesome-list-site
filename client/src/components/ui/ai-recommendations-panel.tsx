@@ -537,7 +537,9 @@ export default function AIRecommendationsPanel({
       ) : null}
 
       {isLoading && !hasUsefulResults ? (
-        <Card data-testid="loading-state">
+        // As tall as the screen: the results are taller than this card, and what
+        // follows would otherwise be pushed out of view when they arrive.
+        <Card className="min-h-screen" data-testid="loading-state">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Zap className="h-5 w-5 animate-pulse text-primary" />
