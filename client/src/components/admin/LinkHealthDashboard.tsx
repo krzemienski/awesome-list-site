@@ -283,15 +283,16 @@ export default function LinkHealthDashboard() {
   // zero — binding the summary cards to it read as "0 healthy / 0% health" for
   // the whole ~20-minute sweep. Keep showing the LAST COMPLETED job's results
   // (with a "last completed" note) until the new run lands.
-  const lastCompletedJob = jobs
+  // The status read can know a finished scan before the history does.
+  const lastCompletedJob = (latestJob ? [latestJob, ...jobs] : jobs)
     .filter((job) => job.status === 'completed')
     .sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())[0];
-  const summaryJob = isJobInProgress || isTerminalWithoutResults ? lastCompletedJob : latestJob;
+  const summaryJob = lastCompletedJob;
   const lastScanMinutes = lastCompletedJob ? scanMinutes(lastCompletedJob) : null;
   // The listed rows are those of the last completed scan, also while a new scan
   // runs or after one was cancelled. The totals saved on the job include links
   // already hidden from the catalog, so they are only the fallback.
-  const countsFromListedLinks = summaryJob?.status === 'completed';
+  const countsFromListedLinks = summaryJob !== undefined;
   // Counts shown before their sources resolve would flip once they land, and an
   // empty list read before problem links arrive is not an all-clear.
   const countsLoading = isStatusLoading || isHistoryLoading || (countsFromListedLinks && isLinksLoading);
