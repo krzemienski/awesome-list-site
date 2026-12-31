@@ -32,6 +32,17 @@ import { useHomeBoot } from "@/lib/home-boot";
 // R5-025 (run24): custom event that re-opens the consent banner. Dispatched
 // by the "Cookie settings" links in Footer and /privacy via
 // openCookieSettings() so users can change a persisted consent choice.
+function startAnalytics() {
+  initGA();
+  initMixpanel();
+  initPosthog();
+  initAmplitude();
+  // The page mounted before this grant, so it could not queue a page view.
+  // Record the current page once consent exists. A page still loading sends
+  // its own view as soon as it has a title.
+  if (!isPageViewWaiting()) trackPageView(window.location.href);
+}
+
 function stopAnalytics() {
   optOutGA();
   optOutMixpanel();
@@ -250,7 +261,7 @@ export default function ConsentBanner() {
     return () => window.removeEventListener(OPEN_COOKIE_SETTINGS_EVENT, openSettings);
   }, [openSettings]);
 
-  // Cross-tab withdrawal must tear down this tab’s SDKs as well as its UI.
+  // A choice made in another tab starts or stops this tab’s SDKs as well as its UI.
   // A visible first-visit banner is dismissed through closeBanner (which keeps
   // focus handling); an open, untouched settings draft follows the stored
   // choice, while a draft the visitor edited is left for them to Save/Cancel.
@@ -264,10 +275,9 @@ export default function ConsentBanner() {
     };
     const onStorage = (e: StorageEvent) => {
       if (e.key !== "analytics-consent" && e.key !== null) return;
-      if (getAnalyticsConsent() !== "granted") {
-        stopAnalytics();
-        window.dispatchEvent(new Event("analytics-consent-changed"));
-      }
+      if (getAnalyticsConsent() === "granted") startAnalytics();
+      else stopAnalytics();
+      window.dispatchEvent(new Event("analytics-consent-changed"));
       apply();
     };
     window.addEventListener("storage", onStorage);
@@ -289,14 +299,7 @@ export default function ConsentBanner() {
     setAnalyticsConsent(value);
     closeBanner();
     if (value === "granted") {
-      initGA();
-      initMixpanel();
-      initPosthog();
-      initAmplitude();
-      // The initial mount happened before this first-time grant, so it could
-      // not queue a page view. Record the current page once consent exists.
-      // A page still loading sends its own view as soon as it has a title.
-      if (!isPageViewWaiting()) trackPageView(window.location.href);
+      startAnalytics();
     } else {
       // Consent revoked (possibly after a prior grant via Cookie settings):
       // stop every vendor immediately and clear any app-side pending events.
