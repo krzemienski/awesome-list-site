@@ -148,6 +148,24 @@ const contributionStatuses = new Set<FilterStatus>([
 ]);
 const sortOrders = new Set<SortOrder>(["newest", "oldest"]);
 
+// The search text is kept with the history entry, not in the address: the
+// automatic page views of Google and Replit send the address as it is.
+const SEARCH_KEY = "contributionSearch";
+
+function savedSearch(): string {
+  const saved = (window.history.state as Record<string, unknown> | null)?.[SEARCH_KEY];
+  return typeof saved === "string" ? saved : "";
+}
+
+function writeFilters(
+  updates: Record<string, string | null>,
+  q: string,
+  mode: "push" | "replace",
+): void {
+  writeFilterParams(updates, mode);
+  window.history.replaceState({ ...window.history.state, [SEARCH_KEY]: q }, "");
+}
+
 function readState(search: string): FilterState {
   const params = new URLSearchParams(search);
   const rawType = params.get("type") as FilterKind | null;
@@ -161,7 +179,7 @@ function readState(search: string): FilterState {
     status:
       rawStatus && contributionStatuses.has(rawStatus) ? rawStatus : "all",
     sort: rawSort && sortOrders.has(rawSort) ? rawSort : "newest",
-    q: (params.get("q") ?? "").slice(0, 100),
+    q: savedSearch(),
     page:
       Number.isSafeInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1,
   };
@@ -440,7 +458,13 @@ export default function Contributions() {
 
   // Back and Forward show another page: the message was about the one we left.
   useEffect(() => {
-    const onTraverse = () => setPageNotice(pageNoticeFor(parsePageFromSearch(window.location.search)));
+    const onTraverse = () => {
+      setPageNotice(pageNoticeFor(parsePageFromSearch(window.location.search)));
+      // Two entries can differ in the search text alone, with the same address.
+      if (window.location.pathname !== "/contributions") return;
+      setState(readState(window.location.search));
+      setSearchInput(savedSearch());
+    };
     window.addEventListener("popstate", onTraverse);
     return () => window.removeEventListener("popstate", onTraverse);
   }, []);
@@ -453,10 +477,7 @@ export default function Contributions() {
         filterType: "search",
         queryLength: searchInput.length,
       });
-      writeFilterParams(
-        { q: searchInput || null, page: null },
-        "replace",
-      );
+      writeFilters({ page: null }, searchInput, "replace");
       setPageNotice(null);
     }, 300);
     return () => window.clearTimeout(timer);
@@ -490,14 +511,11 @@ export default function Contributions() {
     if (!effectivePage || effectivePage === state.page) return;
     const requestedPage = state.page;
     setState((current) => ({ ...current, page: effectivePage }));
-    writeFilterParams(
-      { page: effectivePage > 1 ? String(effectivePage) : null },
-      "replace",
-    );
+    writeFilters({ page: effectivePage > 1 ? String(effectivePage) : null }, state.q, "replace");
     setPageNotice(
       `Page ${requestedPage} is beyond the available results. Showing page ${effectivePage}.`,
     );
-  }, [query.data?.pagination.page, query.isPlaceholderData, state.page]);
+  }, [query.data?.pagination.page, query.isPlaceholderData, state.page, state.q]);
 
   const withdrawnRef = useRef<{ kind: string; id: number | string } | null>(null);
   const withdrawMutation = useMutation({
@@ -553,7 +571,7 @@ export default function Contributions() {
     }
     const next = { ...state, [key]: value, page: 1 } as FilterState;
     setState(next);
-    writeFilterParams(
+    writeFilters(
       {
         [key]:
           (key === "type" && value === "all") ||
@@ -563,6 +581,7 @@ export default function Contributions() {
             : value,
         page: null,
       },
+      state.q,
       "push",
     );
     setPageNotice(null);
@@ -576,10 +595,9 @@ export default function Contributions() {
     const next = { type: "all", status: "all", sort: "newest", q: "", page: 1 } as const;
     setState(next);
     setSearchInput("");
-    writeFilterParams(
-      { type: null, status: null, sort: null, q: null, page: null },
-      "push",
-    );
+    // With a search alone the address stays the same: add the entry that Back needs.
+    if (!window.location.search) window.history.pushState(null, "", window.location.pathname);
+    writeFilters({ type: null, status: null, sort: null, page: null }, "", "push");
     setPageNotice(null);
     // C5-V4-02: Clear filters lives in the empty state, which unmounts once
     // results return; move focus to the (now empty) search field instead of
@@ -601,7 +619,7 @@ export default function Contributions() {
   const gotoPage = (page: number) => {
     trackContributionsPageChanged(page, query.data?.pagination.totalPages ?? page);
     setState((current) => ({ ...current, page }));
-    writeFilterParams({ page: page > 1 ? String(page) : null }, "push");
+    writeFilters({ page: page > 1 ? String(page) : null }, state.q, "push");
     setPageNotice(jumpNoticeRef.current);
     jumpNoticeRef.current = null;
     showTimelineStart();
