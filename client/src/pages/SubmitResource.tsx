@@ -277,7 +277,12 @@ export default function SubmitResource() {
     form.setFocus(name);
     requestAnimationFrame(() => {
       const field = document.activeElement?.closest(".submit-field");
-      void field?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+      if (!field) return;
+      const { top, bottom } = field.getBoundingClientRect();
+      const headerSpace = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      if (top >= headerSpace && bottom <= window.innerHeight) return;
+      // Centered, not at the nearest edge: a phone keyboard covers the bottom.
+      void field.scrollIntoView({ block: "center", behavior: scrollBehavior() });
     });
   };
 
