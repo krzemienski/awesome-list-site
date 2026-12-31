@@ -149,6 +149,7 @@ if (typeof window !== "undefined") {
     }
     lastPathSearch = pathSearch;
     pendingPop = true;
+    popCount += 1;
   });
 }
 
@@ -160,6 +161,7 @@ let navigationIsPop = pendingPop;
 let restoringScroll = false;
 // navigationIsPop stays true until the next push, also while typing in a filter
 // box replaces the URL. Counting pops tells a new one from such a replacement.
+// A pop that keeps path and query runs no route effect, so it is not counted.
 let popCount = 0;
 
 /** How many times Back or Forward has moved between pages since this document loaded. */
@@ -309,7 +311,6 @@ if (typeof window !== "undefined") {
   for (const type of ["popstate", "pushState", "replaceState"]) {
     window.addEventListener(type, () => {
       if (type !== "replaceState") navigationIsPop = type === "popstate";
-      if (type === "popstate") popCount += 1;
       if (type !== "popstate") {
         const pathSearch = window.location.pathname + window.location.search;
         // A hash-only push is a new history entry (new storage key) but no
@@ -517,9 +518,7 @@ export function useRouteFocus(location: string, search: string): void {
   const stopHandoff = useRef<() => void>(() => {});
   useEffect(() => {
     const firstRun = lastPath.current === null;
-    // A Back that kept the address does not run this effect; the next push must
-    // not be taken for it.
-    const popped = navigationIsPop && popCount !== lastPop.current;
+    const popped = popCount !== lastPop.current;
     lastPop.current = popCount;
     if (lastPath.current === location) {
       // A tag or page link changes only the query. Back must still return a
