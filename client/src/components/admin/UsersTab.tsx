@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { useQuery, useMutation, useQueryClient, keepPreviousData } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
+import { exportFileName, triggerBlobDownload } from "@/lib/download";
 import { maskEmail } from "@/lib/utils";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/hooks/useAuth";
@@ -55,6 +56,16 @@ export default function UsersTab() {
     setEditingRoleId(null);
   };
   const [userToolsOpen, setUserToolsOpen] = useState(false);
+  const exportUsers = useMutation({
+    mutationFn: async () => {
+      const response = await apiFetch("/api/admin/users/export", { credentials: "include" });
+      if (!response.ok) throw new ApiError(response.status, await response.text());
+      triggerBlobDownload(await response.blob(), exportFileName(response, "users-export.csv"));
+    },
+    onError: (error) => {
+      toast({ title: "Export Failed", description: describeWriteError(error, { fallback: "Failed to export the users.", outcome: "No file was downloaded. Try again in a moment." }), variant: "destructive" });
+    },
+  });
   // Run16 BUG-087: server-side column sorting.
   const [sortBy, setSortBy] = useState<"name" | "email" | "role" | "createdAt">("createdAt");
   const [sortDir, setSortDir] = useState<"asc" | "desc">("desc");
@@ -258,11 +269,9 @@ export default function UsersTab() {
               </Button>
             )}
           </div>
-          <Button variant="outline" size="sm" className="admin-users-extra-action sm:ml-auto" asChild data-testid="button-export-users">
-            <a href="/api/admin/users/export" download>
-              <Download className="h-4 w-4 mr-2" />
-              Export CSV
-            </a>
+          <Button variant="outline" size="sm" className="admin-users-extra-action sm:ml-auto" onClick={() => exportUsers.mutate()} disabled={exportUsers.isPending} data-testid="button-export-users">
+            <Download className="h-4 w-4 mr-2" />
+            {exportUsers.isPending ? "Exporting…" : "Export CSV"}
           </Button>
           <button
             type="button"
