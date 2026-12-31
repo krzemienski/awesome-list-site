@@ -753,7 +753,7 @@ export default function ExportTab({ validationStatus: propValidationStatus }: Ex
                 <h2>Validation Results</h2>
                 <p>
                   Awesome-lint compliance check on exported markdown
-                  {validationStatus.lastUpdated ? `, ${formatAdminDateTime(validationStatus.lastUpdated)}` : ""}
+                  {validationStatus.awesomeLint.checkedAt ? `, ${formatAdminDateTime(validationStatus.awesomeLint.checkedAt)}` : ""}
                 </p>
               </div>
               <StatusChip status={validationStatus.awesomeLint.valid ? "Passed" : "Failed"} />
