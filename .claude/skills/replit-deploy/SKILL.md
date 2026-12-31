@@ -29,6 +29,8 @@ git diff --name-status '<BEFORE>' '<TARGET>'
 ```
 If BEFORE is not in the local clone, `git fetch origin <BEFORE>`, then `git fetch awesome-replit:workspace '+refs/heads/*:refs/remotes/replit-ws/*'` (older live commits exist only in the workspace). If neither yields it, the comparison is UNVERIFIED: say so, and never call production behind on SHAs alone.
 
+If the fetch prints `(forced update)`, history was rewritten. Run `git log origin/main..main` and `git diff --stat origin/main main` before touching local `main`. If it holds work found nowhere else, do not reset, merge or push it: release from `origin/main` and tell the owner.
+
 - **Nothing to do.** BEFORE equals TARGET, or their trees are equal.
 - **No runtime purpose: skip the publish.** Read the diff, not the file names. Publish only when something in it changes what production runs, serves, builds or stores (code, config the app reads, migrations, dependencies, public assets), or the owner asks for production to carry it. Docs, skills and notes alone do not, so production may legitimately trail `origin/main` by such commits; the next release ships them. Do not decide by extension or directory. If you cannot tell whether the code reads a file, search for its reader first. A skipped release is not a deploy: report SKIPPED, say production still serves BEFORE, and never call it current with `origin/main` or TARGET.
 - **Runtime purpose: continue.** Check GitHub for TARGET (`gh run list --branch main --limit 5`; an empty list is normal, the repo defines no workflows). A failed build or required check on TARGET is a stop, and shipping it is the owner's decision.

@@ -13,6 +13,10 @@ live in `MIXPANEL.md`.
 Measurement ID comes from the `VITE_GA_MEASUREMENT_ID` env var. If it is unset,
 `initGA()` logs a warning and no tracking runs (the app still works).
 
+Google Signals is off (`allow_google_signals: false`): it sends hits to
+doubleclick.net, which `/privacy` does not name and the CSP blocks. GA4's
+demographic and interest reports therefore stay empty.
+
 ## ⚠️ Deployment prerequisite — disable GA4 Enhanced Measurement page views
 
 This app **self-tracks** `page_view` from a single source (`use-analytics`) so it
