@@ -1,6 +1,6 @@
 import type { Resource } from "@shared/schema";
 import { normalizeGithubRepoInput } from "@shared/validation";
-import { domainOf, normalizeTitleForDedup, normalizeUrlForDedup } from "./importHygiene";
+import { domainOf, humanizeTitle, normalizeTitleForDedup, normalizeUrlForDedup } from "./importHygiene";
 
 /**
  * How a GitHub import matches list entries to stored rows.
@@ -13,7 +13,7 @@ import { domainOf, normalizeTitleForDedup, normalizeUrlForDedup } from "./import
 export type ImportedFields = Pick<Resource, 'url' | 'title' | 'description' | 'category' | 'subcategory' | 'subSubcategory'>;
 
 /** What the catalog holds per row: enough to match an item and plan its update. */
-export type CatalogRow = Pick<Resource, 'id' | 'metadata'> & ImportedFields;
+export type CatalogRow = Pick<Resource, 'id' | 'metadata' | 'status'> & ImportedFields;
 
 interface CatalogEntry {
   resource: CatalogRow;
@@ -103,7 +103,7 @@ export class ImportCatalog {
 /** One key for a stored link and the way our export writes it ("(" as %28, no closing slash). */
 const linkKey = (url: string) => normalizeUrlForDedup(url.replace(/%28/gi, '(').replace(/%29/gi, ')'));
 
-export const sameListedLink = (a: string, b: string) => linkKey(a) === linkKey(b);
+const sameListedLink = (a: string, b: string) => linkKey(a) === linkKey(b);
 
 /**
  * Folds the ways one address can be written in Markdown, for both the README
@@ -187,7 +187,7 @@ export type Relink =
  */
 export function planRelinks(
   entries: Partial<Resource>[],
-  rows: (CatalogRow & Pick<Resource, 'status'>)[],
+  rows: CatalogRow[],
   readme: string,
   { repo, ownRepo }: { repo: string; ownRepo: string },
 ): Map<string, Relink> {
@@ -211,7 +211,8 @@ export function planRelinks(
     newLinks.set(key, (newLinks.get(key) ?? new Set()).add(link));
   }
 
-  const plan = new Map<string, Relink>();
+  // Link -> what each title it is listed under would do with it.
+  const claims = new Map<string, Relink[]>();
   for (const [key, links] of Array.from(newLinks)) {
     // A rejected or archived twin is not in the list either way: it neither
     // moves nor makes an approved row's edit ambiguous.
@@ -226,12 +227,58 @@ export function planRelinks(
     } else if (!listOwns(gone[0], repo, ownRepo)) decision = { kept: 'that resource did not come from this list' };
     else decision = { row: gone[0] };
     for (const link of Array.from(links)) {
-      // One link listed under two titles could claim two rows: claim neither.
-      const other = plan.get(link);
-      plan.set(link, other ? { kept: 'that link is listed under two titles' } : decision);
+      claims.set(link, [...(claims.get(link) ?? []), decision]);
     }
   }
+
+  const plan = new Map<string, Relink>();
+  for (const [link, all] of Array.from(claims)) {
+    // Only one of the titles has a row to give: the move is planned, and
+    // `ownedElsewhereNote` keeps the other titles off that row. With two such
+    // rows, which one the link replaces cannot be told.
+    const moves = all.filter((claim) => claim.row);
+    if (moves.length === 1) plan.set(link, moves[0]);
+    else if (all.length === 1) plan.set(link, all[0]);
+    else plan.set(link, { kept: 'that link is listed under two titles' });
+  }
   return plan;
+}
+
+/** Why a listed link with the title and domain of a stored row was left out. */
+export function leftOutNote({ title, url = '' }: Partial<Resource>, storedUrl: string, original: string, kept?: string) {
+  // Our own export writes "(" as %28: that is the stored link, not a new one.
+  if (sameListedLink(storedUrl, url)) return undefined;
+  return `"${title}" at ${url} was not imported: same title and domain as ${original} (${storedUrl})${kept ? `, and ${kept}` : ''}`;
+}
+
+const entryKey = (title: string, url: string) => `${normalizeTitleForDedup(title)}|${domainOf(url)}`;
+
+/** The titles (with domain) the list carries. */
+export const listedTitles = (entries: Partial<Resource>[]) =>
+  new Set(entries.map(({ title = '', url = '' }) => entryKey(title, url)));
+
+/**
+ * A row whose current title another entry of the list carries belongs to that
+ * entry. One that reaches it by link, stored or planned, may not retitle it and
+ * is left out, wherever in the list either stands. Only the list and the stored
+ * title decide, so the next import decides the same. Returns the note.
+ */
+export function ownedElsewhereNote(
+  { title = '', url = '' }: Partial<Resource>,
+  titles: Set<string>,
+  catalog: ImportCatalog,
+  plan: Map<string, Relink>,
+): string | undefined {
+  const row = catalog.findByUrl(url) ?? plan.get(linkKey(url))?.row;
+  if (!row) return undefined;
+  // As stored and as an import would write it (cut to length, slug made a name).
+  // A title with nothing to compare (no Latin letter or digit) claims no row.
+  const own = [row.title, humanizeTitle(row.title)]
+    .filter((name) => normalizeTitleForDedup(name))
+    .map((name) => entryKey(name, row.url));
+  if (own.includes(entryKey(title, url)) || !own.some((key) => titles.has(key))) return undefined;
+  const ref = row.id > 0 ? `#${row.id}` : 'a new resource';
+  return `"${title}" at ${url} was not imported: that link is on ${ref} "${row.title}", which the list names separately`;
 }
 
 /** A row is handed out once: a second spelling of the new link must not claim it again. */
