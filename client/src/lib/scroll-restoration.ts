@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { currentScrollKey, pendingPop, restoringScroll, setPendingPop, setRestoringScroll } from "./nav-state";
+import { currentScrollKey, pendingPop, restoringScroll, setAwaitingScroll, setPendingPop, setRestoringScroll } from "./nav-state";
 
 // Run17 BUG-052: browser-native scroll restoration can't work in this SPA —
 // on Back the route content re-renders (often async) at near-zero height, so
@@ -33,50 +33,72 @@ export function saveScroll(): void {
 
 // The one restore in progress, route or same-URL. Only it may scroll or clear
 // restoringScroll.
-let activeRestore: symbol | null = null;
+let activeRestore: AbortController | null = null;
 
 /** Abandons the restore in progress; saving resumes at once. */
 export function cancelRestore(): void {
   if (!activeRestore) return;
+  activeRestore.abort();
   activeRestore = null;
   setRestoringScroll(false);
+  setAwaitingScroll(false);
 }
 
-// Re-applies a saved offset once the page has loaded and is tall enough for it,
-// holding saves meanwhile. Cancels any other restore. Returns the function that
-// abandons it. A loading skeleton can be tall enough too, but the browser moves
-// the page again when the real content replaces it.
+// Re-applies a saved offset as soon as the page is tall enough for it, then
+// holds it there while <main> is still loading: content that arrives late, and
+// the browser's scroll anchoring, would move it. Saves are held for as long as
+// that lasts; focus only waits for the first scroll. Cancels any other restore.
+// Returns the function that abandons it.
 export function restoreScroll(saved: number): () => void {
   cancelRestore();
-  const token = Symbol("restore");
-  activeRestore = token;
+  const restore = new AbortController();
+  activeRestore = restore;
   setRestoringScroll(true);
+  setAwaitingScroll(true);
   const deadline = Date.now() + 4000;
-  const tryRestore = () => {
-    if (activeRestore !== token) return;
-    const maxScroll =
-      document.documentElement.scrollHeight - window.innerHeight;
-    const loading = document.querySelector('#main [aria-busy="true"]') !== null;
-    if ((maxScroll < saved || loading) && Date.now() < deadline) {
-      requestAnimationFrame(tryRestore);
+  // A click or key press may move focus or act on the page: stop correcting,
+  // but keep the saved offset safe until the page has loaded.
+  let correcting = true;
+  let placedHeight: number | null = null;
+  let settledFrames = 0;
+  const leaveAlone = () => {
+    if (placedHeight !== null) correcting = false;
+  };
+  const listen = { capture: true, signal: restore.signal };
+  window.addEventListener("keydown", leaveAlone, listen);
+  window.addEventListener("pointerdown", leaveAlone, listen);
+  let justPlaced = false;
+  const tick = () => {
+    if (restore.signal.aborted) return;
+    const height = document.documentElement.scrollHeight;
+    const maxScroll = height - window.innerHeight;
+    const expired = Date.now() >= deadline;
+    if (placedHeight === null && maxScroll < saved && !expired) {
+      requestAnimationFrame(tick);
       return;
     }
-    // "instant": under CSS scroll-behavior: smooth a plain scrollTo animates,
-    // and focus would be chosen against the starting offset. If the content
-    // never grew that tall (the list shrank), this is the best effort.
+    // If the content never grew that tall (the list shrank), best effort.
     const top = Math.max(0, Math.min(saved, maxScroll));
-    window.scrollTo({ top, behavior: "instant" });
-    // Scroll anchoring can shift the page for a layout change that was still
-    // pending, so look once more on the next frame.
-    requestAnimationFrame(() => {
-      if (activeRestore !== token) return;
-      if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: "instant" });
-      cancelRestore();
-    });
+    const drifted = Math.abs(window.scrollY - top) > 1;
+    if (correcting && (placedHeight === null || drifted)) {
+      // The page moved although nothing changed size: that is the visitor
+      // (a scrollbar drag, autoscroll), and it wins.
+      if (placedHeight === height && !justPlaced) return cancelRestore();
+      // "instant": under CSS scroll-behavior: smooth a plain scrollTo animates,
+      // and focus would be chosen against the starting offset.
+      window.scrollTo({ top, behavior: "instant" });
+    }
+    justPlaced = placedHeight === null;
+    placedHeight = height;
+    setAwaitingScroll(false);
+    const loading = document.querySelector('#main [aria-busy="true"]') !== null;
+    settledFrames = loading ? 0 : settledFrames + 1;
+    if (settledFrames > 2 || expired) return cancelRestore();
+    requestAnimationFrame(tick);
   };
-  requestAnimationFrame(tryRestore);
+  requestAnimationFrame(tick);
   return () => {
-    if (activeRestore === token) cancelRestore();
+    if (activeRestore === restore) cancelRestore();
   };
 }
 

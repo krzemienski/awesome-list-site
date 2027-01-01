@@ -61,6 +61,8 @@ export let pendingPop =
     ?.type === "back_forward";
 export let navigationIsPop = pendingPop;
 export let restoringScroll = false;
+// The part of a restore that focus waits for: the offset not yet applied.
+export let awaitingScroll = false;
 export let popCount = 0;
 
 export function setPendingPop(value: boolean): void {
@@ -71,6 +73,9 @@ export function setNavigationIsPop(value: boolean): void {
 }
 export function setRestoringScroll(value: boolean): void {
   restoringScroll = value;
+}
+export function setAwaitingScroll(value: boolean): void {
+  awaitingScroll = value;
 }
 export function countPop(): void {
   popCount += 1;

@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { focusElement } from "@/hooks/focus-handoff";
-import { currentScrollKey, isTextEntry, navigationIsPop, restoringScroll, setNavigationIsPop, takeQueryPop } from "./nav-state";
+import { currentScrollKey, isTextEntry, navigationIsPop, awaitingScroll, setNavigationIsPop, takeQueryPop } from "./nav-state";
 
 // A path change moves focus to the new page's <h1>, or to the element a
 // #fragment names, so a screen reader names the page and Tab continues from
@@ -208,7 +208,7 @@ function returnFocusAfterQueryPop(): () => void {
     // An open filter sheet, a dialog and a search box keep focus.
     if (active?.closest('[role="dialog"]') || isTextEntry(active)) return stop();
     const now = Date.now();
-    const busy = restoringScroll || document.querySelector('#main [aria-busy="true"]') !== null;
+    const busy = awaitingScroll || document.querySelector('#main [aria-busy="true"]') !== null;
     if (busy) settledAt = 0;
     else {
       settledAt ||= now;
@@ -275,12 +275,12 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
     }
     const main = document.getElementById("main");
     const loading = document.querySelector('#main [aria-busy="true"]') !== null;
-    const busy = loading || restoringScroll;
+    const busy = loading || awaitingScroll;
     // A pop's saved scroll is still being re-applied: choose the target
     // against the final scroll position, not the one on the way there.
     // Back/Forward tries the remembered link, then a fragment target or the
     // first control on screen, and only then the heading.
-    let next = restoringScroll ? null : routeTarget(main, loading);
+    let next = awaitingScroll ? null : routeTarget(main, loading);
     if (isPop && !(fragment && next?.id === fragment)) {
       next = busy ? null : (placed?.isConnected ? placed : firstControlOnScreen(main)) ?? next;
     }
