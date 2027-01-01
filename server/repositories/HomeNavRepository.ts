@@ -2,7 +2,7 @@ import type { CatalogNav } from "@shared/catalog-nav";
 import { categories, resources, subcategories, subSubcategories } from "@shared/schema";
 import { asc, eq, sql } from "drizzle-orm";
 import { db } from "../db";
-import { titleOrderAsc } from "../lib/titleOrder";
+import { titleOrderAsc, titleSortKeyFor } from "../lib/titleOrder";
 
 /** Return one count and teaser per path, not every resource body. Order paths
  * by their first title so even orphan paths folded into one node keep the
@@ -30,7 +30,7 @@ export class HomeNavRepository {
       db
         .select()
         .from(groups)
-        .orderBy(sql`lower(${groups.title})`, groups.id),
+        .orderBy(titleSortKeyFor(groups.title), groups.id),
       db.select().from(categories).orderBy(asc(categories.name)),
       db.select().from(subcategories).orderBy(asc(subcategories.name)),
       db.select().from(subSubcategories).orderBy(asc(subSubcategories.name)),
