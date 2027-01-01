@@ -1,0 +1,112 @@
+- generic
+  - generic [ref=e1] clickable [onclick]
+    - region "Notifications (F8)" [ref=e2]
+      - list
+    - link "Skip to main content" [ref=e3]
+    - generic
+      - banner
+        - link "AWESOME.VIDEO home" [ref=e4]
+          - StaticText "AWESOME.VIDEO"
+          - StaticText " home"
+        - button "Search 4,058 resources" [ref=e5]
+          - StaticText "Search 4,058 resources"
+        - navigation "Primary" [ref=e6]
+          - link "Browse" [ref=e8]
+          - link "Submit" [ref=e9]
+          - link "About" [ref=e10]
+          - link "Docs ↗" [ref=e11]
+        - button "Sign in, account menu" [expanded=false, ref=e7]
+          - StaticText "Sign in"
+          - StaticText ", account menu"
+      - generic
+        - main
+          - navigation "Breadcrumb" [ref=e12]
+            - list
+              - listitem [level=1]
+                - link "Home" [ref=e39]
+              - listitem [level=1]
+                - link "Sign up" [disabled, ref=e40]
+          - generic [ref=e20] clickable [onclick]
+            - generic
+              - generic
+                - link "Awesome Video" [ref=e42]
+                  - image "Awesome Video"
+                - heading "Create your account" [level=1, ref=e43]
+                - paragraph
+                  - StaticText "Track journeys, bookmarks, and recommendations"
+                - button "Continue with Apple" [ref=e44]
+                - button "Continue with GitHub" [ref=e45]
+                - button "Continue with Google" [ref=e46]
+                - button "Continue with X / Twitter" [ref=e47]
+                - paragraph
+                  - StaticText "or"
+                - form
+                  - generic
+                    - LabelText [ref=e49] clickable [cursor:pointer]
+                      - StaticText "Email address"
+                    - textbox "Email address" [required, ref=e50]
+                  - generic
+                    - LabelText [ref=e51] clickable [cursor:pointer]
+                      - StaticText "Password"
+                    - generic
+                      - textbox "Password" [required, ref=e52]
+                      - button "Show password" [ref=e53]
+                        - image
+                  - button "Continue" [ref=e48]
+                    - StaticText "Continue"
+                    - image
+              - StaticText "Already have an account?"
+              - link "Sign in" [ref=e41]
+        - contentinfo
+          - StaticText "── INDEX"
+          - link "awesome.video home" [ref=e13]
+            - StaticText "awesome.video"
+          - paragraph
+            - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+          - heading "INDEXED" [level=2, ref=e14]
+          - paragraph
+            - StaticText "4,058"
+          - paragraph
+            - StaticText "9 categories"
+            - LineBreak "\n"
+            - StaticText "99 subcategories"
+            - LineBreak "\n"
+            - StaticText "live"
+          - navigation "Explore categories" [ref=e15]
+            - heading "EXPLORE" [level=2, ref=e21]
+            - link "Community & Events" [ref=e22]
+            - link "Encoding & Codecs" [ref=e23]
+            - link "General Tools" [ref=e24]
+            - link "Infrastructure & Delivery" [ref=e25]
+            - link "Intro & Learning" [ref=e26]
+            - link "Media Tools" [ref=e27]
+            - link "Players & Clients" [ref=e28]
+            - link "Protocols & Transport" [ref=e29]
+            - link "Standards & Industry" [ref=e30]
+          - heading "SOURCE" [level=2, ref=e16]
+          - link "krzemienski/ awesome-video" [ref=e17]
+            - StaticText "krzemienski"
+            - StaticText "/"
+            - StaticText "awesome-video"
+          - paragraph
+            - StaticText "Open-source."
+            - link "PRs welcome" [ref=e31]
+            - StaticText "."
+            - LineBreak "\n"
+            - StaticText "Indexed automatically from README.md."
+          - button "Contact maintainers" [ref=e18]
+          - StaticText "© "
+          - StaticText "2026"
+          - StaticText " "
+          - StaticText "awesome.video"
+          - StaticText " · content CC0, code MIT"
+          - navigation "Site policies" [ref=e19]
+            - link "About" [ref=e32]
+            - link "Terms" [ref=e33]
+            - link "Privacy" [ref=e34]
+            - link "Code of Conduct" [ref=e35]
+              - StaticText "Conduct"
+            - button "Cookie settings" [ref=e36]
+            - link "Issues ↗" [ref=e37]
+            - link "Sitemap" [ref=e38]
+          - StaticText "built with the awesome-list framework"

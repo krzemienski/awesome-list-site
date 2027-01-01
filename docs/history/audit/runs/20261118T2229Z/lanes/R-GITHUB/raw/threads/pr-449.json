@@ -1,0 +1,64 @@
+{
+ "number": 449,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix: Explorer tag toggle never clipped (RV01); subcategory badge count (RV02); /about cards never 3+1 (RV03)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/449",
+ "mergedAt": "2026-11-16T08:16:25Z",
+ "updatedAt": "2026-11-17T07:24:49Z",
+ "headRefOid": "a19dfed3d62f712fe8e7b192e1755b0b35892971",
+ "mergeCommit": "89f7dbbc48ced4099b445d3bda487fa4ba174c5f",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-16T08:10:55Z"
+  }
+ ],
+ "threadCount": 2,
+ "unresolvedCount": 1,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M631OLu",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "client/src/styles/pages/about.css",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T08:10:55Z",
+      "body": "**\u26aa Low \u00b7 Four-card row never appears**\n\nWhen the About page is rendered at any viewport width, `.about-page` is capped at 760px, so `.about-callout-frame` never reaches 916px and the `<916px` container rule overrides the four-column grid with two columns (or one below 452px). Visitors never see the promised four-card row.\n\nSet the two-column container breakpoint below the frame's available maximum width so wider frames retain four columns.\n\nAlso at `client/src/styles/pages/about.css:100`, `client/src/styles/pages/about.css:106`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/styles/pages/about.css` at line 105:\n\n**Four-card row never appears**\n\nWhen the About page is rendered at any viewport width, `.about-page` is capped at 760px, so `.about-callout-frame` never reaches 916px and the `<916px` container rule overrides the four-column grid with two columns (or one below 452px). Visitors never see the promised four-card row.\n\nSet the two-column container breakpoint below the frame's available maximum width so wider frames retain four columns.\n\nAlso at `client/src/styles/pages/about.css:100`, `client/src/styles/pages/about.css:106`.\n~~~\n\n</details>\n\n\u2705 Addressed in a19dfed3d62f712fe8e7b192e1755b0b35892971: The grid no longer depends on a four-card row or the 916px breakpoint: it is now two columns by default and switches to one column below 452px, matching the 760px frame.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/449#discussion_r4583308700"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M631OLw",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/pages/TaxonomyListing.tsx",
+   "line": 564,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T08:10:55Z",
+      "body": "**\u26aa Low \u00b7 Empty subcategories disappear from badge**\n\nWhen a category has a subcategory with no approved resources, or no resources matching the selected kind, `childTiles` excludes children whose approved-resource count is zero, so `subcategoryCount` omits real subcategories that remain in the taxonomy and `/api/subcategories`; the category badge reports fewer subcategories than the API and Explorer.\n\nCompute the badge from the unfiltered taxonomy children rather than `childTiles`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/pages/TaxonomyListing.tsx` at line 564:\n\n**Empty subcategories disappear from badge**\n\nWhen a category has a subcategory with no approved resources, or no resources matching the selected kind, `childTiles` excludes children whose approved-resource count is zero, so `subcategoryCount` omits real subcategories that remain in the taxonomy and `/api/subcategories`; the category badge reports fewer subcategories than the API and Explorer.\n\nCompute the badge from the unfiltered taxonomy children rather than `childTiles`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/449#discussion_r4583308705"
+     }
+    ]
+   }
+  }
+ ]
+}

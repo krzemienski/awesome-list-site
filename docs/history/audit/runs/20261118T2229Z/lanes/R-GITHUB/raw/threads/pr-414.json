@@ -1,0 +1,83 @@
+{
+ "number": 414,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "docs: production state report and changelog for #409\u2013#413",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/414",
+ "mergedAt": "2026-11-14T08:42:21Z",
+ "updatedAt": "2026-11-17T07:24:54Z",
+ "headRefOid": "c8be15c78135857d11876514926ff5fc3cdf4cbb",
+ "mergeCommit": "f0529d3d32876fa5d5920ea104f47f4c32a919f8",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-14T08:41:08Z"
+  }
+ ],
+ "threadCount": 3,
+ "unresolvedCount": 2,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63bqB4",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "CHANGELOG.md",
+   "line": 9,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T08:41:08Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Second edit remains stale**\n\nWhen a second title edit lands in the same millisecond after another instance stamped the first edit, `CATALOG_STAMP_SQL` omits title and the timestamp collides, so the stamp does not change and that instance keeps serving the first title.\n\nInclude public resource fields in the stamp or persist a per-edit monotonic version.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `CHANGELOG.md` at line 9:\n\n**Second edit remains stale**\n\nWhen a second title edit lands in the same millisecond after another instance stamped the first edit, `CATALOG_STAMP_SQL` omits title and the timestamp collides, so the stamp does not change and that instance keeps serving the first title.\n\nInclude public resource fields in the stamp or persist a per-edit monotonic version.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/414#discussion_r4572635781"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63bqB5",
+   "isResolved": false,
+   "isOutdated": true,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T08:41:08Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Owner action is omitted**\n\nWhen the report is used to review open findings and owner decisions, the report points readers to section 8 for owner decisions about LG-039, but section 8 does not list it. Readers therefore miss the remaining Submit-button obstruction and its owner decision.\n\nAdd LG-039 and its owner decision to section 8, or point the summary to the section where it is documented.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 10:\n\n**Owner action is omitted**\n\nWhen the report is used to review open findings and owner decisions, the report points readers to section 8 for owner decisions about LG-039, but section 8 does not list it. Readers therefore miss the remaining Submit-button obstruction and its owner decision.\n\nAdd LG-039 and its owner decision to section 8, or point the summary to the section where it is documented.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/414#discussion_r4572635783"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63bqB6",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T08:41:08Z",
+      "body": "**\u26aa Low \u00b7 Review triage paths are missing**\n\nWhen a reader follows either cited review-triage path from the repository, the report directs readers to `reviews/pr409-412.md` and `reviews/pr395-408.md`, but neither path exists in the repository. Readers cannot inspect the cited review triage from this report.\n\nCommit the cited triage files or change the references to paths that are available to report readers.\n\nAlso at `docs/production-state-2026-11-13.md:42`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 10:\n\n**Review triage paths are missing**\n\nWhen a reader follows either cited review-triage path from the repository, the report directs readers to `reviews/pr409-412.md` and `reviews/pr395-408.md`, but neither path exists in the repository. Readers cannot inspect the cited review triage from this report.\n\nCommit the cited triage files or change the references to paths that are available to report readers.\n\nAlso at `docs/production-state-2026-11-13.md:42`.\n~~~\n\n</details>\n\n\u2705 Addressed in c8be15c78135857d11876514926ff5fc3cdf4cbb: The report now identifies the triage documents as run-folder files outside the repository, including the full `.local/audit/20261113T0041Z/` path, so it no longer presents them as repository paths.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/414#discussion_r4572635787"
+     }
+    ]
+   }
+  }
+ ]
+}

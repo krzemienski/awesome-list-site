@@ -1,0 +1,147 @@
+{
+ "number": 411,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix(client): review findings on #397 #404 #405 #406",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/411",
+ "mergedAt": "2026-11-14T00:34:47Z",
+ "updatedAt": "2026-11-17T07:25:03Z",
+ "headRefOid": "e5c215876863ee4df0e5aabd355ee94879399b67",
+ "mergeCommit": "b0c7fb47f46f091f4bed8570c1255a815faa555c",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-14T00:37:35Z"
+  },
+  {
+   "author": {
+    "login": "cursor"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-14T00:43:52Z"
+  }
+ ],
+ "threadCount": 6,
+ "unresolvedCount": 6,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63WDC-",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/App.tsx",
+   "line": 492,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T00:37:35Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Retries target a newer route error**\n\nWhen navigation clears the original error and another route fails while the reachability probe is pending, `startedWith` captures `this.state.error` only after `isServerReachable()` resolves, so the pending retry adopts and processes the newer route\u2019s error. The caller sees recovery retry or reload a route it did not start with.\n\nCapture the original error before awaiting reachability and stop if it is no longer the current error afterward.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/App.tsx` at line 492:\n\n**Retries target a newer route error**\n\nWhen navigation clears the original error and another route fails while the reachability probe is pending, `startedWith` captures `this.state.error` only after `isServerReachable()` resolves, so the pending retry adopts and processes the newer route\u2019s error. The caller sees recovery retry or reload a route it did not start with.\n\nCapture the original error before awaiting reachability and stop if it is no longer the current error afterward.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/411#discussion_r4570279684"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63WDDF",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/lib/amplitude.ts",
+   "line": 131,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T00:37:35Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Regranted Guides & Surveys stays unavailable**\n\nWhen consent is revoked and granted again while `amplitude.add()` is pending, `engagementRevoked` returns `true` for an outdated run without cleaning up, and `addAmplitudeEngagement` writes that plugin into the shared slot after the add resolves. The next grant sees it as already added and skips setup, leaving Guides & Surveys unavailable.\n\nPrevent an outdated setup from writing its plugin into the shared slot, and clean up any stale plugin that was added.\n\nAlso at `client/src/lib/amplitude.ts:203-204`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/lib/amplitude.ts` at line 131:\n\n**Regranted Guides & Surveys stays unavailable**\n\nWhen consent is revoked and granted again while `amplitude.add()` is pending, `engagementRevoked` returns `true` for an outdated run without cleaning up, and `addAmplitudeEngagement` writes that plugin into the shared slot after the add resolves. The next grant sees it as already added and skips setup, leaving Guides & Surveys unavailable.\n\nPrevent an outdated setup from writing its plugin into the shared slot, and clean up any stale plugin that was added.\n\nAlso at `client/src/lib/amplitude.ts:203-204`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/411#discussion_r4570279696"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63WDDM",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/lib/reload-failed-stylesheets.ts",
+   "line": 55,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T00:37:35Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 A newly failed stylesheet is missed**\n\nWhen another stylesheet errors after the pass snapshots `failedLinks` but before the pass completes, `reloadFailedStylesheets` waits only for the links in its initial snapshot; a different stylesheet that errors during that pass is added to `failedLinks` but is not included in `results`. The pass can report success and let the route retry with that stylesheet still failed, so the route renders unstyled.\n\nBefore reporting success, check for newly recorded connected failed links and reload them as part of the pass or return failure so the route stays blocked.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/lib/reload-failed-stylesheets.ts` at lines 53-55:\n\n**A newly failed stylesheet is missed**\n\nWhen another stylesheet errors after the pass snapshots `failedLinks` but before the pass completes, `reloadFailedStylesheets` waits only for the links in its initial snapshot; a different stylesheet that errors during that pass is added to `failedLinks` but is not included in `results`. The pass can report success and let the route retry with that stylesheet still failed, so the route renders unstyled.\n\nBefore reporting success, check for newly recorded connected failed links and reload them as part of the pass or return failure so the route stays blocked.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/411#discussion_r4570279704"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63WDDU",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/lib/amplitude.ts",
+   "line": 165,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T00:37:35Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Guides & Surveys interrupts recent input**\n\nWhen the browser lacks `requestIdleCallback` and the visitor interacts shortly before the deferred setup or during its yielded callback, `listenForInput()` starts only after the startup delay, so earlier input is missed, and the yielded callback does not recheck the quiet gap. `whenIdle` starts setup immediately after that interaction, interrupting the visitor.\n\nTrack input before the startup delay and recheck the quiet gap after yielding before starting setup.\n\nAlso at `client/src/lib/amplitude.ts:166-167`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/lib/amplitude.ts` at line 165:\n\n**Guides & Surveys interrupts recent input**\n\nWhen the browser lacks `requestIdleCallback` and the visitor interacts shortly before the deferred setup or during its yielded callback, `listenForInput()` starts only after the startup delay, so earlier input is missed, and the yielded callback does not recheck the quiet gap. `whenIdle` starts setup immediately after that interaction, interrupting the visitor.\n\nTrack input before the startup delay and recheck the quiet gap after yielding before starting setup.\n\nAlso at `client/src/lib/amplitude.ts:166-167`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/411#discussion_r4570279713"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63WIpj",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/lib/amplitude.ts",
+   "line": 131,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-14T00:43:52Z",
+      "body": "### Stale engagement poisons new grant\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\nA stale Guides & Surveys `add` that finishes after revoke still writes `products.engagement.added`. `engagementRevoked` then returns true without clearing that slot, so the new grant's `addAmplitudeEngagement` skips setup and Amplitude Guides & Surveys never loads until another revoke or a full reload.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 2599fb92-88ec-4be4-8374-72fd4bd31b89 -->\n\n<!-- LOCATIONS START\nclient/src/lib/amplitude.ts#L128-L131\nclient/src/lib/amplitude.ts#L197-L209\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`client/src/lib/amplitude.ts#L197-L209`](https://github.com/krzemienski/awesome-list-site/blob/e5c215876863ee4df0e5aabd355ee94879399b67/client/src/lib/amplitude.ts#L197-L209)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90Ojg2OWRhNjg1LTc2OTUtNGNjNC1hNWVjLWRlODMwMDkwMTdkMiIsImVuY3J5cHRpb25LZXkiOiItMzROQlBxNUhLRXI5cHJvNS1MdzZvdlFTRDFiWm50LWttS2t3V1A1VU9BIiwiYnJhbmNoIjoiZml4L3Jldmlldy1wdWJsaWMtY2xpZW50LW0iLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90Ojg2OWRhNjg1LTc2OTUtNGNjNC1hNWVjLWRlODMwMDkwMTdkMiIsImVuY3J5cHRpb25LZXkiOiItMzROQlBxNUhLRXI5cHJvNS1MdzZvdlFTRDFiWm50LWttS2t3V1A1VU9BIiwiYnJhbmNoIjoiZml4L3Jldmlldy1wdWJsaWMtY2xpZW50LW0iLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDExLCJjb21taXRTaGEiOiJlNWMyMTU4NzY4NjNlZTRkZjBlNWFhYmQzNTVlZTk0ODc5Mzk5YjY3IiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit e5c215876863ee4df0e5aabd355ee94879399b67. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/411#discussion_r4570317750"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63WIpp",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/lib/amplitude.ts",
+   "line": 176,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-14T00:43:52Z",
+      "body": "### Idle fallback skips quiet wait\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\nSafari's `whenIdle` path never waits for a quiet input gap on the first (and main) run. Listeners attach only after the 3s defer, and `lastInputAt` is still 0, so `now - lastInputAt < INPUT_QUIET_MS` is false and setup proceeds after a single yield even while the visitor is tapping or scrolling.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 98fb5a76-b4dd-4c71-a596-198e4865f8d7 -->\n\n<!-- LOCATIONS START\nclient/src/lib/amplitude.ts#L159-L176\nclient/src/lib/amplitude.ts#L140-L150\nclient/src/lib/amplitude.ts#L177-L180\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (2)</summary>\n\n- [`client/src/lib/amplitude.ts#L140-L150`](https://github.com/krzemienski/awesome-list-site/blob/e5c215876863ee4df0e5aabd355ee94879399b67/client/src/lib/amplitude.ts#L140-L150)\n- [`client/src/lib/amplitude.ts#L177-L180`](https://github.com/krzemienski/awesome-list-site/blob/e5c215876863ee4df0e5aabd355ee94879399b67/client/src/lib/amplitude.ts#L177-L180)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjRjMmY5MTRlLThhY2UtNGJmMS1hZThmLTlkODdkNjk2OGQzZSIsImVuY3J5cHRpb25LZXkiOiJhWG92bklGb3lOOWs2ZHktX0w2b2JUbVB3UFJiSm1wZjFNVnRGWnFyYkc0IiwiYnJhbmNoIjoiZml4L3Jldmlldy1wdWJsaWMtY2xpZW50LW0iLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjRjMmY5MTRlLThhY2UtNGJmMS1hZThmLTlkODdkNjk2OGQzZSIsImVuY3J5cHRpb25LZXkiOiJhWG92bklGb3lOOWs2ZHktX0w2b2JUbVB3UFJiSm1wZjFNVnRGWnFyYkc0IiwiYnJhbmNoIjoiZml4L3Jldmlldy1wdWJsaWMtY2xpZW50LW0iLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDExLCJjb21taXRTaGEiOiJlNWMyMTU4NzY4NjNlZTRkZjBlNWFhYmQzNTVlZTk0ODc5Mzk5YjY3IiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit e5c215876863ee4df0e5aabd355ee94879399b67. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/411#discussion_r4570317760"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,920 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - button "Toggle sidebar" [ref=e4]
+        - StaticText "Toggle sidebar"
+      - link "AWESOME.VIDEO home" [ref=e5]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e6]
+        - StaticText "Search 4,058 resources"
+      - button "Sign in, account menu" [expanded=false, ref=e7]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - main
+      - navigation "Breadcrumb" [ref=e8]
+        - list
+          - listitem [level=1]
+            - link "Home" [ref=e83]
+          - listitem [level=1]
+            - link "Encoding & Codecs" [disabled, ref=e84]
+      - generic
+        - link "Browse" [ref=e16]
+        - sectionheader
+          - generic
+            - StaticText "CATEGORY · ENCODING & CODECS"
+          - heading "Encoding & Codecs" [level=1, ref=e36]
+          - region "About this collection" [ref=e37]
+            - heading "About this collection" [level=2, ref=e85]
+            - paragraph
+              - StaticText "Encoding & Codecs brings together 643 curated resources from across the video technology landscape. Notable topics include Benchmarking & Performance Tools for Codecs, Cloud-Based Encoding Solutions, Codecs, and Comparative Analysis of Codecs."
+          - StaticText "643"
+          - StaticText " "
+          - StaticText "RESOURCES"
+          - StaticText "16"
+          - StaticText " "
+          - StaticText "SUBCATEGORIES"
+          - button "Filters & view" [expanded=false, ref=e38]
+            - StaticText "Filters & view"
+        - region "Subcategories" [ref=e17]
+          - heading "Subcategories" [level=2, ref=e39]
+          - link "Benchmarking & Performance Tools for Codecs 28 resources" [ref=e40]
+            - StaticText "Benchmarking & Performance Tools for Codecs"
+            - StaticText "28"
+          - link "Cloud-Based Encoding Solutions 19 resources" [ref=e41]
+            - StaticText "Cloud-Based Encoding Solutions"
+            - StaticText "19"
+          - link "Codecs 74 resources" [ref=e42]
+            - StaticText "Codecs"
+            - StaticText "74"
+          - link "Comparative Analysis of Codecs 20 resources" [ref=e43]
+            - StaticText "Comparative Analysis of Codecs"
+            - StaticText "20"
+          - link "Containerization & Packaging Tools 41 resources" [ref=e44]
+            - StaticText "Containerization & Packaging Tools"
+            - StaticText "41"
+          - link "Encoding Tools 135 resources" [ref=e45]
+            - StaticText "Encoding Tools"
+            - StaticText "135"
+          - link "FFmpeg-Based Tools 19 resources" [ref=e46]
+            - StaticText "FFmpeg-Based Tools"
+            - StaticText "19"
+          - link "Hardware Accelerated Transcoding 28 resources" [ref=e47]
+            - StaticText "Hardware Accelerated Transcoding"
+            - StaticText "28"
+          - link "Hardware Codecs & Acceleration 30 resources" [ref=e48]
+            - StaticText "Hardware Codecs & Acceleration"
+            - StaticText "30"
+          - link "Multi-format Packaging Tools 29 resources" [ref=e49]
+            - StaticText "Multi-format Packaging Tools"
+            - StaticText "29"
+          - link "Next-Generation Codecs AV1 VVC 26 resources" [ref=e50]
+            - StaticText "Next-Generation Codecs AV1 VVC"
+            - StaticText "26"
+          - link "Open Source Encoder Projects 28 resources" [ref=e51]
+            - StaticText "Open Source Encoder Projects"
+            - StaticText "28"
+          - link "Real-Time Encoding Solutions 21 resources" [ref=e52]
+            - StaticText "Real-Time Encoding Solutions"
+            - StaticText "21"
+          - link "Scripting & Automation Tools 16 resources" [ref=e53]
+            - StaticText "Scripting & Automation Tools"
+            - StaticText "16"
+          - link "Software Codecs 21 resources" [ref=e54]
+            - StaticText "Software Codecs"
+            - StaticText "21"
+          - link "Software Transcoding Tools 17 resources" [ref=e55]
+            - StaticText "Software Transcoding Tools"
+            - StaticText "17"
+          - link "Uncategorized 91 resources" [ref=e56]
+            - StaticText "Uncategorized"
+            - StaticText "91"
+        - generic "Resources (643)"
+          - heading "Resources (643)" [level=2, ref=e57]
+          - article [ref=e58] clickable [cursor:pointer]
+            - generic
+              - link "View details for Gmmlib" [ref=e172]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Gmmlib (opens in new tab)" [ref=e286]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Gmmlib (opens in new tab)"
+                - button "Suggest an edit: Gmmlib" [ref=e287]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Gmmlib" [ref=e173]
+                - image
+              - button "Bookmark on this device — no sign-in required: Gmmlib" [ref=e174]
+                - image
+            - heading "Gmmlib" [level=2, ref=e86]
+              - link "Gmmlib" [ref=e175]
+            - paragraph
+              - StaticText "Intel/gmmlib - A GitHub repository for video/multimedia development."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e59] clickable [cursor:pointer]
+            - generic
+              - link "View details for H.264 Profiles and Levels" [ref=e176]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link H.264 Profiles and Levels (opens in new tab)" [ref=e288]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "H.264 Profiles and Levels (opens in new tab)"
+                - button "Suggest an edit: H.264 Profiles and Levels" [ref=e289]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: H.264 Profiles and Levels" [ref=e177]
+                - image
+              - button "Bookmark on this device — no sign-in required: H.264 Profiles and Levels" [ref=e178]
+                - image
+            - heading "H.264 Profiles and Levels" [level=2, ref=e87]
+              - link "H.264 Profiles and Levels" [ref=e179]
+            - paragraph
+              - StaticText "Explains H.264 encoding profiles and levels, helping developers choose appropriate settings for compatibility and quality."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e60] clickable [cursor:pointer]
+            - generic
+              - link "View details for HandBrake Web" [ref=e180]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e181]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link HandBrake Web (opens in new tab)" [ref=e290]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "HandBrake Web (opens in new tab)"
+                - button "Suggest an edit: HandBrake Web" [ref=e291]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: HandBrake Web" [ref=e182]
+                - image
+              - button "Bookmark on this device — no sign-in required: HandBrake Web" [ref=e183]
+                - image
+            - heading "HandBrake Web" [level=2, ref=e88]
+              - link "HandBrake Web" [ref=e184]
+            - paragraph
+              - StaticText "A self-hosted platform to use HandBrake on headless devices via a bespoke web interface. It allows users to harness the processing power of multiple devices to work on a single queue, facilitating efficient video transcoding workflows."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - link "Filter by tag web" [ref=e89]
+              - StaticText "#"
+              - StaticText "WEB"
+            - link "Filter by tag HandBrake" [ref=e90]
+              - StaticText "#"
+              - StaticText "HANDBRAKE"
+            - link "Filter by tag transcoding" [ref=e91]
+              - StaticText "#"
+              - StaticText "TRANSCODING"
+          - article [ref=e61] clickable [cursor:pointer]
+            - generic
+              - link "View details for IHMC Video Codecs" [ref=e185]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e186]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link IHMC Video Codecs (opens in new tab)" [ref=e292]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "IHMC Video Codecs (opens in new tab)"
+                - button "Suggest an edit: IHMC Video Codecs" [ref=e293]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: IHMC Video Codecs" [ref=e187]
+                - image
+              - button "Bookmark on this device — no sign-in required: IHMC Video Codecs" [ref=e188]
+                - image
+            - heading "IHMC Video Codecs" [level=2, ref=e92]
+              - link "IHMC Video Codecs" [ref=e189]
+            - paragraph
+              - StaticText "A Java library providing support for H.264 and MJPEG encoding and decoding, as well as MP4 support. It utilizes native code for efficient video processing and includes automatic downloading of the OpenH264 library, ensuring compliance with licensing requirements."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag Java" [ref=e93]
+              - StaticText "#"
+              - StaticText "JAVA"
+            - link "Filter by tag H.264" [ref=e94]
+              - StaticText "#"
+              - StaticText "H.264"
+            - link "Filter by tag MJPEG" [ref=e95]
+              - StaticText "#"
+              - StaticText "MJPEG"
+          - article [ref=e62] clickable [cursor:pointer]
+            - generic
+              - link "View details for Improving Our Video Encodes for Legacy Devices" [ref=e190]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Improving Our Video Encodes for Legacy Devices (opens in new tab)" [ref=e294]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Improving Our Video Encodes for Legacy Devices (opens in new tab)"
+                - button "Suggest an edit: Improving Our Video Encodes for Legacy Devices" [ref=e295]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Improving Our Video Encodes for Legacy Devices" [ref=e191]
+                - image
+              - button "Bookmark on this device — no sign-in required: Improving Our Video Encodes for Legacy Devices" [ref=e192]
+                - image
+            - heading "Improving Our Video Encodes for Legacy Devices" [level=2, ref=e96]
+              - link "Improving Our Video Encodes for Legacy Devices" [ref=e193]
+            - paragraph
+              - StaticText "A Netflix Tech Blog post describing techniques to ensure Netflix content remains compatible and efficient on older or less powerful devices, through specialized encoding profiles and optimizations."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e63] clickable [cursor:pointer]
+            - generic
+              - link "View details for Intel® Video Processing Library (Intel® VPL)" [ref=e194]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e195]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Intel® Video Processing Library (Intel® VPL) (opens in new tab)" [ref=e296]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Intel® Video Processing Library (Intel® VPL) (opens in new tab)"
+                - button "Suggest an edit: Intel® Video Processing Library (Intel® VPL)" [ref=e297]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Intel® Video Processing Library (Intel® VPL)" [ref=e196]
+                - image
+              - button "Bookmark on this device — no sign-in required: Intel® Video Processing Library (Intel® VPL)" [ref=e197]
+                - image
+            - heading "Intel® Video Processing Library (Intel® VPL)" [level=2, ref=e97]
+              - link "Intel® Video Processing Library (Intel® VPL)" [ref=e198]
+            - paragraph
+              - StaticText "A library offering advanced access to specialized media hardware, including encode, decode, and video processing features on Intel GPUs. It supports hardware-accelerated codecs and programmable graphics, improving frame rates and reducing power usage compared to traditional CPUs."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag Intel" [ref=e98]
+              - StaticText "#"
+              - StaticText "INTEL"
+            - link "Filter by tag video processing" [ref=e99]
+              - StaticText "#"
+              - StaticText "VIDEO PROCESSING"
+            - link "Filter by tag hardware acceleration" [ref=e100]
+              - StaticText "#"
+              - StaticText "HARDWARE ACCELERATION"
+          - article [ref=e64] clickable [cursor:pointer]
+            - generic
+              - link "View details for JCodec" [ref=e199]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link JCodec (opens in new tab)" [ref=e298]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "JCodec (opens in new tab)"
+                - button "Suggest an edit: JCodec" [ref=e299]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: JCodec" [ref=e200]
+                - image
+              - button "Bookmark on this device — no sign-in required: JCodec" [ref=e201]
+                - image
+            - heading "JCodec" [level=2, ref=e101]
+              - link "JCodec" [ref=e202]
+            - paragraph
+              - StaticText "A pure Java library for video and audio codecs, including support for H.264 and AAC decoding, aimed at processing media without native dependencies."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+          - article [ref=e65] clickable [cursor:pointer]
+            - generic
+              - link "View details for JPEG XL Reference Implementation" [ref=e203]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e204]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link JPEG XL Reference Implementation (opens in new tab)" [ref=e300]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "JPEG XL Reference Implementation (opens in new tab)"
+                - button "Suggest an edit: JPEG XL Reference Implementation" [ref=e301]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: JPEG XL Reference Implementation" [ref=e205]
+                - image
+              - button "Bookmark on this device — no sign-in required: JPEG XL Reference Implementation" [ref=e206]
+                - image
+            - heading "JPEG XL Reference Implementation" [level=2, ref=e102]
+              - link "JPEG XL Reference Implementation" [ref=e207]
+            - paragraph
+              - StaticText "The official reference implementation of the JPEG XL image format, offering both lossy and lossless compression. This project is valuable for developers working on image and video processing applications that require efficient compression techniques."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - link "Filter by tag JPEG XL" [ref=e103]
+              - StaticText "#"
+              - StaticText "JPEG XL"
+            - link "Filter by tag image compression" [ref=e104]
+              - StaticText "#"
+              - StaticText "IMAGE COMPRESSION"
+            - link "Filter by tag lossy" [ref=e105]
+              - StaticText "#"
+              - StaticText "LOSSY"
+          - article [ref=e66] clickable [cursor:pointer]
+            - generic
+              - link "View details for Lagarith Lossless Codec" [ref=e208]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Lagarith Lossless Codec (opens in new tab)" [ref=e302]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Lagarith Lossless Codec (opens in new tab)"
+                - button "Suggest an edit: Lagarith Lossless Codec" [ref=e303]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Lagarith Lossless Codec" [ref=e209]
+                - image
+              - button "Bookmark on this device — no sign-in required: Lagarith Lossless Codec" [ref=e210]
+                - image
+            - heading "Lagarith Lossless Codec" [level=2, ref=e106]
+              - link "Lagarith Lossless Codec" [ref=e211]
+            - paragraph
+              - StaticText "A lossless video codec for Windows that offers high compression ratios. Useful for archival and intermediate video editing workflows where quality must be preserved (open source)."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e67] clickable [cursor:pointer]
+            - generic
+              - link "View details for libaom" [ref=e212]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e213]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link libaom (opens in new tab)" [ref=e304]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "libaom (opens in new tab)"
+                - button "Suggest an edit: libaom" [ref=e305]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: libaom" [ref=e214]
+                - image
+              - button "Bookmark on this device — no sign-in required: libaom" [ref=e215]
+                - image
+            - heading "libaom" [level=2, ref=e107]
+              - link "libaom" [ref=e216]
+            - paragraph
+              - StaticText "libaom is the reference implementation for the AV1 video coding format developed by the Alliance for Open Media. It provides tools for encoding and decoding AV1 video streams, offering improved compression efficiency over previous formats."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag AV1" [ref=e108]
+              - StaticText "#"
+              - StaticText "AV1"
+            - link "Filter by tag video codec" [ref=e109]
+              - StaticText "#"
+              - StaticText "VIDEO CODEC"
+            - link "Filter by tag open-source" [ref=e110]
+              - StaticText "#"
+              - StaticText "OPEN-SOURCE"
+          - article [ref=e68] clickable [cursor:pointer]
+            - generic
+              - link "View details for libaom: AV1 Codec Library" [ref=e217]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e218]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link libaom: AV1 Codec Library (opens in new tab)" [ref=e306]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "libaom: AV1 Codec Library (opens in new tab)"
+                - button "Suggest an edit: libaom: AV1 Codec Library" [ref=e307]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: libaom: AV1 Codec Library" [ref=e219]
+                - image
+              - button "Bookmark on this device — no sign-in required: libaom: AV1 Codec Library" [ref=e220]
+                - image
+            - heading "libaom: AV1 Codec Library" [level=2, ref=e111]
+              - link "libaom: AV1 Codec Library" [ref=e221]
+            - paragraph
+              - StaticText "libaom is the official AOMedia video codec library for AV1. It provides the tools necessary for encoding and decoding AV1 video streams, offering a royalty-free alternative to other codecs with improved compression efficiency."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag AV1" [ref=e112]
+              - StaticText "#"
+              - StaticText "AV1"
+            - link "Filter by tag video codec" [ref=e113]
+              - StaticText "#"
+              - StaticText "VIDEO CODEC"
+            - link "Filter by tag encoding" [ref=e114]
+              - StaticText "#"
+              - StaticText "ENCODING"
+          - article [ref=e69] clickable [cursor:pointer]
+            - generic
+              - link "View details for Libavcodec" [ref=e222]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e223]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Libavcodec (opens in new tab)" [ref=e308]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Libavcodec (opens in new tab)"
+                - button "Suggest an edit: Libavcodec" [ref=e309]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Libavcodec" [ref=e224]
+                - image
+              - button "Bookmark on this device — no sign-in required: Libavcodec" [ref=e225]
+                - image
+            - heading "Libavcodec" [level=2, ref=e115]
+              - link "Libavcodec" [ref=e226]
+            - paragraph
+              - StaticText "Libavcodec is a free and open-source library of codecs for encoding and decoding video and audio data. It is an integral part of many open-source multimedia applications and frameworks, providing implementations for a wide range of codecs. Libavcodec is known for its portability and performance, offering optimized implementations of common multimedia processing tasks."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag codec library" [ref=e116]
+              - StaticText "#"
+              - StaticText "CODEC LIBRARY"
+            - link "Filter by tag video encoding" [ref=e117]
+              - StaticText "#"
+              - StaticText "VIDEO ENCODING"
+            - link "Filter by tag audio encoding" [ref=e118]
+              - StaticText "#"
+              - StaticText "AUDIO ENCODING"
+          - article [ref=e70] clickable [cursor:pointer]
+            - generic
+              - link "View details for libgav1" [ref=e227]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e228]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link libgav1 (opens in new tab)" [ref=e310]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "libgav1 (opens in new tab)"
+                - button "Suggest an edit: libgav1" [ref=e311]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: libgav1" [ref=e229]
+                - image
+              - button "Bookmark on this device — no sign-in required: libgav1" [ref=e230]
+                - image
+            - heading "libgav1" [level=2, ref=e119]
+              - link "libgav1" [ref=e231]
+            - paragraph
+              - StaticText "libgav1 is an open-source AV1 decoder developed by the Alliance for Open Media, designed for speed and efficiency."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - link "Filter by tag AV1" [ref=e120]
+              - StaticText "#"
+              - StaticText "AV1"
+            - link "Filter by tag video decoding" [ref=e121]
+              - StaticText "#"
+              - StaticText "VIDEO DECODING"
+            - link "Filter by tag open-source" [ref=e122]
+              - StaticText "#"
+              - StaticText "OPEN-SOURCE"
+          - article [ref=e71] clickable [cursor:pointer]
+            - generic
+              - link "View details for libmpeg2" [ref=e232]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e233]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link libmpeg2 (opens in new tab)" [ref=e312]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "libmpeg2 (opens in new tab)"
+                - button "Suggest an edit: libmpeg2" [ref=e313]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: libmpeg2" [ref=e234]
+                - image
+              - button "Bookmark on this device — no sign-in required: libmpeg2" [ref=e235]
+                - image
+            - heading "libmpeg2" [level=2, ref=e123]
+              - link "libmpeg2" [ref=e236]
+            - paragraph
+              - StaticText "A free library for decoding MPEG-1 and MPEG-2 video streams. It's lightweight and portable, used in several open source media players for MPEG-2 playback."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag codec" [ref=e124]
+              - StaticText "#"
+              - StaticText "CODEC"
+            - link "Filter by tag MPEG" [ref=e125]
+              - StaticText "#"
+              - StaticText "MPEG"
+            - link "Filter by tag decoding" [ref=e126]
+              - StaticText "#"
+              - StaticText "DECODING"
+          - article [ref=e72] clickable [cursor:pointer]
+            - generic
+              - link "View details for libVLC" [ref=e237]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e238]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link libVLC (opens in new tab)" [ref=e314]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "libVLC (opens in new tab)"
+                - button "Suggest an edit: libVLC" [ref=e315]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: libVLC" [ref=e239]
+                - image
+              - button "Bookmark on this device — no sign-in required: libVLC" [ref=e240]
+                - image
+            - heading "libVLC" [level=2, ref=e127]
+              - link "libVLC" [ref=e241]
+            - paragraph
+              - StaticText "libVLC is the core engine and interface of the VLC media player, providing a modular framework for multimedia applications. It supports a wide range of media formats and streaming protocols, enabling developers to integrate powerful video playback and streaming capabilities into their applications."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - link "Filter by tag multimedia" [ref=e128]
+              - StaticText "#"
+              - StaticText "MULTIMEDIA"
+            - link "Filter by tag streaming" [ref=e129]
+              - StaticText "#"
+              - StaticText "STREAMING"
+            - link "Filter by tag playback" [ref=e130]
+              - StaticText "#"
+              - StaticText "PLAYBACK"
+          - article [ref=e73] clickable [cursor:pointer]
+            - generic
+              - link "View details for libvpx" [ref=e242]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e243]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link libvpx (opens in new tab)" [ref=e316]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "libvpx (opens in new tab)"
+                - button "Suggest an edit: libvpx" [ref=e317]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: libvpx" [ref=e244]
+                - image
+              - button "Bookmark on this device — no sign-in required: libvpx" [ref=e245]
+                - image
+            - heading "libvpx" [level=2, ref=e131]
+              - link "libvpx" [ref=e246]
+            - paragraph
+              - StaticText "libvpx is an open-source project that provides libraries for encoding and decoding VP8 and VP9 video codecs. Developed by Google, it is widely used for web video applications and offers high-quality compression."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag VP8" [ref=e132]
+              - StaticText "#"
+              - StaticText "VP8"
+            - link "Filter by tag VP9" [ref=e133]
+              - StaticText "#"
+              - StaticText "VP9"
+            - link "Filter by tag video encoding" [ref=e134]
+              - StaticText "#"
+              - StaticText "VIDEO ENCODING"
+          - article [ref=e74] clickable [cursor:pointer]
+            - generic
+              - link "View details for libvpx: VP8/VP9 Codec SDK" [ref=e247]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e248]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link libvpx: VP8/VP9 Codec SDK (opens in new tab)" [ref=e318]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "libvpx: VP8/VP9 Codec SDK (opens in new tab)"
+                - button "Suggest an edit: libvpx: VP8/VP9 Codec SDK" [ref=e319]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: libvpx: VP8/VP9 Codec SDK" [ref=e249]
+                - image
+              - button "Bookmark on this device — no sign-in required: libvpx: VP8/VP9 Codec SDK" [ref=e250]
+                - image
+            - heading "libvpx: VP8/VP9 Codec SDK" [level=2, ref=e135]
+              - link "libvpx: VP8/VP9 Codec SDK" [ref=e251]
+            - paragraph
+              - StaticText "libvpx is the official WebM project library for VP8 and VP9 video codec implementations. It provides developers with the tools to encode and decode VP8 and VP9 video streams, facilitating high-quality video compression and playback."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag VP8" [ref=e136]
+              - StaticText "#"
+              - StaticText "VP8"
+            - link "Filter by tag VP9" [ref=e137]
+              - StaticText "#"
+              - StaticText "VP9"
+            - link "Filter by tag video codec" [ref=e138]
+              - StaticText "#"
+              - StaticText "VIDEO CODEC"
+          - article [ref=e75] clickable [cursor:pointer]
+            - generic
+              - link "View details for libwebm: WebM File Parser" [ref=e252]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e253]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link libwebm: WebM File Parser (opens in new tab)" [ref=e320]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "libwebm: WebM File Parser (opens in new tab)"
+                - button "Suggest an edit: libwebm: WebM File Parser" [ref=e321]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: libwebm: WebM File Parser" [ref=e254]
+                - image
+              - button "Bookmark on this device — no sign-in required: libwebm: WebM File Parser" [ref=e255]
+                - image
+            - heading "libwebm: WebM File Parser" [level=2, ref=e139]
+              - link "libwebm: WebM File Parser" [ref=e256]
+            - paragraph
+              - StaticText "libwebm is a library for parsing WebM files, enabling developers to read and write WebM container files. It supports the WebM multimedia format, which is designed for web video streaming."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag WebM" [ref=e140]
+              - StaticText "#"
+              - StaticText "WEBM"
+            - link "Filter by tag file parser" [ref=e141]
+              - StaticText "#"
+              - StaticText "FILE PARSER"
+            - link "Filter by tag video container" [ref=e142]
+              - StaticText "#"
+              - StaticText "VIDEO CONTAINER"
+          - article [ref=e76] clickable [cursor:pointer]
+            - generic
+              - link "View details for Lossless H.264 Codec" [ref=e257]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e258]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Lossless H.264 Codec (opens in new tab)" [ref=e322]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Lossless H.264 Codec (opens in new tab)"
+                - button "Suggest an edit: Lossless H.264 Codec" [ref=e323]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Lossless H.264 Codec" [ref=e259]
+                - image
+              - button "Bookmark on this device — no sign-in required: Lossless H.264 Codec" [ref=e260]
+                - image
+            - heading "Lossless H.264 Codec" [level=2, ref=e143]
+              - link "Lossless H.264 Codec" [ref=e261]
+            - paragraph
+              - StaticText "An open-source H.264 codec implementation focusing on lossless compression. This project is beneficial for developers requiring high-quality video encoding without loss of data, suitable for applications where preserving the original video quality is paramount."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - link "Filter by tag H.264" [ref=e144]
+              - StaticText "#"
+              - StaticText "H.264"
+            - link "Filter by tag lossless compression" [ref=e145]
+              - StaticText "#"
+              - StaticText "LOSSLESS COMPRESSION"
+            - link "Filter by tag video encoding" [ref=e146]
+              - StaticText "#"
+              - StaticText "VIDEO ENCODING"
+          - article [ref=e77] clickable [cursor:pointer]
+            - generic
+              - link "View details for Low-complexity Deep Video Compression with A Distributed Coding Architecture" [ref=e262]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e263]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Low-complexity Deep Video Compression with A Distributed Coding Architecture (opens in new tab)" [ref=e324]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Low-complexity Deep Video Compression with A Distributed Coding Architecture (opens in new tab)"
+                - button "Suggest an edit: Low-complexity Deep Video Compression with A Distributed Coding Architecture" [ref=e325]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Low-complexity Deep Video Compression with A Distributed Coding Architecture" [ref=e264]
+                - image
+              - button "Bookmark on this device — no sign-in required: Low-complexity Deep Video Compression with A Distributed Coding Architecture" [ref=e265]
+                - image
+            - heading "Low-complexity Deep Video Compression with A Distributed Coding Architecture" [level=2, ref=e147]
+              - link "Low-complexity Deep Video Compression with A Distributed Coding Architecture" [ref=e266]
+            - paragraph
+              - StaticText "This project introduces a deep video compression framework with a distributed coding architecture, aiming to reduce encoding complexity while maintaining competitive performance. It offers significant encoding speed improvements, making it suitable for deployment on resource-constrained devices."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag video compression" [ref=e148]
+              - StaticText "#"
+              - StaticText "VIDEO COMPRESSION"
+            - link "Filter by tag deep learning" [ref=e149]
+              - StaticText "#"
+              - StaticText "DEEP LEARNING"
+            - link "Filter by tag distributed coding" [ref=e150]
+              - StaticText "#"
+              - StaticText "DISTRIBUTED CODING"
+          - article [ref=e78] clickable [cursor:pointer]
+            - generic
+              - link "View details for MainConcept Codec SDK" [ref=e267]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e268]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link MainConcept Codec SDK (opens in new tab)" [ref=e326]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "MainConcept Codec SDK (opens in new tab)"
+                - button "Suggest an edit: MainConcept Codec SDK" [ref=e327]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: MainConcept Codec SDK" [ref=e269]
+                - image
+              - button "Bookmark on this device — no sign-in required: MainConcept Codec SDK" [ref=e270]
+                - image
+            - heading "MainConcept Codec SDK" [level=2, ref=e151]
+              - link "MainConcept Codec SDK" [ref=e271]
+            - paragraph
+              - StaticText "MainConcept offers a comprehensive Codec SDK that provides developers with a suite of high-quality codecs for integrating into their applications. The SDK supports a wide range of formats, including H.264/AVC, H.265/HEVC, and MPEG-2, facilitating efficient video encoding and decoding."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag codec SDK" [ref=e152]
+              - StaticText "#"
+              - StaticText "CODEC SDK"
+            - link "Filter by tag video encoding" [ref=e153]
+              - StaticText "#"
+              - StaticText "VIDEO ENCODING"
+            - link "Filter by tag video decoding" [ref=e154]
+              - StaticText "#"
+              - StaticText "VIDEO DECODING"
+          - article [ref=e79] clickable [cursor:pointer]
+            - generic
+              - link "View details for Media Driver" [ref=e272]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Media Driver (opens in new tab)" [ref=e328]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Media Driver (opens in new tab)"
+                - button "Suggest an edit: Media Driver" [ref=e329]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Media Driver" [ref=e273]
+                - image
+              - button "Bookmark on this device — no sign-in required: Media Driver" [ref=e274]
+                - image
+            - heading "Media Driver" [level=2, ref=e155]
+              - link "Media Driver" [ref=e275]
+            - paragraph
+              - StaticText "Intel/media-driver - A GitHub repository for video/multimedia development."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e80] clickable [cursor:pointer]
+            - generic
+              - link "View details for MediaConversions" [ref=e276]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e277]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link MediaConversions (opens in new tab)" [ref=e330]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "MediaConversions (opens in new tab)"
+                - button "Suggest an edit: MediaConversions" [ref=e331]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: MediaConversions" [ref=e278]
+                - image
+              - button "Bookmark on this device — no sign-in required: MediaConversions" [ref=e279]
+                - image
+            - heading "MediaConversions" [level=2, ref=e156]
+              - link "MediaConversions" [ref=e280]
+            - paragraph
+              - StaticText "A project aimed at learning PowerShell 7+, HandBrakeCLI, and FFmpeg by creating scripts for media conversion. It focuses on optimizing media libraries for a wide range of mid-to-low bandwidth Roku devices by creating multi-stream videos."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - link "Filter by tag media conversion" [ref=e157]
+              - StaticText "#"
+              - StaticText "MEDIA CONVERSION"
+            - link "Filter by tag PowerShell" [ref=e158]
+              - StaticText "#"
+              - StaticText "POWERSHELL"
+            - link "Filter by tag HandBrakeCLI" [ref=e159]
+              - StaticText "#"
+              - StaticText "HANDBRAKECLI"
+          - article [ref=e81] clickable [cursor:pointer]
+            - generic
+              - link "View details for mediaEngine by nablet GmbH" [ref=e281]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e282]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link mediaEngine by nablet GmbH (opens in new tab)" [ref=e332]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "mediaEngine by nablet GmbH (opens in new tab)"
+                - button "Suggest an edit: mediaEngine by nablet GmbH" [ref=e333]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: mediaEngine by nablet GmbH" [ref=e283]
+                - image
+              - button "Bookmark on this device — no sign-in required: mediaEngine by nablet GmbH" [ref=e284]
+                - image
+            - heading "mediaEngine by nablet GmbH" [level=2, ref=e160]
+              - link "mediaEngine by nablet GmbH" [ref=e285]
+            - paragraph
+              - StaticText "mediaEngine is a professional video transcoding software that unites multiple components into a single solution, reducing integration time and accelerating time-to-market. It offers high-speed encoding and superior video quality, making it suitable for developers seeking efficient transcoding solutions."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+            - link "Filter by tag video transcoding" [ref=e161]
+              - StaticText "#"
+              - StaticText "VIDEO TRANSCODING"
+            - link "Filter by tag professional software" [ref=e162]
+              - StaticText "#"
+              - StaticText "PROFESSIONAL SOFTWARE"
+            - link "Filter by tag high-speed encoding" [ref=e163]
+              - StaticText "#"
+              - StaticText "HIGH-SPEED ENCODING"
+          - navigation "Pagination" [ref=e82]
+            - link "Previous" [ref=e164]
+              - image
+              - StaticText "Previous"
+            - link "Go to page 1" [ref=e165]
+              - StaticText "1"
+            - link "Page 2, current page" [ref=e166]
+              - StaticText "2"
+            - link "Go to page 3" [ref=e167]
+              - StaticText "3"
+            - link "Go to page 27" [ref=e168]
+              - StaticText "27"
+            - link "Next" [ref=e169]
+              - StaticText "Next"
+              - image
+            - StaticText "Page "
+            - StaticText "2"
+            - StaticText " of "
+            - StaticText "27"
+            - LabelText [ref=e170] clickable [cursor:pointer]
+              - StaticText "Go to page"
+            - textbox "Page number, 1 to 27" [ref=e171]: 2
+              - StaticText "2"
+    - contentinfo
+      - StaticText "── INDEX"
+      - link "awesome.video home" [ref=e9]
+        - StaticText "awesome.video"
+      - paragraph
+        - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+      - heading "INDEXED" [level=2, ref=e10]
+      - paragraph
+        - StaticText "4,058"
+      - paragraph
+        - StaticText "9 categories"
+        - LineBreak "\n"
+        - StaticText "99 subcategories"
+        - LineBreak "\n"
+        - StaticText "live"
+      - navigation "Explore categories" [ref=e11]
+        - heading "EXPLORE" [level=2, ref=e18]
+        - link "Community & Events" [ref=e19]
+        - link "Encoding & Codecs" [ref=e20]
+        - link "General Tools" [ref=e21]
+        - link "Infrastructure & Delivery" [ref=e22]
+        - link "Intro & Learning" [ref=e23]
+        - link "Media Tools" [ref=e24]
+        - link "Players & Clients" [ref=e25]
+        - link "Protocols & Transport" [ref=e26]
+        - link "Standards & Industry" [ref=e27]
+      - heading "SOURCE" [level=2, ref=e12]
+      - link "krzemienski/ awesome-video" [ref=e13]
+        - StaticText "krzemienski"
+        - StaticText "/"
+        - StaticText "awesome-video"
+      - paragraph
+        - StaticText "Open-source."
+        - link "PRs welcome" [ref=e28]
+        - StaticText "."
+        - LineBreak "\n"
+        - StaticText "Indexed automatically from README.md."
+      - button "Contact maintainers" [ref=e14]
+      - StaticText "© "
+      - StaticText "2026"
+      - StaticText " "
+      - StaticText "awesome.video"
+      - StaticText " · content CC0, code MIT"
+      - navigation "Site policies" [ref=e15]
+        - link "About" [ref=e29]
+        - link "Terms" [ref=e30]
+        - link "Privacy" [ref=e31]
+        - link "Code of Conduct" [ref=e32]
+          - StaticText "Conduct"
+        - button "Cookie settings" [ref=e33]
+        - link "Issues ↗" [ref=e34]
+        - link "Sitemap" [ref=e35]
+      - StaticText "built with the awesome-list framework"

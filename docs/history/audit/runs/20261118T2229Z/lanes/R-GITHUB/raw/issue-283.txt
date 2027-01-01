@@ -1,0 +1,15 @@
+author:	krzemienski
+association:	owner
+edited:	false
+status:	none
+--
+Live at 882a4316 with the null sink (no AXIOM_TOKEN yet). Finish line (an unattended APL query returning lines from ≥2 instances in the last hour) waits on the owner creating the Axiom account and setting AXIOM_TOKEN + AXIOM_DATASET in Replit Secrets.
+--
+author:	krzemienski
+association:	owner
+edited:	false
+status:	none
+--
+Parked as a follow-up (run 20261113T0041Z). The owner's brief puts the Axiom sink out of scope for this run. The in-app log sink (`/api/admin/logs`) stays and is the run's production log source.
+
+--

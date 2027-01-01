@@ -1,0 +1,651 @@
+{
+  "endpoint": "https://awesome.video/api/admin/usage",
+  "fetchedAt": "2026-11-18T22:39:02.285Z",
+  "status": 200,
+  "headers": {
+    "date": "Wed, 18 Nov 2026 22:39:02 GMT",
+    "cache-control": "private, no-store",
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "generatedAt": "2026-11-18T22:39:02.862Z",
+    "testDefinition": "heuristic",
+    "metrics": {
+      "bookmarks": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 5,
+            "users": 3
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 5,
+            "users": 3
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 19,
+            "users": 4
+          }
+        }
+      },
+      "favorites": {
+        "w28": {
+          "real": {
+            "rows": 2,
+            "users": 2
+          },
+          "test": {
+            "rows": 3,
+            "users": 2
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 2,
+            "users": 2
+          },
+          "test": {
+            "rows": 3,
+            "users": 2
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 2,
+            "users": 2
+          },
+          "test": {
+            "rows": 4,
+            "users": 3
+          }
+        }
+      },
+      "collections": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        }
+      },
+      "collection_items": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        }
+      },
+      "journey_enrolments": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 6,
+            "users": 2
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 11,
+            "users": 3
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 3,
+            "users": 3
+          },
+          "test": {
+            "rows": 16,
+            "users": 4
+          }
+        }
+      },
+      "journeys_completed": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 0,
+            "users": 0
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        }
+      },
+      "recommendation_feedback": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        }
+      },
+      "submissions": {
+        "w28": {
+          "real": {
+            "rows": 15,
+            "users": 15
+          },
+          "test": {
+            "rows": 14,
+            "users": 2
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 31,
+            "users": 27
+          },
+          "test": {
+            "rows": 41,
+            "users": 3
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 36,
+            "users": 32
+          },
+          "test": {
+            "rows": 42,
+            "users": 3
+          }
+        }
+      },
+      "edit_suggestions": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 5,
+            "users": 2
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 18,
+            "users": 3
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 1,
+            "users": 1
+          },
+          "test": {
+            "rows": 38,
+            "users": 4
+          }
+        }
+      },
+      "api_keys_created": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 104,
+            "users": 2
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 106,
+            "users": 3
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 106,
+            "users": 3
+          }
+        }
+      },
+      "api_keys_last_used": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 29,
+            "users": 2
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 31,
+            "users": 3
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 31,
+            "users": 3
+          }
+        }
+      },
+      "digest_opt_ins": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 3,
+            "users": 3
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 3,
+            "users": 3
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 3,
+            "users": 3
+          }
+        }
+      },
+      "digest_last_sent": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        }
+      },
+      "notifications_read": {
+        "w28": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 1,
+            "users": 1
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 2,
+            "users": 2
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 0,
+            "users": 0
+          },
+          "test": {
+            "rows": 2,
+            "users": 2
+          }
+        }
+      },
+      "logins": {
+        "w28": {
+          "real": {
+            "rows": 15,
+            "users": 12
+          },
+          "test": {
+            "rows": 464,
+            "users": 16
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 15,
+            "users": 12
+          },
+          "test": {
+            "rows": 464,
+            "users": 16
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 20,
+            "users": 17
+          },
+          "test": {
+            "rows": 875,
+            "users": 55
+          }
+        }
+      },
+      "interactions": {
+        "w28": {
+          "real": {
+            "rows": 40,
+            "users": 7
+          },
+          "test": {
+            "rows": 224,
+            "users": 4
+          }
+        },
+        "w90": {
+          "real": {
+            "rows": 61,
+            "users": 14
+          },
+          "test": {
+            "rows": 885,
+            "users": 5
+          }
+        },
+        "all": {
+          "real": {
+            "rows": 68,
+            "users": 15
+          },
+          "test": {
+            "rows": 911,
+            "users": 8
+          }
+        }
+      }
+    },
+    "signupsByMonth": [
+      {
+        "month": "2025-11",
+        "real": 1,
+        "test": 1
+      },
+      {
+        "month": "2026-05",
+        "real": 4,
+        "test": 0
+      },
+      {
+        "month": "2026-06",
+        "real": 6,
+        "test": 0
+      },
+      {
+        "month": "2026-07",
+        "real": 9,
+        "test": 76
+      },
+      {
+        "month": "2026-08",
+        "real": 4,
+        "test": 4
+      },
+      {
+        "month": "2026-09",
+        "real": 11,
+        "test": 2
+      },
+      {
+        "month": "2026-10",
+        "real": 19,
+        "test": 0
+      },
+      {
+        "month": "2026-11",
+        "real": 13,
+        "test": 16
+      }
+    ],
+    "weekly": [
+      {
+        "week": "2026-W35",
+        "logins": 0,
+        "signups": 2,
+        "submissions": 2
+      },
+      {
+        "week": "2026-W36",
+        "logins": 0,
+        "signups": 3,
+        "submissions": 0
+      },
+      {
+        "week": "2026-W37",
+        "logins": 0,
+        "signups": 1,
+        "submissions": 1
+      },
+      {
+        "week": "2026-W38",
+        "logins": 0,
+        "signups": 2,
+        "submissions": 1
+      },
+      {
+        "week": "2026-W39",
+        "logins": 0,
+        "signups": 2,
+        "submissions": 1
+      },
+      {
+        "week": "2026-W40",
+        "logins": 0,
+        "signups": 3,
+        "submissions": 3
+      },
+      {
+        "week": "2026-W41",
+        "logins": 0,
+        "signups": 4,
+        "submissions": 5
+      },
+      {
+        "week": "2026-W42",
+        "logins": 0,
+        "signups": 5,
+        "submissions": 2
+      },
+      {
+        "week": "2026-W43",
+        "logins": 0,
+        "signups": 5,
+        "submissions": 2
+      },
+      {
+        "week": "2026-W44",
+        "logins": 0,
+        "signups": 5,
+        "submissions": 5
+      },
+      {
+        "week": "2026-W45",
+        "logins": 4,
+        "signups": 5,
+        "submissions": 4
+      },
+      {
+        "week": "2026-W46",
+        "logins": 8,
+        "signups": 6,
+        "submissions": 4
+      },
+      {
+        "week": "2026-W47",
+        "logins": 3,
+        "signups": 2,
+        "submissions": 1
+      }
+    ],
+    "notes": "submissions counts every status. Accounts that were deleted take their history with them (foreign keys cascade), so all-time counts are a floor. logins count auth.login audit rows (one per Clerk session) and start at the deploy that restored them. API-key request counts are not tracked (api_keys_last_used is last use only). digest_last_sent is each user's most recent digest, not a send count."
+  }
+}

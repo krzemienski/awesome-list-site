@@ -1,0 +1,561 @@
+{
+ "number": 467,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix: stop reserving a 60px back-to-top gutter; show the button only on an upward scroll",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/467",
+ "mergedAt": "2026-11-17T09:32:15Z",
+ "updatedAt": "2026-11-17T09:33:04Z",
+ "headRefOid": "00be812df0dcc90ca9814345b487dac2899b78f7",
+ "mergeCommit": "bc205b71c6ef8f44894b35599b8e832ebb75d2f7",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:36:45Z"
+  },
+  {
+   "author": {
+    "login": "cursor"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:38:25Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:41:37Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:41:38Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:41:40Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:41:44Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:41:46Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:41:47Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:41:49Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:41:52Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:41:55Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:41:57Z"
+  },
+  {
+   "author": {
+    "login": "cursor"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:52:24Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:18:48Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:18:50Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:18:52Z"
+  },
+  {
+   "author": {
+    "login": "cursor"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:25:29Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:47:44Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:47:46Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:30:27Z"
+  }
+ ],
+ "threadCount": 14,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M64UdWO",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "client/src/components/layout/new/MainLayout.tsx",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:36:45Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Button remains over page content**\n\nWhen the button stays focused longer than the two-second linger timer, then loses focus without another scroll, `lingerThenHide` skips `hide()` while `focused.current` is true, and `onBlur` only clears that flag without restarting the timer, so the button remains mounted indefinitely over page content.\n\nRestart the hide timer or hide the button when it loses focus.\n\nAlso at `client/src/components/layout/new/MainLayout.tsx:71`, `client/src/components/layout/new/MainLayout.tsx:118`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/components/layout/new/MainLayout.tsx` at line 117:\n\n**Button remains over page content**\n\nWhen the button stays focused longer than the two-second linger timer, then loses focus without another scroll, `lingerThenHide` skips `hide()` while `focused.current` is true, and `onBlur` only clears that flag without restarting the timer, so the button remains mounted indefinitely over page content.\n\nRestart the hide timer or hide the button when it loses focus.\n\nAlso at `client/src/components/layout/new/MainLayout.tsx:71`, `client/src/components/layout/new/MainLayout.tsx:118`.\n~~~\n\n</details>\n\n\u2705 Addressed in 20997ff7749782cf13dfca3bfe608cc19872238f: Blur and pointer-leave now clear the held state and restart the linger timer, so the button hides after the user leaves it.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596627289"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T07:41:37Z",
+      "body": "Confirmed (review-467, head 1b41b418). `onBlur` (MainLayout.tsx:116-118) only clears `focused.current`; it never restarts the linger timer. If the 2 s timer already fired while the button was focused (MainLayout.tsx:67-72), leaving it keeps `visible` true, and a downward scroll never hides it (only the top threshold or the footer does). That breaks the design's \"lingers about 2 s\" rule. Fix: call the linger from `onBlur` (for example keep `lingerThenHide` in a ref the handler can reach). MEDIUM in the verdict; leaving this thread open until it is fixed.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596663594"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UdWX",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "client/src/components/layout/new/MainLayout.tsx",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:36:45Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Keyboard focus is lost**\n\nWhen the button is focused and scrolling reaches the 1.5-viewport threshold, `onScroll` calls `hide()` at the threshold even while the button is focused, unmounting it without the focus handoff used by the click path and leaving keyboard focus on the document body.\n\nPreserve focus or hand it to a meaningful control before hiding the focused button.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/components/layout/new/MainLayout.tsx` at line 80:\n\n**Keyboard focus is lost**\n\nWhen the button is focused and scrolling reaches the 1.5-viewport threshold, `onScroll` calls `hide()` at the threshold even while the button is focused, unmounting it without the focus handoff used by the click path and leaving keyboard focus on the document body.\n\nPreserve focus or hand it to a meaningful control before hiding the focused button.\n~~~\n\n</details>\n\n\u2705 Addressed in 20997ff7749782cf13dfca3bfe608cc19872238f: Before hiding a focused button, the scroll handler now moves focus to the page heading.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596627302"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T07:41:40Z",
+      "body": "Confirmed (review-467, head 1b41b418). The threshold branch (MainLayout.tsx:80-82) calls `hide()` even while the button is focused, so it unmounts and focus falls to `<body>`. This is reachable from the keyboard: the button is the last tabbable node in the document (rendered after the footer, MainLayout.tsx:376), so Shift+Tab from no focus lands on it, and Home then scrolls past the threshold and unmounts it. The click path is covered by `handoffFocusOnUnmount` (MainLayout.tsx:110); this path is not. Fix: when `focused.current` is true, run `handoffFocusOnUnmount(button)` before hiding (needs a ref to the button), or keep it mounted while focused. MEDIUM; leaving open.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596664025"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UdWd",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "client/src/index.css",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:36:45Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Toasts and focus targets overlap button**\n\nWhen a device has a nonzero bottom safe-area inset and the consent banner is absent, the button's bottom offset includes the safe-area inset, but `--back-to-top-lane`, `scroll-padding-bottom`, and the toast viewport clearance do not include the full lift, so toasts can overlap the button and focus scrolling can leave elements beneath it.\n\nInclude the button's full safe-area-adjusted lift in the toast and scroll clearances.\n\nAlso at `client/src/components/layout/new/MainLayout.tsx:124-125`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/index.css` at line 147:\n\n**Toasts and focus targets overlap button**\n\nWhen a device has a nonzero bottom safe-area inset and the consent banner is absent, the button's bottom offset includes the safe-area inset, but `--back-to-top-lane`, `scroll-padding-bottom`, and the toast viewport clearance do not include the full lift, so toasts can overlap the button and focus scrolling can leave elements beneath it.\n\nInclude the button's full safe-area-adjusted lift in the toast and scroll clearances.\n\nAlso at `client/src/components/layout/new/MainLayout.tsx:124-125`.\n~~~\n\n</details>\n\n\u2705 Addressed in 20997ff7749782cf13dfca3bfe608cc19872238f: The toast and focus clearances use `--back-to-top-clear`, which accounts for the safe-area-adjusted lift beyond the app inset.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596627313"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T07:41:44Z",
+      "body": "Confirmed, LOW (review-467, head 1b41b418). With no banner and a bottom safe-area inset `s`, the button's top is `s + 56px` above the viewport bottom (MainLayout.tsx:124), but the toast stack starts `max(60px, s)` up (system-overlays.css:128) and the focus scroll-padding is 60px (index.css:146). A 34px inset leaves about 30px of overlap. Before this PR the button ignored the safe area, so the overlap is new. It is LOW because toasts paint over the button (z-100 vs z-40) and WCAG 2.4.11 AA fails only when focus is fully hidden. Suggested fix: one token for the lift, `--back-to-top-lift: max(var(--app-bottom-inset, 0px), env(safe-area-inset-bottom, 0px))`, read by the button, and add `max(0px, lift - inset)` to the toast and scroll-padding clearances. The real-device effect is UNVERIFIED (no iPhone in this review). Leaving open.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596664506"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UdWn",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/components/layout/new/MainLayout.tsx",
+   "line": 105,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:36:45Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Button remains over footer**\n\nWhen a viewport resize brings the footer into view or moves the current scroll position within the threshold while the button is visible, `onScroll` is the only handler that reevaluates `nearFooter` and the viewport-height threshold, so the button remains visible over the page until another scroll event.\n\nReevaluate the button's visibility conditions when the viewport resizes.\n\nAlso at `client/src/components/layout/new/MainLayout.tsx:78-80`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/components/layout/new/MainLayout.tsx` at line 88:\n\n**Button remains over footer**\n\nWhen a viewport resize brings the footer into view or moves the current scroll position within the threshold while the button is visible, `onScroll` is the only handler that reevaluates `nearFooter` and the viewport-height threshold, so the button remains visible over the page until another scroll event.\n\nReevaluate the button's visibility conditions when the viewport resizes.\n\nAlso at `client/src/components/layout/new/MainLayout.tsx:78-80`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596627324"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T07:41:47Z",
+      "body": "Not applicable as written (review-467, head 1b41b418). Every show arms the 2 s linger timer (MainLayout.tsx:67-72, 86), which hides the button whatever the scroll position is, so after a resize brings the footer into view or moves the position under the threshold, the button stays up for at most 2 s. The only way it stays longer is focus, which is intended, plus the blur re-arm bug tracked in the separate thread. Resolving.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596664959"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UdWq",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/styles/shell/footer.css",
+   "line": 15,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:36:45Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Footer gutters are asymmetric**\n\nWhen the viewport is 640px wide or narrower, the mobile rule changes only the footer's start padding to 20px, while the removed end-padding rule leaves the base 40px end padding in place, so the right gutter is wider than the left.\n\nSet the footer's end padding to 20px in the mobile rule.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/styles/shell/footer.css` at lines 12-15:\n\n**Footer gutters are asymmetric**\n\nWhen the viewport is 640px wide or narrower, the mobile rule changes only the footer's start padding to 20px, while the removed end-padding rule leaves the base 40px end padding in place, so the right gutter is wider than the left.\n\nSet the footer's end padding to 20px in the mobile rule.\n~~~\n\n</details>\n\n\u2705 Addressed in 20997ff7749782cf13dfca3bfe608cc19872238f: The mobile footer rule now sets `padding-inline: 20px`, making its start and end gutters equal.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596627331"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T07:41:49Z",
+      "body": "Confirmed and measured (review-467, head 1b41b418). I applied this PR's CSS diff through the CSSOM on production `/categories` at 390 px. The footer computes `padding: 20px 40px` and its grid ends at x=344, while the page wrap is 20px / 20px and page content ends at x=364. The PR body says \"phones use 20 px on both sides\", but the footer's phone rule (footer.css:172) still sets only `padding-inline-start: 20px`. Fix: `padding-inline: 20px` in that rule, the same change made in layout.css:58. MEDIUM; leaving open.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596665169"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UdWu",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/components/layout/new/MainLayout.tsx",
+   "line": 94,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:36:45Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 History restoration shows button**\n\nWhen back or Forward restores a saved position above the current position that is still beyond the display threshold, `onScroll` treats the decrease in `scrollY` as an upward user scroll, so `goingUp` shows the button even though the position change came from history restoration.\n\nAvoid treating history-restored scroll position changes as user upward scrolling.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/components/layout/new/MainLayout.tsx` at line 76:\n\n**History restoration shows button**\n\nWhen back or Forward restores a saved position above the current position that is still beyond the display threshold, `onScroll` treats the decrease in `scrollY` as an upward user scroll, so `goingUp` shows the button even though the position change came from history restoration.\n\nAvoid treating history-restored scroll position changes as user upward scrolling.\n~~~\n\n</details>\n\n\u2705 Addressed in 20997ff7749782cf13dfca3bfe608cc19872238f: The scroll handler now requires a recent wheel, touch, key, or pointer intent before an upward scroll shows the button, excluding history restoration without such input.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596627341"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T07:41:55Z",
+      "body": "Valid, LOW (review-467, head 1b41b418). When Back/Forward restores a position that is above the current one but still beyond 1.5 viewports, `onScroll` reads that as an upward scroll and shows the button for the 2 s linger. The jump is one the user asked for, and the button leaves on its own, so this does not block. Leaving open for the author to decide whether to ignore scrolls driven by popstate.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596665954"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UdWx",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/components/layout/new/MainLayout.tsx",
+   "line": 104,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:36:45Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 New behavior ships unverified**\n\nWhen the change is released before the listed post-deploy live check is completed, the new scroll and button behavior reaches release without a real-app check, leaving the footer, focus, and inset behavior unverified and the required validation incomplete.\n\nComplete and record the required verification in the real running app and API before treating the change as verified.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/components/layout/new/MainLayout.tsx` at lines 74-87:\n\n**New behavior ships unverified**\n\nWhen the change is released before the listed post-deploy live check is completed, the new scroll and button behavior reaches release without a real-app check, leaving the footer, focus, and inset behavior unverified and the required validation incomplete.\n\nComplete and record the required verification in the real running app and API before treating the change as verified.\n~~~\n\n</details>\n\nFrom [`CLAUDE.md` L17](https://github.com/krzemienski/awesome-list-site/blob/afe007fd813b10227bed8a88aa20f2f1253252e8/CLAUDE.md?plain=1#L17):\n```markdown\n- There are no test suites (owner rule, removed in b4040bfe; see replit.md). Verify changes in the real running app and API.\n```",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596627344"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T07:41:57Z",
+      "body": "Not a code defect (review-467, head 1b41b418). The PR body lists the post-deploy behaviour checks as UNVERIFIED, and the run's deploy step owns them. The pre-merge checks are in the verdict comment: `npm ci` and `npm run build` (tsc), eslint against base, and a live CSS measurement at 5 routes x 3 widths. Resolving.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596666196"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UfN1",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/components/layout/new/MainLayout.tsx",
+   "line": 155,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T07:38:25Z",
+      "body": "### Button lingers after losing focus\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\n`onBlur` only clears `focused.current` and never restarts the linger timer. After the 2s timeout has already skipped `hide()` because the button held focus, leaving it keeps `visible` true, so the overlay stays until the next scroll event.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 96c58d76-a27e-4da4-ad68-d6822e8b190d -->\n\n<!-- LOCATIONS START\nclient/src/components/layout/new/MainLayout.tsx#L115-L118\nclient/src/components/layout/new/MainLayout.tsx#L67-L72\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`client/src/components/layout/new/MainLayout.tsx#L67-L72`](https://github.com/krzemienski/awesome-list-site/blob/1b41b418b01439063204c95e520b4c3e9fc6726b/client/src/components/layout/new/MainLayout.tsx#L67-L72)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjdjY2NiNTI2LTFkYzctNDdjNy1iYjU2LWNlN2I2MDcxMDRkNyIsImVuY3J5cHRpb25LZXkiOiJWOWVpQ1h4bDAyNzFYdFI5TXhVRTRvYXJMU0VWYzV0eEtXcy0zdXJhcC1VIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjdjY2NiNTI2LTFkYzctNDdjNy1iYjU2LWNlN2I2MDcxMDRkNyIsImVuY3J5cHRpb25LZXkiOiJWOWVpQ1h4bDAyNzFYdFI5TXhVRTRvYXJMU0VWYzV0eEtXcy0zdXJhcC1VIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDY3LCJjb21taXRTaGEiOiIxYjQxYjQxOGIwMTQzOTA2MzIwNGM5NWU1MjBiNGMzZTlmYzY3MjZiIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 1b41b418b01439063204c95e520b4c3e9fc6726b. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596639662"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T07:41:38Z",
+      "body": "Confirmed (review-467, head 1b41b418). `onBlur` (MainLayout.tsx:116-118) only clears `focused.current`; it never restarts the linger timer. If the 2 s timer already fired while the button was focused (MainLayout.tsx:67-72), leaving it keeps `visible` true, and a downward scroll never hides it (only the top threshold or the footer does). That breaks the design's \"lingers about 2 s\" rule. Fix: call the linger from `onBlur` (for example keep `lingerThenHide` in a ref the handler can reach). MEDIUM in the verdict; leaving this thread open until it is fixed.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596663825"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UfN8",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/index.css",
+   "line": 156,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T07:38:25Z",
+      "body": "### Clearance omits the safe-area inset\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\nThe button\u2019s `bottom` offset now includes `max(--app-bottom-inset, env(safe-area-inset-bottom))`, but `--back-to-top-lane` and `scroll-padding-bottom` do not. With the consent banner dismissed, iPhone home-indicator clearance is missing, so focused content and toasts can sit under the button.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: a0b7619d-32f7-4f30-ad5e-947994d44ac1 -->\n\n<!-- LOCATIONS START\nclient/src/index.css#L145-L148\nclient/src/components/layout/new/MainLayout.tsx#L123-L124\nclient/src/index.css#L131-L132\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (2)</summary>\n\n- [`client/src/components/layout/new/MainLayout.tsx#L123-L124`](https://github.com/krzemienski/awesome-list-site/blob/1b41b418b01439063204c95e520b4c3e9fc6726b/client/src/components/layout/new/MainLayout.tsx#L123-L124)\n- [`client/src/index.css#L131-L132`](https://github.com/krzemienski/awesome-list-site/blob/1b41b418b01439063204c95e520b4c3e9fc6726b/client/src/index.css#L131-L132)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjVmZmY0YTM0LTBjMzEtNDE1ZS1hYzA2LTJkZmM0NjBkNzFjNiIsImVuY3J5cHRpb25LZXkiOiJmQ05TQmE4MDVGTjllN3VIejJFbndmZGpZZ3RnQWlIX1N1SnQ3TjBjVnBNIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjVmZmY0YTM0LTBjMzEtNDE1ZS1hYzA2LTJkZmM0NjBkNzFjNiIsImVuY3J5cHRpb25LZXkiOiJmQ05TQmE4MDVGTjllN3VIejJFbndmZGpZZ3RnQWlIX1N1SnQ3TjBjVnBNIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDY3LCJjb21taXRTaGEiOiIxYjQxYjQxOGIwMTQzOTA2MzIwNGM5NWU1MjBiNGMzZTlmYzY3MjZiIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 1b41b418b01439063204c95e520b4c3e9fc6726b. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596639673"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T07:41:46Z",
+      "body": "Confirmed, LOW (review-467, head 1b41b418). With no banner and a bottom safe-area inset `s`, the button's top is `s + 56px` above the viewport bottom (MainLayout.tsx:124), but the toast stack starts `max(60px, s)` up (system-overlays.css:128) and the focus scroll-padding is 60px (index.css:146). A 34px inset leaves about 30px of overlap. Before this PR the button ignored the safe area, so the overlap is new. It is LOW because toasts paint over the button (z-100 vs z-40) and WCAG 2.4.11 AA fails only when focus is fully hidden. Suggested fix: one token for the lift, `--back-to-top-lift: max(var(--app-bottom-inset, 0px), env(safe-area-inset-bottom, 0px))`, read by the button, and add `max(0px, lift - inset)` to the toast and scroll-padding clearances. The real-device effect is UNVERIFIED (no iPhone in this review). Leaving open.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596664746"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UfN_",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/styles/shell/footer.css",
+   "line": 9,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T07:38:25Z",
+      "body": "### Footer keeps uneven phone padding\n\n**Low Severity**\n\n<!-- DESCRIPTION START -->\nRemoving the footer\u2019s `padding-inline-end` lane left the shorthand 40px end padding in place. The phone rule still sets only `padding-inline-start: 20px`, so the footer is 20px/40px while page content is 20px on both sides.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 294ab035-35e5-43bc-a649-a5513a8b94c5 -->\n\n<!-- LOCATIONS START\nclient/src/styles/shell/footer.css#L7-L8\nclient/src/styles/shell/footer.css#L171-L172\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`client/src/styles/shell/footer.css#L171-L172`](https://github.com/krzemienski/awesome-list-site/blob/1b41b418b01439063204c95e520b4c3e9fc6726b/client/src/styles/shell/footer.css#L171-L172)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmRiZTk0ZGE4LTFmMjAtNDc1OC04YmZhLWIxOTEzMWQ1YzdjZSIsImVuY3J5cHRpb25LZXkiOiJlODAxY2FWWmRfS1E2aHNtenI4TDhDcG5kb3g0a19lRFhNdEE0X3QwOEF3IiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmRiZTk0ZGE4LTFmMjAtNDc1OC04YmZhLWIxOTEzMWQ1YzdjZSIsImVuY3J5cHRpb25LZXkiOiJlODAxY2FWWmRfS1E2aHNtenI4TDhDcG5kb3g0a19lRFhNdEE0X3QwOEF3IiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDY3LCJjb21taXRTaGEiOiIxYjQxYjQxOGIwMTQzOTA2MzIwNGM5NWU1MjBiNGMzZTlmYzY3MjZiIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 1b41b418b01439063204c95e520b4c3e9fc6726b. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596639679"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T07:41:52Z",
+      "body": "Confirmed and measured (review-467, head 1b41b418). I applied this PR's CSS diff through the CSSOM on production `/categories` at 390 px. The footer computes `padding: 20px 40px` and its grid ends at x=344, while the page wrap is 20px / 20px and page content ends at x=364. The PR body says \"phones use 20 px on both sides\", but the footer's phone rule (footer.css:172) still sets only `padding-inline-start: 20px`. Fix: `padding-inline: 20px` in that rule, the same change made in layout.css:58. MEDIUM; leaving open.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596665636"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Uv84",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "client/src/components/layout/new/MainLayout.tsx",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T07:52:25Z",
+      "body": "### Focus handoff scrolls page to heading\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\nHiding the focused back-to-top button now calls `focusPageHeading()` for both the 1.5-viewport threshold and the footer, and `focusElement` does not pass `preventScroll`. That moves focus to the `h1`, so the browser scrolls the user to the top. This is new: the footer path previously kept a focused button mounted, and the threshold path only dropped focus to `body`. Crossing the threshold with PageUp or the wheel, or letting the footer enter view while the button is focused, now jumps the page instead of leaving the scroll position alone.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 3d1bafab-364c-4516-b1e0-f7cd6850e6ba -->\n\n<!-- LOCATIONS START\nclient/src/components/layout/new/MainLayout.tsx#L91-L99\nLOCATIONS END -->\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90Ojg5OGE4ZGY3LWYxMmYtNDQ5Yi05NTM5LTBkYTgwNGRkYTI5ZiIsImVuY3J5cHRpb25LZXkiOiJ4cmpsY1dGYlIyalowQlRhUzZxbFdLdlBTcVVMb1lsekhhMHhDSjBXNWhJIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90Ojg5OGE4ZGY3LWYxMmYtNDQ5Yi05NTM5LTBkYTgwNGRkYTI5ZiIsImVuY3J5cHRpb25LZXkiOiJ4cmpsY1dGYlIyalowQlRhUzZxbFdLdlBTcVVMb1lsekhhMHhDSjBXNWhJIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDY3LCJjb21taXRTaGEiOiIyMDk5N2ZmNzc0OTc4MmNmMTNkZmNhM2JmZTYwOGNjMTk4NzIyMzhmIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 20997ff7749782cf13dfca3bfe608cc19872238f. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596750046"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:18:48Z",
+      "body": "Confirmed, MEDIUM (review-467b, head 20997ff7). `focusPageHeading()` (MainLayout.tsx:95-97) calls `focusElement(h1)` with no options (focus-handoff.ts:16, :23), so the browser scrolls the heading into view. I measured that same call on production at 390x844 with agent-browser (system Chrome):\n\n- `/search?q=video`, footer in view (the footer-hide path): scrollY 9094 went to 7557 after 300 ms, still smooth-scrolling up toward the h1.\n- `/search?q=video`, scrollY 905 (just under the 1.5-viewport threshold): it went to 86.\n- `/`: 5597 went to 3857, and 903 went to 86.\n- Control: `h1.focus({ preventScroll: true })` from the footer position left scrollY at 5597 and 9094.\n- The click path is fine. A smooth `scrollTo(0)` with focus moved at the threshold crossing ended at scrollY 0.\n\nFix: focus with `{ preventScroll: true }` in this branch, for example `focusElement(main.querySelector(\"h1\") ?? main, { preventScroll: true })`, or give `focusPageHeading` an options parameter. Leaving open.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596974123"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Uv87",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/components/layout/new/MainLayout.tsx",
+   "line": 154,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T07:52:25Z",
+      "body": "### Pointer leave drops keyboard hold\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\n`held` is a single boolean for both keyboard focus and pointer hover. `onPointerLeave` sets it to false and arms `lingerThenHide` even when the button still has focus. Two seconds later the linger timer unmounts it without calling `focusPageHeading()`, so keyboard focus falls to `body`. The reverse also happens: `onBlur` clears the hold while the pointer is still over the button, so it disappears under the cursor.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 93afe806-3869-4890-8e7f-89dc0bfd9c5b -->\n\n<!-- LOCATIONS START\nclient/src/components/layout/new/MainLayout.tsx#L144-L151\nclient/src/components/layout/new/MainLayout.tsx#L67-L72\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`client/src/components/layout/new/MainLayout.tsx#L67-L72`](https://github.com/krzemienski/awesome-list-site/blob/20997ff7749782cf13dfca3bfe608cc19872238f/client/src/components/layout/new/MainLayout.tsx#L67-L72)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmNmYTAwM2ZjLWQ2M2ItNDQxMC04YWRmLTgyMTZkNTM0ODBkYiIsImVuY3J5cHRpb25LZXkiOiJ4UzV3NUFGYWJfTzlXaVZJaGRKX1hfa2daQ0ppOUx5d1p2UkRpTXV3bFRBIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmNmYTAwM2ZjLWQ2M2ItNDQxMC04YWRmLTgyMTZkNTM0ODBkYiIsImVuY3J5cHRpb25LZXkiOiJ4UzV3NUFGYWJfTzlXaVZJaGRKX1hfa2daQ0ppOUx5d1p2UkRpTXV3bFRBIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDY3LCJjb21taXRTaGEiOiIyMDk5N2ZmNzc0OTc4MmNmMTNkZmNhM2JmZTYwOGNjMTk4NzIyMzhmIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 20997ff7749782cf13dfca3bfe608cc19872238f. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596750051"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:18:50Z",
+      "body": "Confirmed, MEDIUM (review-467b, head 20997ff7). One `held` ref (MainLayout.tsx:61) stands for both focus and hover. `onPointerLeave` (:148-151) clears it and arms the linger while the button still has focus. The timer (:70-72) checks only `held`, not `document.activeElement`, so 2 s later `hide()` unmounts the focused button with no handoff, and focus falls to `<body>`. Two ways to reach it: Tab to the button and then move the mouse across it, or press on the button and drag off before releasing (Chrome focuses it on pointerdown). The reverse case also happens: `onBlur` (:141-144) clears the hold while the pointer is still over the button, so the button vanishes under the cursor.\n\nThis finding is from reading the code. The PR build is not deployed, so I could not drive it live.\n\nFix: keep two refs, `focused` and `hovered`, and hide only when both are false. Or have the timer skip `hide()` (or hand focus off first) when `document.activeElement` is the button. Leaving open.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596974401"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Uv9B",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/components/layout/new/MainLayout.tsx",
+   "line": 100,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T07:52:25Z",
+      "body": "### Scrollbar upward scroll never shows button\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\nThe new intent window only treats a scroll as user-driven if a `wheel`, `touchmove`, `pointerdown`, or selected key event fired in the last 600 ms. Dragging or clicking the scrollbar never fires those events, so an upward scrollbar move never sets `visible`. The same filter also misfires the other way: a `pointerdown` on an in-page link followed by a hash or route scroll counts as intent, which is the class of jump the comment says it is trying to ignore.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: a5a98bc5-b384-4354-9564-c1d1bb2f9bfd -->\n\n<!-- LOCATIONS START\nclient/src/components/layout/new/MainLayout.tsx#L99-L102\nclient/src/components/layout/new/MainLayout.tsx#L47-L49\nclient/src/components/layout/new/MainLayout.tsx#L79-L108\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (2)</summary>\n\n- [`client/src/components/layout/new/MainLayout.tsx#L47-L49`](https://github.com/krzemienski/awesome-list-site/blob/20997ff7749782cf13dfca3bfe608cc19872238f/client/src/components/layout/new/MainLayout.tsx#L47-L49)\n- [`client/src/components/layout/new/MainLayout.tsx#L79-L108`](https://github.com/krzemienski/awesome-list-site/blob/20997ff7749782cf13dfca3bfe608cc19872238f/client/src/components/layout/new/MainLayout.tsx#L79-L108)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmRmNTkyY2U5LTFiZDItNDJkMS04NDE2LWMyYjk0MDU2YTUxNSIsImVuY3J5cHRpb25LZXkiOiJsWkNadnBPUFA0NXlfZ1M1SzFhYlJPMXFRUWEyXzRRbzFNZ3dfbzBsYTNRIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OmRmNTkyY2U5LTFiZDItNDJkMS04NDE2LWMyYjk0MDU2YTUxNSIsImVuY3J5cHRpb25LZXkiOiJsWkNadnBPUFA0NXlfZ1M1SzFhYlJPMXFRUWEyXzRRbzFNZ3dfbzBsYTNRIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDY3LCJjb21taXRTaGEiOiIyMDk5N2ZmNzc0OTc4MmNmMTNkZmNhM2JmZTYwOGNjMTk4NzIyMzhmIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 20997ff7749782cf13dfca3bfe608cc19872238f. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596750061"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:18:52Z",
+      "body": "Partly valid, LOW (review-467b, head 20997ff7). The claim that \"never fires those events\" is wrong for Chrome. On production `/search?q=video` at 1440x900 with agent-browser (system Chrome), I pressed on the scrollbar at x=1434 (scrollbar width 6px) and moved up. That recorded `pointerdown@1434` and `mousedown@1434` on window, and scrollY went from 4000 to 3213. So track clicks and the first 600 ms of a thumb drag count as intent (MainLayout.tsx:108).\n\nWhat remains valid:\n- A thumb drag held longer than 600 ms stops counting.\n- Browsers that do not dispatch pointer events for scrollbar input are UNVERIFIED (I did not test Firefox or Safari).\n- A `pointerdown` on an in-page hash link counts as intent, so a hash jump upward shows the button for the 2 s linger.\n\nNone of these leaves the button stuck: every show arms the timer (:101-102). Leaving open for the author. A cheap fix is to re-arm intent on `pointermove` while a button is pressed (`e.buttons !== 0`).\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4596974733"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:47:46Z",
+      "body": "Re-checked at 29d0a7ca (review-467c). The intent window code (`MainLayout.tsx:83-105`) has not changed since 20997ff7, so the earlier LOW assessment stands. Track clicks and the first 600 ms of a thumb drag count in Chrome. Longer thumb drags, momentum past 600 ms and hash-link pointerdowns are the remaining gaps. None of them leaves the button stuck, because every show arms the linger. Firefox and Safari scrollbar events are still UNVERIFIED. I'm leaving this open as a LOW follow-up. It does not block.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4597238313"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:30:29Z",
+      "body": "Accepted as a LOW follow-up and resolved (review-467d, head 00be812d). It does not block the merge.\n\n- The intent-window code is unchanged since 20997ff7. `git diff 20997ff7..00be812d` touches no `noteIntent`, `lastIntent`, `USER_SCROLL_WINDOW_MS` or listener line, so the review-467b drive still holds: in Chrome, scrollbar track clicks and the first 600 ms of a thumb drag record `pointerdown` and count as intent.\n- The remaining gaps fail safe. A long thumb drag only fails to show the button. A hash-link `pointerdown` only shows it for the 2 s linger. Today, every show arms the linger, and the N5 fix removes the last path where a stale hold could keep the button up (driven on the Va_z thread).\n- Firefox and Safari scrollbar events are still UNVERIFIED.\n- Follow-up if wanted: re-arm intent on `pointermove` while `e.buttons !== 0`, and ignore `pointerdown` whose target is an in-page `a[href^=\"#\"]`.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4597658462"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Va_z",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/components/layout/new/MainLayout.tsx",
+   "line": 77,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T08:25:29Z",
+      "body": "### Stale hover keeps button visible\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\n`hide()` unmounts the button without clearing `hoverHeld`. `onPointerLeave` does not run on unmount, so after a click (pointer still over the control) the ref stays true. The linger timer then treats the next appearance as hovered and never auto-hides, so the button sits over content until the footer, the top threshold, or a later hover-and-leave.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 0002d7d7-60d5-4253-bc94-28c8f8253c50 -->\n\n<!-- LOCATIONS START\nclient/src/components/layout/new/MainLayout.tsx#L66-L74\nclient/src/components/layout/new/MainLayout.tsx#L143-L149\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`client/src/components/layout/new/MainLayout.tsx#L143-L149`](https://github.com/krzemienski/awesome-list-site/blob/29d0a7ca3542a61b369407b1587ba116e045eaf3/client/src/components/layout/new/MainLayout.tsx#L143-L149)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90Ojg0ZTQ5MjQ0LTViYWQtNDBiOS1hMzFjLTQ2OThmZmRmNmIyYyIsImVuY3J5cHRpb25LZXkiOiI0Z2FsalJWMmNLNzJuVUZHY0lyT2hNajZSeUVvdmtpSEZvYUhkSDFXcFZzIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90Ojg0ZTQ5MjQ0LTViYWQtNDBiOS1hMzFjLTQ2OThmZmRmNmIyYyIsImVuY3J5cHRpb25LZXkiOiI0Z2FsalJWMmNLNzJuVUZHY0lyT2hNajZSeUVvdmtpSEZvYUhkSDFXcFZzIiwiYnJhbmNoIjoiZml4L2JhY2stdG8tdG9wLWxhbmUiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDY3LCJjb21taXRTaGEiOiIyOWQwYTdjYTM1NDJhNjFiMzY5NDA3YjE1ODdiYTExNmUwNDVlYWYzIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 29d0a7ca3542a61b369407b1587ba116e045eaf3. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4597030833"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:47:44Z",
+      "body": "Confirmed by driving it, MEDIUM, still open at 29d0a7ca (review-467c).\n\nI ran the PR's production build locally (`npm start`, port 5467) and drove `/about` at 390x844 in agent-browser with system Chrome 157:\n\n1. Scroll to 3000, wheel up 300: the button shows.\n2. Real mouse click on the button (move to 350,810, down, up). The page scrolls 2698 \u2192 0 monotonically, focus lands on `main`, and the button hides. Pointer boundary log on the button: `pointerover` only. No `pointerout`, so `onPointerLeave` never ran.\n3. Move the pointer to 195,400 (off the button), scroll to 3000, wheel up 300: the button shows again.\n4. At +2.9 s it is still there, and at +7.9 s too. After a 400 px wheel **down** plus 2.5 s, it is still there.\n\nControl on a fresh load (no prior click), with the same steps 1 and 3: the button is gone at +2.6 s.\n\nThis regressed in 29d0a7ca. At 20997ff7 the threshold and footer branch ran `held.current = false` before `hide()`, which cleared the hover too. The split refs dropped that line, and nothing else resets `hoverHeld`.\n\nFix: the button unmounts in `hide()`, so no pointer can still be over it. Clear the hover hold there:\n\n```ts\nconst hide = useCallback(() => {\n  window.clearTimeout(timer.current);\n  if (focusHeld.current) return;\n  hoverHeld.current = false; // unmounting never fires pointerleave\n  setVisible(false);\n}, []);\n```\n\nTouch taps are not affected: their `pointerleave` fires after `pointerup`, before `click`.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4597237925"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:30:27Z",
+      "body": "Fixed at 00be812d, confirmed by drive (review-467d). `hide()` now clears `hoverHeld` after the focus check and before `setVisible(false)` (`MainLayout.tsx:69-72`).\n\nDrive: the PR's own production build (`npm start`, throwaway local DB, no production credentials), `/about` at 390x844, system Chrome 157, real mouse events.\n\n| step | result |\n|---|---|\n| scroll 3000, wheel up 300, mouse to the button (350,810) | shown; pointer log `pointerover` |\n| real mouse down/up on the button | y 2700 \u2192 0, focus on `main`, hidden; no `pointerout` (the unmount case) |\n| mouse to 195,400; scroll 3000, wheel up 300 | shown at +0 and +1.4 s |\n| +3.2 s / +8.6 s | **hidden** (at 29d0a7ca it was still shown at +7.9 s) |\n| wheel up, then wheel down 400, +2.5 s | hidden |\n| control: fresh session, no prior click, same steps | shown at +1.4 s, hidden at +3.2 s |\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/467#discussion_r4597658172"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,682 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - link "AWESOME.VIDEO home" [ref=e7]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e8]
+        - StaticText "Search 4,058 resources"
+      - navigation "Primary" [ref=e9]
+        - link "Browse" [ref=e12]
+        - link "Submit" [ref=e13]
+        - link "About" [ref=e14]
+        - link "Docs ↗" [ref=e15]
+      - button "Sign in, account menu" [expanded=false, ref=e10]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - generic
+      - main
+        - navigation "Breadcrumb" [ref=e16]
+          - list
+            - listitem [level=1]
+              - link "Home" [ref=e135]
+            - listitem [level=1]
+              - link "Search" [disabled, ref=e136]
+        - sectionheader
+          - image
+          - heading "Search" [level=1, ref=e25]
+          - paragraph
+            - StaticText "A precise index of tools, standards, and ideas for video developers."
+          - generic
+            - image
+            - textbox "Search resources" [ref=e70]: video
+              - StaticText "video"
+          - StaticText "Sort"
+          - combobox "Sort results" [expanded=false, ref=e26]: Name A–Z
+            - generic [ref=e71] clickable [cursor:pointer, onclick]
+              - StaticText "Name A–Z"
+        - complementary
+          - paragraph
+            - StaticText "Narrow results"
+          - paragraph
+            - StaticText "Counts update for this combination."
+          - group "CATEGORY"
+            - Legend
+              - StaticText "CATEGORY"
+            - button "Media Tools 334 results" [ref=e72]
+              - StaticText "Media Tools"
+              - StaticText "334"
+            - button "Encoding & Codecs 318 results" [ref=e73]
+              - StaticText "Encoding & Codecs"
+              - StaticText "318"
+            - button "Players & Clients 231 results" [ref=e74]
+              - StaticText "Players & Clients"
+              - StaticText "231"
+            - button "Intro & Learning 201 results" [ref=e75]
+              - StaticText "Intro & Learning"
+              - StaticText "201"
+            - button "Infrastructure & Delivery 189 results" [ref=e76]
+              - StaticText "Infrastructure & Delivery"
+              - StaticText "189"
+            - button "General Tools 159 results" [ref=e77]
+              - StaticText "General Tools"
+              - StaticText "159"
+            - button "Standards & Industry 112 results" [ref=e78]
+              - StaticText "Standards & Industry"
+              - StaticText "112"
+            - button "Protocols & Transport 101 results" [ref=e79]
+              - StaticText "Protocols & Transport"
+              - StaticText "101"
+            - button "Community & Events 88 results" [ref=e80]
+              - StaticText "Community & Events"
+              - StaticText "88"
+          - group
+            - DisclosureTriangle "SUBCATEGORY" [expanded=false]
+          - group
+            - DisclosureTriangle "SUB-SUBCATEGORY" [expanded=false]
+          - group
+            - DisclosureTriangle "TAGS" [expanded=false]
+        - region "Search results" [ref=e17]
+          - paragraph
+            - StaticText "Page 1 of 73 · showing 1–24 of 1733 results for “video”"
+          - article [ref=e27] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: 100-4K (BVI-1004K) Test Sequence Dataset" [ref=e137]
+                - image
+              - button "Bookmark on this device — no sign-in required: 100-4K (BVI-1004K) Test Sequence Dataset" [ref=e138]
+                - image
+            - heading "100-4K (BVI-1004K) Test Sequence Dataset" [level=2, ref=e81]
+              - link "100-4K (BVI-1004K) Test Sequence Dataset" [ref=e139]
+            - paragraph
+              - StaticText "100 open UHD test sequences aggregated from Netflix Chimera, UVG, SJTU, and AWS sources, cropped/normalized for ML video-coding research."
+            - link "View details for 100-4K (BVI-1004K) Test Sequence Dataset" [ref=e82]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "GENERAL TOOLS"
+            - generic
+              - link "Open Link 100-4K (BVI-1004K) Test Sequence Dataset (opens in new tab)" [ref=e140]
+                - image
+                - StaticText "Open Link"
+                - StaticText "100-4K (BVI-1004K) Test Sequence Dataset (opens in new tab)"
+              - button "Suggest an edit: 100-4K (BVI-1004K) Test Sequence Dataset" [ref=e141]
+                - image
+          - article [ref=e28] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: 100ms: RTMP vs WebRTC vs HLS - Live Video Streaming Protocols Compared" [ref=e142]
+                - image
+              - button "Bookmark on this device — no sign-in required: 100ms: RTMP vs WebRTC vs HLS - Live Video Streaming Protocols Compared" [ref=e143]
+                - image
+            - heading "100ms: RTMP vs WebRTC vs HLS - Live Video Streaming Protocols Compared" [level=2, ref=e83]
+              - link "100ms: RTMP vs WebRTC vs HLS - Live Video Streaming Protocols Compared" [ref=e144]
+            - paragraph
+              - StaticText "A detailed comparison of RTMP, WebRTC, and HLS protocols, highlighting their differences in latency, scalability, quality, and reach. This resource assists developers in choosing the appropriate protocol based on their specific live video streaming requirements."
+            - link "View details for 100ms: RTMP vs WebRTC vs HLS - Live Video Streaming Protocols Compared" [ref=e84]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+            - generic
+              - link "Open Link 100ms: RTMP vs WebRTC vs HLS - Live Video Streaming Protocols Compared (opens in new tab)" [ref=e145]
+                - image
+                - StaticText "Open Link"
+                - StaticText "100ms: RTMP vs WebRTC vs HLS - Live Video Streaming Protocols Compared (opens in new tab)"
+              - button "Suggest an edit: 100ms: RTMP vs WebRTC vs HLS - Live Video Streaming Protocols Compared" [ref=e146]
+                - image
+          - article [ref=e29] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: 2025 NAB Show: CineCentral" [ref=e147]
+                - image
+              - button "Bookmark on this device — no sign-in required: 2025 NAB Show: CineCentral" [ref=e148]
+                - image
+            - heading "2025 NAB Show: CineCentral" [level=2, ref=e85]
+              - link "2025 NAB Show: CineCentral" [ref=e149]
+            - paragraph
+              - StaticText "The 2025 NAB Show's CineCentral focuses on the interplay between tools and techniques in storytelling across media formats. It offers hands-on education through live demos, expert-led training, and interactive workshops, covering topics like scene blocking, emotional camera work, and technical skills essential for video production."
+            - link "View details for 2025 NAB Show: CineCentral" [ref=e86]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - generic
+              - link "Open Link 2025 NAB Show: CineCentral (opens in new tab)" [ref=e150]
+                - image
+                - StaticText "Open Link"
+                - StaticText "2025 NAB Show: CineCentral (opens in new tab)"
+              - button "Suggest an edit: 2025 NAB Show: CineCentral" [ref=e151]
+                - image
+          - article [ref=e30] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: 2BiVQA: Double Bi-LSTM No-Reference Video Quality Assessment" [ref=e152]
+                - image
+              - button "Bookmark on this device — no sign-in required: 2BiVQA: Double Bi-LSTM No-Reference Video Quality Assessment" [ref=e153]
+                - image
+            - heading "2BiVQA: Double Bi-LSTM No-Reference Video Quality Assessment" [level=2, ref=e87]
+              - link "2BiVQA: Double Bi-LSTM No-Reference Video Quality Assessment" [ref=e154]
+            - paragraph
+              - StaticText "No-reference VQA model for UGC video using double Bi-LSTM, companion code to arXiv:2208.14774."
+            - link "View details for 2BiVQA: Double Bi-LSTM No-Reference Video Quality Assessment" [ref=e88]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "MEDIA TOOLS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link 2BiVQA: Double Bi-LSTM No-Reference Video Quality Assessment (opens in new tab)" [ref=e155]
+                - image
+                - StaticText "Open Link"
+                - StaticText "2BiVQA: Double Bi-LSTM No-Reference Video Quality Assessment (opens in new tab)"
+              - button "Suggest an edit: 2BiVQA: Double Bi-LSTM No-Reference Video Quality Assessment" [ref=e156]
+                - image
+          - article [ref=e31] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: 3 Cases from a Video Expert: Encoding Basics" [ref=e157]
+                - image
+              - button "Bookmark on this device — no sign-in required: 3 Cases from a Video Expert: Encoding Basics" [ref=e158]
+                - image
+            - heading "3 Cases from a Video Expert: Encoding Basics" [level=2, ref=e89]
+              - link "3 Cases from a Video Expert: Encoding Basics" [ref=e159]
+            - paragraph
+              - StaticText "Vicuesoft blog article explaining fundamental video encoding concepts through practical case studies."
+            - link "View details for 3 Cases from a Video Expert: Encoding Basics" [ref=e90]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INTRO & LEARNING"
+            - generic
+              - link "Open Link 3 Cases from a Video Expert: Encoding Basics (opens in new tab)" [ref=e160]
+                - image
+                - StaticText "Open Link"
+                - StaticText "3 Cases from a Video Expert: Encoding Basics (opens in new tab)"
+              - button "Suggest an edit: 3 Cases from a Video Expert: Encoding Basics" [ref=e161]
+                - image
+          - article [ref=e32] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: 3DLUT Creator" [ref=e162]
+                - image
+              - button "Bookmark on this device — no sign-in required: 3DLUT Creator" [ref=e163]
+                - image
+            - heading "3DLUT Creator" [level=2, ref=e91]
+              - link "3DLUT Creator" [ref=e164]
+            - paragraph
+              - StaticText "A stand-alone software to create and edit 3D LUTs (Look Up Tables) for color grading. It provides a unique interface for manipulating the color response of images and videos, which can then be applied via LUT in other grading software or on monitors."
+            - link "View details for 3DLUT Creator" [ref=e92]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "MEDIA TOOLS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link 3DLUT Creator (opens in new tab)" [ref=e165]
+                - image
+                - StaticText "Open Link"
+                - StaticText "3DLUT Creator (opens in new tab)"
+              - button "Suggest an edit: 3DLUT Creator" [ref=e166]
+                - image
+          - article [ref=e33] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: 507_hls_authoring_for_airplay_2." [ref=e167]
+                - image
+              - button "Bookmark on this device — no sign-in required: 507_hls_authoring_for_airplay_2." [ref=e168]
+                - image
+            - heading "507_hls_authoring_for_airplay_2." [level=2, ref=e93]
+              - link "507_hls_authoring_for_airplay_2." [ref=e169]
+            - paragraph
+              - StaticText "Apple WWDC presentation on HLS authoring best practices specifically for AirPlay 2 compatibility and long-form video delivery."
+            - link "View details for 507_hls_authoring_for_airplay_2." [ref=e94]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+            - generic
+              - link "Open Link 507_hls_authoring_for_airplay_2. (opens in new tab)" [ref=e170]
+                - image
+                - StaticText "Open Link"
+                - StaticText "507_hls_authoring_for_airplay_2. (opens in new tab)"
+              - button "Suggest an edit: 507_hls_authoring_for_airplay_2." [ref=e171]
+                - image
+          - article [ref=e34] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: 5G QoE Prediction: ML-based Quality-Shift Prediction for Video Streaming" [ref=e172]
+                - image
+              - button "Bookmark on this device — no sign-in required: 5G QoE Prediction: ML-based Quality-Shift Prediction for Video Streaming" [ref=e173]
+                - image
+            - heading "5G QoE Prediction: ML-based Quality-Shift Prediction for Video Streaming" [level=2, ref=e95]
+              - link "5G QoE Prediction: ML-based Quality-Shift Prediction for Video Streaming" [ref=e174]
+            - paragraph
+              - StaticText "Machine-learning quality-shift prediction for video streaming over 5G networks, includes 1-sec granularity CLM/YouTube QoE dataset, companion to arXiv:2504.17938."
+            - link "View details for 5G QoE Prediction: ML-based Quality-Shift Prediction for Video Streaming" [ref=e96]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "MEDIA TOOLS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link 5G QoE Prediction: ML-based Quality-Shift Prediction for Video Streaming (opens in new tab)" [ref=e175]
+                - image
+                - StaticText "Open Link"
+                - StaticText "5G QoE Prediction: ML-based Quality-Shift Prediction for Video Streaming (opens in new tab)"
+              - button "Suggest an edit: 5G QoE Prediction: ML-based Quality-Shift Prediction for Video Streaming" [ref=e176]
+                - image
+          - article [ref=e35] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: @diffusionstudio/core — client-side video editing SDK (WebGPU + WebCodecs)" [ref=e177]
+                - image
+              - button "Bookmark on this device — no sign-in required: @diffusionstudio/core — client-side video editing SDK (WebGPU + WebCodecs)" [ref=e178]
+                - image
+            - heading "@diffusionstudio/core — client-side video editing SDK (WebGPU + WebCodecs)" [level=2, ref=e97]
+              - link "@diffusionstudio/core — client-side video editing SDK (WebGPU + WebCodecs)" [ref=e179]
+            - paragraph
+              - StaticText "Framework-agnostic JavaScript SDK for programmatic video compositing and editing entirely in the browser using WebGPU, WebCodecs and WASM, with no render server required."
+            - link "View details for @diffusionstudio/core — client-side video editing SDK (WebGPU + WebCodecs)" [ref=e98]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "MEDIA TOOLS"
+            - StaticText "LIBRARIES"
+            - generic
+              - link "Open Link @diffusionstudio/core — client-side video editing SDK (WebGPU + WebCodecs) (opens in new tab)" [ref=e180]
+                - image
+                - StaticText "Open Link"
+                - StaticText "@diffusionstudio/core — client-side video editing SDK (WebGPU + WebCodecs) (opens in new tab)"
+              - button "Suggest an edit: @diffusionstudio/core — client-side video editing SDK (WebGPU + WebCodecs)" [ref=e181]
+                - image
+          - article [ref=e36] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: A Brief History of Video Coding" [ref=e182]
+                - image
+              - button "Bookmark on this device — no sign-in required: A Brief History of Video Coding" [ref=e183]
+                - image
+            - heading "A Brief History of Video Coding" [level=2, ref=e99]
+              - link "A Brief History of Video Coding" [ref=e184]
+            - paragraph
+              - StaticText "Authored by Marco Jacobs and Jonah Probell, this document provides a detailed account of the history of video coding. It discusses early forms of compression, the development of interlacing, and the progression of video coding standards. This resource is useful for those interested in the technical aspects and historical context of video coding."
+            - link "View details for A Brief History of Video Coding" [ref=e100]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INTRO & LEARNING"
+            - generic
+              - link "Open Link A Brief History of Video Coding (opens in new tab)" [ref=e185]
+                - image
+                - StaticText "Open Link"
+                - StaticText "A Brief History of Video Coding (opens in new tab)"
+              - button "Suggest an edit: A Brief History of Video Coding" [ref=e186]
+                - image
+          - article [ref=e37] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: A Brief History of Video Compression Standards: 1929 to 2020" [ref=e187]
+                - image
+              - button "Bookmark on this device — no sign-in required: A Brief History of Video Compression Standards: 1929 to 2020" [ref=e188]
+                - image
+            - heading "A Brief History of Video Compression Standards: 1929 to 2020" [level=2, ref=e101]
+              - link "A Brief History of Video Compression Standards: 1929 to 2020" [ref=e189]
+            - paragraph
+              - StaticText "An article by Moment For Technology that provides a concise history of video compression standards, covering key developments from 1929 to 2020."
+            - link "View details for A Brief History of Video Compression Standards: 1929 to 2020" [ref=e102]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INTRO & LEARNING"
+            - generic
+              - link "Open Link A Brief History of Video Compression Standards: 1929 to 2020 (opens in new tab)" [ref=e190]
+                - image
+                - StaticText "Open Link"
+                - StaticText "A Brief History of Video Compression Standards: 1929 to 2020 (opens in new tab)"
+              - button "Suggest an edit: A Brief History of Video Compression Standards: 1929 to 2020" [ref=e191]
+                - image
+          - article [ref=e38] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: A Comprehensive Guide To Develop A Live Video & On-demand Video Streaming App" [ref=e192]
+                - image
+              - button "Bookmark on this device — no sign-in required: A Comprehensive Guide To Develop A Live Video & On-demand Video Streaming App" [ref=e193]
+                - image
+            - heading "A Comprehensive Guide To Develop A Live Video & On-demand Video Streaming App" [level=2, ref=e103]
+              - link "A Comprehensive Guide To Develop A Live Video & On-demand Video Streaming App" [ref=e194]
+            - paragraph
+              - StaticText "An extensive guide by RaftLabs detailing the development of live and on-demand video streaming applications, including business use cases, essential features, and technology stacks."
+            - link "View details for A Comprehensive Guide To Develop A Live Video & On-demand Video Streaming App" [ref=e104]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INTRO & LEARNING"
+            - generic
+              - link "Open Link A Comprehensive Guide To Develop A Live Video & On-demand Video Streaming App (opens in new tab)" [ref=e195]
+                - image
+                - StaticText "Open Link"
+                - StaticText "A Comprehensive Guide To Develop A Live Video & On-demand Video Streaming App (opens in new tab)"
+              - button "Suggest an edit: A Comprehensive Guide To Develop A Live Video & On-demand Video Streaming App" [ref=e196]
+                - image
+          - article [ref=e39] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: A Comprehensive Review of Software and Hardware Energy Efficiency of Video Decoders" [ref=e197]
+                - image
+              - button "Bookmark on this device — no sign-in required: A Comprehensive Review of Software and Hardware Energy Efficiency of Video Decoders" [ref=e198]
+                - image
+            - heading "A Comprehensive Review of Software and Hardware Energy Efficiency of Video Decoders" [level=2, ref=e105]
+              - link "A Comprehensive Review of Software and Hardware Energy Efficiency of Video Decoders" [ref=e199]
+            - paragraph
+              - StaticText "Cross-codec (AV1/HEVC/VVC/AVM/VP9) energy efficiency and compression review across software and hardware decoders."
+            - link "View details for A Comprehensive Review of Software and Hardware Energy Efficiency of Video Decoders" [ref=e106]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - generic
+              - link "Open Link A Comprehensive Review of Software and Hardware Energy Efficiency of Video Decoders (opens in new tab)" [ref=e200]
+                - image
+                - StaticText "Open Link"
+                - StaticText "A Comprehensive Review of Software and Hardware Energy Efficiency of Video Decoders (opens in new tab)"
+              - button "Suggest an edit: A Comprehensive Review of Software and Hardware Energy Efficiency of Video Decoders" [ref=e201]
+                - image
+          - article [ref=e40] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: A Docker container with the video streaming tools you need" [ref=e202]
+                - image
+              - button "Bookmark on this device — no sign-in required: A Docker container with the video streaming tools you need" [ref=e203]
+                - image
+            - heading "A Docker container with the video streaming tools you need" [level=2, ref=e107]
+              - link "A Docker container with the video streaming tools you need" [ref=e204]
+            - paragraph
+              - StaticText "As a video streaming technician there are a number of tools that you find yourself using on a daily basis."
+            - link "View details for A Docker container with the video streaming tools you need" [ref=e108]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "GENERAL TOOLS"
+            - generic
+              - link "Open Link A Docker container with the video streaming tools you need (opens in new tab)" [ref=e205]
+                - image
+                - StaticText "Open Link"
+                - StaticText "A Docker container with the video streaming tools you need (opens in new tab)"
+              - button "Suggest an edit: A Docker container with the video streaming tools you need" [ref=e206]
+                - image
+          - article [ref=e41] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: A Low-Complexity Perceptual Video Quality Metric for SVT-AV1" [ref=e207]
+                - image
+              - button "Bookmark on this device — no sign-in required: A Low-Complexity Perceptual Video Quality Metric for SVT-AV1" [ref=e208]
+                - image
+            - heading "A Low-Complexity Perceptual Video Quality Metric for SVT-AV1" [level=2, ref=e109]
+              - link "A Low-Complexity Perceptual Video Quality Metric for SVT-AV1" [ref=e209]
+            - paragraph
+              - StaticText "Mile-High Video Conference 2025 paper on encoder-integrated low-complexity perceptual quality metric for SVT-AV1."
+            - link "View details for A Low-Complexity Perceptual Video Quality Metric for SVT-AV1" [ref=e110]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "MEDIA TOOLS"
+            - generic
+              - link "Open Link A Low-Complexity Perceptual Video Quality Metric for SVT-AV1 (opens in new tab)" [ref=e210]
+                - image
+                - StaticText "Open Link"
+                - StaticText "A Low-Complexity Perceptual Video Quality Metric for SVT-AV1 (opens in new tab)"
+              - button "Suggest an edit: A Low-Complexity Perceptual Video Quality Metric for SVT-AV1" [ref=e211]
+                - image
+          - article [ref=e42] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: A Real-Time Update to the Livepeer Network Vision" [ref=e212]
+                - image
+              - button "Bookmark on this device — no sign-in required: A Real-Time Update to the Livepeer Network Vision" [ref=e213]
+                - image
+            - heading "A Real-Time Update to the Livepeer Network Vision" [level=2, ref=e111]
+              - link "A Real-Time Update to the Livepeer Network Vision" [ref=e214]
+            - paragraph
+              - StaticText "Livepeer's strategy post describing the shift of its decentralized GPU transcoding network toward real-time and AI video workloads."
+            - link "View details for A Real-Time Update to the Livepeer Network Vision" [ref=e112]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - generic
+              - link "Open Link A Real-Time Update to the Livepeer Network Vision (opens in new tab)" [ref=e215]
+                - image
+                - StaticText "Open Link"
+                - StaticText "A Real-Time Update to the Livepeer Network Vision (opens in new tab)"
+              - button "Suggest an edit: A Real-Time Update to the Livepeer Network Vision" [ref=e216]
+                - image
+          - article [ref=e43] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: A short history of video coding" [ref=e217]
+                - image
+              - button "Bookmark on this device — no sign-in required: A short history of video coding" [ref=e218]
+                - image
+            - heading "A short history of video coding" [level=2, ref=e113]
+              - link "A short history of video coding" [ref=e219]
+            - paragraph
+              - StaticText "Video coding is an essential component of video streaming, digital TV, video chat and many other technologies."
+            - link "View details for A short history of video coding" [ref=e114]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INTRO & LEARNING"
+            - generic
+              - link "Open Link A short history of video coding (opens in new tab)" [ref=e220]
+                - image
+                - StaticText "Open Link"
+                - StaticText "A short history of video coding (opens in new tab)"
+              - button "Suggest an edit: A short history of video coding" [ref=e221]
+                - image
+          - article [ref=e44] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: About Frame Rates or Why 29.97?" [ref=e222]
+                - image
+              - button "Bookmark on this device — no sign-in required: About Frame Rates or Why 29.97?" [ref=e223]
+                - image
+            - heading "About Frame Rates or Why 29.97?" [level=2, ref=e115]
+              - link "About Frame Rates or Why 29.97?" [ref=e224]
+            - paragraph
+              - StaticText "I recently remembered this popular post from my old blog. Since that blog no longer exists, I thought I would repost it here. Since I wrote this post about a decade ago, many others have done a much better job describing this in detail. I highly recommend the following two videos by Alec Watson from Technology Connections on YouTube."
+            - link "View details for About Frame Rates or Why 29.97?" [ref=e116]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INTRO & LEARNING"
+            - generic
+              - link "Open Link About Frame Rates or Why 29.97? (opens in new tab)" [ref=e225]
+                - image
+                - StaticText "Open Link"
+                - StaticText "About Frame Rates or Why 29.97? (opens in new tab)"
+              - button "Suggest an edit: About Frame Rates or Why 29.97?" [ref=e226]
+                - image
+          - article [ref=e45] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: ABR Video Player" [ref=e227]
+                - image
+              - button "Bookmark on this device — no sign-in required: ABR Video Player" [ref=e228]
+                - image
+            - heading "ABR Video Player" [level=2, ref=e117]
+              - link "ABR Video Player" [ref=e229]
+            - paragraph
+              - StaticText "Sophisticated web-based video player implementing advanced ABR algorithms including BOLA (Buffer Occupancy based Lyapunov Algorithm) and bandwidth-based strategies. Features MSE-based streaming, dual EWMA bandwidth estimation, and intelligent quality switching."
+            - link "View details for ABR Video Player" [ref=e118]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link ABR Video Player (opens in new tab)" [ref=e230]
+                - image
+                - StaticText "Open Link"
+                - StaticText "ABR Video Player (opens in new tab)"
+              - button "Suggest an edit: ABR Video Player" [ref=e231]
+                - image
+          - article [ref=e46] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: ABR-video-transcode (Xilinx)" [ref=e232]
+                - image
+              - button "Bookmark on this device — no sign-in required: ABR-video-transcode (Xilinx)" [ref=e233]
+                - image
+            - heading "ABR-video-transcode (Xilinx)" [level=2, ref=e119]
+              - link "ABR-video-transcode (Xilinx)" [ref=e234]
+            - paragraph
+              - StaticText "Hardware ABR transcode pipeline: H.264 decode to multi-rendition scale to VP9/HEVC encode via FPGA TDM encoder."
+            - link "View details for ABR-video-transcode (Xilinx)" [ref=e120]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "GENERAL TOOLS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link ABR-video-transcode (Xilinx) (opens in new tab)" [ref=e235]
+                - image
+                - StaticText "Open Link"
+                - StaticText "ABR-video-transcode (Xilinx) (opens in new tab)"
+              - button "Suggest an edit: ABR-video-transcode (Xilinx)" [ref=e236]
+                - image
+          - article [ref=e47] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: accessible-html5-video-player" [ref=e237]
+                - image
+              - button "Bookmark on this device — no sign-in required: accessible-html5-video-player" [ref=e238]
+                - image
+            - heading "accessible-html5-video-player" [level=2, ref=e121]
+              - link "accessible-html5-video-player" [ref=e239]
+            - paragraph
+              - StaticText "Lightweight, dependency-free HTML5 video player with native form controls for volume/progress, screen-reader and keyboard accessible; PayPal-origin project."
+            - link "View details for accessible-html5-video-player" [ref=e122]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "PLAYERS & CLIENTS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link accessible-html5-video-player (opens in new tab)" [ref=e240]
+                - image
+                - StaticText "Open Link"
+                - StaticText "accessible-html5-video-player (opens in new tab)"
+              - button "Suggest an edit: accessible-html5-video-player" [ref=e241]
+                - image
+          - article [ref=e48] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: ACM Mile-High Video" [ref=e242]
+                - image
+              - button "Bookmark on this device — no sign-in required: ACM Mile-High Video" [ref=e243]
+                - image
+            - heading "ACM Mile-High Video" [level=2, ref=e123]
+              - link "ACM Mile-High Video" [ref=e244]
+            - paragraph
+              - StaticText "ACM Mile-High Video conference in Denver covering video coding and streaming research with peer-reviewed talks and an engineer tutorial track (AV2/VVC/AV1)."
+            - link "View details for ACM Mile-High Video" [ref=e124]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - generic
+              - link "Open Link ACM Mile-High Video (opens in new tab)" [ref=e245]
+                - image
+                - StaticText "Open Link"
+                - StaticText "ACM Mile-High Video (opens in new tab)"
+              - button "Suggest an edit: ACM Mile-High Video" [ref=e246]
+                - image
+          - article [ref=e49] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: ACM Mile-High Video 2025" [ref=e247]
+                - image
+              - button "Bookmark on this device — no sign-in required: ACM Mile-High Video 2025" [ref=e248]
+                - image
+            - heading "ACM Mile-High Video 2025" [level=2, ref=e125]
+              - link "ACM Mile-High Video 2025" [ref=e249]
+            - paragraph
+              - StaticText "The ACM Mile-High Video 2025 conference features a comprehensive technical program covering topics such as CDN-based video streaming, content-adaptive encoding, video enhancement, AI-generated content, and film grain technology. It includes presentations, panels, and discussions led by industry experts."
+            - link "View details for ACM Mile-High Video 2025" [ref=e126]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - generic
+              - link "Open Link ACM Mile-High Video 2025 (opens in new tab)" [ref=e250]
+                - image
+                - StaticText "Open Link"
+                - StaticText "ACM Mile-High Video 2025 (opens in new tab)"
+              - button "Suggest an edit: ACM Mile-High Video 2025" [ref=e251]
+                - image
+          - article [ref=e50] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: ACM MMSys 2026" [ref=e252]
+                - image
+              - button "Bookmark on this device — no sign-in required: ACM MMSys 2026" [ref=e253]
+                - image
+            - heading "ACM MMSys 2026" [level=2, ref=e127]
+              - link "ACM MMSys 2026" [ref=e254]
+            - paragraph
+              - StaticText "Official site for the 17th ACM Multimedia Systems Conference with co-located NOSSDAV and MMVE workshops on streaming and networked video."
+            - link "View details for ACM MMSys 2026" [ref=e128]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - generic
+              - link "Open Link ACM MMSys 2026 (opens in new tab)" [ref=e255]
+                - image
+                - StaticText "Open Link"
+                - StaticText "ACM MMSys 2026 (opens in new tab)"
+              - button "Suggest an edit: ACM MMSys 2026" [ref=e256]
+                - image
+          - navigation "Pagination" [ref=e51]
+            - generic [disabled]
+              - image
+              - StaticText "Previous"
+            - link "Page 1, current page" [ref=e129]
+              - StaticText "1"
+            - link "Go to page 2" [ref=e130]
+              - StaticText "2"
+            - link "Go to page 73" [ref=e131]
+              - StaticText "73"
+            - link "Next" [ref=e132]
+              - StaticText "Next"
+              - image
+            - StaticText "Page "
+            - StaticText "1"
+            - StaticText " of "
+            - StaticText "73"
+            - LabelText [ref=e133] clickable [cursor:pointer]
+              - StaticText "Go to page"
+            - textbox "Page number, 1 to 73" [ref=e134]: 1
+              - StaticText "1"
+      - contentinfo
+        - StaticText "── INDEX"
+        - link "awesome.video home" [ref=e18]
+          - StaticText "awesome.video"
+        - paragraph
+          - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+        - heading "INDEXED" [level=2, ref=e19]
+        - paragraph
+          - StaticText "4,058"
+        - paragraph
+          - StaticText "9 categories"
+          - LineBreak "\n"
+          - StaticText "99 subcategories"
+          - LineBreak "\n"
+          - StaticText "live"
+        - navigation "Explore categories" [ref=e20]
+          - heading "EXPLORE" [level=2, ref=e52]
+          - link "Community & Events" [ref=e53]
+          - link "Encoding & Codecs" [ref=e54]
+          - link "General Tools" [ref=e55]
+          - link "Infrastructure & Delivery" [ref=e56]
+          - link "Intro & Learning" [ref=e57]
+          - link "Media Tools" [ref=e58]
+          - link "Players & Clients" [ref=e59]
+          - link "Protocols & Transport" [ref=e60]
+          - link "Standards & Industry" [ref=e61]
+        - heading "SOURCE" [level=2, ref=e21]
+        - link "krzemienski/ awesome-video" [ref=e22]
+          - StaticText "krzemienski"
+          - StaticText "/"
+          - StaticText "awesome-video"
+        - paragraph
+          - StaticText "Open-source."
+          - link "PRs welcome" [ref=e62]
+          - StaticText "."
+          - LineBreak "\n"
+          - StaticText "Indexed automatically from README.md."
+        - button "Contact maintainers" [ref=e23]
+        - StaticText "© "
+        - StaticText "2026"
+        - StaticText " "
+        - StaticText "awesome.video"
+        - StaticText " · content CC0, code MIT"
+        - navigation "Site policies" [ref=e24]
+          - link "About" [ref=e63]
+          - link "Terms" [ref=e64]
+          - link "Privacy" [ref=e65]
+          - link "Code of Conduct" [ref=e66]
+            - StaticText "Conduct"
+          - button "Cookie settings" [ref=e67]
+          - link "Issues ↗" [ref=e68]
+          - link "Sitemap" [ref=e69]
+        - StaticText "built with the awesome-list framework"
+  - region "Analytics consent" [ref=e4]
+    - paragraph
+      - StaticText "We use analytics (Google Analytics, Mixpanel, PostHog, and Amplitude) to understand how the site is used — only if you allow it. Decline and none of them load. Unless you decline, our host Replit counts page views without cookies; Decline stops that on this browser. Allow and, if you are signed in, your name and email are attached to your analytics profile. See our"
+      - link "Privacy Policy" [ref=e11]
+      - StaticText "."
+    - button "Decline" [ref=e5]
+    - button "Allow analytics" [ref=e6]

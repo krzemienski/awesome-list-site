@@ -1,0 +1,9 @@
+{
+  "endpoint": "https://awesome.video/api/health/ready",
+  "fetchedAt": "2026-11-18T22:37:42.483Z",
+  "status": 200,
+  "date": "Wed, 18 Nov 2026 22:37:42 GMT",
+  "body": {
+    "status": "ready"
+  }
+}
