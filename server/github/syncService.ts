@@ -41,7 +41,7 @@ import { normalizeGithubRepoInput } from "@shared/validation";
 import { GitHubClient } from "./client";
 import { parseAwesomeList, convertToDbResources } from "./parser";
 import { normalizeUrlForDedup, ensureMinDescription, TAXONOMY_PATH_SEPARATOR } from "./importHygiene";
-import { ImportCatalog, otherTitleNote, leftOutNote, planRelinks, takeRelink, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
+import { ImportCatalog, leftOutNote, listedTitles, ownedElsewhereNote, planRelinks, takeRelink, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
 import type { LinkChange } from "@shared/github-import";
 import { AwesomeListFormatter, generateContributingMd } from "./formatter";
 import { CategoryRepository } from "../repositories/CategoryRepository";
@@ -119,8 +119,7 @@ interface ExportResult {
 type ConflictResolution =
   | { action: 'create'; resource: Partial<Resource> }
   /** `changes` holds only the fields whose stored value would change; never empty. */
-  /** `expectedRow` guards a planned move: written only while the row still matches. */
-  | { action: 'update'; existing: CatalogRow; changes: Partial<ImportedFields>; expectedRow?: { url: string; status: string } }
+  | { action: 'update'; existing: CatalogRow; changes: Partial<ImportedFields> }
   /** `note` is set when an admin should see why a listed link was left out. */
   | { action: 'skip'; reason: string; note?: string };
 
@@ -665,7 +664,8 @@ export class GitHubSyncService {
       // row per item timed the request out on a catalog of a few thousand.
       const rows = (await this.resourceRepo.listResources({ limit: 100000 })).resources;
       const catalog = new ImportCatalog(rows);
-      // Planned over the whole list first, so entry order cannot matter.
+      // Both read the whole list before any write, so entry order cannot matter.
+      const titles = listedTitles(dbResources);
       const relinks = planRelinks(dbResources, rows, readmeContent, { repo: repoUrl, ownRepo: canonicalRepository });
       // A link the README lists under two headings would otherwise move
       // between them twice per Pull and never settle; its first listing wins.
@@ -677,11 +677,12 @@ export class GitHubSyncService {
       for (const resource of dbResources) {
         await beat();
         const urlKey = normalizeUrlForDedup(resource.url ?? '');
-        const reserved = otherTitleNote(relinks, resource);
+        const reserved = ownedElsewhereNote(resource, titles, catalog, relinks);
         if (reserved) { result.skipped++; result.warnings.push(reserved); continue; }
         const listedUnder = firstListing.get(urlKey);
         if (listedUnder !== undefined) {
-          const note = `"${resource.title}" is listed again under "${taxonomyPath(resource)}"; kept its first listing under "${listedUnder}"`;
+          const again = this.checkConflict(resource, catalog, relinks);
+          const note = (again.action === 'skip' && again.note) || `"${resource.title}" is listed again under "${taxonomyPath(resource)}"; kept its first listing under "${listedUnder}"`;
           logger.info(`- Skipped: ${note}`);
           result.warnings.push(note);
           result.skipped++;
@@ -747,6 +748,7 @@ export class GitHubSyncService {
                   id: --plannedId,
                   url: resource.url!,
                   metadata: null,
+                  status: 'approved',
                   title: resource.title!,
                   description: resource.description ?? '',
                   category: resource.category!,
@@ -783,7 +785,7 @@ export class GitHubSyncService {
                       lastUpdatedFrom: repoUrl,
                       lastUpdatedAt: new Date().toISOString(),
                     },
-                    expectedRow: conflict.expectedRow,
+                    expectedRow: conflict.existing,
                   },
                 );
                 catalog.record(updated);
@@ -1561,10 +1563,8 @@ export class GitHubSyncService {
     }
 
     const changes = importChanges(existing, resource);
-    // Only approved rows are ever planned to move.
-    const expectedRow = existing === relink?.row ? { url: existing.url, status: 'approved' } : undefined;
     return Object.keys(changes).length > 0
-      ? { action: 'update', existing, changes, expectedRow }
+      ? { action: 'update', existing, changes }
       : { action: 'skip', reason: 'No changes detected' };
   }
 

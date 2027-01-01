@@ -72,7 +72,7 @@ export async function transitionResourceInTransaction(
   options: {
     expectedStatus?: string; notes?: string;
     /** Write only while the row still has these, checked under the row lock. */
-    expectedRow?: { url: string; status: string }; audit?: boolean; rejectionReason?: string;
+    expectedRow?: Pick<Resource, 'url' | 'status'>; audit?: boolean; rejectionReason?: string;
     /** The patch's kind came from the classifier, so the audit entry is not an admin choice. */
     automaticKind?: boolean;
     /**
