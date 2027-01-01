@@ -33,6 +33,7 @@ import { aboutTitle } from "@shared/page-headings";
 import { resolveSiteIdentity, siteHost } from "@shared/site-identity";
 import { fetchAwesomeListNav, visibleNavCategories } from "@/lib/static-data";
 import { preferredContactDestination, useContactConfig } from "@/lib/contact";
+import { queryUnavailableReason } from "@/lib/query-availability";
 import "@/styles/pages/about.css";
 
 /** Holds the number's final width until the nav query lands, so the lead paragraph never reflows. */
@@ -51,11 +52,14 @@ export default function About() {
   // tree, the one query the prerender hold waits for (main.tsx), so the lead
   // paragraph is complete on the first frame the visitor sees. The full corpus
   // arrives later and would grow the paragraph under the callout grid.
-  const { data: navData } = useQuery({
+  const navQuery = useQuery({
     queryKey: ["awesome-list-nav"],
     queryFn: fetchAwesomeListNav,
     staleTime: 1000 * 60 * 60,
   });
+  const navData = navQuery.data;
+  // Failed or offline: say the sentence without numbers, not with two blanks.
+  const countsUnavailable = !navData && queryUnavailableReason(navQuery) !== null;
   const resourceCount = navData?.totalResources;
   const domainCount = navData ? visibleNavCategories(navData.categories).length : undefined;
   const { data: contactConfig } = useContactConfig(true);
@@ -122,16 +126,20 @@ export default function About() {
         <Card className="about-card about-lead-card">
           <CardContent className="about-lead-content">
             <p className="about-lead-copy">
-              <span>
-                {summary.beforeResources}
-                <CatalogCount
-                  value={resourceCount ? formatAboutResourceCount(resourceCount) : undefined}
-                  placeholder="0,000"
-                />
-                {summary.betweenCounts}
-                <CatalogCount value={domainCount ? String(domainCount) : undefined} placeholder="0" />
-                {summary.afterDomains}
-              </span>
+              {countsUnavailable ? (
+                <span>{summary.withoutCounts}</span>
+              ) : (
+                <span>
+                  {summary.beforeResources}
+                  <CatalogCount
+                    value={resourceCount ? formatAboutResourceCount(resourceCount) : undefined}
+                    placeholder="0,000"
+                  />
+                  {summary.betweenCounts}
+                  <CatalogCount value={domainCount ? String(domainCount) : undefined} placeholder="0" />
+                  {summary.afterDomains}
+                </span>
+              )}
               {ABOUT_PROJECT.introLead}{" "}
               <span className="about-strong">{ABOUT_PROJECT.sourceName}</span>{" "}
               {ABOUT_PROJECT.introDescription}
