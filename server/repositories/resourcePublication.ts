@@ -8,8 +8,15 @@ import { resolveCategoryPath } from "./categoryPath";
 
 type ResourceTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
-/** The row no longer has the URL or status the caller planned its write from. */
+/** The row no longer has the values the caller planned its write from. */
 export class StaleResourceError extends Error {}
+
+/**
+ * Every field a planned write may overwrite, directly or (the taxonomy ids in
+ * metadata) by deriving from it.
+ */
+const EXPECTED_FIELDS = ["url", "status", "title", "description", "category", "subcategory", "subSubcategory"] as const;
+export type ExpectedRow = Pick<Resource, (typeof EXPECTED_FIELDS)[number]>;
 
 /**
  * Commit boundary for publication and its dependent writes. Research approvals
@@ -72,7 +79,7 @@ export async function transitionResourceInTransaction(
   options: {
     expectedStatus?: string; notes?: string;
     /** Write only while the row still has these, checked under the row lock. */
-    expectedRow?: Pick<Resource, 'url' | 'status'>; audit?: boolean; rejectionReason?: string;
+    expectedRow?: ExpectedRow; audit?: boolean; rejectionReason?: string;
     /** The patch's kind came from the classifier, so the audit entry is not an admin choice. */
     automaticKind?: boolean;
     /**
@@ -85,7 +92,7 @@ export async function transitionResourceInTransaction(
   const [before] = await tx.select().from(resources).where(eq(resources.id, id)).for('update');
   if (!before) throw new Error('Resource not found');
   const { expectedRow } = options;
-  if (expectedRow && (before.url !== expectedRow.url || before.status !== expectedRow.status)) {
+  if (expectedRow && EXPECTED_FIELDS.some((field) => before[field] !== expectedRow[field])) {
     throw new StaleResourceError();
   }
   if (options.expectedStatus && before.status !== options.expectedStatus) {
