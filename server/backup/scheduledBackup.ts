@@ -11,7 +11,10 @@
  * 5117/1 this backup, hashtext('enrichment_job_admission'),
  * hashtext('research_job_admission').
  */
+import { resourceAuditLog } from "@shared/schema";
+import { and, eq, sql } from "drizzle-orm";
 import pg from "pg";
+import { db } from "../db";
 import { DB_CONNECT_TIMEOUT_MS } from "../db/connect-timeout";
 import { isDatabaseUnavailableError, logDatabaseError, markDatabaseOperationError } from "../db/errors";
 import { createLogger } from "../lib/logger";
@@ -56,11 +59,31 @@ function logOutcome(run: BackupRun, level: "info" | "warn", fields: Record<strin
 let loggedStorageNotConfigured = false;
 let loggedDatabaseUrlNotSet = false;
 
-/** Backups to delete: older than KEEP_DAYS and not among the newest KEEP_NEWEST. `backups` is newest first. */
-function expiredBackups(backups: BackupManifest[], now: number): BackupManifest[] {
+/**
+ * Backups to delete. Only scheduler-made ones count: marked `trigger: "schedule"`,
+ * or (older ones) named by a `scheduled: true` audit row. Of those, older than
+ * KEEP_DAYS and not among the newest KEEP_NEWEST. `backups` is newest first.
+ * Every other backup (admin button, CLI, link-health export) is never deleted here.
+ */
+export function expiredBackups(backups: BackupManifest[], auditedIds: ReadonlySet<string>, now: number): BackupManifest[] {
   return backups
+    .filter((b) => b.trigger === "schedule" || auditedIds.has(b.id))
     .slice(KEEP_NEWEST)
     .filter((b) => now - Date.parse(b.completedAt) > KEEP_DAYS * 86_400_000);
+}
+
+/** Ids of backups the audit log records as scheduled. A failed read leaves only the manifest marks. */
+async function auditedScheduledIds(): Promise<Set<string>> {
+  try {
+    const rows = await db
+      .select({ id: sql<string | null>`${resourceAuditLog.changes}->>'backupId'` })
+      .from(resourceAuditLog)
+      .where(and(eq(resourceAuditLog.action, "database.backed_up"), sql`${resourceAuditLog.changes}->>'scheduled' = 'true'`));
+    return new Set(rows.flatMap((row) => row.id ?? []));
+  } catch (error) {
+    logger.warn("Audit read failed; pruning by manifest marks only", { errorClass: errorClass(error) });
+    return new Set();
+  }
 }
 
 /** Backups with a usable completedAt; a bad one is logged and ignored rather than poisoning age maths. */
@@ -78,7 +101,7 @@ async function pruneBackups(): Promise<number> {
     logger.warn("Skipping prune: some backup manifests were unreadable", { unreadable: unreadable.length });
     return 0;
   }
-  const expired = expiredBackups(withValidDates(backups), Date.now());
+  const expired = expiredBackups(withValidDates(backups), await auditedScheduledIds(), Date.now());
   for (const backup of expired) await deleteDatabaseBackup(backup.id);
   return expired.length;
 }
@@ -125,7 +148,7 @@ async function backupIfDue(run: BackupRun): Promise<ScheduledBackupResult> {
   let manifest: BackupManifest;
   run.stage = "dump";
   try {
-    manifest = await runHeavyWork("database-backup", () => createDatabaseBackup({ createdBy: null }));
+    manifest = await runHeavyWork("database-backup", () => createDatabaseBackup({ createdBy: null, trigger: "schedule" }));
   } catch (error) {
     const busy = error instanceof ServiceUnavailableError || (error instanceof DatabaseBackupError && error.status === 409);
     if (busy) {

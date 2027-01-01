@@ -1,4 +1,3 @@
-import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { publicRead } from "./db/publicRead";
 import { missingLinks } from "@shared/missing-links";
 import { loadListingBranch } from "./services/listingBranch";
@@ -104,6 +103,7 @@ import { CollectionRepository } from "./repositories/CollectionRepository";
 import { ResourceRepository } from "./repositories/ResourceRepository";
 import { collectionShareIdSchema } from "@shared/bookmarkCollections";
 import { getPublicCacheValue } from "./cache/publicCache";
+import { packRoute, unpackRoute } from "./lib/routeMetaCodec";
 import { resolveDuplicateTarget } from "./lib/duplicateTarget";
 import { UNCACHED_CATALOG_CACHE_CONTROL } from "./http-cache-policy";
 import { isDatabaseUnavailableError } from "./db/errors";
@@ -414,23 +414,6 @@ function activeTagFilters(url: string): string[] {
 // hit (4.8% in production). Freshness does not depend on the TTL: every catalog
 // write calls invalidatePublicCache(), which clears this namespace.
 const ROUTE_META_TTL_MS = 6 * 60 * 60 * 1000;
-
-// A resolved page is about 15 KB, so a crawl of every entry would not fit in the
-// cache and would push out pages visitors use. Compressed, all of them fit.
-// `found` and `degraded` stay readable: the cache decides on them.
-type PackedRoute = Pick<ResolvedRoute, "found" | "degraded"> & { packed: string };
-
-function packRoute(route: ResolvedRoute): PackedRoute {
-  return {
-    found: route.found,
-    degraded: route.degraded,
-    packed: deflateRawSync(JSON.stringify(route)).toString("base64"),
-  };
-}
-
-function unpackRoute({ packed }: PackedRoute): ResolvedRoute {
-  return JSON.parse(inflateRawSync(Buffer.from(packed, "base64")).toString()) as ResolvedRoute;
-}
 
 async function resolveRoute(
   url: string,

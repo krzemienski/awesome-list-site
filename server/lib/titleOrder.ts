@@ -8,10 +8,13 @@
  * The micro sign (and Greek mu) sorts as "u", as those projects spell
  * themselves ("µStreamer (ustreamer)"), rather than after "z".
  */
-import { asc, desc, sql } from "drizzle-orm";
+import { asc, desc, sql, type SQLWrapper } from "drizzle-orm";
 import { resources } from "@shared/schema";
 
-const titleSortKey = sql`translate(lower(${resources.title}), 'µμ', 'uu')`;
+/** The SQL form of the rule, for any column that holds a resource title. */
+export const titleSortKeyFor = (title: SQLWrapper) => sql`translate(lower(${title}), 'µμ', 'uu')`;
+
+const titleSortKey = titleSortKeyFor(resources.title);
 
 export const titleOrderAsc = [asc(titleSortKey), asc(resources.id)];
 export const titleOrderDesc = [desc(titleSortKey), desc(resources.id)];
