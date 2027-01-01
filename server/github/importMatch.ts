@@ -204,9 +204,12 @@ export function planRelinks(
 
   // Title and domain key -> the listed links under it that no row holds.
   const newLinks = new Map<string, Set<string>>();
+  // Link -> every title and domain key it is listed under.
+  const titlesByLink = new Map<string, Set<string>>();
   for (const { title = '', url = '' } of entries) {
     const key = `${normalizeTitleForDedup(title)}|${domainOf(url)}`;
     const link = linkKey(url);
+    titlesByLink.set(link, (titlesByLink.get(link) ?? new Set()).add(key));
     if (!rowsByTitle.has(key) || held.has(link)) continue;
     newLinks.set(key, (newLinks.get(key) ?? new Set()).add(link));
   }
@@ -227,8 +230,8 @@ export function planRelinks(
     else decision = { row: gone[0] };
     for (const link of Array.from(links)) {
       // One link listed under two titles could claim two rows: claim neither.
-      const other = plan.get(link);
-      plan.set(link, other ? { kept: 'that link is listed under two titles' } : decision);
+      const twoTitles = titlesByLink.get(link)!.size > 1;
+      plan.set(link, twoTitles ? { kept: 'that link is listed under two titles' } : decision);
     }
   }
   return plan;
