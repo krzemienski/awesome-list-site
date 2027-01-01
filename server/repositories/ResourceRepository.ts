@@ -1233,7 +1233,7 @@ export class ResourceRepository {
     id: number,
     resource: Partial<InsertResource>,
     audit: { performedBy?: string; notes?: string; rejectionReason?: string; automaticKind?: boolean } | false = {},
-    options: { mergeMetadata?: Record<string, unknown> } = {},
+    options: { mergeMetadata?: Record<string, unknown>; expectedRow?: Pick<Resource, 'url' | 'status'> } = {},
   ): Promise<Resource> {
     // Task #248: same universal decode boundary as createResource.
     resource = this.normalizeResourceFacets(decodeResourceTextFields({ ...resource }), false);
@@ -1244,7 +1244,7 @@ export class ResourceRepository {
         notes: audit ? audit.notes : undefined,
         rejectionReason: audit ? audit.rejectionReason : undefined,
         automaticKind: audit ? audit.automaticKind : undefined,
-        mergeMetadata: options.mergeMetadata,
+        ...options,
       },
     ));
   }

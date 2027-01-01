@@ -41,11 +41,12 @@ import { normalizeGithubRepoInput } from "@shared/validation";
 import { GitHubClient } from "./client";
 import { parseAwesomeList, convertToDbResources } from "./parser";
 import { normalizeUrlForDedup, ensureMinDescription, TAXONOMY_PATH_SEPARATOR } from "./importHygiene";
-import { ImportCatalog, planRelinks, sameListedLink, takeRelink, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
+import { ImportCatalog, leftOutNote, listedTitles, ownedElsewhereNote, planRelinks, takeRelink, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
 import type { LinkChange } from "@shared/github-import";
 import { AwesomeListFormatter, generateContributingMd } from "./formatter";
 import { CategoryRepository } from "../repositories/CategoryRepository";
 import { ResourceRepository } from "../repositories/ResourceRepository";
+import { StaleResourceError } from "../repositories/resourcePublication";
 import { AuditRepository } from "../repositories/AuditRepository";
 import { GithubSyncRepository } from "../repositories/GithubSyncRepository";
 import { Resource, InsertResource, GithubSyncQueue } from "@shared/schema";
@@ -663,7 +664,8 @@ export class GitHubSyncService {
       // row per item timed the request out on a catalog of a few thousand.
       const rows = (await this.resourceRepo.listResources({ limit: 100000 })).resources;
       const catalog = new ImportCatalog(rows);
-      // Decided over the whole list before any write, so entry order cannot matter.
+      // Both read the whole list before any write, so entry order cannot matter.
+      const titles = listedTitles(dbResources);
       const relinks = planRelinks(dbResources, rows, readmeContent, { repo: repoUrl, ownRepo: canonicalRepository });
       // A link the README lists under two headings would otherwise move
       // between them twice per Pull and never settle; its first listing wins.
@@ -675,9 +677,12 @@ export class GitHubSyncService {
       for (const resource of dbResources) {
         await beat();
         const urlKey = normalizeUrlForDedup(resource.url ?? '');
+        const reserved = ownedElsewhereNote(resource, titles, catalog, relinks);
+        if (reserved) { result.skipped++; result.warnings.push(reserved); continue; }
         const listedUnder = firstListing.get(urlKey);
         if (listedUnder !== undefined) {
-          const note = `"${resource.title}" is listed again under "${taxonomyPath(resource)}"; kept its first listing under "${listedUnder}"`;
+          const again = this.checkConflict(resource, catalog, relinks);
+          const note = (again.action === 'skip' ? again.note : undefined) ?? `"${resource.title}" is listed again under "${taxonomyPath(resource)}"; kept its first listing under "${listedUnder}"`;
           logger.info(`- Skipped: ${note}`);
           result.warnings.push(note);
           result.skipped++;
@@ -743,6 +748,7 @@ export class GitHubSyncService {
                   id: --plannedId,
                   url: resource.url!,
                   metadata: null,
+                  status: 'approved',
                   title: resource.title!,
                   description: resource.description ?? '',
                   category: resource.category!,
@@ -779,6 +785,7 @@ export class GitHubSyncService {
                       lastUpdatedFrom: repoUrl,
                       lastUpdatedAt: new Date().toISOString(),
                     },
+                    expectedRow: conflict.existing,
                   },
                 );
                 catalog.record(updated);
@@ -796,14 +803,8 @@ export class GitHubSyncService {
                 catalog.record({ ...conflict.existing, ...conflict.changes });
               }
               result.updated++;
-              if (conflict.changes.url !== undefined) {
-                result.linkChanges.push({
-                  id: conflict.existing.id,
-                  title: resource.title!,
-                  from: conflict.existing.url,
-                  to: conflict.changes.url,
-                });
-              }
+              const { url: to } = conflict.changes;
+              if (to !== undefined) result.linkChanges.push({ id: conflict.existing.id, title: resource.title!, from: conflict.existing.url, to });
               logger.info(`↻ Updated: ${resource.title} - ${changedFields}`);
               break;
             }
@@ -815,10 +816,13 @@ export class GitHubSyncService {
               break;
           }
         } catch (error: unknown) {
-          // The catalog was read before the loop, so another writer can take
-          // this URL in between. The row that holds it stays as it is.
-          if (isUniqueViolation(error, "resources_url")) {
-            const warning = `Skipped ${resource.title}: URL already held by another row (concurrent write)`;
+          // The catalog was read before the loop: another writer can have
+          // changed the row, or taken this URL, which the holder then keeps.
+          const stale = error instanceof StaleResourceError;
+          if (stale || isUniqueViolation(error, "resources_url")) {
+            const warning = stale
+              ? `"${resource.title}" at ${resource.url} was not imported: the resource changed during this import. Run it again.`
+              : `Skipped ${resource.title}: URL already held by another row (concurrent write)`;
             result.skipped++;
             result.warnings.push(warning);
             logger.warn(warning);
@@ -1553,11 +1557,7 @@ export class GitHubSyncService {
         // A dry run's planned rows have no real id (see plannedId).
         const original = duplicate.id > 0 ? `#${duplicate.id}` : `"${duplicate.title}" (new in this run)`;
         const reason = `Duplicate of ${original} (same title + domain, different URL form)`;
-        // Our own export writes "(" as %28: that is the stored link, not a new one.
-        const note = sameListedLink(duplicate.url, resource.url ?? '')
-          ? undefined
-          : `"${resource.title}" at ${resource.url} was not imported: same title and domain as ${original} (${duplicate.url})${relink?.kept ? `, and ${relink.kept}` : ''}`;
-        return { action: 'skip', reason, note };
+        return { action: 'skip', reason, note: leftOutNote(resource, duplicate.url, original, relink?.kept) };
       }
       return { action: 'create', resource };
     }

@@ -8,6 +8,9 @@ import { resolveCategoryPath } from "./categoryPath";
 
 type ResourceTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
+/** The row no longer has the URL or status the caller planned its write from. */
+export class StaleResourceError extends Error {}
+
 /**
  * Commit boundary for publication and its dependent writes. Research approvals
  * should insert their pending resource and update the discovery inside this
@@ -67,7 +70,9 @@ export async function transitionResourceInTransaction(
   patch: Partial<InsertResource>,
   actor?: string,
   options: {
-    expectedStatus?: string; notes?: string; audit?: boolean; rejectionReason?: string;
+    expectedStatus?: string; notes?: string;
+    /** Write only while the row still has these, checked under the row lock. */
+    expectedRow?: Pick<Resource, 'url' | 'status'>; audit?: boolean; rejectionReason?: string;
     /** The patch's kind came from the classifier, so the audit entry is not an admin choice. */
     automaticKind?: boolean;
     /**
@@ -79,6 +84,10 @@ export async function transitionResourceInTransaction(
 ): Promise<Resource> {
   const [before] = await tx.select().from(resources).where(eq(resources.id, id)).for('update');
   if (!before) throw new Error('Resource not found');
+  const { expectedRow } = options;
+  if (expectedRow && (before.url !== expectedRow.url || before.status !== expectedRow.status)) {
+    throw new StaleResourceError();
+  }
   if (options.expectedStatus && before.status !== options.expectedStatus) {
     throw new Error(options.expectedStatus === 'pending' ? 'Resource is not pending approval' : 'Resource is not approved');
   }
