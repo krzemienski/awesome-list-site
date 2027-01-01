@@ -589,6 +589,21 @@
   white-space: nowrap;
 }
 
+@media (max-width: 48rem) {
+  .admin-ops-database .admin-ops-table th,
+  .admin-ops-database .admin-ops-table td {
+    padding-inline: 8px;
+  }
+
+  /* Only names longer than this wrap; shorter ones stay whole. */
+  .admin-ops-database .admin-ops-table .admin-ops-table__name {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    width: 13ch;
+    box-sizing: content-box;
+  }
+}
+
 .admin-ops-database .admin-ops-table-shell__title {
   line-height: 1.6; /* body leading */
 }
@@ -726,6 +741,7 @@
 }
 
 /* Long table names wrap rather than push the second column out again. */
+.admin-ops-export .admin-ops-backup__contents .admin-ops-table td,
 .admin-ops-database .admin-ops-backup__contents .admin-ops-table td {
   overflow-wrap: anywhere;
   white-space: normal;
