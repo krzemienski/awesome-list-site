@@ -231,6 +231,38 @@ function returnFocusAfterQueryPop(): () => void {
   return stop;
 }
 
+// Back or Forward that loads the document anew (the page was not kept, as after
+// leaving the site): once the page has rendered, focus returns to the link this
+// entry was left by, if the restored offset shows it. Only links are remembered,
+// so no phone keyboard opens. Any focus or input of the visitor's own wins.
+function returnFocusAfterDocumentPop(): () => void {
+  const startedAt = Date.now();
+  const listening = new AbortController();
+  const listen = { capture: true, signal: listening.signal };
+  let frame = 0;
+  function stop() {
+    cancelAnimationFrame(frame);
+    listening.abort();
+  }
+  function tick() {
+    if (document.activeElement && document.activeElement !== document.body) return stop();
+    const busy = awaitingScroll || document.querySelector('#main [aria-busy="true"]') !== null;
+    const link = busy ? null : linkLeftBy(document.getElementById("main"));
+    link?.focus({ preventScroll: true });
+    if (link && document.activeElement === link) return stop();
+    if (Date.now() - startedAt >= (busy ? ROUTE_FOCUS_BUSY_LIMIT_MS : ROUTE_FOCUS_BUDGET_MS)) return stop();
+    frame = requestAnimationFrame(tick);
+  }
+  for (const type of ["keydown", "pointerdown", "focusin"]) window.addEventListener(type, stop, listen);
+  frame = requestAnimationFrame(tick);
+  return stop;
+}
+
+function loadedByHistory(): boolean {
+  const entry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+  return entry?.type === "back_forward";
+}
+
 interface Handoff {
   outgoing: OutgoingHeading;
   fragment: string;
@@ -325,9 +357,13 @@ export function useRouteFocus(location: string, search: string): void {
     // A new path ends whatever the last one was still doing, such as the focus
     // loop of a query-only Back, even when this effect returns early below.
     stopHandoff.current();
-    // A first load without a #fragment moves nothing; with one, focus goes to
-    // its target, or to the h1 when no element has that id.
-    if (firstRun && !fragmentId()) return;
+    // A first load without a #fragment moves nothing, except back to the link a
+    // history traversal left this entry by; with one, focus goes to its target,
+    // or to the h1 when no element has that id.
+    if (firstRun && !fragmentId()) {
+      if (loadedByHistory()) stopHandoff.current = returnFocusAfterDocumentPop();
+      return;
+    }
     // A page that mounted in this same commit may already have focused its
     // search box (a clicked link is never a text field).
     if (isTextEntry(document.activeElement) && document.activeElement !== outgoingField) return;
