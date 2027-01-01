@@ -139,13 +139,15 @@ if (typeof window !== "undefined") {
       // leave the position only when nothing was saved for it. The view can
       // still change (admin #tabs), so wait for it: scrolling now would stop
       // at the bottom of the shorter view being left.
+      // Nothing saved means a native #fragment link has just made this entry.
       const saved = savedScroll();
+      entryHandlers.forEach((handler) => handler.arrive(saved === null));
       if (saved !== null) restoreScroll(saved);
       return;
     }
     lastPathSearch = pathSearch;
     setPendingPop(true);
-    entryHandlers.forEach((handler) => handler.arrive());
+    entryHandlers.forEach((handler) => handler.arrive(false));
   });
 }
 
