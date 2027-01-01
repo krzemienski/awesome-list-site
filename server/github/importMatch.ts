@@ -60,9 +60,20 @@ export class ImportCatalog {
    * normalizes to it. The catalog can hold both forms (`https://ffmpeg.org`
    * and `https://ffmpeg.org/`); matching the other form made the update
    * write this URL onto it, which `resources_url_unique` rejects (AI-18).
+   * With no exact row and several that normalize to it, the one carrying the
+   * entry's title wins over the first.
    */
-  findByUrl(url: string): CatalogRow | undefined {
-    return this.byExactUrl.get(url) ?? this.byUrl.get(normalizeUrlForDedup(url));
+  findByUrl(url: string, title = ''): CatalogRow | undefined {
+    const exact = this.byExactUrl.get(url);
+    if (exact) return exact;
+    const key = normalizeUrlForDedup(url);
+    const first = this.byUrl.get(key);
+    const wanted = normalizeTitleForDedup(title);
+    if (!first || !wanted) return first;
+    const named = (row: CatalogRow) =>
+      [row.title, humanizeTitle(row.title)].some((name) => normalizeTitleForDedup(name) === wanted);
+    if (named(first)) return first;
+    return this.entries.find((e) => e.urlKey === key && named(e.resource))?.resource ?? first;
   }
 
   findByTitleDomain(title: string, url: string): CatalogRow | undefined {
@@ -253,32 +264,55 @@ export function leftOutNote({ title, url = '' }: Partial<Resource>, storedUrl: s
 
 const entryKey = (title: string, url: string) => `${normalizeTitleForDedup(title)}|${domainOf(url)}`;
 
-/** The titles (with domain) the list carries. */
-export const listedTitles = (entries: Partial<Resource>[]) =>
-  new Set(entries.map(({ title = '', url = '' }) => entryKey(title, url)));
+/** The title keys a row carries: as stored, and as an import would write it (cut to length, slug made a name). */
+const rowKeys = ({ title, url }: CatalogRow) =>
+  [title, humanizeTitle(title)]
+    // A title with nothing to compare (no Latin letter or digit) claims no row.
+    .filter((name) => normalizeTitleForDedup(name))
+    .map((name) => entryKey(name, url));
 
 /**
- * A row whose current title another entry of the list carries belongs to that
- * entry. One that reaches it by link, stored or planned, may not retitle it and
- * is left out, wherever in the list either stands. Only the list and the stored
- * title decide, so the next import decides the same. Returns the note.
+ * A row whose current title another entry of the list carries may belong to
+ * that entry. One that reaches the row by link, stored or planned, then may not
+ * retitle it and is left out, wherever in the list either stands. It goes ahead
+ * when every other entry with that title has a row of its own, or is a new
+ * entry while no row with the incoming title is missing an entry of its own.
+ * Call this before the first write: where each entry stands is read from the
+ * catalog as it was, so the order of the list does not matter.
+ * The returned function gives the note for an entry that is held back.
  */
-export function ownedElsewhereNote(
-  { title = '', url = '' }: Partial<Resource>,
-  titles: Set<string>,
+export function titleHolds(
+  entries: Partial<Resource>[],
+  rows: CatalogRow[],
   catalog: ImportCatalog,
   plan: Map<string, Relink>,
-): string | undefined {
-  const row = catalog.findByUrl(url) ?? plan.get(linkKey(url))?.row;
-  if (!row) return undefined;
-  // As stored and as an import would write it (cut to length, slug made a name).
-  // A title with nothing to compare (no Latin letter or digit) claims no row.
-  const own = [row.title, humanizeTitle(row.title)]
-    .filter((name) => normalizeTitleForDedup(name))
-    .map((name) => entryKey(name, row.url));
-  if (own.includes(entryKey(title, url)) || !own.some((key) => titles.has(key))) return undefined;
-  const ref = row.id > 0 ? `#${row.id}` : 'a new resource';
-  return `"${title}" at ${url} was not imported: that link is on ${ref} "${row.title}", which the list names separately`;
+): (entry: Partial<Resource>) => string | undefined {
+  const rowFor = (url: string, title: string) => catalog.findByUrl(url, title) ?? plan.get(linkKey(url))?.row;
+  const claimed = new Set<number>();
+  const listed = new Map<string, { link: string; row: CatalogRow | undefined }[]>();
+  for (const { title = '', url = '' } of entries) {
+    const key = entryKey(title, url);
+    const row = rowFor(url, title);
+    listed.set(key, [...(listed.get(key) ?? []), { link: linkKey(url), row }]);
+    if (row && rowKeys(row).includes(key)) claimed.add(row.id);
+  }
+  // Titles of rows no entry names: an entry carrying one may be that row, moved.
+  const unclaimedTitles = new Set(rows.filter((row) => !claimed.has(row.id)).flatMap(rowKeys));
+
+  return ({ title = '', url = '' }) => {
+    const row = rowFor(url, title);
+    if (!row) return undefined;
+    const incoming = entryKey(title, url);
+    const own = rowKeys(row);
+    if (own.includes(incoming)) return undefined;
+    const needsRow = own.some((key) => (listed.get(key) ?? []).some((other) => {
+      if (other.row) return other.row.id === row.id || !rowKeys(other.row).includes(key);
+      return other.link === linkKey(url) || unclaimedTitles.has(incoming);
+    }));
+    if (!needsRow) return undefined;
+    const ref = row.id > 0 ? `#${row.id}` : 'a new resource';
+    return `Rename held back: the list calls ${url} "${title}", but that link is on ${ref} "${row.title}" and another entry still uses that name. This entry changed nothing; if the rename is right, edit the resource by hand.`;
+  };
 }
 
 /** A row is handed out once: a second spelling of the new link must not claim it again. */

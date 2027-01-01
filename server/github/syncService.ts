@@ -41,7 +41,7 @@ import { normalizeGithubRepoInput } from "@shared/validation";
 import { GitHubClient } from "./client";
 import { parseAwesomeList, convertToDbResources } from "./parser";
 import { normalizeUrlForDedup, ensureMinDescription, TAXONOMY_PATH_SEPARATOR } from "./importHygiene";
-import { ImportCatalog, leftOutNote, listedTitles, ownedElsewhereNote, planRelinks, takeRelink, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
+import { ImportCatalog, leftOutNote, planRelinks, takeRelink, titleHolds, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
 import type { LinkChange } from "@shared/github-import";
 import { AwesomeListFormatter, generateContributingMd } from "./formatter";
 import { CategoryRepository } from "../repositories/CategoryRepository";
@@ -665,8 +665,8 @@ export class GitHubSyncService {
       const rows = (await this.resourceRepo.listResources({ limit: 100000 })).resources;
       const catalog = new ImportCatalog(rows);
       // Both read the whole list before any write, so entry order cannot matter.
-      const titles = listedTitles(dbResources);
       const relinks = planRelinks(dbResources, rows, readmeContent, { repo: repoUrl, ownRepo: canonicalRepository });
+      const heldBack = titleHolds(dbResources, rows, catalog, relinks);
       // A link the README lists under two headings would otherwise move
       // between them twice per Pull and never settle; its first listing wins.
       const firstListing = new Map<string, string>();
@@ -677,7 +677,7 @@ export class GitHubSyncService {
       for (const resource of dbResources) {
         await beat();
         const urlKey = normalizeUrlForDedup(resource.url ?? '');
-        const reserved = ownedElsewhereNote(resource, titles, catalog, relinks);
+        const reserved = heldBack(resource);
         if (reserved) { result.skipped++; result.warnings.push(reserved); continue; }
         const listedUnder = firstListing.get(urlKey);
         if (listedUnder !== undefined) {
@@ -1547,7 +1547,7 @@ export class GitHubSyncService {
     // normalized URLs over the whole catalog and fall back to a title+domain
     // match.
     const relink = takeRelink(relinks, resource.url ?? '');
-    const existing = catalog.findByUrl(resource.url ?? '') ?? relink?.row;
+    const existing = catalog.findByUrl(resource.url ?? '', resource.title) ?? relink?.row;
 
     if (!existing) {
       // Same normalized title + same root domain = same item behind a
