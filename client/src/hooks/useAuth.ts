@@ -5,12 +5,12 @@ import { queryClient, ApiError, renewSessionToken } from '@/lib/queryClient';
 import { notifyCrossTabSync } from '@/lib/crossTabSync';
 import { safeRemoveItem } from '@/lib/safeStorage';
 import { forgetPrivateSearches } from '@/lib/private-search';
-import { initMixpanel, mpIdentify, mpReset, optOutMixpanel } from '@/lib/mixpanel';
-import { initPosthog, phIdentify, phReset, optOutPosthog } from '@/lib/posthog';
-import { initAmplitude, optOutAmplitude } from '@/lib/amplitude';
-import { initGA, optOutGA, trackLoggedOut, trackPageView } from '@/lib/analytics';
+import { mpIdentify, mpReset, optOutMixpanel } from '@/lib/mixpanel';
+import { phIdentify, phReset, optOutPosthog } from '@/lib/posthog';
+import { optOutAmplitude } from '@/lib/amplitude';
+import { optOutGA, trackLoggedOut } from '@/lib/analytics';
+import { startAnalyticsOnThisPage } from '@/lib/analytics-start';
 import { hasOwnerSessionHint, isAdminAnalyticsSession, setAdminAnalyticsSession } from '@/lib/analytics-suppression';
-import { isPageViewWaiting } from '@/lib/page-title';
 import { useToast } from '@/hooks/use-toast';
 import type { AuthMethod } from '@shared/schema';
 import { apiFetch } from "@/lib/api-fetch";
@@ -56,12 +56,8 @@ function syncAdminAnalytics(role: string | undefined): boolean {
     optOutAmplitude();
   } else if (!isAdmin && (markerChanged || vendorsStoppedForAdmin)) {
     vendorsStoppedForAdmin = false;
-    initGA();
-    initMixpanel();
-    initPosthog();
-    initAmplitude();
     // This page's view was dropped while the marker suppressed it.
-    if (!isPageViewWaiting()) trackPageView(window.location.href);
+    startAnalyticsOnThisPage();
   }
   return isAdmin;
 }

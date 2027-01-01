@@ -7,10 +7,7 @@ import App from "./App";
 import "./index.css";
 import { queryClient } from "./lib/queryClient";
 import { AppProviders } from "./app-providers";
-import { initGA } from "./lib/analytics";
-import { initMixpanel } from "./lib/mixpanel";
-import { initPosthog } from "./lib/posthog";
-import { initAmplitude } from "./lib/amplitude";
+import { startAnalyticsVendors } from "./lib/analytics-start";
 import { syncInternalTrafficFlag, syncReplitPageviewOptOut } from "./lib/analytics-suppression";
 import { seedResourceBoot } from "./lib/resource-boot";
 import { stylesheetFailed } from "./lib/reload-failed-stylesheets";
@@ -67,12 +64,7 @@ syncInternalTrafficFlag();
 
 // Analytics SDKs are all consent-gated and deferred until the first painted
 // frame. The consent banner invokes these immediately after an explicit grant.
-afterFirstPaint(() => {
-  initGA();
-  initMixpanel();
-  initPosthog();
-  initAmplitude();
-});
+afterFirstPaint(startAnalyticsVendors);
 
 // Force dark theme immediately
 document.documentElement.classList.add('dark');

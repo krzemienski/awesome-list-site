@@ -21,7 +21,8 @@
 import { safeSessionGetItem, safeSessionSetItem } from '@/lib/safeStorage';
 import { captureAcquisition, getAcquisition } from './acquisition';
 import type { AnalyticsDispatchRequest, SubmitAnalyticsFlow } from './analytics-dispatch';
-import { hasDeclinedAnalytics, isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
+import { hasDeclinedAnalytics, isAnalyticsSuppressed, saveConsentChoice, syncReplitPageviewOptOut } from './analytics-suppression';
+import { claimPageView } from './page-title';
 import type { PerformancePageType } from '@shared/doc-template';
 import type { SiteErrorSource } from './site-error-detail';
 
@@ -58,10 +59,9 @@ const CONSENT_KEY = 'analytics-consent';
 let submissionConsentVersion = 0;
 let submissionConsentListening = false;
 export type AnalyticsConsent = 'granted' | 'denied' | null;
-let deniedInMemory = false;
 
 export const getAnalyticsConsent = (): AnalyticsConsent => {
-  if (deniedInMemory || hasDeclinedAnalytics()) return "denied";
+  if (hasDeclinedAnalytics()) return "denied";
   try {
     const v = localStorage.getItem(CONSENT_KEY);
     return v === 'granted' || v === 'denied' ? v : null;
@@ -93,18 +93,8 @@ export const vendorSdksAllowed = (): boolean =>
 
 export const setAnalyticsConsent = (value: 'granted' | 'denied') => {
   if (value === 'denied') submissionConsentVersion++;
-  try {
-    localStorage.setItem(CONSENT_KEY, value);
-    deniedInMemory = false;
-  } catch {
-    // Fail closed: never turn on vendors without a persisted grant.
-    deniedInMemory = true;
-  }
+  saveConsentChoice(value);
   if (typeof window !== 'undefined') {
-    // Keep a tiny, non-identifying mirror for the server-rendered Home shell.
-    // localStorage remains the canonical client preference; the cookie only
-    // lets the next document paint the same consent state before hydration.
-    document.cookie = `${CONSENT_KEY}=${value}; Path=/; Max-Age=31536000; SameSite=Lax`;
     syncReplitPageviewOptOut();
     window.dispatchEvent(new Event('analytics-consent-changed'));
   }
@@ -268,6 +258,8 @@ export const sendGaEvent = (
   window.gtag('event', name, merged);
 };
 export const trackPageView = (_url?: string) => {
+  // A grant can reach one page from several places: count that page once.
+  if (!vendorSdksAllowed() || !claimPageView(window.location.pathname)) return;
   track(
     'page_viewed',
     {
