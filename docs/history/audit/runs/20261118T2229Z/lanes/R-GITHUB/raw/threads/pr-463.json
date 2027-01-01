@@ -1,0 +1,162 @@
+{
+ "number": 463,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix: preload Clerk bundles on sign-in/sign-up (BUG-004)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/463",
+ "mergedAt": "2026-11-17T06:23:27Z",
+ "updatedAt": "2026-11-17T07:24:49Z",
+ "headRefOid": "fa381b09251cf34e3a77d8dfb5299a0e67a3a155",
+ "mergeCommit": "afe007fd813b10227bed8a88aa20f2f1253252e8",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T05:45:23Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:21:42Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:21:44Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:21:46Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:21:48Z"
+  }
+ ],
+ "threadCount": 4,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M64Si3k",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 120,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:45:23Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Clerk preloads miss actual bundles**\n\nWhen clerk's runtime endpoint is direct, differs from the hard-coded `/api/__clerk` path, or the proxy is unavailable in development, `CLERK_AUTH_PAGE_PRELOADS` still requests bundles through `/api/__clerk`, so the hints fail or miss the URLs `ClerkRuntime` uses; the browser later fetches the actual bundles, adding wasted requests without speeding up auth pages.\n\nGenerate preload URLs from the same configured endpoint that `ClerkRuntime` uses, and omit hints when that endpoint is unavailable.\n\nAlso at `server/og-middleware.ts:2611`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at lines 119-120:\n\n**Clerk preloads miss actual bundles**\n\nWhen clerk's runtime endpoint is direct, differs from the hard-coded `/api/__clerk` path, or the proxy is unavailable in development, `CLERK_AUTH_PAGE_PRELOADS` still requests bundles through `/api/__clerk`, so the hints fail or miss the URLs `ClerkRuntime` uses; the browser later fetches the actual bundles, adding wasted requests without speeding up auth pages.\n\nGenerate preload URLs from the same configured endpoint that `ClerkRuntime` uses, and omit hints when that endpoint is unavailable.\n\nAlso at `server/og-middleware.ts:2611`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/463#discussion_r4595823761"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:21:42Z",
+      "body": "review-463 (pinned fa381b09): partly valid, LOW, not blocking. Production matches. The client's `proxyUrl` is the build-time `VITE_CLERK_PROXY_URL=/api/__clerk` (Dockerfile:15). Live resource timing on prod dabbb47c at 1440 shows clerk-js and ui requested from exactly `/api/__clerk/npm/@clerk/clerk-js@6/dist/clerk.browser.js` and `/api/__clerk/npm/@clerk/ui@1/dist/ui.browser.js`. `@clerk/shared` `clerkJsScriptUrl` / `clerkUIScriptUrl({ proxyUrl: \"/api/__clerk\" })` return the same strings. The proxy is mounted unconditionally (server/index.ts:156), so the hint never 404s. Only a build with an empty proxy URL would fetch twice, and the in-scope production build never has one.\n\nSuggested follow-up, not required here: derive the hrefs from `@clerk/shared`'s `clerkJsScriptUrl` / `clerkUIScriptUrl` so a future major bump stays in sync. Today a bump only leaves an unused preload. Recorded in the verdict as LOW.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/463#discussion_r4596085025"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Si3n",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 2611,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:45:24Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Owner sign-in downloads unused Clerk bundles**\n\nWhen a visitor opens `/sign-in?admin`, `urlPath` omits the query string, so `headPreload` includes both Clerk bundles even though `SignInPage` renders `AdminPasswordSignIn`; the browser downloads unused bundles that compete with the owner form's resources.\n\nExclude the admin sign-in route from the Clerk preload condition.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at line 2611:\n\n**Owner sign-in downloads unused Clerk bundles**\n\nWhen a visitor opens `/sign-in?admin`, `urlPath` omits the query string, so `headPreload` includes both Clerk bundles even though `SignInPage` renders `AdminPasswordSignIn`; the browser downloads unused bundles that compete with the owner form's resources.\n\nExclude the admin sign-in route from the Clerk preload condition.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/463#discussion_r4595823767"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:21:44Z",
+      "body": "review-463 (pinned fa381b09): valid, LOW, not blocking. Confirmed by a local probe of the PR middleware: `GET /sign-in?admin` gets both Clerk preload links. The owner password form never uses them, so about 131 KB (85214 + 46370 bytes transfer) is downloaded for nothing on an owner-only page. There is no functional effect.\n\nSuggested follow-up: skip the hint when `isAdminSignIn(req.originalUrl)` is true. That helper already exists at server/og-middleware.ts:365. Recorded in the verdict as LOW.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/463#discussion_r4596085303"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Si3q",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 2611,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:45:24Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Nested auth flows load bundles late**\n\nWhen a visitor opens a sign-in or sign-up subpath directly, `urlPath` matches only `/sign-in` and `/sign-up`, so nested Clerk routes receive no bundle hints and fetch the bundles after the app boots, slowing the auth flow.\n\nMatch nested sign-in and sign-up routes when adding Clerk preload hints.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at lines 2610-2611:\n\n**Nested auth flows load bundles late**\n\nWhen a visitor opens a sign-in or sign-up subpath directly, `urlPath` matches only `/sign-in` and `/sign-up`, so nested Clerk routes receive no bundle hints and fetch the bundles after the app boots, slowing the auth flow.\n\nMatch nested sign-in and sign-up routes when adding Clerk preload hints.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/463#discussion_r4595823772"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:21:46Z",
+      "body": "review-463 (pinned fa381b09): valid as a missed optimisation, not a regression. Base and head both send 0 hints for `/sign-in/factor-one` (local probe). Visitors usually reach nested Clerk paths by in-app navigation after Clerk has already loaded.\n\nSuggested follow-up: match `^/(sign-in|sign-up)(/|$)`, consistent with `authFlow` at server/og-middleware.ts:952. Recorded in the verdict as LOW.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/463#discussion_r4596085534"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Si3s",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 2611,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:45:24Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Server preload remains unverified**\n\nThe reported timing runs inserted preload links with an init script rather than exercising this middleware change, and the PR says its post-deploy check has not run. The changed server response is therefore unverified in the running app, so the reported improvement is not confirmed for this change.\n\nRun the stated post-deploy checks against the server-emitted `/sign-in` and `/sign-up` responses in the running app and verify each Clerk URL is fetched once.\n\nAlso at `server/og-middleware.ts:2777`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at line 2611:\n\n**Server preload remains unverified**\n\nThe reported timing runs inserted preload links with an init script rather than exercising this middleware change, and the PR says its post-deploy check has not run. The changed server response is therefore unverified in the running app, so the reported improvement is not confirmed for this change.\n\nRun the stated post-deploy checks against the server-emitted `/sign-in` and `/sign-up` responses in the running app and verify each Clerk URL is fetched once.\n\nAlso at `server/og-middleware.ts:2777`.\n~~~\n\n</details>\n\nFrom [`AGENTS.md` L17](https://github.com/krzemienski/awesome-list-site/blob/c11aac5d4b5f96470f421796a39009d0958e327d/AGENTS.md?plain=1#L17):\n```markdown\n- There are no test suites (owner rule, removed in b4040bfe; see replit.md). Verify changes in the real running app and API.\n```",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/463#discussion_r4595823776"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:21:48Z",
+      "body": "review-463 (pinned fa381b09): the server-side half is now verified. I mounted the PR's `ogInjectionMiddleware` in a bare Express app over the real client/index.html, with no DB or credentials, and compared it against base c11aac5d.\n\nResult: `/sign-in` and `/sign-up` now emit exactly `<link rel=\"preload\" as=\"script\" crossorigin href=\"/api/__clerk/npm/@clerk/clerk-js@6/dist/clerk.browser.js\">` plus the ui@1 link. With those two links stripped, every other head is identical to base for /, /category/x, /resource/1, a 404, Googlebot, the 301 for /sign-in/, HEAD and a JSON response.\n\n`crossorigin` (anonymous) matches the loader's `crossOrigin: \"anonymous\"` (@clerk/shared loadClerkJsScript.js:90,121), and the loader sets no integrity attribute. The timing gain on production remains a post-deploy check for the lead after deploy.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/463#discussion_r4596085815"
+     }
+    ]
+   }
+  }
+ ]
+}

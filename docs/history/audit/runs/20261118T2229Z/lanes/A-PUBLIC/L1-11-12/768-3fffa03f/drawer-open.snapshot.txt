@@ -1,0 +1,70 @@
+- generic
+  - dialog "Sidebar"
+    - heading "Sidebar" [level=2, ref=e1]
+    - paragraph
+      - StaticText "Displays the sidebar navigation."
+    - navigation "Sidebar" [ref=e2]
+      - link "AWESOME.VIDEO home, 4,058 resources" [ref=e4]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText "home,"
+        - StaticText "4,058 resources"
+      - form
+        - searchbox "Search resources" [ref=e21]
+      - navigation "Primary" [ref=e5]
+        - link "Home" [ref=e17]
+          - image
+          - StaticText "Home"
+        - link "Browse" [ref=e18]
+          - image
+          - StaticText "Browse"
+        - link "Submit" [ref=e19]
+          - image
+          - StaticText "Submit"
+        - link "About" [ref=e20]
+          - image
+          - StaticText "About"
+      - StaticText "CATEGORIES"
+      - button "Community & Events 135 resources" [expanded=false, ref=e6]
+        - StaticText "Community & Events"
+        - StaticText "135"
+        - image
+      - button "Encoding & Codecs 643 resources" [expanded=false, ref=e7]
+        - StaticText "Encoding & Codecs"
+        - StaticText "643"
+        - image
+      - button "General Tools 525 resources" [expanded=false, ref=e8]
+        - StaticText "General Tools"
+        - StaticText "525"
+        - image
+      - button "Infrastructure & Delivery 399 resources" [expanded=false, ref=e9]
+        - StaticText "Infrastructure & Delivery"
+        - StaticText "399"
+        - image
+      - button "Intro & Learning 311 resources" [expanded=false, ref=e10]
+        - StaticText "Intro & Learning"
+        - StaticText "311"
+        - image
+      - button "Media Tools 752 resources" [expanded=false, ref=e11]
+        - StaticText "Media Tools"
+        - StaticText "752"
+        - image
+      - button "Players & Clients 460 resources" [expanded=false, ref=e12]
+        - StaticText "Players & Clients"
+        - StaticText "460"
+        - image
+      - button "Protocols & Transport 476 resources" [expanded=false, ref=e13]
+        - StaticText "Protocols & Transport"
+        - StaticText "476"
+        - image
+      - button "Standards & Industry 357 resources" [expanded=false, ref=e14]
+        - StaticText "Standards & Industry"
+        - StaticText "357"
+        - image
+      - StaticText "4,058 indexed"
+      - StaticText " · live"
+      - link "Docs ↗" [ref=e15]
+      - link "Source: krzemienski/awesome-video" [ref=e16]
+      - group
+        - DisclosureTriangle "More navigation" [expanded=false]
+    - button "Close sidebar" [ref=e3]
+      - StaticText "Close"

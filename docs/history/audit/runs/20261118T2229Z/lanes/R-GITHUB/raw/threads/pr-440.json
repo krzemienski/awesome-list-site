@@ -1,0 +1,140 @@
+{
+ "number": 440,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix: audit 20261116 confirmation pass 1 \u2014 admin section titles (CA02), tile-count note under search and facets (CV01)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/440",
+ "mergedAt": "2026-11-16T05:15:06Z",
+ "updatedAt": "2026-11-17T07:24:47Z",
+ "headRefOid": "8ac8786bf248c2fdc3d61643d8c873777ee51d76",
+ "mergeCommit": "ff5c3de219b116be8bc27dc467fc3a3cf5c593b4",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-16T05:07:24Z"
+  }
+ ],
+ "threadCount": 6,
+ "unresolvedCount": 4,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63ydkW",
+   "isResolved": false,
+   "isOutdated": true,
+   "path": "client/src/pages/TaxonomyListing.tsx",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T05:07:24Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Tile counts use stale filters**\n\nWhen a user changes kind while listing data is held as placeholder data and another ignored filter is active, `listingData.children` still contains counts from the previous kind while `tileScope` and the note use the new kind, so assistive technology gets a scope that does not match the displayed counts.\n\nKeep the tile scope and note aligned with the kind represented by the currently displayed listing data, or hide them until the new listing arrives.\n\nAlso at `client/src/pages/TaxonomyListing.tsx:794`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/pages/TaxonomyListing.tsx` at line 552:\n\n**Tile counts use stale filters**\n\nWhen a user changes kind while listing data is held as placeholder data and another ignored filter is active, `listingData.children` still contains counts from the previous kind while `tileScope` and the note use the new kind, so assistive technology gets a scope that does not match the displayed counts.\n\nKeep the tile scope and note aligned with the kind represented by the currently displayed listing data, or hide them until the new listing arrives.\n\nAlso at `client/src/pages/TaxonomyListing.tsx:794`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/440#discussion_r4582166426"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63ydkZ",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "client/src/pages/TaxonomyListing.tsx",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T05:07:24Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Topic counts get wrong scope**\n\nWhen a subcategory page has an ignored search or facet active without a kind filter, `tileScope` labels topic counts as a \u201ccategory total\u201d even though they cover the subcategory, so screen-reader users hear the wrong scope.\n\nChoose the accessible count scope based on the listing level, using the subcategory collection scope for topic counts.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/pages/TaxonomyListing.tsx` at line 552:\n\n**Topic counts get wrong scope**\n\nWhen a subcategory page has an ignored search or facet active without a kind filter, `tileScope` labels topic counts as a \u201ccategory total\u201d even though they cover the subcategory, so screen-reader users hear the wrong scope.\n\nChoose the accessible count scope based on the listing level, using the subcategory collection scope for topic counts.\n~~~\n\n</details>\n\n\u2705 Addressed in 8ac8786bf248c2fdc3d61643d8c873777ee51d76: The scope noun is now selected by listing level, so non-category topic tiles use the collection scope rather than being labeled as category totals.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/440#discussion_r4582166428"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63ydkd",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/pages/TaxonomyListing.tsx",
+   "line": 549,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T05:07:24Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Scoped results lack tile caveat**\n\nWhen a visitor narrows results using a subcategory, sub-subcategory, or Uncategorized selection while broader child tiles remain visible, `ignoredFilters` omits the active selection, so `tileCountsIgnore` stays empty and the note and accessible-name caveat are omitted while the tiles retain broader counts.\n\nInclude the active subcategory, sub-subcategory, and Uncategorized selections in the tile-count caveat.\n\nAlso at `client/src/pages/TaxonomyListing.tsx:552`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/pages/TaxonomyListing.tsx` at lines 543-549:\n\n**Scoped results lack tile caveat**\n\nWhen a visitor narrows results using a subcategory, sub-subcategory, or Uncategorized selection while broader child tiles remain visible, `ignoredFilters` omits the active selection, so `tileCountsIgnore` stays empty and the note and accessible-name caveat are omitted while the tiles retain broader counts.\n\nInclude the active subcategory, sub-subcategory, and Uncategorized selections in the tile-count caveat.\n\nAlso at `client/src/pages/TaxonomyListing.tsx:552`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/440#discussion_r4582166436"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63ydkg",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "client/src/pages/TaxonomyListing.tsx",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T05:07:24Z",
+      "body": "**\u26aa Low \u00b7 Active facets are not named**\n\nWhen search, tag, provider, format, or skill-level filters are active without a kind filter, the `kind`-absent branch gives only the generic whole-category or collection-total note, so users cannot tell which active search or facets the tiles ignore, despite `ignoredFilters` tracking them. The note therefore does not provide the filter-specific clarification users expect.\n\nInclude `tileCountsIgnore` in the note for the kind-absent branch too.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/pages/TaxonomyListing.tsx` at line 794:\n\n**Active facets are not named**\n\nWhen search, tag, provider, format, or skill-level filters are active without a kind filter, the `kind`-absent branch gives only the generic whole-category or collection-total note, so users cannot tell which active search or facets the tiles ignore, despite `ignoredFilters` tracking them. The note therefore does not provide the filter-specific clarification users expect.\n\nInclude `tileCountsIgnore` in the note for the kind-absent branch too.\n~~~\n\n</details>\n\n\u2705 Addressed in 8ac8786bf248c2fdc3d61643d8c873777ee51d76: The kind-absent note now names the active ignored filters using `tileCountsIgnore`, instead of only giving a generic total statement.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/440#discussion_r4582166441"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63ydkl",
+   "isResolved": false,
+   "isOutdated": true,
+   "path": "client/src/pages/TaxonomyListing.tsx",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T05:07:24Z",
+      "body": "**\u26aa Low \u00b7 Kind-only tile scope is unnamed**\n\nWhen kind is the only active narrowing filter, `tileCountsIgnore` is empty because kind is excluded from `ignoredFilters`, so `tileScope` becomes undefined and `tileLabel` omits the \u201ckind filter only\u201d suffix. Screen-reader users hear the tile count without the scope promised by the description.\n\nSet the tile scope to \u201ckind filter only\u201d whenever kind is active, including when no other ignored filters are active.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/pages/TaxonomyListing.tsx` at line 552:\n\n**Kind-only tile scope is unnamed**\n\nWhen kind is the only active narrowing filter, `tileCountsIgnore` is empty because kind is excluded from `ignoredFilters`, so `tileScope` becomes undefined and `tileLabel` omits the \u201ckind filter only\u201d suffix. Screen-reader users hear the tile count without the scope promised by the description.\n\nSet the tile scope to \u201ckind filter only\u201d whenever kind is active, including when no other ignored filters are active.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/440#discussion_r4582166449"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63ydkt",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 945,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T05:07:24Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Admin title changes after hydration**\n\nWhen a visitor opens a supported admin tab deep link using a hash or `?tab=` parameter, the server renders the Overview title for `/admin`, while `tabFromWindow` selects the requested tab in the client and changes the title after hydration, so the browser initially shows a title that does not match the selected section.\n\nResolve supported admin deep links consistently in the server-rendered and client-side titles.\n\nAlso at `server/og-middleware.ts:912-913`, `client/src/pages/AdminDashboard.tsx:312`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at line 937:\n\n**Admin title changes after hydration**\n\nWhen a visitor opens a supported admin tab deep link using a hash or `?tab=` parameter, the server renders the Overview title for `/admin`, while `tabFromWindow` selects the requested tab in the client and changes the title after hydration, so the browser initially shows a title that does not match the selected section.\n\nResolve supported admin deep links consistently in the server-rendered and client-side titles.\n\nAlso at `server/og-middleware.ts:912-913`, `client/src/pages/AdminDashboard.tsx:312`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/440#discussion_r4582166460"
+     }
+    ]
+   }
+  }
+ ]
+}

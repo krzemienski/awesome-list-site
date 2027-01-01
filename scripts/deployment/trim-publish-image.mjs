@@ -21,6 +21,9 @@ import { fileURLToPath } from "node:url";
 //     verify runs and audit evidence (~4.6 GiB on 2026-10-08). Gitignored, but
 //     the publish copy includes ignored files; with them the copy left after
 //     trimming was 7.46 GiB, over the 8 GiB image limit before the Nix layer.
+//   - docs/history, docs/audit-578, reports, .entire, .cache/ds-audit: past
+//     audit runs and agent session logs (~1.3 GiB on 2027-01-01, when that
+//     day's publish failed the image limit)
 // The 2026-09-17 publish with only the first two entries still exceeded the
 // 8 GiB image limit because the Nix layer (Chromium/GTK/GStreamer for browser
 // tests) plus the remaining repo bulk left no headroom.
@@ -31,12 +34,17 @@ const targets = [
   ".cache/audit-578",
   ".cache/parity-0929",
   ".cache/plan-0109",
+  ".cache/ds-audit",
+  ".entire",
   ".git",
   "docs/parity",
   "docs/parity-taxonomy",
   "docs/parity-545",
   "docs/parity-547",
   "docs/audit-final/proof",
+  "docs/audit-578",
+  "docs/history",
+  "reports",
   "audit-evidence",
   "test-results",
   "playwright-report",

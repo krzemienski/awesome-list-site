@@ -1,0 +1,813 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - link "AWESOME.VIDEO home" [ref=e4]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e5]
+        - StaticText "Search 4,058 resources"
+      - navigation "Primary" [ref=e6]
+        - link "Browse" [ref=e8]
+        - link "Submit" [ref=e9]
+        - link "About" [ref=e10]
+        - link "Docs ↗" [ref=e11]
+      - button "Sign in, account menu" [expanded=false, ref=e7]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - generic
+      - navigation "Sidebar" [ref=e12]
+        - link "Home" [ref=e22]
+          - image
+          - StaticText "Home"
+        - generic
+          - StaticText "CATEGORIES· 9"
+        - button "Collapse sidebar" [ref=e23]
+        - generic
+          - button "Community & Events 135 resources" [expanded=true, ref=e82]
+            - StaticText "Community & Events"
+            - StaticText "135"
+            - image
+          - link "All in Community & Events →" [ref=e121]
+            - StaticText "All in "
+            - StaticText "Community & Events"
+            - StaticText " →"
+          - generic
+            - link "Community Groups 60 resources" [ref=e233]
+              - StaticText "Community Groups"
+              - StaticText "60"
+            - button "Expand 2 nested groups in Community Groups" [expanded=false, ref=e234]
+              - image
+          - generic
+            - link "Events & Conferences 75 resources" [ref=e235]
+              - StaticText "Events & Conferences"
+              - StaticText "75"
+            - button "Expand 2 nested groups in Events & Conferences" [expanded=false, ref=e236]
+              - image
+          - button "Encoding & Codecs 643 resources" [expanded=true, ref=e83]
+            - StaticText "Encoding & Codecs"
+            - StaticText "643"
+            - image
+          - link "All in Encoding & Codecs →" [ref=e122]
+            - StaticText "All in "
+            - StaticText "Encoding & Codecs"
+            - StaticText " →"
+          - link "Benchmarking & Performance Tools for Codecs 28 resources" [ref=e123]
+            - StaticText "Benchmarking & Performance Tools for Codecs"
+            - StaticText "28"
+          - link "Cloud-Based Encoding Solutions 19 resources" [ref=e124]
+            - StaticText "Cloud-Based Encoding Solutions"
+            - StaticText "19"
+          - generic
+            - link "Codecs 74 resources" [ref=e237]
+              - StaticText "Codecs"
+              - StaticText "74"
+            - button "Expand 3 nested groups in Codecs" [expanded=false, ref=e238]
+              - image
+          - link "Comparative Analysis of Codecs 20 resources" [ref=e125]
+            - StaticText "Comparative Analysis of Codecs"
+            - StaticText "20"
+          - generic
+            - link "Containerization & Packaging Tools 41 resources" [ref=e239]
+              - StaticText "Containerization & Packaging Tools"
+              - StaticText "41"
+            - button "Expand 1 nested group in Containerization & Packaging Tools" [expanded=false, ref=e240]
+              - image
+          - generic
+            - link "Encoding Tools 135 resources" [ref=e241]
+              - StaticText "Encoding Tools"
+              - StaticText "135"
+            - button "Expand 1 nested group in Encoding Tools" [expanded=false, ref=e242]
+              - image
+          - link "FFmpeg-Based Tools 19 resources" [ref=e126]
+            - StaticText "FFmpeg-Based Tools"
+            - StaticText "19"
+          - link "Hardware Accelerated Transcoding 28 resources" [ref=e127]
+            - StaticText "Hardware Accelerated Transcoding"
+            - StaticText "28"
+          - link "Hardware Codecs & Acceleration 30 resources" [ref=e128]
+            - StaticText "Hardware Codecs & Acceleration"
+            - StaticText "30"
+          - link "Multi-format Packaging Tools 29 resources" [ref=e129]
+            - StaticText "Multi-format Packaging Tools"
+            - StaticText "29"
+          - link "Next-Generation Codecs AV1 VVC 26 resources" [ref=e130]
+            - StaticText "Next-Generation Codecs AV1 VVC"
+            - StaticText "26"
+          - link "Open Source Encoder Projects 28 resources" [ref=e131]
+            - StaticText "Open Source Encoder Projects"
+            - StaticText "28"
+          - link "Real-Time Encoding Solutions 21 resources" [ref=e132]
+            - StaticText "Real-Time Encoding Solutions"
+            - StaticText "21"
+          - link "Scripting & Automation Tools 16 resources" [ref=e133]
+            - StaticText "Scripting & Automation Tools"
+            - StaticText "16"
+          - link "Software Codecs 21 resources" [ref=e134]
+            - StaticText "Software Codecs"
+            - StaticText "21"
+          - link "Software Transcoding Tools 17 resources" [ref=e135]
+            - StaticText "Software Transcoding Tools"
+            - StaticText "17"
+          - link "Uncategorized 91 resources" [ref=e136]
+            - StaticText "Uncategorized"
+            - StaticText "91"
+          - button "General Tools 525 resources" [expanded=false, ref=e84]
+            - StaticText "General Tools"
+            - StaticText "525"
+            - image
+          - button "Infrastructure & Delivery 399 resources" [expanded=false, ref=e85]
+            - StaticText "Infrastructure & Delivery"
+            - StaticText "399"
+            - image
+          - button "Intro & Learning 311 resources" [expanded=false, ref=e86]
+            - StaticText "Intro & Learning"
+            - StaticText "311"
+            - image
+          - button "Media Tools 752 resources" [expanded=false, ref=e87]
+            - StaticText "Media Tools"
+            - StaticText "752"
+            - image
+          - button "Players & Clients 460 resources" [expanded=false, ref=e88]
+            - StaticText "Players & Clients"
+            - StaticText "460"
+            - image
+          - button "Protocols & Transport 476 resources" [expanded=false, ref=e89]
+            - StaticText "Protocols & Transport"
+            - StaticText "476"
+            - image
+          - button "Standards & Industry 357 resources" [expanded=false, ref=e90]
+            - StaticText "Standards & Industry"
+            - StaticText "357"
+            - image
+        - StaticText "4,058 indexed"
+        - StaticText " · live"
+        - link "Source: krzemienski/awesome-video" [ref=e24]
+        - group
+          - DisclosureTriangle "More navigation" [expanded=false]
+      - main
+        - navigation "Breadcrumb" [ref=e13]
+          - link "HOME" [ref=e25]
+          - link "ENCODING & CODECS" [ref=e26]
+          - StaticText "BENCHMARKING & PERFORMANCE TOOLS FOR CODECS"
+        - sectionheader
+          - heading "Benchmarking & Performance Tools for Codecs" [level=1, ref=e27]
+            - StaticText "Benchmarking & Performance Tools for Codecs"
+          - region "About this collection" [ref=e28]
+            - heading "About this collection" [level=2, ref=e91]
+            - paragraph
+              - StaticText "Benchmarking & Performance Tools for Codecs is a focused collection within Encoding & Codecs, with 28 curated resources."
+          - generic
+            - StaticText "28"
+            - StaticText " "
+            - StaticText "RESOURCES"
+            - StaticText "in "
+            - StaticText "Encoding & Codecs"
+            - button "Filters & view" [expanded=false, ref=e92]
+              - StaticText "Filters & view"
+        - generic "28 resources"
+          - heading "28 resources" [level=2, ref=e93]
+            - StaticText "28"
+            - StaticText " "
+            - StaticText "resources"
+          - article [ref=e29] clickable [cursor:pointer]
+            - generic
+              - link "View details for aom_analyzer" [ref=e137]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link aom_analyzer (opens in new tab)" [ref=e243]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "aom_analyzer (opens in new tab)"
+                - button "Suggest an edit: aom_analyzer" [ref=e244]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: aom_analyzer" [ref=e138]
+                - image
+              - button "Bookmark on this device — no sign-in required: aom_analyzer" [ref=e139]
+                - image
+            - heading "aom_analyzer" [level=2, ref=e94]
+              - link "aom_analyzer" [ref=e140]
+            - paragraph
+              - StaticText "CLI AV1 bitstream analyzer for inspecting sequence, frame, tile, and superblock structure of AOM AV1 streams."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e30] clickable [cursor:pointer]
+            - generic
+              - link "View details for Applying Objective Quality Metrics to Video-Codec Comparison" [ref=e141]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Applying Objective Quality Metrics to Video-Codec Comparison (opens in new tab)" [ref=e245]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Applying Objective Quality Metrics to Video-Codec Comparison (opens in new tab)"
+                - button "Suggest an edit: Applying Objective Quality Metrics to Video-Codec Comparison" [ref=e246]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Applying Objective Quality Metrics to Video-Codec Comparison" [ref=e142]
+                - image
+              - button "Bookmark on this device — no sign-in required: Applying Objective Quality Metrics to Video-Codec Comparison" [ref=e143]
+                - image
+            - heading "Applying Objective Quality Metrics to Video-Codec Comparison" [level=2, ref=e95]
+              - link "Applying Objective Quality Metrics to Video-Codec Comparison" [ref=e144]
+            - paragraph
+              - StaticText "Study of 789 encoded streams and 320k subjective scores analyzing VMAF correlation per colorspace for codec comparison."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e31] clickable [cursor:pointer]
+            - generic
+              - link "View details for Are We Compressed Yet" [ref=e145]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Are We Compressed Yet (opens in new tab)" [ref=e247]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Are We Compressed Yet (opens in new tab)"
+                - button "Suggest an edit: Are We Compressed Yet" [ref=e248]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Are We Compressed Yet" [ref=e146]
+                - image
+              - button "Bookmark on this device — no sign-in required: Are We Compressed Yet" [ref=e147]
+                - image
+            - heading "Are We Compressed Yet" [level=2, ref=e96]
+              - link "Are We Compressed Yet" [ref=e148]
+            - paragraph
+              - StaticText "Distributed encode/decode + BD-rate + VMAF benchmarking harness originally for Daala, adopted by AOM community for comparative testing of AV1 encoders (libaom, SVT-AV1, rav1e)."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e32] clickable [cursor:pointer]
+            - generic
+              - link "View details for av1parser" [ref=e149]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link av1parser (opens in new tab)" [ref=e249]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "av1parser (opens in new tab)"
+                - button "Suggest an edit: av1parser" [ref=e250]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: av1parser" [ref=e150]
+                - image
+              - button "Bookmark on this device — no sign-in required: av1parser" [ref=e151]
+                - image
+            - heading "av1parser" [level=2, ref=e97]
+              - link "av1parser" [ref=e152]
+            - paragraph
+              - StaticText "Rust AV1 bitstream parser that dissects OBU/header structure for low-level stream inspection (not a full decoder)."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+          - article [ref=e33] clickable [cursor:pointer]
+            - generic
+              - link "View details for awcy — Are We Compressed Yet?" [ref=e153]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link awcy — Are We Compressed Yet? (opens in new tab)" [ref=e251]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "awcy — Are We Compressed Yet? (opens in new tab)"
+                - button "Suggest an edit: awcy — Are We Compressed Yet?" [ref=e252]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: awcy — Are We Compressed Yet?" [ref=e154]
+                - image
+              - button "Bookmark on this device — no sign-in required: awcy — Are We Compressed Yet?" [ref=e155]
+                - image
+            - heading "awcy — Are We Compressed Yet?" [level=2, ref=e98]
+              - link "awcy — Are We Compressed Yet?" [ref=e156]
+            - paragraph
+              - StaticText "Distributed encode/decode + BD-rate + VMAF codec comparison harness used by AOM for AV1 (libaom, SVT-AV1, rav1e), with comparative reports and dataset management."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e34] clickable [cursor:pointer]
+            - generic
+              - link "View details for bdcalculator" [ref=e157]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link bdcalculator (opens in new tab)" [ref=e253]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "bdcalculator (opens in new tab)"
+                - button "Suggest an edit: bdcalculator" [ref=e254]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: bdcalculator" [ref=e158]
+                - image
+              - button "Bookmark on this device — no sign-in required: bdcalculator" [ref=e159]
+                - image
+            - heading "bdcalculator" [level=2, ref=e99]
+              - link "bdcalculator" [ref=e160]
+            - paragraph
+              - StaticText "BD-rate calculator for comparing bitrate-quality performance of video codecs."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e35] clickable [cursor:pointer]
+            - generic
+              - link "View details for Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [ref=e161]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration (opens in new tab)" [ref=e255]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration (opens in new tab)"
+                - button "Suggest an edit: Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [ref=e256]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [ref=e162]
+                - image
+              - button "Bookmark on this device — no sign-in required: Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [ref=e163]
+                - image
+            - heading "Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [level=2, ref=e100]
+              - link "Benchmarking Conventional and Learned Video Codecs with a Low-Delay Configuration" [ref=e164]
+            - paragraph
+              - StaticText "Academic benchmark comparing traditional (HEVC/VVC) and learned video codecs under low-delay configuration constraints."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e36] clickable [cursor:pointer]
+            - generic
+              - link "View details for bjontegaard — BD-Rate Python Library" [ref=e165]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link bjontegaard — BD-Rate Python Library (opens in new tab)" [ref=e257]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "bjontegaard — BD-Rate Python Library (opens in new tab)"
+                - button "Suggest an edit: bjontegaard — BD-Rate Python Library" [ref=e258]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: bjontegaard — BD-Rate Python Library" [ref=e166]
+                - image
+              - button "Bookmark on this device — no sign-in required: bjontegaard — BD-Rate Python Library" [ref=e167]
+                - image
+            - heading "bjontegaard — BD-Rate Python Library" [level=2, ref=e101]
+              - link "bjontegaard — BD-Rate Python Library" [ref=e168]
+            - paragraph
+              - StaticText "pip-installable BD-rate calculator with cubic-spline/PCHIP/Akima interpolation plus RCD plots; PCHIP matches Excel to 10 decimals."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+          - article [ref=e37] clickable [cursor:pointer]
+            - generic
+              - link "View details for Bjontegaard_metric" [ref=e169]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Bjontegaard_metric (opens in new tab)" [ref=e259]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Bjontegaard_metric (opens in new tab)"
+                - button "Suggest an edit: Bjontegaard_metric" [ref=e260]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Bjontegaard_metric" [ref=e170]
+                - image
+              - button "Bookmark on this device — no sign-in required: Bjontegaard_metric" [ref=e171]
+                - image
+            - heading "Bjontegaard_metric" [level=2, ref=e102]
+              - link "Bjontegaard_metric" [ref=e172]
+            - paragraph
+              - StaticText "Python implementation of the Bjontegaard metric computing BD-PSNR and BD-rate between two rate-distortion curves."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+          - article [ref=e38] clickable [cursor:pointer]
+            - generic
+              - link "View details for Comparing Video Encoders — Methodology Guide" [ref=e173]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Comparing Video Encoders — Methodology Guide (opens in new tab)" [ref=e261]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Comparing Video Encoders — Methodology Guide (opens in new tab)"
+                - button "Suggest an edit: Comparing Video Encoders — Methodology Guide" [ref=e262]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Comparing Video Encoders — Methodology Guide" [ref=e174]
+                - image
+              - button "Bookmark on this device — no sign-in required: Comparing Video Encoders — Methodology Guide" [ref=e175]
+                - image
+            - heading "Comparing Video Encoders — Methodology Guide" [level=2, ref=e103]
+              - link "Comparing Video Encoders — Methodology Guide" [ref=e176]
+            - paragraph
+              - StaticText "Practitioner guide to fair encoder comparison using SSIMULACRA2 and XPSNR: CRF sweeps, score aggregation, and common benchmarking pitfalls."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e39] clickable [cursor:pointer]
+            - generic
+              - link "View details for Differentiable VMAF Re-implementation on PyTorch" [ref=e177]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Differentiable VMAF Re-implementation on PyTorch (opens in new tab)" [ref=e263]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Differentiable VMAF Re-implementation on PyTorch (opens in new tab)"
+                - button "Suggest an edit: Differentiable VMAF Re-implementation on PyTorch" [ref=e264]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Differentiable VMAF Re-implementation on PyTorch" [ref=e178]
+                - image
+              - button "Bookmark on this device — no sign-in required: Differentiable VMAF Re-implementation on PyTorch" [ref=e179]
+                - image
+            - heading "Differentiable VMAF Re-implementation on PyTorch" [level=2, ref=e104]
+              - link "Differentiable VMAF Re-implementation on PyTorch" [ref=e180]
+            - paragraph
+              - StaticText "Differentiable PyTorch reimplementation of VMAF metric enabling gradient-based codec/RDO optimization, with companion code."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e40] clickable [cursor:pointer]
+            - generic
+              - link "View details for encAlot" [ref=e181]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link encAlot (opens in new tab)" [ref=e265]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "encAlot (opens in new tab)"
+                - button "Suggest an edit: encAlot" [ref=e266]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: encAlot" [ref=e182]
+                - image
+              - button "Bookmark on this device — no sign-in required: encAlot" [ref=e183]
+                - image
+            - heading "encAlot" [level=2, ref=e105]
+              - link "encAlot" [ref=e184]
+            - paragraph
+              - StaticText "Python automation for research encodes with HEVC HM, VVC VTM, and VVenC that extracts encoder stats and libVMAF scores."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e41] clickable [cursor:pointer]
+            - generic
+              - link "View details for encoder-benchmark — Realtime HW Encode Benchmark" [ref=e185]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link encoder-benchmark — Realtime HW Encode Benchmark (opens in new tab)" [ref=e267]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "encoder-benchmark — Realtime HW Encode Benchmark (opens in new tab)"
+                - button "Suggest an edit: encoder-benchmark — Realtime HW Encode Benchmark" [ref=e268]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: encoder-benchmark — Realtime HW Encode Benchmark" [ref=e186]
+                - image
+              - button "Bookmark on this device — no sign-in required: encoder-benchmark — Realtime HW Encode Benchmark" [ref=e187]
+                - image
+            - heading "encoder-benchmark — Realtime HW Encode Benchmark" [level=2, ref=e106]
+              - link "encoder-benchmark — Realtime HW Encode Benchmark" [ref=e188]
+            - paragraph
+              - StaticText "Rust tool benchmarking real-time hardware encode fps, with permutor-cli automating bitrate/resolution/fps/quality permutation testing."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e42] clickable [cursor:pointer]
+            - generic
+              - link "View details for Making the rav1d Video Decoder 1% Faster" [ref=e189]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Making the rav1d Video Decoder 1% Faster (opens in new tab)" [ref=e269]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Making the rav1d Video Decoder 1% Faster (opens in new tab)"
+                - button "Suggest an edit: Making the rav1d Video Decoder 1% Faster" [ref=e270]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Making the rav1d Video Decoder 1% Faster" [ref=e190]
+                - image
+              - button "Bookmark on this device — no sign-in required: Making the rav1d Video Decoder 1% Faster" [ref=e191]
+                - image
+            - heading "Making the rav1d Video Decoder 1% Faster" [level=2, ref=e107]
+              - link "Making the rav1d Video Decoder 1% Faster" [ref=e192]
+            - paragraph
+              - StaticText "Detailed performance teardown of the Rust rav1d AV1 decoder versus C dav1d, walking through profiling and codegen-level fixes."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e43] clickable [cursor:pointer]
+            - generic
+              - link "View details for MSU Video Codecs Comparison 2025" [ref=e193]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link MSU Video Codecs Comparison 2025 (opens in new tab)" [ref=e271]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "MSU Video Codecs Comparison 2025 (opens in new tab)"
+                - button "Suggest an edit: MSU Video Codecs Comparison 2025" [ref=e272]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: MSU Video Codecs Comparison 2025" [ref=e194]
+                - image
+              - button "Bookmark on this device — no sign-in required: MSU Video Codecs Comparison 2025" [ref=e195]
+                - image
+            - heading "MSU Video Codecs Comparison 2025" [level=2, ref=e108]
+              - link "MSU Video Codecs Comparison 2025" [ref=e196]
+            - paragraph
+              - StaticText "MSU Graphics & Media Lab’s 2025 independent codec comparison covering AV1, VVC, HEVC and other encoders with objective and subjective results."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e44] clickable [cursor:pointer]
+            - generic
+              - link "View details for Netflix per-shot encoding lab" [ref=e197]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Netflix per-shot encoding lab (opens in new tab)" [ref=e273]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Netflix per-shot encoding lab (opens in new tab)"
+                - button "Suggest an edit: Netflix per-shot encoding lab" [ref=e274]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Netflix per-shot encoding lab" [ref=e198]
+                - image
+              - button "Bookmark on this device — no sign-in required: Netflix per-shot encoding lab" [ref=e199]
+                - image
+            - heading "Netflix per-shot encoding lab" [level=2, ref=e109]
+              - link "Netflix per-shot encoding lab" [ref=e200]
+            - paragraph
+              - StaticText "Reference recreation of Netflix per-shot encoding: convex-hull rate-distortion optimization on VMAF to build a quality-defined HLS ladder."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e45] clickable [cursor:pointer]
+            - generic
+              - link "View details for Optimizing rav1d, the Rust AV1 decoder (Prossimo)" [ref=e201]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Optimizing rav1d, the Rust AV1 decoder (Prossimo) (opens in new tab)" [ref=e275]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Optimizing rav1d, the Rust AV1 decoder (Prossimo) (opens in new tab)"
+                - button "Suggest an edit: Optimizing rav1d, the Rust AV1 decoder (Prossimo)" [ref=e276]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Optimizing rav1d, the Rust AV1 decoder (Prossimo)" [ref=e202]
+                - image
+              - button "Bookmark on this device — no sign-in required: Optimizing rav1d, the Rust AV1 decoder (Prossimo)" [ref=e203]
+                - image
+            - heading "Optimizing rav1d, the Rust AV1 decoder (Prossimo)" [level=2, ref=e110]
+              - link "Optimizing rav1d, the Rust AV1 decoder (Prossimo)" [ref=e204]
+            - paragraph
+              - StaticText "Engineering writeup from ISRG's Prossimo on closing the performance gap between rav1d and dav1d, detailing the specific Rust codegen and memory-layout changes that mattered."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e46] clickable [cursor:pointer]
+            - generic
+              - link "View details for pcc-eval-toolkit" [ref=e205]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link pcc-eval-toolkit (opens in new tab)" [ref=e277]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "pcc-eval-toolkit (opens in new tab)"
+                - button "Suggest an edit: pcc-eval-toolkit" [ref=e278]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: pcc-eval-toolkit" [ref=e206]
+                - image
+              - button "Bookmark on this device — no sign-in required: pcc-eval-toolkit" [ref=e207]
+                - image
+            - heading "pcc-eval-toolkit" [level=2, ref=e111]
+              - link "pcc-eval-toolkit" [ref=e208]
+            - paragraph
+              - StaticText "Rate-distortion evaluation toolkit with gate-checked Bjontegaard BD-rate, matched-quality single-point comparison, and publication-style RD plots."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+          - article [ref=e47] clickable [cursor:pointer]
+            - generic
+              - link "View details for rd_tool — AWCY Encode Backend" [ref=e209]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link rd_tool — AWCY Encode Backend (opens in new tab)" [ref=e279]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "rd_tool — AWCY Encode Backend (opens in new tab)"
+                - button "Suggest an edit: rd_tool — AWCY Encode Backend" [ref=e280]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: rd_tool — AWCY Encode Backend" [ref=e210]
+                - image
+              - button "Bookmark on this device — no sign-in required: rd_tool — AWCY Encode Backend" [ref=e211]
+                - image
+            - heading "rd_tool — AWCY Encode Backend" [level=2, ref=e112]
+              - link "rd_tool — AWCY Encode Backend" [ref=e212]
+            - paragraph
+              - StaticText "Encode/decode/metrics job-distribution backend for Are We Compressed Yet, distributing codec RD tests over worker cores."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e48] clickable [cursor:pointer]
+            - generic
+              - link "View details for RDPlot — Rate-Distortion Plotting Tool" [ref=e213]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link RDPlot — Rate-Distortion Plotting Tool (opens in new tab)" [ref=e281]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "RDPlot — Rate-Distortion Plotting Tool (opens in new tab)"
+                - button "Suggest an edit: RDPlot — Rate-Distortion Plotting Tool" [ref=e282]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: RDPlot — Rate-Distortion Plotting Tool" [ref=e214]
+                - image
+              - button "Bookmark on this device — no sign-in required: RDPlot — Rate-Distortion Plotting Tool" [ref=e215]
+                - image
+            - heading "RDPlot — Rate-Distortion Plotting Tool" [level=2, ref=e113]
+              - link "RDPlot — Rate-Distortion Plotting Tool" [ref=e216]
+            - paragraph
+              - StaticText "Qt GUI that parses encoder logs from reference software (HM/VTM/etc) and plots rate-distortion curves."
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e49] clickable [cursor:pointer]
+            - generic
+              - link "View details for SR+Codec: a Benchmark of Super-Resolution for Video Compression Bitrate Reduction" [ref=e217]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link SR+Codec: a Benchmark of Super-Resolution for Video Compression Bitrate Reduction (opens in new tab)" [ref=e283]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "SR+Codec: a Benchmark of Super-Resolution for Video Compression Bitrate Reduction (opens in new tab)"
+                - button "Suggest an edit: SR+Codec: a Benchmark of Super-Resolution for Video Compression Bitrate Reduction" [ref=e284]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: SR+Codec: a Benchmark of Super-Resolution for Video Compression Bitrate Reduction" [ref=e218]
+                - image
+              - button "Bookmark on this device — no sign-in required: SR+Codec: a Benchmark of Super-Resolution for Video Compression Bitrate Reduction" [ref=e219]
+                - image
+            - heading "SR+Codec: a Benchmark of Super-Resolution for Video Compression Bitrate Reduction" [level=2, ref=e114]
+              - link "SR+Codec: a Benchmark of Super-Resolution for Video Compression Bitrate Reduction" [ref=e220]
+            - paragraph
+              - StaticText "2023 peer-reviewed benchmark paper analyzing bitrate savings (up to 65%) through super-resolution preprocessing with standard video codecs."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e50] clickable [cursor:pointer]
+            - generic
+              - link "View details for SVT-AV1 Deep Dive — preset/CRF benchmark methodology" [ref=e221]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link SVT-AV1 Deep Dive — preset/CRF benchmark methodology (opens in new tab)" [ref=e285]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "SVT-AV1 Deep Dive — preset/CRF benchmark methodology (opens in new tab)"
+                - button "Suggest an edit: SVT-AV1 Deep Dive — preset/CRF benchmark methodology" [ref=e286]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: SVT-AV1 Deep Dive — preset/CRF benchmark methodology" [ref=e222]
+                - image
+              - button "Bookmark on this device — no sign-in required: SVT-AV1 Deep Dive — preset/CRF benchmark methodology" [ref=e223]
+                - image
+            - heading "SVT-AV1 Deep Dive — preset/CRF benchmark methodology" [level=2, ref=e115]
+              - link "SVT-AV1 Deep Dive — preset/CRF benchmark methodology" [ref=e224]
+            - paragraph
+              - StaticText "Large-scale SVT-AV1 benchmark (thousands of encodes) across presets and CRF using SSIMULACRA2 and XPSNR with documented harmonic-mean methodology."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e51] clickable [cursor:pointer]
+            - generic
+              - link "View details for The Practice of Averaging Rate-Distortion Curves over Testsets to Compare Learned Video Codecs Can Cause Misleading Conclusions" [ref=e225]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link The Practice of Averaging Rate-Distortion Curves over Testsets to Compare Learned Video Codecs Can Cause Misleading Conclusions (opens in new tab)" [ref=e287]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "The Practice of Averaging Rate-Distortion Curves over Testsets to Compare Learned Video Codecs Can Cause Misleading Conclusions (opens in new tab)"
+                - button "Suggest an edit: The Practice of Averaging Rate-Distortion Curves over Testsets to Compare Learned Video Codecs Can Cause Misleading Conclusions" [ref=e288]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: The Practice of Averaging Rate-Distortion Curves over Testsets to Compare Learned Video Codecs Can Cause Misleading Conclusions" [ref=e226]
+                - image
+              - button "Bookmark on this device — no sign-in required: The Practice of Averaging Rate-Distortion Curves over Testsets to Compare Learned Video Codecs Can Cause Misleading Conclusions" [ref=e227]
+                - image
+            - heading "The Practice of Averaging Rate-Distortion Curves over Testsets to Compare Learned Video Codecs Can Cause Misleading Conclusions" [level=2, ref=e116]
+              - link "The Practice of Averaging Rate-Distortion Curves over Testsets to Compare Learned Video Codecs Can Cause Misleading Conclusions" [ref=e228]
+            - paragraph
+              - StaticText "2024 peer-reviewed paper analyzing codec benchmarking methodology, specifically BD-rate averaging and evaluation best practices for comparing codecs."
+            - StaticText "ENCODING & CODECS"
+          - article [ref=e52] clickable [cursor:pointer]
+            - generic
+              - link "View details for Transcoding Performance Trial" [ref=e229]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Transcoding Performance Trial (opens in new tab)" [ref=e289]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Transcoding Performance Trial (opens in new tab)"
+                - button "Suggest an edit: Transcoding Performance Trial" [ref=e290]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Transcoding Performance Trial" [ref=e230]
+                - image
+              - button "Bookmark on this device — no sign-in required: Transcoding Performance Trial" [ref=e231]
+                - image
+            - heading "Transcoding Performance Trial" [level=2, ref=e117]
+              - link "Transcoding Performance Trial" [ref=e232]
+            - paragraph
+              - StaticText "Runs FFmpeg transcoding processes simultaneously and measures CPU performance"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "TOOLS & SDKS"
+          - navigation "Pagination" [ref=e53]
+            - generic [disabled]
+              - image
+              - StaticText "Previous"
+            - link "Page 1, current page" [ref=e118]
+              - StaticText "1"
+            - link "Go to page 2" [ref=e119]
+              - StaticText "2"
+            - link "Next" [ref=e120]
+              - StaticText "Next"
+              - image
+            - StaticText "Page "
+            - StaticText "1"
+            - StaticText " of "
+            - StaticText "2"
+        - region "More in Encoding & Codecs" [ref=e14]
+          - heading "More in Encoding & Codecs" [level=2, ref=e54]
+            - StaticText "More in Encoding & Codecs"
+          - link "Encoding Tools 135 resources" [ref=e55]
+            - StaticText "Encoding Tools"
+            - StaticText "135"
+          - link "Codecs 74 resources" [ref=e56]
+            - StaticText "Codecs"
+            - StaticText "74"
+          - link "Containerization & Packaging Tools 41 resources" [ref=e57]
+            - StaticText "Containerization & Packaging Tools"
+            - StaticText "41"
+          - link "Hardware Codecs & Acceleration 30 resources" [ref=e58]
+            - StaticText "Hardware Codecs & Acceleration"
+            - StaticText "30"
+          - link "Multi-format Packaging Tools 29 resources" [ref=e59]
+            - StaticText "Multi-format Packaging Tools"
+            - StaticText "29"
+          - link "Hardware Accelerated Transcoding 28 resources" [ref=e60]
+            - StaticText "Hardware Accelerated Transcoding"
+            - StaticText "28"
+          - link "Open Source Encoder Projects 28 resources" [ref=e61]
+            - StaticText "Open Source Encoder Projects"
+            - StaticText "28"
+          - link "Next-Generation Codecs AV1 VVC 26 resources" [ref=e62]
+            - StaticText "Next-Generation Codecs AV1 VVC"
+            - StaticText "26"
+          - link "All of Encoding & Codecs" [ref=e63]
+            - StaticText "All of "
+            - StaticText "Encoding & Codecs"
+      - contentinfo
+        - StaticText "── INDEX"
+        - link "awesome.video home" [ref=e15]
+          - StaticText "awesome.video"
+        - paragraph
+          - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+        - heading "INDEXED" [level=2, ref=e16]
+        - paragraph
+          - StaticText "4,058"
+        - paragraph
+          - StaticText "9 categories"
+          - LineBreak "\n"
+          - StaticText "99 subcategories"
+          - LineBreak "\n"
+          - StaticText "live"
+        - navigation "Explore categories" [ref=e17]
+          - heading "EXPLORE" [level=2, ref=e64]
+          - link "Community & Events" [ref=e65]
+          - link "Encoding & Codecs" [ref=e66]
+          - link "General Tools" [ref=e67]
+          - link "Infrastructure & Delivery" [ref=e68]
+          - link "Intro & Learning" [ref=e69]
+          - link "Media Tools" [ref=e70]
+          - link "Players & Clients" [ref=e71]
+          - link "Protocols & Transport" [ref=e72]
+          - link "Standards & Industry" [ref=e73]
+        - heading "SOURCE" [level=2, ref=e18]
+        - link "krzemienski/ awesome-video" [ref=e19]
+          - StaticText "krzemienski"
+          - StaticText "/"
+          - StaticText "awesome-video"
+        - paragraph
+          - StaticText "Open-source."
+          - link "PRs welcome" [ref=e74]
+          - StaticText "."
+          - LineBreak "\n"
+          - StaticText "Indexed automatically from README.md."
+        - button "Contact maintainers" [ref=e20]
+        - StaticText "© "
+        - StaticText "2026"
+        - StaticText " "
+        - StaticText "awesome.video"
+        - StaticText " · content CC0, code MIT"
+        - navigation "Site policies" [ref=e21]
+          - link "About" [ref=e75]
+          - link "Terms" [ref=e76]
+          - link "Privacy" [ref=e77]
+          - link "Code of Conduct" [ref=e78]
+            - StaticText "Conduct"
+          - button "Cookie settings" [ref=e79]
+          - link "Issues ↗" [ref=e80]
+          - link "Sitemap" [ref=e81]
+        - StaticText "built with the awesome-list framework"

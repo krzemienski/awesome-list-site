@@ -1,0 +1,4 @@
+row_id	viewport	grade	live_sha	evidence	notes
+L4-13	390	PASS	3fffa03fb611d610dcf9aeec216c8e1de6bc9f50	docs/history/audit/runs/20261118T2229Z/lanes/A-AUTH/L4-13/390-3fffa03f/	Custom form empty submit invalidates both fields; wrong password alert; valid audit member reaches home with [AUDIT] account menu; wrong-state email artifacts redacted before retention
+L4-13	768	PASS	3fffa03fb611d610dcf9aeec216c8e1de6bc9f50	docs/history/audit/runs/20261118T2229Z/lanes/A-AUTH/L4-13/768-3fffa03f/	Empty validation, wrong-password alert and valid member landing all pass at 768; no app 5xx
+L4-13	1280	PASS	3fffa03fb611d610dcf9aeec216c8e1de6bc9f50	docs/history/audit/runs/20261118T2229Z/lanes/A-AUTH/L4-13/1280-3fffa03f/	Empty validation, wrong-password alert and valid member landing all pass at 1280; screenshots redact audit email; no app 5xx

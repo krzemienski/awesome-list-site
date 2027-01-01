@@ -1,0 +1,780 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - button "Toggle sidebar" [ref=e4]
+        - StaticText "Toggle sidebar"
+      - link "AWESOME.VIDEO home" [ref=e5]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e6]
+        - StaticText "Search 4,058 resources"
+      - button "Sign in, account menu" [expanded=false, ref=e7]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - generic
+      - navigation "Sidebar" [ref=e8]
+        - link "Home" [ref=e18]
+          - image
+          - StaticText "Home"
+        - generic
+          - StaticText "CATEGORIES · 9"
+        - generic
+          - button "Community & Events 135 resources" [expanded=false, ref=e77]
+            - StaticText "Community & Events"
+            - StaticText "135"
+            - image
+          - button "Encoding & Codecs 643 resources" [expanded=false, ref=e78]
+            - StaticText "Encoding & Codecs"
+            - StaticText "643"
+            - image
+          - button "General Tools 525 resources" [expanded=false, ref=e79]
+            - StaticText "General Tools"
+            - StaticText "525"
+            - image
+          - button "Infrastructure & Delivery 399 resources" [expanded=true, ref=e80]
+            - StaticText "Infrastructure & Delivery"
+            - StaticText "399"
+            - image
+          - link "All in Infrastructure & Delivery →" [ref=e116]
+            - StaticText "All in "
+            - StaticText "Infrastructure & Delivery"
+            - StaticText " →"
+          - generic
+            - link "CDN Integration & Distribution 24 resources" [ref=e221]
+              - StaticText "CDN Integration & Distribution"
+              - StaticText "24"
+            - button "Expand 1 nested group in CDN Integration & Distribution" [expanded=false, ref=e222]
+              - image
+          - generic
+            - link "Cloud & CDN 24 resources" [ref=e223]
+              - StaticText "Cloud & CDN"
+              - StaticText "24"
+            - button "Expand 1 nested group in Cloud & CDN" [expanded=false, ref=e224]
+              - image
+          - link "Edge Computing & Caching Solutions 30 resources" [ref=e117]
+            - StaticText "Edge Computing & Caching Solutions"
+            - StaticText "30"
+          - link "Live Streaming Servers 32 resources" [ref=e118]
+            - StaticText "Live Streaming Servers"
+            - StaticText "32"
+          - link "Multi-CDN Management 23 resources" [ref=e119]
+            - StaticText "Multi-CDN Management"
+            - StaticText "23"
+          - link "Peer-to-Peer Streaming Solutions 23 resources" [ref=e120]
+            - StaticText "Peer-to-Peer Streaming Solutions"
+            - StaticText "23"
+          - link "RTMP/RTSP/HTTP Protocol Servers 34 resources" [ref=e121]
+            - StaticText "RTMP/RTSP/HTTP Protocol Servers"
+            - StaticText "34"
+          - link "Streaming Analytics & Monitoring 29 resources" [ref=e122]
+            - StaticText "Streaming Analytics & Monitoring"
+            - StaticText "29"
+          - generic
+            - link "Streaming Servers 51 resources" [ref=e225]
+              - StaticText "Streaming Servers"
+              - StaticText "51"
+            - button "Expand 1 nested group in Streaming Servers" [expanded=false, ref=e226]
+              - image
+          - link "VOD Streaming Servers 20 resources" [ref=e123]
+            - StaticText "VOD Streaming Servers"
+            - StaticText "20"
+          - link "Uncategorized 109 resources" [ref=e124]
+            - StaticText "Uncategorized"
+            - StaticText "109"
+          - button "Intro & Learning 311 resources" [expanded=false, ref=e81]
+            - StaticText "Intro & Learning"
+            - StaticText "311"
+            - image
+          - button "Media Tools 752 resources" [expanded=false, ref=e82]
+            - StaticText "Media Tools"
+            - StaticText "752"
+            - image
+          - button "Players & Clients 460 resources" [expanded=false, ref=e83]
+            - StaticText "Players & Clients"
+            - StaticText "460"
+            - image
+          - button "Protocols & Transport 476 resources" [expanded=false, ref=e84]
+            - StaticText "Protocols & Transport"
+            - StaticText "476"
+            - image
+          - button "Standards & Industry 357 resources" [expanded=false, ref=e85]
+            - StaticText "Standards & Industry"
+            - StaticText "357"
+            - image
+        - StaticText "4,058 indexed"
+        - StaticText "· live"
+        - link "Source: krzemienski/awesome-video" [ref=e19]
+        - group
+          - DisclosureTriangle "More navigation" [expanded=false]
+      - main
+        - navigation "Breadcrumb" [ref=e9]
+          - link "HOME" [ref=e20]
+          - link "INFRASTRUCTURE & DELIVERY" [ref=e21]
+          - StaticText "LIVE STREAMING SERVERS"
+        - sectionheader
+          - heading "Live Streaming Servers" [level=1, ref=e22]
+            - StaticText "Live Streaming Servers"
+          - region "About this collection" [ref=e23]
+            - heading "About this collection" [level=2, ref=e86]
+            - paragraph
+              - StaticText "Live Streaming Servers is a focused collection within Infrastructure & Delivery, with 32 curated resources."
+          - generic
+            - StaticText "32"
+            - StaticText " "
+            - StaticText "RESOURCES"
+            - StaticText "in "
+            - StaticText "Infrastructure & Delivery"
+            - button "Filters & view" [expanded=false, ref=e87]
+              - StaticText "Filters & view"
+        - generic "32 resources"
+          - heading "32 resources" [level=2, ref=e88]
+            - StaticText "32"
+            - StaticText " "
+            - StaticText "resources"
+          - article [ref=e24] clickable [cursor:pointer]
+            - generic
+              - link "View details for Avbroadcast" [ref=e125]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Avbroadcast (opens in new tab)" [ref=e227]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Avbroadcast (opens in new tab)"
+                - button "Suggest an edit: Avbroadcast" [ref=e228]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Avbroadcast" [ref=e126]
+                - image
+              - button "Bookmark on this device — no sign-in required: Avbroadcast" [ref=e127]
+                - image
+            - heading "Avbroadcast" [level=2, ref=e89]
+              - link "Avbroadcast" [ref=e128]
+            - paragraph
+              - StaticText "Avbroadcast - republish media streams for mass consumption"
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e25] clickable [cursor:pointer]
+            - generic
+              - link "View details for Cloudflare Stream — Simulcast (Restream) Documentation" [ref=e129]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Cloudflare Stream — Simulcast (Restream) Documentation (opens in new tab)" [ref=e229]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Cloudflare Stream — Simulcast (Restream) Documentation (opens in new tab)"
+                - button "Suggest an edit: Cloudflare Stream — Simulcast (Restream) Documentation" [ref=e230]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Cloudflare Stream — Simulcast (Restream) Documentation" [ref=e130]
+                - image
+              - button "Bookmark on this device — no sign-in required: Cloudflare Stream — Simulcast (Restream) Documentation" [ref=e131]
+                - image
+            - heading "Cloudflare Stream — Simulcast (Restream) Documentation" [level=2, ref=e90]
+              - link "Cloudflare Stream — Simulcast (Restream) Documentation" [ref=e132]
+            - paragraph
+              - StaticText "API docs for restreaming a single live input to up to 50 destinations, with request bodies and per-output configuration."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+          - article [ref=e26] clickable [cursor:pointer]
+            - generic
+              - link "View details for How To Setup NGINX For HLS Video Streaming On CentOS 7" [ref=e133]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link How To Setup NGINX For HLS Video Streaming On CentOS 7 (opens in new tab)" [ref=e231]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "How To Setup NGINX For HLS Video Streaming On CentOS 7 (opens in new tab)"
+                - button "Suggest an edit: How To Setup NGINX For HLS Video Streaming On CentOS 7" [ref=e232]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: How To Setup NGINX For HLS Video Streaming On CentOS 7" [ref=e134]
+                - image
+              - button "Bookmark on this device — no sign-in required: How To Setup NGINX For HLS Video Streaming On CentOS 7" [ref=e135]
+                - image
+            - heading "How To Setup NGINX For HLS Video Streaming On CentOS 7" [level=2, ref=e91]
+              - link "How To Setup NGINX For HLS Video Streaming On CentOS 7" [ref=e136]
+            - paragraph
+              - StaticText "How to live stream videos with Nginx."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+          - article [ref=e27] clickable [cursor:pointer]
+            - generic
+              - link "View details for ion-sfu" [ref=e137]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link ion-sfu (opens in new tab)" [ref=e233]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "ion-sfu (opens in new tab)"
+                - button "Suggest an edit: ion-sfu" [ref=e234]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: ion-sfu" [ref=e138]
+                - image
+              - button "Bookmark on this device — no sign-in required: ion-sfu" [ref=e139]
+                - image
+            - heading "ion-sfu" [level=2, ref=e92]
+              - link "ion-sfu" [ref=e140]
+            - paragraph
+              - StaticText "Go-based WebRTC Selective Forwarding Unit built on the Pion ecosystem, offering a code-oriented basis for custom real-time conferencing and video streaming services."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e28] clickable [cursor:pointer]
+            - generic
+              - link "View details for lhls-simple-live-platform" [ref=e141]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link lhls-simple-live-platform (opens in new tab)" [ref=e235]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "lhls-simple-live-platform (opens in new tab)"
+                - button "Suggest an edit: lhls-simple-live-platform" [ref=e236]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: lhls-simple-live-platform" [ref=e142]
+                - image
+              - button "Bookmark on this device — no sign-in required: lhls-simple-live-platform" [ref=e143]
+                - image
+            - heading "lhls-simple-live-platform" [level=2, ref=e93]
+              - link "lhls-simple-live-platform" [ref=e144]
+            - paragraph
+              - StaticText "You can build your own live platform just wiring up some open source tools, this is a demo video of HTTPS://GitHub.com/jordicenzano/lhls-simple-live-platform."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e29] clickable [cursor:pointer]
+            - generic
+              - link "View details for live-streaming-server-net" [ref=e145]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link live-streaming-server-net (opens in new tab)" [ref=e237]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "live-streaming-server-net (opens in new tab)"
+                - button "Suggest an edit: live-streaming-server-net" [ref=e238]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: live-streaming-server-net" [ref=e146]
+                - image
+              - button "Bookmark on this device — no sign-in required: live-streaming-server-net" [ref=e147]
+                - image
+            - heading "live-streaming-server-net" [level=2, ref=e94]
+              - link "live-streaming-server-net" [ref=e148]
+            - paragraph
+              - StaticText ".NET RTMP live streaming server with HTTP-FLV/WebSocket-FLV/HLS output, Kubernetes and cloud storage integration, admin panel."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e30] clickable [cursor:pointer]
+            - generic
+              - link "View details for livego — Go RTMP/HLS/HTTP-FLV live server" [ref=e149]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link livego — Go RTMP/HLS/HTTP-FLV live server (opens in new tab)" [ref=e239]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "livego — Go RTMP/HLS/HTTP-FLV live server (opens in new tab)"
+                - button "Suggest an edit: livego — Go RTMP/HLS/HTTP-FLV live server" [ref=e240]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: livego — Go RTMP/HLS/HTTP-FLV live server" [ref=e150]
+                - image
+              - button "Bookmark on this device — no sign-in required: livego — Go RTMP/HLS/HTTP-FLV live server" [ref=e151]
+                - image
+            - heading "livego — Go RTMP/HLS/HTTP-FLV live server" [level=2, ref=e95]
+              - link "livego — Go RTMP/HLS/HTTP-FLV live server" [ref=e152]
+            - paragraph
+              - StaticText "Simple live streaming server in Go: RTMP ingest, HLS and HTTP-FLV output."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e31] clickable [cursor:pointer]
+            - generic
+              - link "View details for LiveKit" [ref=e153]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link LiveKit (opens in new tab)" [ref=e241]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "LiveKit (opens in new tab)"
+                - button "Suggest an edit: LiveKit" [ref=e242]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: LiveKit" [ref=e154]
+                - image
+              - button "Bookmark on this device — no sign-in required: LiveKit" [ref=e155]
+                - image
+            - heading "LiveKit" [level=2, ref=e96]
+              - link "LiveKit" [ref=e156]
+            - paragraph
+              - StaticText "End-to-end stack for WebRTC with a powerful SFU server, client SDKs, and cloud infrastructure. Supports scalable video conferencing, live streaming, and real-time communication with features like adaptive streaming, recording, ingress/egress, and comprehensive APIs for multiple platforms."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e32] clickable [cursor:pointer]
+            - generic
+              - link "View details for LiveKit Egress — WebRTC Recording and Export Service" [ref=e157]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link LiveKit Egress — WebRTC Recording and Export Service (opens in new tab)" [ref=e243]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "LiveKit Egress — WebRTC Recording and Export Service (opens in new tab)"
+                - button "Suggest an edit: LiveKit Egress — WebRTC Recording and Export Service" [ref=e244]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: LiveKit Egress — WebRTC Recording and Export Service" [ref=e158]
+                - image
+              - button "Bookmark on this device — no sign-in required: LiveKit Egress — WebRTC Recording and Export Service" [ref=e159]
+                - image
+            - heading "LiveKit Egress — WebRTC Recording and Export Service" [level=2, ref=e97]
+              - link "LiveKit Egress — WebRTC Recording and Export Service" [ref=e160]
+            - paragraph
+              - StaticText "Standalone service recording or exporting WebRTC rooms and individual tracks to MP4, HLS or RTMP using headless Chrome plus GStreamer."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e33] clickable [cursor:pointer]
+            - generic
+              - link "View details for livekit-audio-egress" [ref=e161]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link livekit-audio-egress (opens in new tab)" [ref=e245]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "livekit-audio-egress (opens in new tab)"
+                - button "Suggest an edit: livekit-audio-egress" [ref=e246]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: livekit-audio-egress" [ref=e162]
+                - image
+              - button "Bookmark on this device — no sign-in required: livekit-audio-egress" [ref=e163]
+                - image
+            - heading "livekit-audio-egress" [level=2, ref=e98]
+              - link "livekit-audio-egress" [ref=e164]
+            - paragraph
+              - StaticText "Lightweight audio-only room composite egress for LiveKit, for recording or forwarding room audio without a full video composite."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e34] clickable [cursor:pointer]
+            - generic
+              - link "View details for MediaMTX Documentation" [ref=e165]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link MediaMTX Documentation (opens in new tab)" [ref=e247]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "MediaMTX Documentation (opens in new tab)"
+                - button "Suggest an edit: MediaMTX Documentation" [ref=e248]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: MediaMTX Documentation" [ref=e166]
+                - image
+              - button "Bookmark on this device — no sign-in required: MediaMTX Documentation" [ref=e167]
+                - image
+            - heading "MediaMTX Documentation" [level=2, ref=e99]
+              - link "MediaMTX Documentation" [ref=e168]
+            - paragraph
+              - StaticText "Official docs for MediaMTX, a zero-dependency single-binary live media router supporting MoQ, SRT, WebRTC/WHIP, RTSP, RTMP, HLS and MPEG-TS ingest and egress."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+          - article [ref=e35] clickable [cursor:pointer]
+            - generic
+              - link "View details for mediasoup" [ref=e169]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link mediasoup (opens in new tab)" [ref=e249]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "mediasoup (opens in new tab)"
+                - button "Suggest an edit: mediasoup" [ref=e250]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: mediasoup" [ref=e170]
+                - image
+              - button "Bookmark on this device — no sign-in required: mediasoup" [ref=e171]
+                - image
+            - heading "mediasoup" [level=2, ref=e100]
+              - link "mediasoup" [ref=e172]
+            - paragraph
+              - StaticText "Low-level, open-source WebRTC Selective Forwarding Unit supporting custom real-time audio/video server architectures. Its Node.js and Rust integrations provide fine-grained control for building media services rather than a turnkey conferencing product."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e36] clickable [cursor:pointer]
+            - generic
+              - link "View details for mediasoup v3 — RTP Parameters and Capabilities" [ref=e173]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link mediasoup v3 — RTP Parameters and Capabilities (opens in new tab)" [ref=e251]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "mediasoup v3 — RTP Parameters and Capabilities (opens in new tab)"
+                - button "Suggest an edit: mediasoup v3 — RTP Parameters and Capabilities" [ref=e252]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: mediasoup v3 — RTP Parameters and Capabilities" [ref=e174]
+                - image
+              - button "Bookmark on this device — no sign-in required: mediasoup v3 — RTP Parameters and Capabilities" [ref=e175]
+                - image
+            - heading "mediasoup v3 — RTP Parameters and Capabilities" [level=2, ref=e101]
+              - link "mediasoup v3 — RTP Parameters and Capabilities" [ref=e176]
+            - paragraph
+              - StaticText "Canonical mediasoup documentation for codec, header-extension and encoding negotiation, including scalabilityMode handling in an SFU."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+          - article [ref=e37] clickable [cursor:pointer]
+            - generic
+              - link "View details for MistServer HLS and LL-HLS Documentation" [ref=e177]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link MistServer HLS and LL-HLS Documentation (opens in new tab)" [ref=e253]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "MistServer HLS and LL-HLS Documentation (opens in new tab)"
+                - button "Suggest an edit: MistServer HLS and LL-HLS Documentation" [ref=e254]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: MistServer HLS and LL-HLS Documentation" [ref=e178]
+                - image
+              - button "Bookmark on this device — no sign-in required: MistServer HLS and LL-HLS Documentation" [ref=e179]
+                - image
+            - heading "MistServer HLS and LL-HLS Documentation" [level=2, ref=e102]
+              - link "MistServer HLS and LL-HLS Documentation" [ref=e180]
+            - paragraph
+              - StaticText "MistServer docs on HLS and LL-HLS output covering MPEG-TS versus fMP4 flavours and latency tuning knobs, with formerly-Pro features now open source."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+          - article [ref=e38] clickable [cursor:pointer]
+            - generic
+              - link "View details for MistServer open-source streaming media server" [ref=e181]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link MistServer open-source streaming media server (opens in new tab)" [ref=e255]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "MistServer open-source streaming media server (opens in new tab)"
+                - button "Suggest an edit: MistServer open-source streaming media server" [ref=e256]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: MistServer open-source streaming media server" [ref=e182]
+                - image
+              - button "Bookmark on this device — no sign-in required: MistServer open-source streaming media server" [ref=e183]
+                - image
+            - heading "MistServer open-source streaming media server" [level=2, ref=e103]
+              - link "MistServer open-source streaming media server" [ref=e184]
+            - paragraph
+              - StaticText "Official page for MistServer, an open-source multi-protocol streaming media server used as a live and VOD origin."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e39] clickable [cursor:pointer]
+            - generic
+              - link "View details for MXL — Media eXchange Layer SDK (EBU Dynamic Media Facility)" [ref=e185]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link MXL — Media eXchange Layer SDK (EBU Dynamic Media Facility) (opens in new tab)" [ref=e257]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "MXL — Media eXchange Layer SDK (EBU Dynamic Media Facility) (opens in new tab)"
+                - button "Suggest an edit: MXL — Media eXchange Layer SDK (EBU Dynamic Media Facility)" [ref=e258]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: MXL — Media eXchange Layer SDK (EBU Dynamic Media Facility)" [ref=e186]
+                - image
+              - button "Bookmark on this device — no sign-in required: MXL — Media eXchange Layer SDK (EBU Dynamic Media Facility)" [ref=e187]
+                - image
+            - heading "MXL — Media eXchange Layer SDK (EBU Dynamic Media Facility)" [level=2, ref=e104]
+              - link "MXL — Media eXchange Layer SDK (EBU Dynamic Media Facility)" [ref=e188]
+            - paragraph
+              - StaticText "Open source SDK for exchanging uncompressed media grains between processes via shared memory and across hosts via RDMA, targeting software-defined live production."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "LIBRARIES"
+          - article [ref=e40] clickable [cursor:pointer]
+            - generic
+              - link "View details for nginx-ts-module — NGINX live HLS/DASH origin" [ref=e189]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link nginx-ts-module — NGINX live HLS/DASH origin (opens in new tab)" [ref=e259]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "nginx-ts-module — NGINX live HLS/DASH origin (opens in new tab)"
+                - button "Suggest an edit: nginx-ts-module — NGINX live HLS/DASH origin" [ref=e260]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: nginx-ts-module — NGINX live HLS/DASH origin" [ref=e190]
+                - image
+              - button "Bookmark on this device — no sign-in required: nginx-ts-module — NGINX live HLS/DASH origin" [ref=e191]
+                - image
+            - heading "nginx-ts-module — NGINX live HLS/DASH origin" [level=2, ref=e105]
+              - link "nginx-ts-module — NGINX live HLS/DASH origin" [ref=e192]
+            - paragraph
+              - StaticText "NGINX module turning the server into a live origin: MPEG-TS over HTTP in, HLS and DASH manifests/segments out."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "LIBRARIES"
+          - article [ref=e41] clickable [cursor:pointer]
+            - generic
+              - link "View details for Norsk (id3as) — Media Server SDK Architecture" [ref=e193]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Norsk (id3as) — Media Server SDK Architecture (opens in new tab)" [ref=e261]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Norsk (id3as) — Media Server SDK Architecture (opens in new tab)"
+                - button "Suggest an edit: Norsk (id3as) — Media Server SDK Architecture" [ref=e262]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Norsk (id3as) — Media Server SDK Architecture" [ref=e194]
+                - image
+              - button "Bookmark on this device — no sign-in required: Norsk (id3as) — Media Server SDK Architecture" [ref=e195]
+                - image
+            - heading "Norsk (id3as) — Media Server SDK Architecture" [level=2, ref=e106]
+              - link "Norsk (id3as) — Media Server SDK Architecture" [ref=e196]
+            - paragraph
+              - StaticText "Overview of the Norsk media SDK's architecture: gRPC/Protobuf control plane with OpenTelemetry observability spanning capture, encode, package and CDN delivery."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+          - article [ref=e42] clickable [cursor:pointer]
+            - generic
+              - link "View details for OBS Studio" [ref=e197]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link OBS Studio (opens in new tab)" [ref=e263]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "OBS Studio (opens in new tab)"
+                - button "Suggest an edit: OBS Studio" [ref=e264]
+                  - image
+            - StaticText "★ FEATURED"
+            - generic
+              - button "Favorite to your account — sign in required: OBS Studio" [ref=e198]
+                - image
+              - button "Bookmark on this device — no sign-in required: OBS Studio" [ref=e199]
+                - image
+            - heading "OBS Studio" [level=2, ref=e107]
+              - link "OBS Studio" [ref=e200]
+            - paragraph
+              - StaticText "OBS Studio - Free and open source software for live streaming and screen recording"
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e43] clickable [cursor:pointer]
+            - generic
+              - link "View details for Open Broadcaster Software (OBS)" [ref=e201]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Open Broadcaster Software (OBS) (opens in new tab)" [ref=e265]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Open Broadcaster Software (OBS) (opens in new tab)"
+                - button "Suggest an edit: Open Broadcaster Software (OBS)" [ref=e266]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Open Broadcaster Software (OBS)" [ref=e202]
+                - image
+              - button "Bookmark on this device — no sign-in required: Open Broadcaster Software (OBS)" [ref=e203]
+                - image
+            - heading "Open Broadcaster Software (OBS)" [level=2, ref=e108]
+              - link "Open Broadcaster Software (OBS)" [ref=e204]
+            - paragraph
+              - StaticText "OBS (Open Broadcaster Software) is free and open source software for video recording and live streaming. Stream to Twitch, YouTube and many other providers or record your own videos with high quality H264 / AAC encoding."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e44] clickable [cursor:pointer]
+            - generic
+              - link "View details for open-live" [ref=e205]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link open-live (opens in new tab)" [ref=e267]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "open-live (opens in new tab)"
+                - button "Suggest an edit: open-live" [ref=e268]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: open-live" [ref=e206]
+                - image
+              - button "Bookmark on this device — no sign-in required: open-live" [ref=e207]
+                - image
+            - heading "open-live" [level=2, ref=e109]
+              - link "open-live" [ref=e208]
+            - paragraph
+              - StaticText "Browser live-production stack from Eyevinn with vision mixer, audio mixer, and multiview, ingesting SRT and WHIP via the Open Live API server."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e45] clickable [cursor:pointer]
+            - generic
+              - link "View details for OpenRTMP Server" [ref=e209]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link OpenRTMP Server (opens in new tab)" [ref=e269]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "OpenRTMP Server (opens in new tab)"
+                - button "Suggest an edit: OpenRTMP Server" [ref=e270]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: OpenRTMP Server" [ref=e210]
+                - image
+              - button "Bookmark on this device — no sign-in required: OpenRTMP Server" [ref=e211]
+                - image
+            - heading "OpenRTMP Server" [level=2, ref=e110]
+              - link "OpenRTMP Server" [ref=e212]
+            - paragraph
+              - StaticText "Rust-based RTMP/RTMPS and Enhanced RTMP media server for OBS and FFmpeg, with REST API, live statistics, Docker support, and clustering."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e46] clickable [cursor:pointer]
+            - generic
+              - link "View details for Oryx (SRS Stack) — all-in-one video solution" [ref=e213]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Oryx (SRS Stack) — all-in-one video solution (opens in new tab)" [ref=e271]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Oryx (SRS Stack) — all-in-one video solution (opens in new tab)"
+                - button "Suggest an edit: Oryx (SRS Stack) — all-in-one video solution" [ref=e272]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Oryx (SRS Stack) — all-in-one video solution" [ref=e214]
+                - image
+              - button "Bookmark on this device — no sign-in required: Oryx (SRS Stack) — all-in-one video solution" [ref=e215]
+                - image
+            - heading "Oryx (SRS Stack) — all-in-one video solution" [level=2, ref=e111]
+              - link "Oryx (SRS Stack) — all-in-one video solution" [ref=e216]
+            - paragraph
+              - StaticText "Go + React application on top of SRS and FFmpeg providing ingest, restream, recording, transcoding, automatic HTTPS and an HTTP Open API."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e47] clickable [cursor:pointer]
+            - generic
+              - link "View details for OvenMediaEngine documentation" [ref=e217]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link OvenMediaEngine documentation (opens in new tab)" [ref=e273]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "OvenMediaEngine documentation (opens in new tab)"
+                - button "Suggest an edit: OvenMediaEngine documentation" [ref=e274]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: OvenMediaEngine documentation" [ref=e218]
+                - image
+              - button "Bookmark on this device — no sign-in required: OvenMediaEngine documentation" [ref=e219]
+                - image
+            - heading "OvenMediaEngine documentation" [level=2, ref=e112]
+              - link "OvenMediaEngine documentation" [ref=e220]
+            - paragraph
+              - StaticText "Official OvenMediaEngine docs for an open-source low-latency origin supporting WebRTC, LL-HLS, and SRT ingest and output."
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+          - navigation "Pagination" [ref=e48]
+            - generic [disabled]
+              - image
+              - StaticText "Previous"
+            - link "Page 1, current page" [ref=e113]
+              - StaticText "1"
+            - link "Go to page 2" [ref=e114]
+              - StaticText "2"
+            - link "Next" [ref=e115]
+              - StaticText "Next"
+              - image
+            - StaticText "Page "
+            - StaticText "1"
+            - StaticText " of "
+            - StaticText "2"
+        - region "More in Infrastructure & Delivery" [ref=e10]
+          - heading "More in Infrastructure & Delivery" [level=2, ref=e49]
+            - StaticText "More in Infrastructure & Delivery"
+          - link "Streaming Servers 51 resources" [ref=e50]
+            - StaticText "Streaming Servers"
+            - StaticText "51"
+          - link "RTMP/RTSP/HTTP Protocol Servers 34 resources" [ref=e51]
+            - StaticText "RTMP/RTSP/HTTP Protocol Servers"
+            - StaticText "34"
+          - link "Edge Computing & Caching Solutions 30 resources" [ref=e52]
+            - StaticText "Edge Computing & Caching Solutions"
+            - StaticText "30"
+          - link "Streaming Analytics & Monitoring 29 resources" [ref=e53]
+            - StaticText "Streaming Analytics & Monitoring"
+            - StaticText "29"
+          - link "CDN Integration & Distribution 24 resources" [ref=e54]
+            - StaticText "CDN Integration & Distribution"
+            - StaticText "24"
+          - link "Cloud & CDN 24 resources" [ref=e55]
+            - StaticText "Cloud & CDN"
+            - StaticText "24"
+          - link "Multi-CDN Management 23 resources" [ref=e56]
+            - StaticText "Multi-CDN Management"
+            - StaticText "23"
+          - link "Peer-to-Peer Streaming Solutions 23 resources" [ref=e57]
+            - StaticText "Peer-to-Peer Streaming Solutions"
+            - StaticText "23"
+          - link "All of Infrastructure & Delivery" [ref=e58]
+            - StaticText "All of "
+            - StaticText "Infrastructure & Delivery"
+      - contentinfo
+        - StaticText "── INDEX"
+        - link "awesome.video home" [ref=e11]
+          - StaticText "awesome.video"
+        - paragraph
+          - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+        - heading "INDEXED" [level=2, ref=e12]
+        - paragraph
+          - StaticText "4,058"
+        - paragraph
+          - StaticText "9 categories"
+          - LineBreak "\n"
+          - StaticText "99 subcategories"
+          - LineBreak "\n"
+          - StaticText "live"
+        - navigation "Explore categories" [ref=e13]
+          - heading "EXPLORE" [level=2, ref=e59]
+          - link "Community & Events" [ref=e60]
+          - link "Encoding & Codecs" [ref=e61]
+          - link "General Tools" [ref=e62]
+          - link "Infrastructure & Delivery" [ref=e63]
+          - link "Intro & Learning" [ref=e64]
+          - link "Media Tools" [ref=e65]
+          - link "Players & Clients" [ref=e66]
+          - link "Protocols & Transport" [ref=e67]
+          - link "Standards & Industry" [ref=e68]
+        - heading "SOURCE" [level=2, ref=e14]
+        - link "krzemienski/ awesome-video" [ref=e15]
+          - StaticText "krzemienski"
+          - StaticText "/"
+          - StaticText "awesome-video"
+        - paragraph
+          - StaticText "Open-source."
+          - link "PRs welcome" [ref=e69]
+          - StaticText "."
+          - LineBreak "\n"
+          - StaticText "Indexed automatically from README.md."
+        - button "Contact maintainers" [ref=e16]
+        - StaticText "© "
+        - StaticText "2026"
+        - StaticText " "
+        - StaticText "awesome.video"
+        - StaticText " · content CC0, code MIT"
+        - navigation "Site policies" [ref=e17]
+          - link "About" [ref=e70]
+          - link "Terms" [ref=e71]
+          - link "Privacy" [ref=e72]
+          - link "Code of Conduct" [ref=e73]
+            - StaticText "Conduct"
+          - button "Cookie settings" [ref=e74]
+          - link "Issues ↗" [ref=e75]
+          - link "Sitemap" [ref=e76]
+        - StaticText "built with the awesome-list framework"

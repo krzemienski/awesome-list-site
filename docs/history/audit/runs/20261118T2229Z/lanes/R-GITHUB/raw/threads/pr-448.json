@@ -1,0 +1,25 @@
+{
+ "number": 448,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix(admin): mask submitter emails on Approvals (PE02); intro count fits in every design system (PE01)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/448",
+ "mergedAt": "2026-11-16T07:59:35Z",
+ "updatedAt": "2026-11-17T07:24:48Z",
+ "headRefOid": "bd2ce838f09f1f94bd0a95e2361c8cfbc6297645",
+ "mergeCommit": "0f1b0372bc2312a809a1c92389dcb354db73ed53",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-16T07:47:51Z"
+  }
+ ],
+ "threadCount": 0,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": []
+}

@@ -1,0 +1,45 @@
+{
+ "number": 443,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix(copy): say 'sign in' everywhere, not 'log in' (PV-02)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/443",
+ "mergedAt": "2026-11-16T06:12:02Z",
+ "updatedAt": "2026-11-17T07:24:48Z",
+ "headRefOid": "23dc7f206eb408898b2191052f91b87970647b81",
+ "mergeCommit": "f50d6b40928c6abce68bea4eac1127fd4a9c0e23",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-16T06:09:32Z"
+  }
+ ],
+ "threadCount": 1,
+ "unresolvedCount": 1,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63zRsi",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 1097,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T06:09:32Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Submit page shows mixed sign-in terms**\n\nWhen a visitor views the server-rendered `/submit` page, `paragraphs` still says visitors must \u201clog in,\u201d and `renderStaticPageContent` emits it alongside the updated read-only notice that says \u201csign in,\u201d so visitors see inconsistent terminology.\n\nUpdate the static paragraph to say \u201csign in\u201d as well.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at line 1097:\n\n**Submit page shows mixed sign-in terms**\n\nWhen a visitor views the server-rendered `/submit` page, `paragraphs` still says visitors must \u201clog in,\u201d and `renderStaticPageContent` emits it alongside the updated read-only notice that says \u201csign in,\u201d so visitors see inconsistent terminology.\n\nUpdate the static paragraph to say \u201csign in\u201d as well.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/443#discussion_r4582507474"
+     }
+    ]
+   }
+  }
+ ]
+}

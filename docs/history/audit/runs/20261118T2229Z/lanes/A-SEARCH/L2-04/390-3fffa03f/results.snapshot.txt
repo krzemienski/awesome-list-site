@@ -1,0 +1,95 @@
+- generic
+  - dialog "Search Resources"
+    - heading "Search Resources" [level=2, ref=e1]
+    - paragraph
+      - StaticText "Search resources, categories, and pages in the awesome video collection."
+    - generic
+      - LabelText [ref=e2] clickable [cursor:pointer]
+      - image
+      - combobox "Search resources, categories, and pages" [expanded=true, ref=e3]: ffmpeg
+        - StaticText "ffmpeg"
+      - button "esc Close search" [ref=e4]
+        - StaticText "esc"
+        - StaticText "Close search"
+      - listbox "Suggestions" [ref=e5]
+        - group "RESOURCES"
+          - option "ITEM FFmpeg Encoding & Codecs" [selected, ref=e6]
+            - StaticText "ITEM"
+            - StaticText "FFmpeg"
+            - StaticText "Encoding & Codecs"
+          - option "ITEM FFmpeg IRC channels (#ffmpeg, #ffmpeg-devel on Libera.Chat) Community & Events → Community Groups" [ref=e7]
+            - StaticText "ITEM"
+            - StaticText "FFmpeg IRC channels (#ffmpeg, #ffmpeg-devel on Libera.Chat)"
+            - generic
+              - StaticText "Community & Events → Community Groups"
+          - option "ITEM ffmpeg-wasm Intro & Learning" [ref=e8]
+            - StaticText "ITEM"
+            - StaticText "ffmpeg-wasm"
+            - StaticText "Intro & Learning"
+          - option "ITEM FFmpeg Mailing Lists & IRC (Official) Community & Events → Community Groups" [ref=e9]
+            - StaticText "ITEM"
+            - StaticText "FFmpeg Mailing Lists & IRC (Official)"
+            - generic
+              - StaticText "Community & Events → Community Groups"
+          - option "ITEM ffmpeg-static General Tools" [ref=e10]
+            - StaticText "ITEM"
+            - StaticText "ffmpeg-static"
+            - StaticText "General Tools"
+          - option "ITEM ffmpeg-tools General Tools" [ref=e11]
+            - StaticText "ITEM"
+            - StaticText "ffmpeg-tools"
+            - StaticText "General Tools"
+          - option "ITEM FFmpeg General Documentation General Tools" [ref=e12]
+            - StaticText "ITEM"
+            - StaticText "FFmpeg General Documentation"
+            - StaticText "General Tools"
+          - option "ITEM FFmpeg Utilities Documentation General Tools" [ref=e13]
+            - StaticText "ITEM"
+            - StaticText "FFmpeg Utilities Documentation"
+            - StaticText "General Tools"
+          - option "ITEM ffmpeg-the-third — maintained Rust FFmpeg bindings General Tools → API Libraries & SDKs" [ref=e14]
+            - StaticText "ITEM"
+            - StaticText "ffmpeg-the-third — maintained Rust FFmpeg bindings"
+            - generic
+              - StaticText "General Tools → API Libraries & SDKs"
+          - option "ITEM ffmpeg-autobuild — GitHub Actions FFmpeg Windows builds General Tools → Build Scripts & Automation" [ref=e15]
+            - StaticText "ITEM"
+            - StaticText "ffmpeg-autobuild — GitHub Actions FFmpeg Windows builds"
+            - generic
+              - StaticText "General Tools → Build Scripts & Automation"
+          - option "ITEM ffmpeg-concat General Tools" [ref=e16]
+            - StaticText "ITEM"
+            - StaticText "ffmpeg-concat"
+            - StaticText "General Tools"
+          - option "ITEM ffmpeg-gl-transition General Tools" [ref=e17]
+            - StaticText "ITEM"
+            - StaticText "ffmpeg-gl-transition"
+            - StaticText "General Tools"
+          - option "ITEM FFmpeg-go Encoding & Codecs → Encoding Tools" [ref=e18]
+            - StaticText "ITEM"
+            - StaticText "FFmpeg-go"
+            - generic
+              - StaticText "Encoding & Codecs → Encoding Tools"
+          - option "ITEM FFmpeg Wiki General Tools" [ref=e19]
+            - StaticText "ITEM"
+            - StaticText "FFmpeg Wiki"
+            - StaticText "General Tools"
+          - option "ITEM ffmpeg-kit-next General Tools → FFMPEG & Tools" [ref=e20]
+            - StaticText "ITEM"
+            - StaticText "ffmpeg-kit-next"
+            - generic
+              - StaticText "General Tools → FFMPEG & Tools"
+          - option "ALL View all results for “ffmpeg”" [ref=e21]
+            - StaticText "ALL"
+            - StaticText "View all results for “"
+            - StaticText "ffmpeg"
+            - StaticText "”"
+      - contentinfo
+        - StaticText "↑↓"
+        - StaticText " navigate"
+        - StaticText "↵"
+        - StaticText " open"
+        - StaticText "esc"
+        - StaticText " close"
+        - generic
+          - StaticText "451 matches — showing top 15"

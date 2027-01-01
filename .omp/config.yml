@@ -1,0 +1,6 @@
+modelRoles:
+  default: omniroute/cx/gpt-6.2-astra
+  task: openai-codex/gpt-6.2-sol:auto
+  smol: kimi-code/k3.1-pro:auto
+  judge: kimi-code/k3.1-pro:auto
+  advisor: omniroute/cx/gpt-6-astra:auto

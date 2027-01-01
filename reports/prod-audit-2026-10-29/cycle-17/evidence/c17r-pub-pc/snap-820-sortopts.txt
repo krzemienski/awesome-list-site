@@ -1,0 +1,7 @@
+uid=20_0 RootWebArea "Awesome Video — 4105+ Curated Video & Streaming Resources" url="https://awesome.video/?tags=SRT%2Chls&kind=tools"
+  uid=23_0 listbox orientation="vertical"
+    uid=23_1 option "Default" focusable focused selectable selected value="Default"
+    uid=23_2 option "Name A-Z" selectable value="Name A-Z"
+    uid=23_3 option "Name Z-A" selectable value="Name Z-A"
+    uid=23_4 option "Most Resources" selectable value="Most Resources"
+    uid=23_5 option "Fewest Resources" selectable value="Fewest Resources"
