@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { CheckCircle2, RefreshCw, XCircle } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { AdminOpsScrollArea as ScrollArea, StatusChip } from "@/components/admin/AdminOpsPrimitives";
+import { GitHubImportRunNotes } from "@/components/admin/GitHubImportRunNotes";
 import { syncFailureCause } from "@/lib/github-sync-failures";
 import { formatAdminDateTime as formatSyncDate } from "@/lib/utils";
 
@@ -15,7 +16,7 @@ export interface SyncQueueItem {
   /** The export's commit landed on GitHub; only post-commit bookkeeping failed. */
   committedDespiteError?: boolean;
   commitSha?: string;
-  importResult?: { imported?: number; updated?: number; skipped?: number; errors?: number; outcome?: string; errorMessages?: string[] };
+  importResult?: { imported?: number; updated?: number; skipped?: number; errors?: number; outcome?: string; errorMessages?: string[]; notes?: number; linkChanges?: number };
   createdAt: string;
   processedAt?: string;
 }
@@ -111,6 +112,7 @@ export function GitHubSyncJobList({ jobs: syncQueue }: { jobs: SyncQueueItem[] }
                   </p>
                 )
               )}
+              <GitHubImportRunNotes jobId={item.id} notes={item.importResult?.notes} linkChanges={item.importResult?.linkChanges} />
             </div>
           ))}
         </div>

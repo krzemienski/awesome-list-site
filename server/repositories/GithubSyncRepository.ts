@@ -29,6 +29,12 @@ import {
 import { db } from "../db";
 import { eq, and, desc, asc, sql } from "drizzle-orm";
 
+// Postgres refuses NUL in any text and a lone surrogate in jsonb, and one such
+// character fails the whole status write. Queued imports quote a foreign README.
+const storable = (text: string) => text.replaceAll("\0", "").toWellFormed();
+const storableJson = <T,>(value: T): T =>
+  JSON.parse(JSON.stringify(value, (_key, item: unknown) => (typeof item === "string" ? storable(item) : item))) as T;
+
 /**
  * Repository class for GitHub sync-related database operations
  */
@@ -39,7 +45,7 @@ export class GithubSyncRepository {
    * @returns The created queue item with ID
    */
   async addToGithubSyncQueue(item: InsertGithubSyncQueue): Promise<GithubSyncQueue> {
-    const [queueItem] = await db.insert(githubSyncQueue).values(item as any).returning();
+    const [queueItem] = await db.insert(githubSyncQueue).values(storableJson(item) as any).returning();
     return queueItem;
   }
 
@@ -76,7 +82,7 @@ export class GithubSyncRepository {
       .update(githubSyncQueue)
       .set({
         status,
-        errorMessage,
+        errorMessage: errorMessage === undefined ? undefined : storable(errorMessage),
         ...(status === 'processing'
           ? {
               metadata: sql`(CASE WHEN jsonb_typeof(${githubSyncQueue.metadata}) = 'object' THEN ${githubSyncQueue.metadata} ELSE '{}'::jsonb END) || ${JSON.stringify({
@@ -85,7 +91,7 @@ export class GithubSyncRepository {
                 heartbeatAt: startedAt,
               })}::jsonb`,
             }
-          : metadata !== undefined ? { metadata } : {}),
+          : metadata !== undefined ? { metadata: storableJson(metadata) } : {}),
         ...(branch !== undefined ? { branch } : {}),
         processedAt: status === 'completed' || status === 'failed' ? new Date() : null
       })
@@ -134,7 +140,7 @@ export class GithubSyncRepository {
    * @returns The created history item with ID
    */
   async saveSyncHistory(item: InsertGithubSyncHistory): Promise<GithubSyncHistory> {
-    const [historyItem] = await db.insert(githubSyncHistory).values(item).returning();
+    const [historyItem] = await db.insert(githubSyncHistory).values(storableJson(item)).returning();
     return historyItem;
   }
 
