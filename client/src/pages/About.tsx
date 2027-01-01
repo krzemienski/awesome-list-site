@@ -47,9 +47,12 @@ export default function About() {
   });
   const navData = navQuery.data;
   // Failed or offline: say the sentence without numbers, not with two blanks.
-  const countsUnavailable = !navData && queryUnavailableReason(navQuery) !== null;
   const resourceCount = navData?.totalResources;
   const domainCount = navData ? visibleNavCategories(navData.categories).length : undefined;
+  // An answer with nothing to count reads like the server HTML: no numbers.
+  const countsUnavailable = navData
+    ? !resourceCount || !domainCount
+    : queryUnavailableReason(navQuery) !== null;
   const { data: contactConfig } = useContactConfig(true);
   const contactDestination = preferredContactDestination(contactConfig);
   const siteIdentity = resolveSiteIdentity(
