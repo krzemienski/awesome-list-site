@@ -1043,7 +1043,7 @@ export function registerExportLinkHealthRoutes(
     };
     return {
       id: m.id,
-      environment: m.environment,
+      environment: m.environment, trigger: m.trigger,
       createdAt: m.createdAt,
       completedAt: m.completedAt,
       durationMs: m.durationMs,

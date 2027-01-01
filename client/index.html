@@ -213,7 +213,7 @@
           }
           var legacyConsent = null;
           try { legacyConsent = localStorage.getItem('analytics-consent'); } catch (_) {}
-          // Declined (localStorage, else the mirror cookie), a host other than the
+          // Declined (localStorage or the mirror cookie), a host other than the
           // production site, or an automated browser switches off Replit's Umami
           // tracker before its first pageview. The same rules as
           // analytics-suppression.ts (isNonProductionHost, isAutomatedBrowser);
@@ -221,7 +221,7 @@
           // Same marker contract as that module: a flag already present is left
           // alone; this script never removes one.
           var declined = legacyConsent === 'denied' ||
-            (legacyConsent !== 'granted' && /(?:^|;\s*)analytics-consent=denied(?:;|$)/.test(document.cookie));
+            /(?:^|;\s*)analytics-consent=denied(?:;|$)/.test(document.cookie);
           // Vite replaces the placeholder from the build environment; one that
           // is still unreplaced keeps the module's awesome.video fallback.
           var productionHost = 'awesome.video';

@@ -100,11 +100,14 @@ export const ABOUT_PROJECT = {
 
 /** The lead sentence split around its two numbers, so the client can reserve space for them. */
 export function getAboutCatalogSummaryParts(siteName: string) {
+  const domains =
+    " — encoding, transport, players, infrastructure, standards. Maintained as the canonical reference for people who actually ship video in production. ";
   return {
     beforeResources: `${siteName} is a hand-curated index of `,
     betweenCounts: " resources across ",
-    afterDomains:
-      " domains — encoding, transport, players, infrastructure, standards. Maintained as the canonical reference for people who actually ship video in production. ",
+    afterDomains: ` domains${domains}`,
+    /** The whole sentence for when the numbers cannot load. */
+    withoutCounts: `${siteName} is a hand-curated index of video resources${domains}`,
   };
 }
 
@@ -117,7 +120,8 @@ export function getAboutCatalogSummary(
   resourceCount?: number,
   categoryCount?: number,
 ): string {
-  if (!resourceCount || !categoryCount) return "";
-  const { beforeResources, betweenCounts, afterDomains } = getAboutCatalogSummaryParts(siteName);
+  const { beforeResources, betweenCounts, afterDomains, withoutCounts } =
+    getAboutCatalogSummaryParts(siteName);
+  if (!resourceCount || !categoryCount) return withoutCounts;
   return `${beforeResources}${formatAboutResourceCount(resourceCount)}${betweenCounts}${categoryCount}${afterDomains}`;
 }

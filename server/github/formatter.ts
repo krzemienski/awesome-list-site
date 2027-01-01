@@ -350,7 +350,8 @@ export class AwesomeListFormatter {
     // awesome-lint: no-repeat-punctuation - only targets unintentional repetition
     // First, temporarily replace valid ellipsis patterns
     result = result.replace(/\.\.\./g, '\u2026');  // Protect ellipsis
-    result = result.replace(/\.(\s*\.)+/g, '.');   // Remove actual repeated periods
+    // A dot after a space that starts a word (".NET", ".m3u8") is a name, not a repeat.
+    result = result.replace(/\.(\s*(?!(?<=\s)\.[A-Za-z0-9])\.)+/g, '.');
     result = result.replace(/\u2026/g, '...');     // Restore ellipsis
     
     // Remove repeated commas

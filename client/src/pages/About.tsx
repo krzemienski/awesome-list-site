@@ -25,39 +25,34 @@ import { useQuery } from "@tanstack/react-query";
 import { getAboutFaqs } from "@shared/faq";
 import {
   ABOUT_PROJECT,
-  formatAboutResourceCount,
-  getAboutCatalogSummaryParts,
   MAINTAINER,
 } from "@shared/about-content";
 import { aboutTitle } from "@shared/page-headings";
 import { resolveSiteIdentity, siteHost } from "@shared/site-identity";
 import { fetchAwesomeListNav, visibleNavCategories } from "@/lib/static-data";
 import { preferredContactDestination, useContactConfig } from "@/lib/contact";
+import { queryUnavailableReason } from "@/lib/query-availability";
+import { AboutLeadCard } from "@/components/about/AboutLeadCard";
 import "@/styles/pages/about.css";
-
-/** Holds the number's final width until the nav query lands, so the lead paragraph never reflows. */
-function CatalogCount({ value, placeholder }: { value?: string; placeholder: string }) {
-  return value === undefined ? (
-    <span className="about-count about-count-pending" aria-hidden="true">
-      {placeholder}
-    </span>
-  ) : (
-    <span className="about-count">{value}</span>
-  );
-}
 
 export default function About() {
   // Run22 BUG-018 / C8-V1-01: the resource and domain counts come from the nav
   // tree, the one query the prerender hold waits for (main.tsx), so the lead
   // paragraph is complete on the first frame the visitor sees. The full corpus
   // arrives later and would grow the paragraph under the callout grid.
-  const { data: navData } = useQuery({
+  const navQuery = useQuery({
     queryKey: ["awesome-list-nav"],
     queryFn: fetchAwesomeListNav,
     staleTime: 1000 * 60 * 60,
   });
+  const navData = navQuery.data;
+  // Failed or offline: say the sentence without numbers, not with two blanks.
   const resourceCount = navData?.totalResources;
   const domainCount = navData ? visibleNavCategories(navData.categories).length : undefined;
+  // An answer with nothing to count reads like the server HTML: no numbers.
+  const countsUnavailable = navData
+    ? !resourceCount || !domainCount
+    : queryUnavailableReason(navQuery) !== null;
   const { data: contactConfig } = useContactConfig(true);
   const contactDestination = preferredContactDestination(contactConfig);
   const siteIdentity = resolveSiteIdentity(
@@ -78,7 +73,6 @@ export default function About() {
     site: siteIdentity,
   });
   const siteHostName = siteHost(siteIdentity.url);
-  const summary = getAboutCatalogSummaryParts(siteHostName || siteIdentity.name);
   const [openFaqs, setOpenFaqs] = useState<Set<number>>(() => new Set());
 
   const toggleFaq = (faqIndex: number) => {
@@ -119,25 +113,12 @@ export default function About() {
         </h1>
         <div className="shimmer-line about-shimmer-line" aria-hidden="true" />
 
-        <Card className="about-card about-lead-card">
-          <CardContent className="about-lead-content">
-            <p className="about-lead-copy">
-              <span>
-                {summary.beforeResources}
-                <CatalogCount
-                  value={resourceCount ? formatAboutResourceCount(resourceCount) : undefined}
-                  placeholder="0,000"
-                />
-                {summary.betweenCounts}
-                <CatalogCount value={domainCount ? String(domainCount) : undefined} placeholder="0" />
-                {summary.afterDomains}
-              </span>
-              {ABOUT_PROJECT.introLead}{" "}
-              <span className="about-strong">{ABOUT_PROJECT.sourceName}</span>{" "}
-              {ABOUT_PROJECT.introDescription}
-            </p>
-          </CardContent>
-        </Card>
+        <AboutLeadCard
+          siteName={siteHostName || siteIdentity.name}
+          resourceCount={resourceCount}
+          domainCount={domainCount}
+          countsUnavailable={countsUnavailable}
+        />
 
         <div className="about-callout-frame">
         <div className="about-callout-grid" aria-label="About this project">

@@ -118,7 +118,7 @@ export interface BackupManifest {
   createdAt: string;
   completedAt: string;
   durationMs: number;
-  createdBy: string | null;
+  createdBy: string | null; trigger?: "schedule";
   source: {
     database: string;
     serverVersion: string;
@@ -397,7 +397,7 @@ export function isBackupInFlight(): boolean {
 
 export async function createDatabaseBackup(options: {
   databaseUrl?: string;
-  createdBy: string | null;
+  createdBy: string | null; trigger?: "schedule";
 }): Promise<BackupManifest> {
   const databaseUrl = options.databaseUrl ?? process.env.DATABASE_URL;
   if (!databaseUrl) throw new DatabaseBackupError("DATABASE_URL is not set.");
@@ -450,7 +450,7 @@ export async function createDatabaseBackup(options: {
         createdAt: startedAt.toISOString(),
         completedAt: completedAt.toISOString(),
         durationMs: completedAt.getTime() - startedAt.getTime(),
-        createdBy: options.createdBy,
+        createdBy: options.createdBy, trigger: options.trigger,
         source: { database, serverVersion, pgDumpVersion },
         dump: { objectName, format: "pg_dump custom", bytes: size, sha256 },
         coverage: {

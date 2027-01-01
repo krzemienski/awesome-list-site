@@ -47,17 +47,18 @@ import { RetryButton } from "@/components/layout/StatePanel";
 interface AIRecommendationsPanelProps {
   resources?: Resource[];
   showHeader?: boolean;
+  /** Holds room for the results while they load; one screen once there are none. */
+  bodyClassName?: string;
 }
 
 export default function AIRecommendationsPanel({
   showHeader = true,
+  bodyClassName = "",
 }: AIRecommendationsPanelProps) {
   const { user, isAuthenticated, isAuthPending: authLoading } = useAuth();
   const { toast } = useToast();
-  const { userProfile: localProfile, isLoaded: localProfileLoaded } =
-    useUserProfile();
-  const { preferences, isLoading: preferencesLoading } =
-    useLearningPreferences();
+  const { userProfile: localProfile, isLoaded: localProfileLoaded } = useUserProfile();
+  const { preferences, isLoading: preferencesLoading } = useLearningPreferences();
   const {
     data: feedbackStatesData,
     isError: feedbackStatesError,
@@ -65,16 +66,14 @@ export default function AIRecommendationsPanel({
     refetch: refetchFeedbackStates,
   } = useRecommendationFeedbackStates(user?.id, isAuthenticated);
   const feedbackStates = feedbackStatesData ?? [];
-  const { recordFeedbackAsync, isLoading: isRestoring } =
-    useRecommendationFeedback();
+  const { recordFeedbackAsync, isLoading: isRestoring } = useRecommendationFeedback();
   const [locallyHidden, setLocallyHidden] = useState<Set<number>>(new Set());
   // C6-V2-04: where keyboard focus goes once Hide / Restore unmounts the
   // control that had it (resource ids in preference order).
   const hideFocusRef = useRef<number[] | null>(null);
   const restoreFocusRef = useRef<number[] | null>(null);
 
-  const hasSavedPreferences =
-    isAuthenticated && hasMeaningfulLearningPreferences(preferences);
+  const hasSavedPreferences = isAuthenticated && hasMeaningfulLearningPreferences(preferences);
   const effectiveProfile = useMemo(
     () => ({
       userId: user?.id ?? localProfile.userId,
@@ -127,6 +126,7 @@ export default function AIRecommendationsPanel({
   });
 
   const generatedKeyRef = useRef<string | null>(null);
+  const [reusedKey, setReusedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (
@@ -149,7 +149,7 @@ export default function AIRecommendationsPanel({
       && typeof cacheOwner === "string"
       && hasFreshRecommendationsCache(cacheOwner, generationKey);
     generatedKeyRef.current = generationKey;
-    if (reuseFreshCache) return;
+    if (reuseFreshCache) return setReusedKey(generationKey);
     generateRecommendations(isAuthenticated ? effectiveProfile : undefined);
   }, [
     authLoading,
@@ -170,9 +170,7 @@ export default function AIRecommendationsPanel({
     () => new Map(LEARNING_FORMAT_OPTIONS.map((option) => [option.value, option.label])),
     [],
   );
-  const timeLabel = TIME_COMMITMENT_OPTIONS.find(
-    (option) => option.value === effectiveProfile.timeCommitment,
-  )?.label;
+  const timeLabel = TIME_COMMITMENT_OPTIONS.find((option) => option.value === effectiveProfile.timeCommitment)?.label;
 
   const authoritativeExcludedIds = new Set(
     feedbackStates
@@ -191,19 +189,19 @@ export default function AIRecommendationsPanel({
           && !authoritativeExcludedIds.has(recommendation.resource.id),
       )
     : [];
-  const hiddenStates = feedbackStates.filter(
-    (state) => isRemovingFeedback(state.feedback) && state.resource,
-  );
+  const hiddenStates = feedbackStates.filter((state) => isRemovingFeedback(state.feedback) && state.resource);
 
   // One view per panel load: a fresh device cache reused without a request,
   // a finished request (including an empty result), or saved results kept
-  // after a failed refresh. A stale cache waits for its background refresh.
+  // after a failed refresh. A stale cache, or an empty one about to be asked
+  // again, waits for that request.
   const viewTrackedRef = useRef(false);
   const resultsSettled =
     !authLoading
     && !isLoading
     && canRenderRecommendations
-    && (isFromCache ? !isStale || isError : isSuccess);
+    && (isFromCache ? isError || (!isStale && (recommendations.length > 0 || reusedKey === generationKey)) : isSuccess);
+  const nothingToList = recommendations.length === 0 && (resultsSettled || isError);
   useEffect(() => {
     if (!resultsSettled || viewTrackedRef.current) return;
     viewTrackedRef.current = true;
@@ -444,6 +442,7 @@ export default function AIRecommendationsPanel({
         </Card>
       ) : null}
 
+      <div className={`space-y-6 ${bodyClassName && nothingToList ? "min-h-screen" : bodyClassName}`} data-testid="recommendations-body">
       {isAuthenticated ? preferenceCard : null}
 
       {hiddenStates.length > 0 ? (
@@ -536,7 +535,8 @@ export default function AIRecommendationsPanel({
         </Alert>
       ) : null}
 
-      {isLoading && !hasUsefulResults ? (
+      {/* Also before the first request starts; offline has its own message alone. */}
+      {!isPaused && !isError && !hasUsefulResults && !resultsSettled && canRenderRecommendations ? (
         <Card data-testid="loading-state">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
@@ -625,7 +625,7 @@ export default function AIRecommendationsPanel({
 
       {!isAuthenticated && visibleRecommendations.length > 0 ? guestFooterCard : null}
 
-      {!isLoading && !isError && recommendations.length === 0 ? (
+      {resultsSettled && !isError && recommendations.length === 0 ? (
         <Alert data-testid="no-recommendations" live="polite">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>No unseen recommendations right now</AlertTitle>
@@ -658,6 +658,7 @@ export default function AIRecommendationsPanel({
           </AlertDescription>
         </Alert>
       ) : null}
+      </div>
     </div>
   );
 }

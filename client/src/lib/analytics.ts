@@ -21,7 +21,8 @@
 import { safeSessionGetItem, safeSessionSetItem } from '@/lib/safeStorage';
 import { captureAcquisition, getAcquisition } from './acquisition';
 import type { AnalyticsDispatchRequest, SubmitAnalyticsFlow } from './analytics-dispatch';
-import { hasDeclinedAnalytics, isAnalyticsSuppressed, syncReplitPageviewOptOut } from './analytics-suppression';
+import { hasDeclinedAnalytics, isAnalyticsSuppressed, saveConsentChoice, syncReplitPageviewOptOut } from './analytics-suppression';
+import { claimPageView, currentPageVisit, releasePageView, sendOncePerVisit } from './page-title';
 import type { PerformancePageType } from '@shared/doc-template';
 import type { SiteErrorSource } from './site-error-detail';
 
@@ -58,10 +59,9 @@ const CONSENT_KEY = 'analytics-consent';
 let submissionConsentVersion = 0;
 let submissionConsentListening = false;
 export type AnalyticsConsent = 'granted' | 'denied' | null;
-let deniedInMemory = false;
 
 export const getAnalyticsConsent = (): AnalyticsConsent => {
-  if (deniedInMemory || hasDeclinedAnalytics()) return "denied";
+  if (hasDeclinedAnalytics()) return "denied";
   try {
     const v = localStorage.getItem(CONSENT_KEY);
     return v === 'granted' || v === 'denied' ? v : null;
@@ -93,18 +93,8 @@ export const vendorSdksAllowed = (): boolean =>
 
 export const setAnalyticsConsent = (value: 'granted' | 'denied') => {
   if (value === 'denied') submissionConsentVersion++;
-  try {
-    localStorage.setItem(CONSENT_KEY, value);
-    deniedInMemory = false;
-  } catch {
-    // Fail closed: never turn on vendors without a persisted grant.
-    deniedInMemory = true;
-  }
+  saveConsentChoice(value);
   if (typeof window !== 'undefined') {
-    // Keep a tiny, non-identifying mirror for the server-rendered Home shell.
-    // localStorage remains the canonical client preference; the cookie only
-    // lets the next document paint the same consent state before hydration.
-    document.cookie = `${CONSENT_KEY}=${value}; Path=/; Max-Age=31536000; SameSite=Lax`;
     syncReplitPageviewOptOut();
     window.dispatchEvent(new Event('analytics-consent-changed'));
   }
@@ -131,6 +121,7 @@ const pendingEvents: Array<{
   name: string;
   params: Record<string, unknown>;
   context: Record<string, unknown>;
+  visit?: number;
 }> = [];
 export const initGA = () => {
   if (!vendorSdksAllowed()) return;
@@ -193,7 +184,7 @@ export const initGA = () => {
   }
   window.gtag('config', measurementId, configParams);
   const queued = pendingEvents.splice(0);
-  for (const event of queued) sendGaEvent(event.name, event.params, event.context);
+  for (const event of queued) sendGaEvent(event.name, event.params, event.context, event.visit);
 };
 
 /** Stop GA immediately after an in-session consent revoke. */
@@ -202,6 +193,7 @@ export const optOutGA = () => {
   // Events waiting for the dispatcher chunk were accepted under the old grant;
   // drop them too (the dispatcher also re-checks consent before sending).
   queuedDispatches.length = 0;
+  releasePageView();
   const measurementId = getMeasurementId();
   if (measurementId) window[`ga-disable-${measurementId}`] = true;
   window.gtag?.('consent', 'update', { analytics_storage: 'denied' });
@@ -240,6 +232,7 @@ export const sendGaEvent = (
   name: string,
   params: Record<string, unknown> = {},
   context: Record<string, unknown> = {},
+  visit?: number,
 ) => {
   if (typeof window === 'undefined') return;
   if (getAnalyticsConsent() !== 'granted') return;
@@ -249,7 +242,7 @@ export const sendGaEvent = (
     // queueing anything before consent or while suppressed. Bounded, because
     // without a measurement id gtag never loads to drain it.
     if (vendorSdksAllowed() && pendingEvents.length < MAX_PENDING_GA_EVENTS) {
-      pendingEvents.push({ name, params, context });
+      pendingEvents.push({ name, params, context, visit });
     }
     return;
   }
@@ -265,9 +258,11 @@ export const sendGaEvent = (
     if (merged[key] === undefined || merged[key] === null) delete merged[key];
   });
 
-  window.gtag('event', name, merged);
+  sendOncePerVisit('ga', visit, () => window.gtag?.('event', name, merged));
 };
 export const trackPageView = (_url?: string) => {
+  // A grant can reach one page from several places: count that page once.
+  if (!vendorSdksAllowed() || !claimPageView(window.location.pathname)) return;
   track(
     'page_viewed',
     {
@@ -275,7 +270,7 @@ export const trackPageView = (_url?: string) => {
       referrer_origin: referrerOrigin(),
     },
     // Replit Analytics records page views itself.
-    { ga: { name: 'page_view', params: {} }, replit: false },
+    { ga: { name: 'page_view', params: {} }, replit: false, visit: currentPageVisit() },
   );
 };
 
@@ -765,6 +760,7 @@ export const track = (name: string, props: EventProps = {}, options: TrackOption
     replit,
     pageUrl: location.href,
     siteErrorSource: options.siteErrorSource,
+    visit: options.visit,
   };
   if (dispatch) {
     try {
@@ -840,6 +836,7 @@ interface TrackOptions {
   replit?: boolean;
   /** site_error only: raw context the dispatch chunk turns into `detail`. */
   siteErrorSource?: SiteErrorSource;
+  visit?: number;
 }
 
 export const journeyOutcomeVendors: TrackOptions = { amplitude: true, posthog: true, product: false, ga: false, replit: false };

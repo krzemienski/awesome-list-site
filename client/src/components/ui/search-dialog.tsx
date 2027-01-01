@@ -1,12 +1,12 @@
-import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from "react";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";
 import { useCommandState } from "cmdk";
 import { focusPaletteOpener } from "@/lib/search-dialog-loader";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
-import { Clock, Folder, Grid2X2, Info, Loader2, Plus, Search, WifiOff, X } from "lucide-react";
+import { Clock, Folder, Grid2X2, Info, Plus, Search, X } from "lucide-react";
 import { useLocation } from "wouter";
-import { ApiError, apiRequest } from "@/lib/queryClient";
+import { apiRequest } from "@/lib/queryClient";
 import { historyMoves } from "@/lib/nav-history";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { trackSearch, trackResourceCardOpened } from "@/lib/analytics";
@@ -15,6 +15,7 @@ import { lazyOptional } from "@/lib/lazy-optional";
 import { isSearchableQuery, normalizeSearchQuery, SEARCH_QUERY_MAX_LENGTH } from "@shared/searchNormalize";
 import { searchCategoryMatches } from "@shared/search-category-matches";
 import { fetchAwesomeListNav, visibleNavCategories } from "@/lib/static-data";
+import { SearchPaletteStatus } from "@/components/ui/search-palette-status";
 import "./../../styles/shell/palette.css";
 
 const ContactPaletteItem =
@@ -376,90 +377,6 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
   );
 
   const listHasRows = !(showResults && (queryTooLong || isPending || resourceQuery.isError));
-  // Status and loading messages live outside <CommandList>: cmdk gives the list
-  // role=listbox, whose only allowed children are options and groups.
-  let paletteStatus: ReactNode = null;
-  if (showResults) {
-    if (queryTooLong) {
-      paletteStatus = (
-        <div className="search-palette-status search-palette-status-error" data-testid="search-too-long" role="alert">
-          <span>
-            Search is limited to {SEARCH_QUERY_MAX_LENGTH} characters. This query has{" "}
-            {queryTrimmed.length.toLocaleString()} — shorten it to search.
-          </span>
-        </div>
-      );
-    } else if (isPending) {
-      paletteStatus = (
-        <div className="search-palette-status" data-testid="search-loading" role="status">
-          <Loader2 className="animate-spin" />
-          Searching…
-        </div>
-      );
-    } else if (resourceQuery.isError) {
-      paletteStatus = (
-        <div className="search-palette-status search-palette-status-error" data-testid="search-error" role="alert">
-          {/* A 400 is the query itself being rejected: resending it
-              can't succeed, so show the reason and no retry. */}
-          {resourceQuery.error instanceof ApiError && resourceQuery.error.status === 400 ? (
-            <span>{resourceQuery.error.message}</span>
-          ) : (
-            <>
-              <span>Search failed. Please try again.</span>
-              <button
-                type="button"
-                onKeyDown={keepNativeEnter}
-                onClick={() => {
-                  // This button unmounts while the refetch runs; keep
-                  // the keyboard in the search input, where results land.
-                  inputRef.current?.focus();
-                  void resourceQuery.refetch();
-                }}
-              >
-                Try again
-              </button>
-            </>
-          )}
-        </div>
-      );
-    } else if (resourcesOffline || categoriesQuery.isError) {
-      paletteStatus = (
-        <>
-          {resourcesOffline && (
-            <div className="search-palette-status" data-testid="search-offline" role="status">
-              <WifiOff aria-hidden="true" />
-              <strong>You’re offline</strong>
-              <span>Resource results will load when your connection is back.</span>
-            </div>
-          )}
-          {categoriesQuery.isError && (
-            <div className="search-palette-inline-error" role="status">
-              Categories are unavailable right now.
-            </div>
-          )}
-        </>
-      );
-    }
-  } else if (
-    (categoriesQuery.isLoading && defaultCategories.length === 0) ||
-    (categoriesQuery.isError && defaultCategories.length === 0) ||
-    featuredQuery.isError
-  ) {
-    paletteStatus = (
-      <>
-        {categoriesQuery.isLoading && defaultCategories.length === 0 && (
-          <div className="search-palette-inline-error" role="status">Loading categories…</div>
-        )}
-        {categoriesQuery.isError && defaultCategories.length === 0 && (
-          <div className="search-palette-inline-error" role="status">Categories are unavailable right now.</div>
-        )}
-        {featuredQuery.isError && (
-          <div className="search-palette-inline-error" role="status">Featured resources are unavailable right now.</div>
-        )}
-      </>
-    );
-  }
-
   return (
     <DialogPrimitive.Root open={isOpen} onOpenChange={setIsOpen}>
       <DialogPrimitive.Portal>
@@ -529,7 +446,6 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
               {showResults ? (
                 !listHasRows ? null : (
                   <>
-                    {renderRecentSearches(true)}
                     {results.length > 0 && (
                       <CommandGroup heading={resourceQuery.data?.search?.mode === "fuzzy" ? "No exact matches. Closest results" : "Resources"} className="search-palette-group">
                         {results.map((resource, index) => (
@@ -621,6 +537,9 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
                         {renderDefaultJumps()}
                       </>
                     )}
+                    {/* Last: the first row is highlighted and opened by Enter,
+                        and that must be a result, not an earlier search. */}
+                    {renderRecentSearches(true)}
                   </>
                 )
               ) : (
@@ -631,7 +550,19 @@ export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }
                 </>
               )}
             </CommandList>
-            {paletteStatus ? <div className="search-palette-status-region">{paletteStatus}</div> : null}
+            <SearchPaletteStatus
+              showResults={showResults}
+              queryLength={queryTrimmed.length}
+              isPending={isPending}
+              offline={resourcesOffline}
+              resourceQuery={resourceQuery}
+              categoriesFailed={categoriesQuery.isError}
+              categoriesLoading={categoriesQuery.isLoading}
+              hasCategories={defaultCategories.length > 0}
+              featuredFailed={featuredQuery.isError}
+              inputRef={inputRef}
+              keepNativeEnter={keepNativeEnter}
+            />
             <PaletteFooter showResults={showResults} shownResults={results.length} totalMatches={totalMatches} />
           </Command>
         </DialogPrimitive.Content>

@@ -14,6 +14,7 @@ import type { IdentityUser } from './analytics-sdk-options';
 import { vendorSdksAllowed } from './analytics';
 import { getAcquisition } from './acquisition';
 import { clearStorageMatching, expireCookiesMatching } from './analytics-storage';
+import { sendOncePerVisit } from './page-title';
 
 const getKey = (): string | undefined =>
   import.meta.env.VITE_POSTHOG_KEY as string | undefined;
@@ -31,7 +32,7 @@ let disabled = false;
 // granted and the post-paint init not started yet). Flushed once the SDK
 // loads; cleared on revoke.
 const MAX_PENDING_EVENTS = 100;
-let pending: Array<{ name: string; props: Record<string, unknown> }> = [];
+let pending: Array<{ name: string; props: Record<string, unknown>; visit?: number }> = [];
 
 // Idempotent, consent-gated init. Called at module load from main.tsx and by
 // the consent banner right after "Accept".
@@ -89,7 +90,7 @@ export const initPosthog = () => {
       applyPendingIdentity();
       const flush = pending;
       pending = [];
-      flush.forEach(({ name, props }) => phCapture(name, props));
+      flush.forEach(({ name, props, visit }) => phCapture(name, props, visit));
     })
     .catch(() => {
       initStarted = false; // allow retry on transient load failure
@@ -144,7 +145,7 @@ const safePath = (): string | undefined =>
 // PostHog half of the shared dispatcher (analytics-dispatch.ts is the only
 // caller; props arrive already cleaned). Autocapture/pageviews are handled by
 // the SDK itself.
-export const phCapture = (name: string, props: Record<string, unknown> = {}) => {
+export const phCapture = (name: string, props: Record<string, unknown> = {}, visit?: number) => {
   if (disabled || !vendorSdksAllowed()) return;
   // Page context is read now, so a buffered event keeps the page it fired on.
   const merged: Record<string, unknown> = {
@@ -155,12 +156,12 @@ export const phCapture = (name: string, props: Record<string, unknown> = {}) => 
   if (!ph) {
     // Never buffer before consent, after Decline, or while suppressed.
     if (vendorSdksAllowed() && pending.length < MAX_PENDING_EVENTS) {
-      pending.push({ name, props: merged });
+      pending.push({ name, props: merged, visit });
     }
     return;
   }
   try {
-    ph.capture(name, merged);
+    sendOncePerVisit('posthog', visit, () => ph?.capture(name, merged));
   } catch {
     // Analytics must never break the app.
   }

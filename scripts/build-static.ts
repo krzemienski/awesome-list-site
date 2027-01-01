@@ -9,7 +9,7 @@
 import { writeFileSync, mkdirSync, existsSync } from 'fs';
 import { join } from 'path';
 import { fetchAwesomeVideoList } from '../server/awesome-video-parser';
-  jjjj
+
 async function buildStaticData() {
   console.log('🚀 Starting static site generation...');
   

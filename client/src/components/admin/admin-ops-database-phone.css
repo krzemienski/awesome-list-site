@@ -1,0 +1,15 @@
+/* Key tables on a phone: loaded after admin-ops-export-database.css. */
+@media (max-width: 48rem) {
+  .admin-ops-database .admin-ops-table th,
+  .admin-ops-database .admin-ops-table td {
+    padding-inline: 8px;
+  }
+
+  /* Only names longer than this wrap; shorter ones stay whole. */
+  .admin-ops-database .admin-ops-table .admin-ops-table__name {
+    overflow-wrap: anywhere;
+    white-space: normal;
+    width: 13ch;
+    box-sizing: content-box;
+  }
+}

@@ -352,7 +352,7 @@ export default function Advanced() {
 
         <TabsContent value="recommendations" className="discovery-tools-tab-panel">
           <div className="discovery-tools-owned-panel discovery-tools-ai-panel">
-            <AIRecommendationsPanel />
+            <AIRecommendationsPanel bodyClassName="min-h-[3600px] md:min-h-[1900px] xl:min-h-[1600px]" />
           </div>
         </TabsContent>
       </Tabs>

@@ -7,6 +7,7 @@ import SEOHead from "@/components/layout/SEOHead";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { queryUnavailableReason } from "@/lib/query-availability";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { apiRequest, queryClient } from "@/lib/queryClient";
 import { trackNotificationMarkedRead, trackNotificationOpened, trackNotificationsMarkedAllRead } from "@/lib/analytics-notifications";
 import "@/styles/pages/account.css";
@@ -41,6 +42,8 @@ export default function Notifications() {
 
   const mutationError = readMutation.error ?? allMutation.error;
   const unavailable = queryUnavailableReason(query);
+  const online = useOnlineStatus();
+  const stale = !online && Boolean(query.data) && unavailable === null;
 
   return (
     <div className="account-page account-page--form space-y-8 px-4 py-8 sm:px-6">
@@ -81,6 +84,10 @@ export default function Notifications() {
           We couldn’t update the read state. Try again.
         </p>
       ) : null}
+      {/* Always mounted so the change is announced; visible only with text. */}
+      <p className={stale ? "rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-3 text-sm" : "sr-only"} role="status" data-testid="notifications-stale">
+        {stale ? "You’re offline — showing your notifications from the last check." : ""}
+      </p>
       {query.isLoading ? (
         <Card>
           <CardContent className="space-y-3 p-5" aria-busy="true">

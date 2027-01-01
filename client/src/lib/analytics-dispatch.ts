@@ -61,6 +61,8 @@ export interface AnalyticsDispatchRequest {
   pageUrl: string;
   /** site_error only. Never sent as is; becomes the allowlisted `detail`. */
   siteErrorSource?: SiteErrorSource;
+  /** page_viewed only: which visit it is (page-title.ts). Never sent. */
+  visit?: number;
 }
 
 const EVENT_NAME = /^[a-z][a-z0-9_]*$/;
@@ -131,11 +133,11 @@ export const dispatchAnalyticsEvent = (request: AnalyticsDispatchRequest) => {
       context.page_referrer = lastGaLocation;
     }
     if (typeof context.page_location === 'string') lastGaLocation = context.page_location;
-    safely(() => sendGaEvent(gaName, gaParams, context));
+    safely(() => sendGaEvent(gaName, gaParams, context, request.visit));
   }
-  if (request.product) safely(() => mpTrack(request.name, props));
+  if (request.product) safely(() => mpTrack(request.name, props, request.visit));
   if (request.amplitude) safely(() => ampTrack(request.name, request.amplitudeSubmitFlow?.id
     ? { ...props, submission_flow_id: request.amplitudeSubmitFlow.id }
-    : props));
-  if (request.posthog) safely(() => phCapture(request.name, props));
+    : props, request.visit));
+  if (request.posthog) safely(() => phCapture(request.name, props, request.visit));
 };

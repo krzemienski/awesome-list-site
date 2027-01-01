@@ -262,7 +262,7 @@ unknown kind is `400 invalid_kind` with the allowed values.
 
 - Public catalog representations use one process-local cache with schema
   version `public-v1`, explicit public-only namespaces, 30–60 second TTLs, a
-  4,096-entry/48 MiB committed-value bound (`MAX_ENTRIES`, `MAX_BYTES`), a
+  8,192-entry/48 MiB committed-value bound (`MAX_ENTRIES`, `MAX_BYTES`), a
   64-rebuild in-flight bound, and one coalesced rebuild per key/generation. A
   miss past the in-flight bound waits up to 5 s for a slot (at most 512
   waiters) instead of failing at once; a miss that finds no slot after 5 s, or

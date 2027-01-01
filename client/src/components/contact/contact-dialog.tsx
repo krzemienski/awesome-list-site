@@ -231,7 +231,8 @@ export function ContactDialogHost() {
               <p className="text-xs text-muted-foreground">
                 Your name, reply address, and message are stored so maintainers can review and respond.
               </p>
-              <DialogFooter>
+              {/* One row on phones too: stacked, Cancel was cut off at 390px. */}
+              <DialogFooter className="flex-row justify-end">
                 <Button type="button" variant="outline" onClick={() => setOpen(false)}>Cancel</Button>
                 <Button type="submit" disabled={mutation.isPending} data-testid="contact-submit">
                   {mutation.isPending ? (

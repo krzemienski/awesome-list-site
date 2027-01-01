@@ -552,7 +552,7 @@ const databaseBackupSummarySchema = z.object({
   createdAt: z.string(),
   completedAt: z.string(),
   durationMs: z.number(),
-  createdBy: z.string().nullable(),
+  createdBy: z.string().nullable(), trigger: z.literal("schedule").optional(),
   bytes: z.number(),
   sha256: z.string(),
   totalRows: z.number(),

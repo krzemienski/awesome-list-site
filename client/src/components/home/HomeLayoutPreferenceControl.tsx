@@ -44,10 +44,8 @@ function HomeLayoutPreferenceControl({
       aria-busy={isSaving}
       data-testid="home-layout-preference-control"
     >
-      <legend className="text-sm font-semibold">Home layout</legend>
-      <p className="mt-1 text-sm text-[color:var(--text-2)]">
-        Choose how the home page opens for you.
-      </p>
+      {/* The settings card already shows this heading and its description. */}
+      <legend className="sr-only">Home layout</legend>
       <RadioGroup
         aria-label="Home layout"
         value={isSavedLayoutUnknown ? "" : layout}
@@ -55,7 +53,7 @@ function HomeLayoutPreferenceControl({
           const next = OPTIONS.find((option) => option.value === value)?.value;
           if (next && !isSaving) setLayout(next);
         }}
-        className="mt-3 gap-2 sm:grid-cols-2"
+        className="gap-2 sm:grid-cols-2"
         data-testid="home-layout-options"
       >
         {OPTIONS.map((option) => (

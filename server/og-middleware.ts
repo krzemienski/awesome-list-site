@@ -103,6 +103,7 @@ import { CollectionRepository } from "./repositories/CollectionRepository";
 import { ResourceRepository } from "./repositories/ResourceRepository";
 import { collectionShareIdSchema } from "@shared/bookmarkCollections";
 import { getPublicCacheValue } from "./cache/publicCache";
+import { packRoute, unpackRoute } from "./lib/routeMetaCodec";
 import { resolveDuplicateTarget } from "./lib/duplicateTarget";
 import { UNCACHED_CATALOG_CACHE_CONTROL } from "./http-cache-policy";
 import { isDatabaseUnavailableError } from "./db/errors";
@@ -441,12 +442,12 @@ async function resolveRoute(
     ? "/sign-in?admin"
     : adminQueryTab ? `/admin?tab=${adminQueryTab}`
     : page > 1 ? `${cleanPath}?page=${page}` : cleanPath;
-  return getPublicCacheValue({
+  return unpackRoute(await getPublicCacheValue({
     namespace: "route-meta",
     key,
     ttlMs: ROUTE_META_TTL_MS,
-    load: () => resolveRouteUncached(url, signal),
-  });
+    load: async () => packRoute(await resolveRouteUncached(url, signal)),
+  }));
 }
 
 // A taxonomy node with nothing approved in it is a valid page (it shows an
