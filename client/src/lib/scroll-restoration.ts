@@ -42,8 +42,10 @@ export function cancelRestore(): void {
   setRestoringScroll(false);
 }
 
-// Re-applies a saved offset once the page is tall enough for it, holding saves
-// meanwhile. Cancels any other restore. Returns the function that abandons it.
+// Re-applies a saved offset once the page has loaded and is tall enough for it,
+// holding saves meanwhile. Cancels any other restore. Returns the function that
+// abandons it. A loading skeleton can be tall enough too, but the browser moves
+// the page again when the real content replaces it.
 export function restoreScroll(saved: number): () => void {
   cancelRestore();
   const token = Symbol("restore");
@@ -54,15 +56,23 @@ export function restoreScroll(saved: number): () => void {
     if (activeRestore !== token) return;
     const maxScroll =
       document.documentElement.scrollHeight - window.innerHeight;
-    if (maxScroll < saved && Date.now() < deadline) {
+    const loading = document.querySelector('#main [aria-busy="true"]') !== null;
+    if ((maxScroll < saved || loading) && Date.now() < deadline) {
       requestAnimationFrame(tryRestore);
       return;
     }
     // "instant": under CSS scroll-behavior: smooth a plain scrollTo animates,
     // and focus would be chosen against the starting offset. If the content
     // never grew that tall (the list shrank), this is the best effort.
-    window.scrollTo({ top: Math.max(0, Math.min(saved, maxScroll)), behavior: "instant" });
-    cancelRestore();
+    const top = Math.max(0, Math.min(saved, maxScroll));
+    window.scrollTo({ top, behavior: "instant" });
+    // Scroll anchoring can shift the page for a layout change that was still
+    // pending, so look once more on the next frame.
+    requestAnimationFrame(() => {
+      if (activeRestore !== token) return;
+      if (Math.abs(window.scrollY - top) > 1) window.scrollTo({ top, behavior: "instant" });
+      cancelRestore();
+    });
   };
   requestAnimationFrame(tryRestore);
   return () => {
