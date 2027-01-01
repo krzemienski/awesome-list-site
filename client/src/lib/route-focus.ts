@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { focusElement } from "@/hooks/focus-handoff";
-import { currentScrollKey, isTextEntry, navigationIsPop, restoringScroll, setNavigationIsPop } from "./nav-state";
+import { currentScrollKey, isTextEntry, navigationIsPop, restoringScroll, setNavigationIsPop, takeQueryPop } from "./nav-state";
 
 // A path change moves focus to the new page's <h1>, or to the element a
 // #fragment names, so a screen reader names the page and Tab continues from
@@ -322,6 +322,9 @@ export function useRouteFocus(location: string, search: string): void {
     const firstRun = lastPath.current === null;
     if (lastPath.current === location) return;
     lastPath.current = location;
+    // A new path ends whatever the last one was still doing, such as the focus
+    // loop of a query-only Back, even when this effect returns early below.
+    stopHandoff.current();
     // A first load without a #fragment moves nothing; with one, focus goes to
     // its target, or to the h1 when no element has that id.
     if (firstRun && !fragmentId()) return;
@@ -331,7 +334,6 @@ export function useRouteFocus(location: string, search: string): void {
     // A WAI-ARIA tab that changes the URL keeps focus: the user is still on the
     // tablist, and moving to the heading would drop them off it.
     if (isTabInMain(document.activeElement)) return;
-    stopHandoff.current();
     stopHandoff.current = startHandoff({
       outgoing: outgoingHeading,
       fragment: fragmentId(),
@@ -342,7 +344,8 @@ export function useRouteFocus(location: string, search: string): void {
   useEffect(() => {
     const last = lastRoute.current;
     lastRoute.current = { location, search };
-    if (last.location !== location || last.search === search || !navigationIsPop) return;
+    const traversed = takeQueryPop();
+    if (last.location !== location || last.search === search || !traversed) return;
     stopHandoff.current();
     stopHandoff.current = returnFocusAfterQueryPop();
   }, [location, search]);

@@ -84,3 +84,17 @@ export function isTextEntry(element: Element | null): boolean {
     (element instanceof HTMLElement && element.isContentEditable)
   );
 }
+
+// Set by a Back/Forward that changed only the query, and consumed by the focus
+// effect that follows it. Any other navigation clears it. (popCount cannot tell:
+// a #tab Back raises it without running that effect.)
+let queryPop = false;
+
+export function setQueryPop(value: boolean): void {
+  queryPop = value;
+}
+export function takeQueryPop(): boolean {
+  const value = queryPop;
+  queryPop = false;
+  return value;
+}

@@ -12,6 +12,7 @@ import {
   restoringScroll,
   setNavigationIsPop,
   setPendingPop,
+  setQueryPop,
   withEntryKey,
 } from "./nav-state";
 
@@ -127,6 +128,7 @@ if (typeof window !== "undefined") {
     cancelRestore();
     dropClickedLink();
     countPop();
+    setQueryPop(pathSearch !== lastPathSearch && lastPathSearch.split("?")[0] === window.location.pathname);
     if (pathSearch === lastPathSearch) {
       // Hash-only (or same-URL) traversal: the route does not change, so the
       // restore effect never runs and must not be left owed to the next
@@ -156,6 +158,7 @@ if (typeof window !== "undefined") {
     const held = pendingPop || restoringScroll;
     cancelRestore();
     if (!held) saveScroll();
+    setQueryPop(false);
     if (changesUrl(url)) commitClickedLink();
     return push(withEntryKey(withInAppMark(state)), unused, url);
   };
@@ -163,7 +166,10 @@ if (typeof window !== "undefined") {
   window.history.replaceState = (state: unknown, unused: string, url?: string | URL | null) => {
     // A same-URL replace follows every Back (useAnalytics), so only a new path
     // or query abandons the restore.
-    if (changesRoute(url)) cancelRestore();
+    if (changesRoute(url)) {
+      cancelRestore();
+      setQueryPop(false);
+    }
     const marked = hasInAppMark() ? withInAppMark(state) : state;
     return replace(withEntryKey(marked, currentEntryKey()), unused, url);
   };
