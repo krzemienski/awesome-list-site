@@ -41,7 +41,7 @@ import { normalizeGithubRepoInput } from "@shared/validation";
 import { GitHubClient } from "./client";
 import { parseAwesomeList, convertToDbResources } from "./parser";
 import { normalizeUrlForDedup, ensureMinDescription, TAXONOMY_PATH_SEPARATOR } from "./importHygiene";
-import { ImportCatalog, planRelinks, sameListedLink, takeRelink, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
+import { ImportCatalog, otherTitleNote, planRelinks, sameListedLink, takeRelink, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
 import type { LinkChange } from "@shared/github-import";
 import { AwesomeListFormatter, generateContributingMd } from "./formatter";
 import { CategoryRepository } from "../repositories/CategoryRepository";
@@ -675,6 +675,8 @@ export class GitHubSyncService {
       for (const resource of dbResources) {
         await beat();
         const urlKey = normalizeUrlForDedup(resource.url ?? '');
+        const reserved = otherTitleNote(relinks, resource);
+        if (reserved) { result.warnings.push(reserved); result.skipped++; continue; }
         const listedUnder = firstListing.get(urlKey);
         if (listedUnder !== undefined) {
           const note = `"${resource.title}" is listed again under "${taxonomyPath(resource)}"; kept its first listing under "${listedUnder}"`;
@@ -796,14 +798,8 @@ export class GitHubSyncService {
                 catalog.record({ ...conflict.existing, ...conflict.changes });
               }
               result.updated++;
-              if (conflict.changes.url !== undefined) {
-                result.linkChanges.push({
-                  id: conflict.existing.id,
-                  title: resource.title!,
-                  from: conflict.existing.url,
-                  to: conflict.changes.url,
-                });
-              }
+              const { url: to } = conflict.changes;
+              if (to !== undefined) result.linkChanges.push({ id: conflict.existing.id, title: resource.title!, from: conflict.existing.url, to });
               logger.info(`↻ Updated: ${resource.title} - ${changedFields}`);
               break;
             }

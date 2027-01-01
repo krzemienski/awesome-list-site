@@ -172,10 +172,13 @@ function listOwns(row: CatalogRow, repo: string, ownRepo: string): boolean {
   return [ownRepo, metadata.importedFrom, metadata.lastUpdatedFrom].some((v) => repoName(v) === name);
 }
 
-/** What to do with a listed link no row holds, when rows share its title and domain. */
+/**
+ * What to do with a listed link no row holds, when rows share its title and
+ * domain. `titleDomainKey` names the one entry a planned move belongs to.
+ */
 export type Relink =
-  | { row: CatalogRow; kept?: undefined }
-  | { row?: undefined; kept: string };
+  | { titleDomainKey: string; row: CatalogRow; kept?: undefined }
+  | { titleDomainKey: string; row?: undefined; kept: string };
 
 /**
  * Finds the entries whose link was edited in path or query. Such an entry has
@@ -211,14 +214,15 @@ export function planRelinks(
     newLinks.set(key, (newLinks.get(key) ?? new Set()).add(link));
   }
 
-  const plan = new Map<string, Relink>();
+  // Link -> what each title it is listed under would do with it.
+  const claims = new Map<string, Relink[]>();
   for (const [key, links] of Array.from(newLinks)) {
     // A rejected or archived twin is not in the list either way: it neither
     // moves nor makes an approved row's edit ambiguous.
     const sharing = rowsByTitle.get(key)!;
     const approved = sharing.filter((row) => row.status === 'approved');
     const gone = approved.filter((row) => !listed.has(linkKey(row.url)) && !mentions(folded, row.url));
-    let decision: Relink;
+    let decision: { row: CatalogRow; kept?: undefined } | { row?: undefined; kept: string };
     if (!approved.length) decision = { kept: `that resource is ${sharing[0].status}` };
     else if (!gone.length) decision = { kept: 'the stored link is still in the list' };
     else if (gone.length > 1 || links.size > 1) {
@@ -226,12 +230,31 @@ export function planRelinks(
     } else if (!listOwns(gone[0], repo, ownRepo)) decision = { kept: 'that resource did not come from this list' };
     else decision = { row: gone[0] };
     for (const link of Array.from(links)) {
-      // One link listed under two titles could claim two rows: claim neither.
-      const other = plan.get(link);
-      plan.set(link, other ? { kept: 'that link is listed under two titles' } : decision);
+      claims.set(link, [...(claims.get(link) ?? []), { titleDomainKey: key, ...decision }]);
     }
   }
+
+  const plan = new Map<string, Relink>();
+  for (const [link, all] of Array.from(claims)) {
+    // Only one of the titles has a row to give: the link is that entry's. With
+    // two such rows, which one it replaces cannot be told.
+    const moves = all.filter((claim) => claim.row);
+    if (moves.length === 1) plan.set(link, moves[0]);
+    else if (all.length === 1) plan.set(link, all[0]);
+    else plan.set(link, { titleDomainKey: '', kept: 'that link is listed under two titles' });
+  }
   return plan;
+}
+
+/**
+ * A move belongs to the entry whose title and domain its row has. The same link
+ * listed under another title is left out, wherever in the list it stands.
+ * Returns the note for such an entry.
+ */
+export function otherTitleNote(plan: Map<string, Relink>, { title = '', url = '' }: Partial<Resource>): string | undefined {
+  const relink = plan.get(linkKey(url));
+  if (!relink?.row || relink.titleDomainKey === `${normalizeTitleForDedup(title)}|${domainOf(url)}`) return undefined;
+  return `"${title}" at ${url} was not imported: that link replaces the one of #${relink.row.id} "${relink.row.title}", which the list names separately`;
 }
 
 /** A row is handed out once: a second spelling of the new link must not claim it again. */
