@@ -1392,7 +1392,7 @@ export function registerExportLinkHealthRoutes(
         validationStats: result.validationStats,
         validationErrors: result.validationErrors.filter(e => e.severity === 'error'),
         validationWarnings: result.validationErrors.filter(e => e.severity === 'warning'),
-        dryRun: Boolean(dryRun),
+        dryRun: Boolean(dryRun), linkChanges: result.linkChanges,
         wouldCreateTaxonomy: result.wouldCreateTaxonomy,
         // Set when the run stopped before it could plan every item (the
         // README could not be read or parsed); the counts are then not a plan.

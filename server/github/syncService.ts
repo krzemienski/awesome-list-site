@@ -40,7 +40,9 @@ import { normalizeGithubRepoInput } from "@shared/validation";
 
 import { GitHubClient } from "./client";
 import { parseAwesomeList, convertToDbResources } from "./parser";
-import { normalizeUrlForDedup, normalizeTitleForDedup, domainOf, ensureMinDescription, TAXONOMY_PATH_SEPARATOR } from "./importHygiene";
+import { normalizeUrlForDedup, ensureMinDescription, TAXONOMY_PATH_SEPARATOR } from "./importHygiene";
+import { ImportCatalog, planRelinks, sameListedLink, takeRelink, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
+import type { LinkChange } from "@shared/github-import";
 import { AwesomeListFormatter, generateContributingMd } from "./formatter";
 import { CategoryRepository } from "../repositories/CategoryRepository";
 import { ResourceRepository } from "../repositories/ResourceRepository";
@@ -93,6 +95,8 @@ interface ImportResult {
     totalCategories: number;
   };
   resources: Resource[];
+  /** Rows whose stored link the import changes (a dry run: would change). */
+  linkChanges: LinkChange[];
   /** Taxonomy nodes a dry run would create; always empty for a real import. */
   wouldCreateTaxonomy: PlannedTaxonomyNode[];
   /** Branch the README was read from; unset if the fetch never succeeded. */
@@ -111,20 +115,12 @@ interface ExportResult {
   branch?: string;
 }
 
-/**
- * Columns a GitHub import owns. The rest of a row (status, facets,
- * enrichment metadata such as tags) is curation an import never overwrites.
- */
-type ImportedFields = Pick<Resource, 'url' | 'title' | 'description' | 'category' | 'subcategory' | 'subSubcategory'>;
-
-/** What the catalog holds per row: enough to match an item and plan its update. */
-type CatalogRow = Pick<Resource, 'id' | 'metadata'> & ImportedFields;
-
 type ConflictResolution =
   | { action: 'create'; resource: Partial<Resource> }
   /** `changes` holds only the fields whose stored value would change; never empty. */
   | { action: 'update'; existing: CatalogRow; changes: Partial<ImportedFields> }
-  | { action: 'skip'; reason: string };
+  /** `note` is set when an admin should see why a listed link was left out. */
+  | { action: 'skip'; reason: string; note?: string };
 
 /**
  * The imported fields an update would change on `existing`, under the
@@ -197,91 +193,6 @@ function taxonomyIds(ids: HierarchyResolution | undefined) {
     subcategoryId: ids?.subcategoryId ?? null,
     subSubcategoryId: ids?.subSubcategoryId ?? null,
   };
-}
-
-interface CatalogEntry {
-  resource: CatalogRow;
-  urlKey: string;
-  /** Empty when the title or domain normalizes to nothing (never matches). */
-  titleDomainKey: string;
-}
-
-function toCatalogEntry(resource: CatalogRow): CatalogEntry {
-  const titleKey = normalizeTitleForDedup(resource.title);
-  const domainKey = domainOf(resource.url);
-  return {
-    resource,
-    urlKey: normalizeUrlForDedup(resource.url),
-    titleDomainKey: titleKey && domainKey ? `${titleKey}|${domainKey}` : '',
-  };
-}
-
-/**
- * The whole catalog loaded once per import (any status, so a pending copy
- * also blocks re-import), keyed the way
- * checkConflict matches. Entries keep listResources' newest-first order and
- * each key maps to its first entry, the row a linear `.find` would return.
- */
-class ImportCatalog {
-  private entries: CatalogEntry[];
-  private byExactUrl = new Map<string, CatalogRow>();
-  private byUrl = new Map<string, CatalogRow>();
-  private byTitleDomain = new Map<string, CatalogRow>();
-
-  constructor(resources: CatalogRow[]) {
-    this.entries = resources.map(toCatalogEntry);
-    for (const entry of this.entries) {
-      if (!this.byExactUrl.has(entry.resource.url)) this.byExactUrl.set(entry.resource.url, entry.resource);
-      if (!this.byUrl.has(entry.urlKey)) this.byUrl.set(entry.urlKey, entry.resource);
-      if (entry.titleDomainKey && !this.byTitleDomain.has(entry.titleDomainKey)) {
-        this.byTitleDomain.set(entry.titleDomainKey, entry.resource);
-      }
-    }
-  }
-
-  /**
-   * The row stored under exactly this URL wins over a row that only
-   * normalizes to it. The catalog can hold both forms (`https://ffmpeg.org`
-   * and `https://ffmpeg.org/`); matching the other form made the update
-   * write this URL onto it, which `resources_url_unique` rejects (AI-18).
-   */
-  findByUrl(url: string): CatalogRow | undefined {
-    return this.byExactUrl.get(url) ?? this.byUrl.get(normalizeUrlForDedup(url));
-  }
-
-  findByTitleDomain(title: string, url: string): CatalogRow | undefined {
-    const titleKey = normalizeTitleForDedup(title);
-    const domainKey = domainOf(url);
-    return titleKey && domainKey ? this.byTitleDomain.get(`${titleKey}|${domainKey}`) : undefined;
-  }
-
-  /**
-   * A row this run wrote, so later items see it as they did when each one
-   * re-read the table. A new row sorts first (newest); an updated row keeps
-   * its place, and every key it left or joined resolves again.
-   */
-  record(row: CatalogRow): void {
-    const next = toCatalogEntry(row);
-    const index = this.entries.findIndex(e => e.resource.id === row.id);
-    const previous = index >= 0 ? this.entries[index] : undefined;
-    if (previous) this.entries[index] = next;
-    else this.entries.unshift(next);
-    for (const key of new Set([previous?.resource.url, next.resource.url])) {
-      if (key !== undefined) this.resolve(this.byExactUrl, key, e => e.resource.url);
-    }
-    for (const key of new Set([previous?.urlKey, next.urlKey])) {
-      if (key !== undefined) this.resolve(this.byUrl, key, e => e.urlKey);
-    }
-    for (const key of new Set([previous?.titleDomainKey, next.titleDomainKey])) {
-      if (key) this.resolve(this.byTitleDomain, key, e => e.titleDomainKey);
-    }
-  }
-
-  private resolve(index: Map<string, CatalogRow>, key: string, keyOf: (e: CatalogEntry) => string): void {
-    const first = this.entries.find(e => keyOf(e) === key);
-    if (first) index.set(key, first.resource);
-    else index.delete(key);
-  }
 }
 
 /**
@@ -606,6 +517,7 @@ export class GitHubSyncService {
         totalCategories: 0
       },
       resources: [],
+      linkChanges: [],
       wouldCreateTaxonomy: []
     };
     const beat = this.queueHeartbeat(options.queueId);
@@ -749,9 +661,10 @@ export class GitHubSyncService {
       
       // STEP 4: Process each resource. The catalog is read once: reading every
       // row per item timed the request out on a catalog of a few thousand.
-      const catalog = new ImportCatalog(
-        (await this.resourceRepo.listResources({ limit: 100000 })).resources
-      );
+      const rows = (await this.resourceRepo.listResources({ limit: 100000 })).resources;
+      const catalog = new ImportCatalog(rows);
+      // Decided over the whole list before any write, so entry order cannot matter.
+      const relinks = planRelinks(dbResources, rows, readmeContent, { repo: repoUrl, ownRepo: canonicalRepository });
       // A link the README lists under two headings would otherwise move
       // between them twice per Pull and never settle; its first listing wins.
       const firstListing = new Map<string, string>();
@@ -793,7 +706,7 @@ export class GitHubSyncService {
           // listing still imports when the first one's hierarchy failed.
           firstListing.set(urlKey, taxonomyPath(resource));
 
-          const conflict = this.checkConflict(resource, catalog);
+          const conflict = this.checkConflict(resource, catalog, relinks);
           
           switch (conflict.action) {
             case 'create':
@@ -883,12 +796,21 @@ export class GitHubSyncService {
                 catalog.record({ ...conflict.existing, ...conflict.changes });
               }
               result.updated++;
+              if (conflict.changes.url !== undefined) {
+                result.linkChanges.push({
+                  id: conflict.existing.id,
+                  title: resource.title!,
+                  from: conflict.existing.url,
+                  to: conflict.changes.url,
+                });
+              }
               logger.info(`↻ Updated: ${resource.title} - ${changedFields}`);
               break;
             }
               
             case 'skip':
               result.skipped++;
+              if (conflict.note) result.warnings.push(conflict.note);
               logger.info(`- Skipped: ${resource.title} - ${conflict.reason}`);
               break;
           }
@@ -1610,13 +1532,18 @@ export class GitHubSyncService {
   /**
    * Check for conflicts with existing resources
    */
-  private checkConflict(resource: Partial<Resource>, catalog: ImportCatalog): ConflictResolution {
+  private checkConflict(
+    resource: Partial<Resource>,
+    catalog: ImportCatalog,
+    relinks: Map<string, Relink>,
+  ): ConflictResolution {
     // Run3 audit R3-24: the old check compared EXACT URLs over only the first
     // 1,000 approved rows — short-links (link.medium.com) and rows past the
     // cap slipped through and were re-imported as duplicates. Now we compare
     // normalized URLs over the whole catalog and fall back to a title+domain
     // match.
-    const existing = catalog.findByUrl(resource.url ?? '');
+    const relink = takeRelink(relinks, resource.url ?? '');
+    const existing = catalog.findByUrl(resource.url ?? '') ?? relink?.row;
 
     if (!existing) {
       // Same normalized title + same root domain = same item behind a
@@ -1625,10 +1552,12 @@ export class GitHubSyncService {
       if (duplicate) {
         // A dry run's planned rows have no real id (see plannedId).
         const original = duplicate.id > 0 ? `#${duplicate.id}` : `"${duplicate.title}" (new in this run)`;
-        return {
-          action: 'skip',
-          reason: `Duplicate of ${original} (same title + domain, different URL form)`
-        };
+        const reason = `Duplicate of ${original} (same title + domain, different URL form)`;
+        // Our own export writes "(" as %28: that is the stored link, not a new one.
+        const note = sameListedLink(duplicate.url, resource.url ?? '')
+          ? undefined
+          : `"${resource.title}" at ${resource.url} was not imported: same title and domain as ${original} (${duplicate.url})${relink?.kept ? `, and ${relink.kept}` : ''}`;
+        return { action: 'skip', reason, note };
       }
       return { action: 'create', resource };
     }
