@@ -108,24 +108,41 @@ function followedLink(target: EventTarget | null): HTMLAnchorElement | null {
   return link instanceof HTMLAnchorElement && link.origin === window.location.origin ? link : null;
 }
 
+// The clicked link is held until the page is really left (a push that changes
+// the URL, or pagehide), so a link that stays put, like the current page
+// number, does not replace the one already remembered. A null value forgets it.
+let pendingLink: { key: string; value: string | null } | null = null;
+
+export function commitClickedLink(): void {
+  if (!pendingLink) return;
+  const { key, value } = pendingLink;
+  pendingLink = null;
+  try {
+    if (value === null) sessionStorage.removeItem(key);
+    else sessionStorage.setItem(key, value);
+  } catch {
+    // Storage full/unavailable: Back falls back to the first control.
+  }
+}
+
+export function dropClickedLink(): void {
+  pendingLink = null;
+}
+
 export function rememberClickedLink(event: MouseEvent): void {
   // A new tab does not leave this page.
   if (event.metaKey || event.ctrlKey || event.shiftKey) return;
+  pendingLink = null;
   const key = currentScrollKey();
   const main = document.getElementById("main");
   const link = followedLink(event.target);
   if (!key || !link || link.target === "_blank") return;
-  try {
-    if (!main?.contains(link)) {
-      sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
-      return;
-    }
-    // A card links to its resource more than once, so the position counts too.
-    const href = link.getAttribute("href") ?? "";
-    sessionStorage.setItem(LEFT_BY_KEY_PREFIX + key, JSON.stringify([href, linksWithHref(main, href).indexOf(link)]));
-  } catch {
-    // Storage full/unavailable: Back falls back to the heading.
-  }
+  // A card links to its resource more than once, so the position counts too.
+  const href = link.getAttribute("href") ?? "";
+  pendingLink = {
+    key: LEFT_BY_KEY_PREFIX + key,
+    value: main?.contains(link) ? JSON.stringify([href, linksWithHref(main, href).indexOf(link)]) : null,
+  };
 }
 
 function linkLeftBy(main: HTMLElement | null): HTMLElement | null {
@@ -142,13 +159,32 @@ function linkLeftBy(main: HTMLElement | null): HTMLElement | null {
   }
 }
 
+// Input types that take no typing, so focusing one opens no phone keyboard.
+const NO_KEYBOARD_INPUTS = new Set(["button", "checkbox", "color", "file", "image", "radio", "range", "reset", "submit"]);
+
+function opensKeyboard(el: HTMLElement): boolean {
+  if (el instanceof HTMLInputElement) return !NO_KEYBOARD_INPUTS.has(el.type);
+  return el instanceof HTMLTextAreaElement || el.isContentEditable;
+}
+
+function canTakeFocus(el: HTMLElement, touch: boolean): boolean {
+  if (el.matches(':disabled, input[type="hidden"]') || el.closest('[aria-hidden="true"], [inert]')) return false;
+  if (touch && opensKeyboard(el)) return false;
+  return typeof el.checkVisibility !== "function" || el.checkVisibility({ checkOpacity: true, checkVisibilityCSS: true });
+}
+
 // After Back or Forward with nothing else to return to: the first control on
-// screen, so the next Tab stays there instead of starting at the top.
+// screen and not covered, so the next Tab stays there instead of starting at
+// the top.
 function firstControlOnScreen(main: HTMLElement | null): HTMLElement | null {
   const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-  return Array.from(main?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []).find((el) => {
-    const { top, bottom, height } = el.getBoundingClientRect();
-    return height > 0 && top >= Math.max(0, header) && bottom <= window.innerHeight;
+  const touch = window.matchMedia("(pointer: coarse)").matches;
+  const controls = main?.querySelectorAll<HTMLElement>('a[href], button, input, select, textarea, summary, [tabindex="0"]');
+  return Array.from(controls ?? []).find((el) => {
+    const { top, bottom, left, width, height } = el.getBoundingClientRect();
+    if (!width || !height || top < Math.max(0, header) || bottom > window.innerHeight) return false;
+    const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+    return el.contains(hit) && canTakeFocus(el, touch);
   }) ?? null;
 }
 
@@ -242,7 +278,12 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
     const busy = loading || restoringScroll;
     // A pop's saved scroll is still being re-applied: choose the target
     // against the final scroll position, not the one on the way there.
-    const next = restoringScroll ? null : routeTarget(main, loading);
+    // Back/Forward tries the remembered link, then a fragment target or the
+    // first control on screen, and only then the heading.
+    let next = restoringScroll ? null : routeTarget(main, loading);
+    if (isPop && !(fragment && next?.id === fragment)) {
+      next = busy ? null : (placed?.isConnected ? placed : firstControlOnScreen(main)) ?? next;
+    }
     const active = document.activeElement;
     const leftBy = isPop && !busy ? linkLeftBy(main) : null;
     if (leftBy) {

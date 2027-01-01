@@ -1,5 +1,5 @@
 import { cancelRestore, restoreScroll, saveScroll, savedScroll } from "./scroll-restoration";
-import { captureOutgoingPage, rememberClickedLink } from "./route-focus";
+import { captureOutgoingPage, commitClickedLink, dropClickedLink, rememberClickedLink } from "./route-focus";
 import {
   countPop,
   currentEntryKey,
@@ -98,6 +98,10 @@ export function arrivedByHistory(): boolean {
 
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
+function changesUrl(url: string | URL | null | undefined): boolean {
+  return url !== null && url !== undefined && new URL(url, window.location.href).href !== window.location.href;
+}
+
 function changesRoute(url: string | URL | null | undefined): boolean {
   if (url === null || url === undefined) return false;
   const next = new URL(url, window.location.href);
@@ -121,6 +125,7 @@ if (typeof window !== "undefined") {
     keyCurrentEntry();
     const pathSearch = window.location.pathname + window.location.search;
     cancelRestore();
+    dropClickedLink();
     countPop();
     if (pathSearch === lastPathSearch) {
       // Hash-only (or same-URL) traversal: the route does not change, so the
@@ -151,6 +156,7 @@ if (typeof window !== "undefined") {
     const held = pendingPop || restoringScroll;
     cancelRestore();
     if (!held) saveScroll();
+    if (changesUrl(url)) commitClickedLink();
     return push(withEntryKey(withInAppMark(state)), unused, url);
   };
   const replace = window.history.replaceState.bind(window.history);
@@ -199,4 +205,8 @@ if (typeof window !== "undefined") {
   });
   // The link each entry was left by, read before the click navigates.
   document.addEventListener("click", rememberClickedLink, true);
+  // A field changed by keyboard is a new action: an earlier click that stayed
+  // on the page is not how it gets left.
+  document.addEventListener("change", dropClickedLink, true);
+  window.addEventListener("pagehide", commitClickedLink);
 }
