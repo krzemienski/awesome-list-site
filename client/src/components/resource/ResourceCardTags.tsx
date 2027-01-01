@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { uniqueTags } from "@shared/tagNormalize";
-import { currentEntryKey, onLeaveEntry } from "@/lib/nav-history";
+import { currentEntryKey, onEntryChange } from "@/lib/nav-history";
 
 // Cards whose hidden tags are revealed, per history entry: Back shows a row as
 // it was left there, and the same card on another page starts collapsed. Oldest
@@ -24,9 +24,21 @@ function rememberOpenRow(resourceId: string): void {
 // and the pills itself, because the taxonomy variant keeps them apart.
 export function useTagRow(resourceId: string, rawTags: string[] | undefined) {
   const [showAll, setShowAll] = useState(() => openRows.has(rowKey(resourceId)));
-  // A filter can push a new entry while this card stays mounted and open, so
-  // the row is also recorded under whichever entry is being left.
-  useEffect(() => (showAll ? onLeaveEntry(() => rememberOpenRow(resourceId)) : undefined), [showAll, resourceId]);
+  // A card can stay mounted while the list around it changes. A push records an
+  // open row under the entry being left (a filter keeps it open; another page
+  // starts collapsed), and Back/Forward shows the row as that entry had it.
+  useEffect(
+    () =>
+      onEntryChange({
+        leave: (pathChanges) => {
+          if (!showAll) return;
+          rememberOpenRow(resourceId);
+          if (pathChanges) setShowAll(false);
+        },
+        arrive: () => setShowAll(openRows.has(rowKey(resourceId))),
+      }),
+    [showAll, resourceId],
+  );
 
   const tags = uniqueTags(rawTags);
   const hiddenCount = tags.length - 3;

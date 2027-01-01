@@ -99,12 +99,18 @@ export function takeQueryPop(): boolean {
   return value;
 }
 
-// Run just before a push, while the entry being left is still current.
-export const leaveEntryHandlers = new Set<() => void>();
+// What a mounted component does when the route moves under it: `leave` runs
+// just before a push, while the entry being left is still current, and `arrive`
+// after a Back/Forward to another path or query, once its entry is current.
+export interface EntryHandler {
+  leave: (pathChanges: boolean) => void;
+  arrive: () => void;
+}
+export const entryHandlers = new Set<EntryHandler>();
 
-export function onLeaveEntry(handler: () => void): () => void {
-  leaveEntryHandlers.add(handler);
+export function onEntryChange(handler: EntryHandler): () => void {
+  entryHandlers.add(handler);
   return () => {
-    leaveEntryHandlers.delete(handler);
+    entryHandlers.delete(handler);
   };
 }
