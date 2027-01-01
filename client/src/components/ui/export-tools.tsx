@@ -1,6 +1,6 @@
 import { useState, useEffect, useId, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { cn, slugify } from "@/lib/utils";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -532,6 +532,12 @@ export default function ExportTools({
         resourceCount: resources.length,
       };
       trackExportStarted(exportInfo);
+      // The file is named after what is in it; the whole list keeps the list's name.
+      const listName = awesomeList.title.toLowerCase().replace(/\s+/g, '-');
+      const scopeName = selectedCount === 1
+        ? slugify(exportOptions.selectedCategories[0] ?? "")
+        : `${selectedCount}-categories`;
+      const baseName = exportInfo.scope === 'all' ? listName : `${listName}-${scopeName}`;
       let content = '';
       let filename = '';
       let mimeType = '';
@@ -539,27 +545,27 @@ export default function ExportTools({
       switch (format) {
         case 'markdown':
           content = generateMarkdown(resources);
-          filename = `${awesomeList.title.toLowerCase().replace(/\s+/g, '-')}.md`;
+          filename = `${baseName}.md`;
           mimeType = 'text/markdown';
           break;
         case 'json':
           content = generateJSON(resources);
-          filename = `${awesomeList.title.toLowerCase().replace(/\s+/g, '-')}.json`;
+          filename = `${baseName}.json`;
           mimeType = 'application/json';
           break;
         case 'csv':
           content = generateCSV(resources);
-          filename = `${awesomeList.title.toLowerCase().replace(/\s+/g, '-')}.csv`;
+          filename = `${baseName}.csv`;
           mimeType = 'text/csv';
           break;
         case 'html':
           content = generateHTML(resources);
-          filename = `${awesomeList.title.toLowerCase().replace(/\s+/g, '-')}.html`;
+          filename = `${baseName}.html`;
           mimeType = 'text/html';
           break;
         case 'yaml':
           content = generateYAML(resources);
-          filename = `${awesomeList.title.toLowerCase().replace(/\s+/g, '-')}.yaml`;
+          filename = `${baseName}.yaml`;
           mimeType = 'text/yaml';
           break;
         case 'pdf': {
@@ -571,7 +577,6 @@ export default function ExportTools({
           // download it like every other format. Failures propagate to the
           // shared catch below → visible destructive toast.
           const { jsPDF } = await import("jspdf");
-          const baseName = awesomeList.title.toLowerCase().replace(/\s+/g, '-');
           const doc = new jsPDF({ unit: "pt", format: "a4" });
           const pageWidth = doc.internal.pageSize.getWidth();
           const pageHeight = doc.internal.pageSize.getHeight();

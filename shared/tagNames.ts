@@ -130,5 +130,5 @@ export const TAG_BRAND_CASING = new Map<string, string>(Object.entries({
   seaweedfs: "SeaweedFS", sebs: "SeBS", sockops: "sockops", ssimplus: "SSIMPLUS",
   turbometrics: "TurboMetrics", twelvelabs: "TwelveLabs", vidtrans: "VidTrans", wasmjs: "wasmJs",
   whaleos: "whaleOS",
-  libvlc: "libVLC", webos: "webOS",
+  libvlc: "libVLC", webos: "webOS", "p.nats": "P.NATS",
 }));
