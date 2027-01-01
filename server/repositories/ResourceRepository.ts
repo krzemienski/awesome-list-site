@@ -36,7 +36,7 @@ import {
 } from "@shared/schema";
 import { db, runInTransaction } from "../db";
 import { eq, ne, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from "drizzle-orm";
-import { isLiteralSearchToken, isSearchStopWord, normalizeSearchQuery, tokenizeSearchQuery } from "@shared/searchNormalize";
+import { isLiteralSearchToken, isSearchableQuery, isSearchStopWord, normalizeSearchQuery, tokenizeSearchQuery } from "@shared/searchNormalize";
 import { searchTermGroups } from "@shared/video-search-terms";
 import { decodeResourceTextFields } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
@@ -449,6 +449,27 @@ function unswapQueryWords(query: string, titles: string[]): string | undefined {
   return corrected.some((word, index) => word !== words[index]) ? corrected.join(" ") : undefined;
 }
 
+/** Words that ask for a good result instead of naming what it is about. */
+const QUALIFIER_WORDS = new Set([
+  "best", "better", "good", "great", "top", "popular", "recommended", "favorite", "favourite",
+  "latest", "newest", "easy", "easiest", "simple", "beginner", "beginners", "use", "using",
+]);
+
+/**
+ * The query without its qualifiers ("best hls tool" -> "hls tool"); undefined
+ * when it has none, or when nothing searchable is left.
+ */
+function withoutQualifiers(query: string): string | undefined {
+  const words = tokenizeSearchQuery(query);
+  if (!words.some((word) => QUALIFIER_WORDS.has(word.toLowerCase()))) return undefined;
+  const kept = words.filter((word) => !QUALIFIER_WORDS.has(word.toLowerCase()));
+  const names = (word: string) => isLiteralSearchToken(word) || !isSearchStopWord(word);
+  // "hls tutorial for" and "how do I the tool" lose their loose ends.
+  const plain = kept.slice(kept.findIndex(names), kept.findLastIndex(names) + 1).join(" ");
+  // "top 10" would leave a bare number.
+  return isSearchableQuery(plain) && /\p{L}/u.test(plain) ? plain : undefined;
+}
+
 /** How many top-ranked fuzzy matches the did-you-mean suggestion considers. */
 const SUGGESTION_POOL_SIZE = 50;
 
@@ -802,7 +823,8 @@ export class ResourceRepository {
 
       // The fuzzy scorer compares letters and digits only, so it would read
       // "c++" as "c" and offer near-misses for the very word the query ruled out.
-      if (exactSearchOnly || literalTokens.length > 0) {
+      const plainQuery = exactSearchOnly ? undefined : withoutQualifiers(normalizedSearch);
+      if (exactSearchOnly || (literalTokens.length > 0 && !plainQuery)) {
         return {
           resources: [],
           total: 0,
@@ -883,6 +905,12 @@ export class ResourceRepository {
         if (corrected.total > 0 && corrected.search?.mode === "fts") {
           return { ...corrected, search: { mode: "fuzzy", suggestion: correctedQuery } };
         }
+      }
+      if (plainQuery) {
+        const plain = await this.listResources({ ...options, search: plainQuery });
+        return plain.total > 0 && plain.search?.mode === "fts"
+          ? { ...plain, search: { mode: "fuzzy", suggestion: plainQuery } }
+          : plain;
       }
       const fuzzyMatches = scoreFuzzyCandidates(normalizedSearch, fuzzyCandidates, sort);
       const fuzzyTextIds = fuzzyMatches.map((match) => match.id);

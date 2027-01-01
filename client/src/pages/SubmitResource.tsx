@@ -271,6 +271,23 @@ export default function SubmitResource() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [form]);
 
+  // Pressing Submit leaves focus in the last edited field. Focusing that same
+  // field again scrolls nothing, so its message could stay off screen.
+  const showField = (name: (typeof FIELD_ORDER)[number]) => {
+    form.setFocus(name);
+    requestAnimationFrame(() => {
+      const field = document.activeElement?.closest(".submit-field");
+      if (!field) return;
+      const { top, bottom } = field.getBoundingClientRect();
+      const headerSpace = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+      // The field's margin is the height of the cookie banner, while it shows.
+      const bannerSpace = parseFloat(getComputedStyle(field).scrollMarginBottom) || 0;
+      if (top >= headerSpace && bottom <= window.innerHeight - bannerSpace) return;
+      // Centered, not at the nearest edge: a phone keyboard covers the bottom.
+      void field.scrollIntoView({ block: "center", behavior: scrollBehavior() });
+    });
+  };
+
   const onInvalid = (errors: Record<string, unknown>) => {
     if (isAuthenticated) startAmplitudeFlow();
     trackSubmitResult("client_invalid", submitFlow.current);
@@ -280,7 +297,7 @@ export default function SubmitResource() {
     const firstBad = FIELD_ORDER.find((name) => name in errors);
     // C4-V3-01: the Select triggers carry field.ref, so setFocus
     // reaches them too; without it setFocus silently did nothing for Category.
-    if (firstBad) form.setFocus(firstBad);
+    if (firstBad) showField(firstBad);
     toast({
       title: "Please fix the highlighted fields",
       description: "Some required fields are missing or invalid.",
@@ -604,7 +621,7 @@ export default function SubmitResource() {
       const conflict = duplicateFrom(error);
       if (conflict) {
         setDuplicate(conflict);
-        form.setFocus("url");
+        showField("url");
         return;
       }
       const fieldErrors = extractFieldErrors(error);
@@ -623,7 +640,8 @@ export default function SubmitResource() {
           const message = fieldErrors[key];
           if (message) {
             trackSubmitValidationFailed(key, "server");
-            form.setError(key, { type: "server", message }, { shouldFocus: mapped === 0 });
+            form.setError(key, { type: "server", message });
+            if (mapped === 0) showField(key);
             mapped++;
           }
         }

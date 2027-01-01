@@ -333,7 +333,7 @@ Defined at the bottom of `design-system.css`, global across systems:
 
 ## 10. Living surfaces
 
-- **`/settings/theme`** — the picker: 5 system cards, 10 accent swatches, font
+- **`/settings/theme`** — the picker: one card per system, 10 accent swatches, font
   override, and an inert live-preview specimen card.
 - **`/design-system`** — the showcase (Task #346): live-resolved token catalog, type
   scale, ink tiers, accent ramp, core-component specimens, and per-system skin notes.

@@ -9,8 +9,7 @@ cannot rebuild the site.
 A backup is a `pg_dump --format=custom` archive of the whole application
 database:
 
-- **Every table in every application schema.** Today that is `public` (41
-  tables incl. `users`, `user_favorites`, `user_bookmarks`,
+- **Every table in every application schema.** Today that is `public` (incl. `users`, `user_favorites`, `user_bookmarks`,
   `bookmark_collections*`, `learning_journeys`, `journey_steps`,
   `user_journey_progress`, `resources`, `resource_edits`,
   `resource_audit_log`, `enrichment_jobs`/`enrichment_queue`,

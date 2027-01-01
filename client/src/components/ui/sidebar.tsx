@@ -408,6 +408,9 @@ const Sidebar = React.forwardRef<
               // This is intentionally explicit: Radix's saved trigger can be
               // detached while AppHeader reacts to the drawer state.
               e.preventDefault()
+              // The page opened from here may already have taken focus, as
+              // /search does for its search box: leave it there.
+              if (document.getElementById("main")?.contains(document.activeElement)) return
               if (restoreDrawerFocus()) return
               // Crossing above the drawer breakpoint unmounts this dialog and
               // hides its opener, so there is nothing to restore to. Land on

@@ -179,7 +179,10 @@ export const initGA = () => {
   };
   window.gtag('js', new Date());
   window.gtag('consent', 'default', { analytics_storage: 'granted' });
-  const configParams: Record<string, unknown> = { send_page_view: false };
+  // Google Signals also sends hits to doubleclick.net for demographic and ad
+  // reports. /privacy does not name that host and the CSP blocks it, which
+  // logged a console error on every visit with consent.
+  const configParams: Record<string, unknown> = { send_page_view: false, allow_google_signals: false };
   if (import.meta.env.DEV) configParams.debug_mode = true;
   // Audit 2 BUG-039: _ga* cookies default to secure:false. gtag exposes
   // cookie flags as a raw attribute string; SameSite=Lax matches the default

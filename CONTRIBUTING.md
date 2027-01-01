@@ -138,7 +138,7 @@ For UI changes, include screenshots in your PR description to help reviewers und
 ```markdown
 ### Search Interface Updates
 ![Home page with fuzzy search (⌘K) interface showing resource discovery](docs/screenshots/home-search.png)
-*Browse 2,200+ resources with advanced fuzzy search (⌘K keyboard shortcut)*
+*Browse 4,000+ resources with advanced fuzzy search (⌘K keyboard shortcut)*
 ```
 
 **Example - Before/After Comparison:**

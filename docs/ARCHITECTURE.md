@@ -448,7 +448,7 @@ digest_jobs / digest_attempts**
 **tags / resource_tags**
 - Tag management (many-to-many)
 
-> The complete 38-table inventory is documented in [DATABASE.md](./DATABASE.md);
+> The complete table inventory is documented in [DATABASE.md](./DATABASE.md);
 > `shared/schema.ts` remains authoritative for columns and indexes.
 
 ## Security Measures

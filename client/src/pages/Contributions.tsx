@@ -1,5 +1,5 @@
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { focusElement } from "@/hooks/focus-handoff";
 import { pageAdjustedMessage, pageNoticeFor, parsePageFromSearch } from "@/lib/page-param";
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
@@ -48,6 +48,7 @@ import { useToast } from "@/hooks/use-toast";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { ApiError, apiRequest, queryClient } from "@/lib/queryClient";
 import { humanizeApiError } from "@/lib/apiError";
+import { PRIVATE_SEARCH_PARAM, privateSearchKey, privateSearchText } from "@/lib/private-search";
 import { writeFilterParams } from "@/lib/url-filter-state";
 import { scrollBehavior } from "@/lib/scroll-behavior";
 import {
@@ -161,7 +162,8 @@ function readState(search: string): FilterState {
     status:
       rawStatus && contributionStatuses.has(rawStatus) ? rawStatus : "all",
     sort: rawSort && sortOrders.has(rawSort) ? rawSort : "newest",
-    q: (params.get("q") ?? "").slice(0, 100),
+    // `q` is how addresses saved before December 31, 2026 carry the text.
+    q: (params.get("q") ?? privateSearchText(params.get(PRIVATE_SEARCH_PARAM))).slice(0, 100),
     page:
       Number.isSafeInteger(parsedPage) && parsedPage >= 1 ? parsedPage : 1,
   };
@@ -431,10 +433,14 @@ export default function Contributions() {
   const [withdrawTarget, setWithdrawTarget] =
     useState<ContributionItem | null>(null);
 
-  useEffect(() => {
+  // A layout effect, as in Search: Back restores its scroll on the next frame.
+  useLayoutEffect(() => {
     const next = readState(searchString);
     setState(next);
     setSearchInput(next.q);
+    if (new URLSearchParams(searchString).has("q")) {
+      writeFilterParams({ q: null, [PRIVATE_SEARCH_PARAM]: privateSearchKey(next.q) }, "replace");
+    }
   }, [searchString]);
 
   // Back and Forward show another page: the message was about the one we left.
@@ -453,7 +459,7 @@ export default function Contributions() {
         queryLength: searchInput.length,
       });
       writeFilterParams(
-        { q: searchInput || null, page: null },
+        { [PRIVATE_SEARCH_PARAM]: privateSearchKey(searchInput), page: null },
         "replace",
       );
       setPageNotice(null);
@@ -576,7 +582,7 @@ export default function Contributions() {
     setState(next);
     setSearchInput("");
     writeFilterParams(
-      { type: null, status: null, sort: null, q: null, page: null },
+      { type: null, status: null, sort: null, [PRIVATE_SEARCH_PARAM]: null, page: null },
       "push",
     );
     setPageNotice(null);

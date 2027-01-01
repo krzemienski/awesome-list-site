@@ -16,7 +16,7 @@ Schema and migration reference for the Awesome Video resource platform.
   [Migrations & schema changes](#migrations--schema-changes)).
 - **Backup & restore:** full restorable `pg_dump` backups in private App Storage —
   see [DATABASE-BACKUP.md](DATABASE-BACKUP.md).
-- **Tables:** 38 `pgTable` definitions in `shared/schema.ts`.
+- **Tables:** the `pgTable` definitions in `shared/schema.ts`.
 
 The schema supports the local application identity bridged from Clerk, a 3-level
 category taxonomy, resource moderation, crowdsourced edits, audit history,
@@ -28,7 +28,7 @@ rate limiting, and API keys.
 
 ## Table catalog
 
-All 38 tables, grouped by domain. Drizzle export name → SQL table name.
+Grouped by domain. Drizzle export name → SQL table name.
 
 **Auth & users**
 | Export | SQL table | Purpose |
@@ -37,6 +37,7 @@ All 38 tables, grouped by domain. Drizzle export name → SQL table name.
 | `users` | `users` | Clerk bridge identity snapshots and application roles |
 | `apiKeys` | `api_keys` | Hashed API keys for programmatic access |
 | `passwordResetTokens` | `password_reset_tokens` | Legacy pre-Clerk reset tokens; no active reader/writer |
+| `deletedUserTombstones` | `deleted_user_tombstones` | Blocks a still-valid Clerk token from re-creating a deleted account |
 
 **Content & taxonomy**
 | Export | SQL table | Purpose |
@@ -54,6 +55,8 @@ All 38 tables, grouped by domain. Drizzle export name → SQL table name.
 |--------|-----------|---------|
 | `resourceEdits` | `resource_edits` | Crowdsourced edit suggestions (+ Claude analysis) |
 | `resourceAuditLog` | `resource_audit_log` | Complete change history |
+| `contributionCheckpoints` | `contribution_checkpoints` | Private, expiring GitHub read checkpoints for [contribution reviews](./CONTRIBUTION-REVIEWS.md) |
+| `contactSubmissions` | `contact_submissions` | Private inbox for the default-off [contact form](./CONTACT-VARIANTS.md) |
 
 **Learning journeys**
 | Export | SQL table | Purpose |
@@ -102,11 +105,14 @@ All 38 tables, grouped by domain. Drizzle export name → SQL table name.
 |--------|-----------|---------|
 | `linkHealthJobs` | `link_health_jobs` | Link-scan job runs |
 | `linkHealthChecks` | `link_health_checks` | Per-URL scan results |
+| `resourceLinkReports` | `resource_link_reports` | Member reports of dead links |
 
 **Operations**
 | Export | SQL table | Purpose |
 |--------|-----------|---------|
 | `rateLimitHits` | `rate_limit_hits` | Shared PostgreSQL-backed rate-limit windows |
+| `trafficHourly` | `traffic_hourly` | Hourly first-party page counts (no IP, path or user agent) |
+| `consentHourly` | `consent_hourly` | Hourly consent-banner outcome counts (no identifiers) |
 
 ---
 

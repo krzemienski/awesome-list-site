@@ -4,6 +4,7 @@ import { hasClerkSessionHint, whenClerkLoaded } from '@/lib/clerk-bridge';
 import { queryClient, ApiError, renewSessionToken } from '@/lib/queryClient';
 import { notifyCrossTabSync } from '@/lib/crossTabSync';
 import { safeRemoveItem } from '@/lib/safeStorage';
+import { forgetPrivateSearches } from '@/lib/private-search';
 import { initMixpanel, mpIdentify, mpReset, optOutMixpanel } from '@/lib/mixpanel';
 import { initPosthog, phIdentify, phReset, optOutPosthog } from '@/lib/posthog';
 import { initAmplitude, optOutAmplitude } from '@/lib/amplitude';
@@ -23,6 +24,7 @@ import { humanizeApiError } from "@/lib/apiError";
 export function clearSignedInClientState(): void {
   safeRemoveItem('submit-resource-draft');
   safeRemoveItem('submit-link-draft');
+  forgetPrivateSearches();
   mpReset();
   phReset();
   // Every sign-out path ends with a full reload, so a visitor's analytics

@@ -17,6 +17,25 @@ const scanControllers = new Map<number, AbortController>();
 const STALE_JOB_MINUTES = 90;
 const RETRY_AFTER_FAILURE_MINUTES = 60;
 
+type ScanTime = Pick<LinkHealthJobRow, 'status' | 'createdAt'>;
+
+/**
+ * When the scheduler may start the next scan; null when no scan holds it back.
+ * A failed or cancelled scan is retried after a short pause, not a full
+ * interval. A running scan counts as one that will complete.
+ */
+export function nextScanDueAt(
+  latest: ScanTime | undefined,
+  lastCompleted: Pick<ScanTime, 'createdAt'> | undefined,
+  intervalHours: number,
+): Date | null {
+  if (!latest) return null;
+  const interval = intervalHours * 3600_000;
+  if (['pending', 'processing', 'completed'].includes(latest.status)) return new Date(latest.createdAt.getTime() + interval);
+  const retryAt = latest.createdAt.getTime() + RETRY_AFTER_FAILURE_MINUTES * 60_000;
+  return new Date(Math.max(retryAt, lastCompleted ? lastCompleted.createdAt.getTime() + interval : 0));
+}
+
 export type BrokenLinkCheck = LinkHealthCheck & {
   /** Ends at a different address, whatever its status. */
   redirected: boolean;
@@ -175,15 +194,14 @@ export const linkHealthService = {
       .orderBy(desc(linkHealthJobs.id))
       .limit(1);
     if (latest && ['pending', 'processing'].includes(latest.status)) return null;
-    // A failed or cancelled scan is retried after a short pause, not a full interval.
-    if (latest && latest.status !== 'completed' && Date.now() - latest.createdAt.getTime() < RETRY_AFTER_FAILURE_MINUTES * 60_000) return null;
     const [lastCompleted] = await db
       .select({ createdAt: linkHealthJobs.createdAt })
       .from(linkHealthJobs)
       .where(eq(linkHealthJobs.status, 'completed'))
       .orderBy(desc(linkHealthJobs.id))
       .limit(1);
-    if (lastCompleted && Date.now() - lastCompleted.createdAt.getTime() < intervalHours * 3600_000) return null;
+    const dueAt = nextScanDueAt(latest, lastCompleted, intervalHours);
+    if (dueAt && Date.now() < dueAt.getTime()) return null;
     try {
       return await this.startCheck();
     } catch (err) {

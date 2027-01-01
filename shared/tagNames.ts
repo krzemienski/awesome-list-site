@@ -25,6 +25,10 @@ export const TAG_DISPLAY_ACRONYMS = new Set([
   "qml", "qsv", "rest", "rgb", "sdp", "snpe", "st", "st2110", "svt", "trt", "ts", "tv", "vif",
   "aes", "aces", "foms", "ipfs", "ivs", "lfs", "lhls", "lkfs", "mos", "mps", "nats", "opfs", "ps", "sdes", "sps",
   "pps", "latm", "loas", "sqs", "vcas", "wmas", "vcm", "es", "js", "isobmff", "ll", "cern", "ohl", "rtcp",
+  "adm", "apv", "bsd", "c2pa", "cenc", "edl", "esrgan", "exr", "fec", "flac", "gnu", "gop", "gpac", "gtk", "hdcp",
+  "heif", "iamf", "imf", "jvet", "matlab", "mlt", "mxf", "ndi", "nvdec", "ocr", "onnx", "php", "pssh", "r128", "rdk",
+  "rife", "rpu", "rtmps", "s3", "scc", "sdi", "sgai", "simd", "simid", "stl", "svc", "tls", "vaapi", "vqa", "vsf",
+  "vtm", "xsd",
   "vk", "vlm", "vtl", "vtr", "vudrm", "whep", "whip", "ws", "xpsnr", "xs", "yuv",
 ]);
 
@@ -52,6 +56,7 @@ export const TAG_BRAND_CASING = new Map<string, string>(Object.entries({
   youtube: "YouTube",
   gstreamer: "GStreamer",
   libvpx: "libvpx",
+  moqt: "MoQT",
   libav: "libav",
   macos: "macOS",
   ios: "iOS",

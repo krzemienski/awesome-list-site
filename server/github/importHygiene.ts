@@ -140,7 +140,8 @@ export function stripEmails(text: string): string {
   return text
     .replace(new RegExp(`[,;:\\s]*\\(?${EMAIL_REGEX.source}\\)?`, "g"), "")
     .replace(/\s{2,}/g, " ")
-    .replace(/\s+([.,;:])/g, "$1")
+    // Only closing punctuation: ".NET" and ".cube" keep the space before them.
+    .replace(/\s+([.,;:])(?=\s|$)/g, "$1")
     .trim();
 }
 

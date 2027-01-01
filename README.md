@@ -1,6 +1,6 @@
 # Awesome Video Resource Viewer
 
-A production-ready React application for browsing and discovering 2,200+ curated video development resources. Features AI-powered recommendations, admin curation tools, GitHub synchronization, and awesome-lint compliant exports.
+A production-ready React application for browsing and discovering 4,000+ curated video development resources. Features AI-powered recommendations, admin curation tools, GitHub synchronization, and awesome-lint compliant exports.
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.6-blue)](https://www.typescriptlang.org/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
@@ -12,7 +12,7 @@ A production-ready React application for browsing and discovering 2,200+ curated
 ## Features
 
 ### For Users
-- **Resource Discovery**: Browse 2,200+ curated video development resources
+- **Resource Discovery**: Browse 4,000+ curated video development resources
 - **Advanced Search**: Fuzzy search with keyboard shortcut (⌘K)
 - **3-Level Navigation**: Categories → Subcategories → Sub-subcategories
 - **Learning Journeys**: Guided learning paths for skill development
@@ -32,7 +32,7 @@ A production-ready React application for browsing and discovering 2,200+ curated
 
 ### Home Page & Search Interface
 ![Home page with fuzzy search (⌘K) interface showing resource discovery](docs/screenshots/home-search.png)
-*Browse 2,200+ resources with advanced fuzzy search (⌘K keyboard shortcut)*
+*Browse 4,000+ resources with advanced fuzzy search (⌘K keyboard shortcut)*
 
 ### Category Navigation
 ![3-level navigation hierarchy: Categories → Subcategories → Sub-subcategories](docs/screenshots/category-navigation.png)

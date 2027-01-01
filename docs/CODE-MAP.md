@@ -253,6 +253,6 @@ helpers from past QA runs. The durable, canonical scripts are:
 
 ## Database Tables
 
-`shared/schema.ts` is the authority for all 38 `pgTable` definitions. See
+`shared/schema.ts` is the authority for all `pgTable` definitions. See
 [DATABASE.md](./DATABASE.md) for the complete export-to-SQL inventory and
 migration workflow; this code map intentionally does not duplicate it.

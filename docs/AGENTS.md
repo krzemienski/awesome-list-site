@@ -122,7 +122,7 @@ Any new surface must remain correct under every `data-system`:
 - [ ] Accent moments ≤1 per surface; body copy in tier 1/2 ink.
 - [ ] 44px targets; `aria-label` on icon buttons; keyboard focus visible (don't
       suppress the global outline).
-- [ ] Renders sanely in all 5 systems; verified in Editorial + Crimson.
+- [ ] Renders sanely in both systems (Editorial, Geist); verified in Editorial + Crimson.
 - [ ] New route? SEOHead + og-middleware in lockstep.
 - [ ] Run the check when the change is DS-relevant:
       `npm run generate:design-system-artifact -- --check`.
