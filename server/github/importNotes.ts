@@ -9,9 +9,15 @@ import { scrubText } from "../lib/logger";
 export const MAX_STORED_NOTES = 200;
 const MAX_TEXT = 600;
 
+/** Keeps both ends of a long text: a note names the entry first and gives the reason last. */
 const cut = (text: string) => {
   const clean = scrubText(text);
-  return clean.length > MAX_TEXT ? `${clean.slice(0, MAX_TEXT)}…` : clean;
+  if (clean.length <= MAX_TEXT) return clean;
+  const half = (MAX_TEXT - 1) / 2;
+  // A cut inside an emoji leaves half of it at the edge: drop that half.
+  const head = clean.slice(0, Math.floor(half)).replace(/[\uD800-\uDBFF]$/, "");
+  const tail = clean.slice(-Math.ceil(half)).replace(/^[\uDC00-\uDFFF]/, "");
+  return `${head}…${tail}`;
 };
 
 export function importNotes({ warnings, linkChanges }: { warnings: string[]; linkChanges: LinkChange[] }) {
