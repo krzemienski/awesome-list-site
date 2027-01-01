@@ -64,9 +64,16 @@ export function restoreScroll(saved: number): () => void {
   const leaveAlone = () => {
     if (placedHeight !== null) correcting = false;
   };
+  // A press on the page's own scrollbar (beyond the client area) is the visitor
+  // scrolling: it wins at once, before the offset is placed too.
+  const onPointerDown = (event: PointerEvent) => {
+    const root = document.documentElement;
+    if (event.target === root && (event.clientX >= root.clientWidth || event.clientY >= root.clientHeight)) return cancelRestore();
+    leaveAlone();
+  };
   const listen = { capture: true, signal: restore.signal };
   window.addEventListener("keydown", leaveAlone, listen);
-  window.addEventListener("pointerdown", leaveAlone, listen);
+  window.addEventListener("pointerdown", onPointerDown, listen);
   let justPlaced = false;
   const tick = () => {
     if (restore.signal.aborted) return;
