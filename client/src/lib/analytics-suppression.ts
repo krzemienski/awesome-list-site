@@ -96,17 +96,52 @@ export const isInternalTraffic = (): boolean => {
   return read(INTERNAL_TRAFFIC_KEY) === '1';
 };
 
-/**
- * True once the visitor chose Decline. The localStorage choice wins; the
- * mirror cookie covers a decision that exists only there (the server-rendered
- * Home shell trusts it). Kept here, not in analytics.ts, so the sync below
- * needs no circular import.
- */
-export const hasDeclinedAnalytics = (): boolean => {
-  const stored = read(CONSENT_KEY);
-  if (stored === 'granted' || stored === 'denied') return stored === 'denied';
-  return typeof document !== 'undefined' && /(?:^|;\s*)analytics-consent=denied(?:;|$)/.test(document.cookie);
+// Set when this tab's choice could not be saved: it stays refused until another
+// tab's grant is proven newer (adoptSavedGrant).
+let refusedInMemory = false;
+
+/** The mirror cookie: written on every choice, shared by all tabs, so it names the latest one. */
+const cookieChoice = (): string | null =>
+  typeof document === 'undefined'
+    ? null
+    : /(?:^|;\s*)analytics-consent=(granted|denied)(?:;|$)/.exec(document.cookie)?.[1] ?? null;
+
+export const saveConsentChoice = (value: 'granted' | 'denied'): void => {
+  // A tiny, non-identifying mirror so the server-rendered Home shell paints the
+  // same consent state before hydration; also written when storage fails,
+  // and written first so another tab's storage event already finds it.
+  if (typeof document !== 'undefined') {
+    document.cookie = `${CONSENT_KEY}=${value}; Path=/; Max-Age=31536000; SameSite=Lax`;
+  }
+  try {
+    localStorage.setItem(CONSENT_KEY, value);
+    refusedInMemory = false;
+  } catch {
+    // Fail closed: never turn on vendors without a persisted grant, and do not
+    // leave an older grant behind for the next load to find.
+    refusedInMemory = true;
+    if (value === 'denied') write(CONSENT_KEY, null);
+  }
 };
+
+/**
+ * Another tab wrote a choice. Lift this tab's unsaved refusal only for a grant
+ * that is also what storage and the latest-choice cookie say now; a queued,
+ * older grant event fails one of the two.
+ */
+export const adoptSavedGrant = (newValue: string | null): void => {
+  if (newValue === 'granted' && read(CONSENT_KEY) === 'granted' && cookieChoice() === 'granted') {
+    refusedInMemory = false;
+  }
+};
+
+/**
+ * True once the visitor chose Decline: an unsaved refusal in this tab, a stored
+ * one, or the cookie, which wins over a stored grant left by a failed save.
+ * Kept here, not in analytics.ts, so the sync below needs no circular import.
+ */
+export const hasDeclinedAnalytics = (): boolean =>
+  refusedInMemory || read(CONSENT_KEY) === 'denied' || cookieChoice() === 'denied';
 
 export const isAnalyticsSuppressed = (): boolean => {
   if (typeof window === 'undefined') return false;

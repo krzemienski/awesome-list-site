@@ -1,5 +1,4 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { isPageViewWaiting } from "@/lib/page-title";
 import { Link } from "wouter";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,15 +14,14 @@ import {
   isConsentDismissedForSession,
   dismissConsentForSession,
   setAnalyticsConsent,
-  initGA,
   optOutGA,
-  trackPageView,
 } from "@/lib/analytics";
-import { initMixpanel, optOutMixpanel } from "@/lib/mixpanel";
-import { initPosthog, optOutPosthog } from "@/lib/posthog";
-import { initAmplitude, optOutAmplitude } from "@/lib/amplitude";
+import { startAnalyticsOnThisPage } from "@/lib/analytics-start";
+import { optOutMixpanel } from "@/lib/mixpanel";
+import { optOutPosthog } from "@/lib/posthog";
+import { optOutAmplitude } from "@/lib/amplitude";
 import { clearAcquisition } from "@/lib/acquisition";
-import { isAnalyticsSuppressed, syncReplitPageviewOptOut } from "@/lib/analytics-suppression";
+import { adoptSavedGrant, isAnalyticsSuppressed, syncReplitPageviewOptOut } from "@/lib/analytics-suppression";
 import { documentTemplate } from "@shared/doc-template";
 import { viewportClass, type ConsentOutcome } from "@shared/consent-telemetry";
 import "@/styles/pages/system-overlays.css";
@@ -32,17 +30,6 @@ import { useHomeBoot } from "@/lib/home-boot";
 // R5-025 (run24): custom event that re-opens the consent banner. Dispatched
 // by the "Cookie settings" links in Footer and /privacy via
 // openCookieSettings() so users can change a persisted consent choice.
-function startAnalytics() {
-  initGA();
-  initMixpanel();
-  initPosthog();
-  initAmplitude();
-  // The page mounted before this grant, so it could not queue a page view.
-  // Record the current page once consent exists. A page still loading sends
-  // its own view as soon as it has a title.
-  if (!isPageViewWaiting()) trackPageView(window.location.href);
-}
-
 function stopAnalytics() {
   optOutGA();
   optOutMixpanel();
@@ -122,6 +109,10 @@ export default function ConsentBanner() {
   // True once the visitor picked a radio in the open dialog; a deliberate,
   // unsaved pick must survive a decision made in another tab.
   const draftEditedRef = useRef(false);
+  // Whether this tab already knows of a grant: main.tsx starts the tools after
+  // first paint for one that is there at first render.
+  const grantSeenRef = useRef<boolean | null>(null);
+  grantSeenRef.current ??= getAnalyticsConsent() === "granted";
   const [legacyConsentReconciled, setLegacyConsentReconciled] = useState(
     () => !isInitialHomeHydration,
   );
@@ -275,19 +266,33 @@ export default function ConsentBanner() {
     };
     const onStorage = (e: StorageEvent) => {
       if (e.key !== "analytics-consent" && e.key !== null) return;
+      adoptSavedGrant(e.newValue);
       const granted = getAnalyticsConsent() === "granted";
-      if (!granted) stopAnalytics();
+      if (!granted) {
+        grantSeenRef.current = false;
+        stopAnalytics();
+      }
       window.dispatchEvent(new Event("analytics-consent-changed"));
       apply();
       // Two quick changes arrive as two events that both read the last choice:
       // only the one that brought the grant starts the tools.
-      if (granted && e.newValue === "granted") startAnalytics();
+      if (granted && e.newValue === "granted") {
+        grantSeenRef.current = true;
+        startAnalyticsOnThisPage();
+      }
     };
     window.addEventListener("storage", onStorage);
     // Render/open read the preference before this listener existed; re-read
     // once now that it is registered so a save in that gap is not lost. Wait
     // for the one-time legacy reconciliation so it keeps owning that path.
-    if (legacyConsentReconciled) apply();
+    if (legacyConsentReconciled) {
+      apply();
+      // A grant saved in that gap was not there at first render: start for it.
+      if (!grantSeenRef.current && getAnalyticsConsent() === "granted") {
+        grantSeenRef.current = true;
+        startAnalyticsOnThisPage();
+      }
+    }
     return () => window.removeEventListener("storage", onStorage);
   }, [choiceMade, settingsOpen, legacyConsentReconciled, closeBanner]);
 
@@ -301,8 +306,9 @@ export default function ConsentBanner() {
     if (!choiceMade) sendConsentOutcome(value === "granted" ? "granted" : "declined");
     setAnalyticsConsent(value);
     closeBanner();
+    grantSeenRef.current = value === "granted";
     if (value === "granted") {
-      startAnalytics();
+      startAnalyticsOnThisPage();
     } else {
       // Consent revoked (possibly after a prior grant via Cookie settings):
       // stop every vendor immediately and clear any app-side pending events.

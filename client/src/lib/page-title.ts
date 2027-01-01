@@ -9,6 +9,14 @@ const TITLE_WAIT_MS = 5000;
 
 let settledPath: string | null = null;
 let waiting: (() => void) | null = null;
+let countedPath: string | null = null;
+
+/** True once per visit to a page; the next navigation (below) allows it again. */
+export function claimPageView(path: string): boolean {
+  if (countedPath === path) return false;
+  countedPath = path;
+  return true;
+}
 
 export function announcePageTitle(): void {
   settledPath = window.location.pathname;
@@ -21,6 +29,8 @@ export const isPageViewWaiting = (): boolean => waiting !== null;
 /** Runs `send` once the current path's title is set. Returns a cancel function. */
 export function whenPageTitleSettles(send: () => void): () => void {
   const path = window.location.pathname;
+  // Called once per navigation: this is a new visit.
+  countedPath = null;
   if (settledPath === path) {
     send();
     return () => undefined;

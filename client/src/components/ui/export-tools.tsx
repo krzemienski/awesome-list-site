@@ -1,6 +1,7 @@
 import { useState, useEffect, useId, useMemo, useRef } from "react";
 import { Button } from "@/components/ui/button";
-import { cn, slugify } from "@/lib/utils";
+import { cn } from "@/lib/utils";
+import { exportBaseName, formatDescriptions } from "@/lib/export-names";
 import { Card, CardContent, CardDescription, CardHeader } from "@/components/ui/card";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -162,15 +163,6 @@ export default function ExportTools({
     pdf: <File className="h-4 w-4" />,
     html: <BookOpen className="h-4 w-4" />,
     yaml: <Code className="h-4 w-4" />
-  };
-
-  const formatDescriptions = {
-    markdown: "Standard Markdown format compatible with GitHub",
-    json: "Structured JSON data for programmatic use",
-    csv: "Spreadsheet-compatible format for data analysis",
-    pdf: "Professional PDF document for sharing",
-    html: "Web-ready HTML with styling",
-    yaml: "YAML configuration format"
   };
 
   const getFilteredResources = (): Resource[] => {
@@ -525,19 +517,18 @@ export default function ExportTools({
       const exportInfo = {
         format,
         scope:
-          selectedCount === 0 || selectedCount === awesomeList.categories.length
+          selectedCount === awesomeList.categories.length
             ? ('all' as const)
             : ('selected_categories' as const),
-        categoryCount: selectedCount === 0 ? awesomeList.categories.length : selectedCount,
+        categoryCount: selectedCount,
         resourceCount: resources.length,
       };
       trackExportStarted(exportInfo);
-      // The file is named after what is in it; the whole list keeps the list's name.
-      const listName = awesomeList.title.toLowerCase().replace(/\s+/g, '-');
-      const scopeName = selectedCount === 1
-        ? slugify(exportOptions.selectedCategories[0] ?? "")
-        : `${selectedCount}-categories`;
-      const baseName = exportInfo.scope === 'all' ? listName : `${listName}-${scopeName}`;
+      const baseName = exportBaseName(
+        awesomeList.title,
+        awesomeList.categories.map(c => c.name),
+        exportOptions.selectedCategories,
+      );
       let content = '';
       let filename = '';
       let mimeType = '';
@@ -795,6 +786,7 @@ export default function ExportTools({
 
   const contentLabelId = useId();
   const categoryLabelId = useId();
+  const emptyReasonId = useId();
 
   return (
     <Card className={className}>
@@ -913,6 +905,7 @@ export default function ExportTools({
           disabled={resourceCount === 0}
           aria-disabled={isExporting || undefined}
           aria-busy={isExporting || undefined}
+          aria-describedby={resourceCount === 0 ? emptyReasonId : undefined}
           className={cn("w-full", isExporting && "opacity-50 cursor-wait")}
           size="lg"
         >
@@ -928,6 +921,13 @@ export default function ExportTools({
             </>
           )}
         </Button>
+        {resourceCount === 0 && (
+          <p id={emptyReasonId} className="text-sm text-muted-foreground" data-testid="text-export-disabled-reason">
+            {exportOptions.selectedCategories.length === 0
+              ? "Select at least one category to export."
+              : "The selected categories have no resources."}
+          </p>
+        )}
       </CardContent>
     </Card>
   );

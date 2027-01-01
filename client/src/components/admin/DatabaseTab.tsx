@@ -30,6 +30,7 @@ import { useToast } from "@/hooks/use-toast";
 import { RESEED_CONFIRMATION } from "@shared/reseed-confirmation";
 import { AdminOpsTable as Table, Stat, StatusChip, TableShell } from "@/components/admin/AdminOpsPrimitives";
 import "./admin-ops-export-database.css";
+import "./admin-ops-database-phone.css";
 
 /**
  * @description Props for the DatabaseTab component

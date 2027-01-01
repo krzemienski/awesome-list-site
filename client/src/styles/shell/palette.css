@@ -99,7 +99,12 @@
 
 .search-palette-status-region {
   flex: none;
-  padding: 0 6px 6px;
+  padding: 0 6px;
+}
+
+/* The region stays mounted; it takes space only when it shows something. */
+.search-palette-status-region > :not(.sr-only):last-child {
+  margin-bottom: 6px;
 }
 
 .search-palette-group {
@@ -279,7 +284,7 @@
   font-weight: 600;
 }
 
-.search-palette-status-error button {
+.search-palette-status button {
   border: var(--hairline-w) solid var(--border);
   border-radius: var(--radius-xs);
   background: var(--surface);
