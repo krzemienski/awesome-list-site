@@ -47,17 +47,18 @@ import { RetryButton } from "@/components/layout/StatePanel";
 interface AIRecommendationsPanelProps {
   resources?: Resource[];
   showHeader?: boolean;
+  /** Holds room for the results below the header, whatever they turn out to be. */
+  bodyClassName?: string;
 }
 
 export default function AIRecommendationsPanel({
   showHeader = true,
+  bodyClassName = "",
 }: AIRecommendationsPanelProps) {
   const { user, isAuthenticated, isAuthPending: authLoading } = useAuth();
   const { toast } = useToast();
-  const { userProfile: localProfile, isLoaded: localProfileLoaded } =
-    useUserProfile();
-  const { preferences, isLoading: preferencesLoading } =
-    useLearningPreferences();
+  const { userProfile: localProfile, isLoaded: localProfileLoaded } = useUserProfile();
+  const { preferences, isLoading: preferencesLoading } = useLearningPreferences();
   const {
     data: feedbackStatesData,
     isError: feedbackStatesError,
@@ -65,16 +66,14 @@ export default function AIRecommendationsPanel({
     refetch: refetchFeedbackStates,
   } = useRecommendationFeedbackStates(user?.id, isAuthenticated);
   const feedbackStates = feedbackStatesData ?? [];
-  const { recordFeedbackAsync, isLoading: isRestoring } =
-    useRecommendationFeedback();
+  const { recordFeedbackAsync, isLoading: isRestoring } = useRecommendationFeedback();
   const [locallyHidden, setLocallyHidden] = useState<Set<number>>(new Set());
   // C6-V2-04: where keyboard focus goes once Hide / Restore unmounts the
   // control that had it (resource ids in preference order).
   const hideFocusRef = useRef<number[] | null>(null);
   const restoreFocusRef = useRef<number[] | null>(null);
 
-  const hasSavedPreferences =
-    isAuthenticated && hasMeaningfulLearningPreferences(preferences);
+  const hasSavedPreferences = isAuthenticated && hasMeaningfulLearningPreferences(preferences);
   const effectiveProfile = useMemo(
     () => ({
       userId: user?.id ?? localProfile.userId,
@@ -444,6 +443,7 @@ export default function AIRecommendationsPanel({
         </Card>
       ) : null}
 
+      <div className={`space-y-6 ${bodyClassName}`} data-testid="recommendations-body">
       {isAuthenticated ? preferenceCard : null}
 
       {hiddenStates.length > 0 ? (
@@ -536,10 +536,9 @@ export default function AIRecommendationsPanel({
         </Alert>
       ) : null}
 
-      {isLoading && !hasUsefulResults ? (
-        // As tall as the screen: the results are taller than this card, and what
-        // follows would otherwise be pushed out of view when they arrive.
-        <Card className="min-h-screen" data-testid="loading-state">
+      {/* Also before the first request starts; offline has its own message alone. */}
+      {!isPaused && !isError && !hasUsefulResults && !resultsSettled && canRenderRecommendations ? (
+        <Card data-testid="loading-state">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
               <Zap className="h-5 w-5 animate-pulse text-primary" />
@@ -627,7 +626,7 @@ export default function AIRecommendationsPanel({
 
       {!isAuthenticated && visibleRecommendations.length > 0 ? guestFooterCard : null}
 
-      {!isLoading && !isError && recommendations.length === 0 ? (
+      {resultsSettled && !isError && recommendations.length === 0 ? (
         <Alert data-testid="no-recommendations" live="polite">
           <AlertCircle className="h-4 w-4" />
           <AlertTitle>No unseen recommendations right now</AlertTitle>
@@ -660,6 +659,7 @@ export default function AIRecommendationsPanel({
           </AlertDescription>
         </Alert>
       ) : null}
+      </div>
     </div>
   );
 }
