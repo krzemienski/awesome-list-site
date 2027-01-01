@@ -41,11 +41,12 @@ import { normalizeGithubRepoInput } from "@shared/validation";
 import { GitHubClient } from "./client";
 import { parseAwesomeList, convertToDbResources } from "./parser";
 import { normalizeUrlForDedup, ensureMinDescription, TAXONOMY_PATH_SEPARATOR } from "./importHygiene";
-import { ImportCatalog, otherTitleNote, planRelinks, sameListedLink, takeRelink, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
+import { ImportCatalog, otherTitleNote, leftOutNote, planRelinks, takeRelink, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
 import type { LinkChange } from "@shared/github-import";
 import { AwesomeListFormatter, generateContributingMd } from "./formatter";
 import { CategoryRepository } from "../repositories/CategoryRepository";
 import { ResourceRepository } from "../repositories/ResourceRepository";
+import { StaleResourceError } from "../repositories/resourcePublication";
 import { AuditRepository } from "../repositories/AuditRepository";
 import { GithubSyncRepository } from "../repositories/GithubSyncRepository";
 import { Resource, InsertResource, GithubSyncQueue } from "@shared/schema";
@@ -118,7 +119,8 @@ interface ExportResult {
 type ConflictResolution =
   | { action: 'create'; resource: Partial<Resource> }
   /** `changes` holds only the fields whose stored value would change; never empty. */
-  | { action: 'update'; existing: CatalogRow; changes: Partial<ImportedFields> }
+  /** `expectedRow` guards a planned move: written only while the row still matches. */
+  | { action: 'update'; existing: CatalogRow; changes: Partial<ImportedFields>; expectedRow?: { url: string; status: string } }
   /** `note` is set when an admin should see why a listed link was left out. */
   | { action: 'skip'; reason: string; note?: string };
 
@@ -663,7 +665,7 @@ export class GitHubSyncService {
       // row per item timed the request out on a catalog of a few thousand.
       const rows = (await this.resourceRepo.listResources({ limit: 100000 })).resources;
       const catalog = new ImportCatalog(rows);
-      // Decided over the whole list before any write, so entry order cannot matter.
+      // Planned over the whole list first, so entry order cannot matter.
       const relinks = planRelinks(dbResources, rows, readmeContent, { repo: repoUrl, ownRepo: canonicalRepository });
       // A link the README lists under two headings would otherwise move
       // between them twice per Pull and never settle; its first listing wins.
@@ -676,7 +678,7 @@ export class GitHubSyncService {
         await beat();
         const urlKey = normalizeUrlForDedup(resource.url ?? '');
         const reserved = otherTitleNote(relinks, resource);
-        if (reserved) { result.warnings.push(reserved); result.skipped++; continue; }
+        if (reserved) { result.skipped++; result.warnings.push(reserved); continue; }
         const listedUnder = firstListing.get(urlKey);
         if (listedUnder !== undefined) {
           const note = `"${resource.title}" is listed again under "${taxonomyPath(resource)}"; kept its first listing under "${listedUnder}"`;
@@ -781,6 +783,7 @@ export class GitHubSyncService {
                       lastUpdatedFrom: repoUrl,
                       lastUpdatedAt: new Date().toISOString(),
                     },
+                    expectedRow: conflict.expectedRow,
                   },
                 );
                 catalog.record(updated);
@@ -811,10 +814,13 @@ export class GitHubSyncService {
               break;
           }
         } catch (error: unknown) {
-          // The catalog was read before the loop, so another writer can take
-          // this URL in between. The row that holds it stays as it is.
-          if (isUniqueViolation(error, "resources_url")) {
-            const warning = `Skipped ${resource.title}: URL already held by another row (concurrent write)`;
+          // The catalog was read before the loop: another writer can have
+          // changed the row, or taken this URL, which the holder then keeps.
+          const stale = error instanceof StaleResourceError;
+          if (stale || isUniqueViolation(error, "resources_url")) {
+            const warning = stale
+              ? `"${resource.title}" at ${resource.url} was not imported: the resource changed during this import. Run it again.`
+              : `Skipped ${resource.title}: URL already held by another row (concurrent write)`;
             result.skipped++;
             result.warnings.push(warning);
             logger.warn(warning);
@@ -1549,18 +1555,16 @@ export class GitHubSyncService {
         // A dry run's planned rows have no real id (see plannedId).
         const original = duplicate.id > 0 ? `#${duplicate.id}` : `"${duplicate.title}" (new in this run)`;
         const reason = `Duplicate of ${original} (same title + domain, different URL form)`;
-        // Our own export writes "(" as %28: that is the stored link, not a new one.
-        const note = sameListedLink(duplicate.url, resource.url ?? '')
-          ? undefined
-          : `"${resource.title}" at ${resource.url} was not imported: same title and domain as ${original} (${duplicate.url})${relink?.kept ? `, and ${relink.kept}` : ''}`;
-        return { action: 'skip', reason, note };
+        return { action: 'skip', reason, note: leftOutNote(resource, duplicate.url, original, relink?.kept) };
       }
       return { action: 'create', resource };
     }
 
     const changes = importChanges(existing, resource);
+    // Only approved rows are ever planned to move.
+    const expectedRow = existing === relink?.row ? { url: existing.url, status: 'approved' } : undefined;
     return Object.keys(changes).length > 0
-      ? { action: 'update', existing, changes }
+      ? { action: 'update', existing, changes, expectedRow }
       : { action: 'skip', reason: 'No changes detected' };
   }
 

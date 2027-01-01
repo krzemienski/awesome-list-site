@@ -103,7 +103,7 @@ export class ImportCatalog {
 /** One key for a stored link and the way our export writes it ("(" as %28, no closing slash). */
 const linkKey = (url: string) => normalizeUrlForDedup(url.replace(/%28/gi, '(').replace(/%29/gi, ')'));
 
-export const sameListedLink = (a: string, b: string) => linkKey(a) === linkKey(b);
+const sameListedLink = (a: string, b: string) => linkKey(a) === linkKey(b);
 
 /**
  * Folds the ways one address can be written in Markdown, for both the README
@@ -244,6 +244,13 @@ export function planRelinks(
     else plan.set(link, { titleDomainKey: '', kept: 'that link is listed under two titles' });
   }
   return plan;
+}
+
+/** Why a listed link with the title and domain of a stored row was left out. */
+export function leftOutNote({ title, url = '' }: Partial<Resource>, storedUrl: string, original: string, kept?: string) {
+  // Our own export writes "(" as %28: that is the stored link, not a new one.
+  if (sameListedLink(storedUrl, url)) return undefined;
+  return `"${title}" at ${url} was not imported: same title and domain as ${original} (${storedUrl})${kept ? `, and ${kept}` : ''}`;
 }
 
 /**
