@@ -34,25 +34,29 @@ export function GitHubImportRunNotes({ jobId, notes = 0, linkChanges = 0 }: { jo
   });
   if (notes === 0 && linkChanges === 0) return null;
   const stored = run.data?.metadata;
+  const loading = open && !stored && !run.isError;
   const label = [
     notes > 0 && `${notes} import note${notes === 1 ? "" : "s"}`,
     linkChanges > 0 && `${linkChanges} link change${linkChanges === 1 ? "" : "s"}`,
   ].filter(Boolean).join(", ");
   return (
     <div className="space-y-2">
-      <button
-        type="button"
-        className="btn ghost max-lg:min-h-11"
-        aria-expanded={open}
-        onClick={() => setOpen((value) => !value)}
-        data-testid={`button-run-notes-${jobId}`}
-      >
-        {open ? "Hide" : "Show"} {label}
-      </button>
-      {open && (
+      <div>
+        <button
+          type="button"
+          className="btn ghost max-lg:min-h-11"
+          aria-expanded={open}
+          onClick={() => setOpen((value) => !value)}
+          data-testid={`button-run-notes-${jobId}`}
+        >
+          {open ? "Hide" : "Show"} {label}
+        </button>
+        {/* Always mounted: a screen reader announces text that changes inside a live region, not a region that arrives with its text. */}
+        <p role="status" className={loading ? "mt-2 rounded border p-2 text-xs" : undefined}>{loading ? "Loading…" : null}</p>
+      </div>
+      {open && (run.isError || stored) && (
         <div className="space-y-2 rounded border p-2 text-xs [overflow-wrap:anywhere]" data-testid={`run-notes-${jobId}`}>
-          {run.isError ? <p className="text-destructive" role="alert">The notes could not be loaded.</p>
-            : !stored ? <p role="status">Loading…</p>
+          {run.isError || !stored ? <p className="text-destructive" role="alert">The notes could not be loaded.</p>
             : <>
                 <StoredList title="Notes" total={notes} items={stored.noteMessages ?? []} />
                 <StoredList title="Link changes" total={linkChanges} items={(stored.linkChanges ?? []).map((l) => `${l.title}: ${l.from} → ${l.to}`)} />
