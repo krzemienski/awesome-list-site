@@ -482,8 +482,9 @@ export default function TaxonomyListing({ level }: Props) {
     // Never let focus() scroll: the region is taller than the screen and the
     // browser would jump to its middle. A page change scrolls by itself.
     target.focus({ preventScroll: true });
-    const top = target.getBoundingClientRect().top;
-    if (mode === "if-lost" && (top < 0 || top > window.innerHeight)) target.scrollIntoView({ block: "start" });
+    // Only when the visitor is past the results. Below the screen (a removed
+    // kind filter brings back tiles) the page stays where they clicked.
+    if (mode === "if-lost" && target.getBoundingClientRect().top < 0) target.scrollIntoView({ block: "start" });
   }, [loading, offline, page, pageError, resultsLoading, resources, searchSettled, totalPages]);
 
   useEffect(() => {
