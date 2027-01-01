@@ -30,7 +30,7 @@ import { fetchAwesomeListNav, visibleNavCategories, type AwesomeListNav } from "
 import { searchCategoryMatches } from "@shared/search-category-matches";
 import SearchCategoryMatches from "@/components/search/SearchCategoryMatches";
 import { scrollBehavior } from "@/lib/scroll-behavior";
-import { arrivedByHistory } from "@/lib/nav-history";
+import { arrivedByHistory, previousInAppPath } from "@/lib/nav-history";
 
 type State = { q: string; category: string; subcategory: string; subSubcategory: string; tags: string[]; provider: string; format: string; skillLevel: string; sort: string; page: number };
 const PAGE_SIZE = 24;
@@ -87,7 +87,12 @@ export default function Search() {
   } | null>(null);
   // Back/Forward leaves focus to useRouteFocus, which returns it to the result link.
   useEffect(() => {
-    if (!arrivedByHistory()) inputRef.current?.focus();
+    if (arrivedByHistory()) return;
+    // On a touch screen focus opens the keyboard over the results. Someone who
+    // opened a search address came to read them; a search from the menu goes on typing.
+    const openedAddress = previousInAppPath(window.location.pathname) === undefined;
+    if (openedAddress && window.matchMedia("(pointer: coarse)").matches) return;
+    inputRef.current?.focus();
   }, []);
   // The URL is the source of truth for reloads, router links, and Back/Forward.
   // Wouter's useSearch reacts to both its own navigation and patched History
@@ -401,8 +406,9 @@ export default function Search() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center"><div className="relative min-w-0 flex-1"><SearchIcon className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" /><Input id="search-resources" name="search-resources" ref={inputRef} value={input} onChange={e => { pristine.current = false; setInput(e.target.value); }} onMouseDown={() => { pristine.current = false; }} onKeyDown={e => { if (e.key === "/" && pristine.current && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); window.dispatchEvent(new Event("awesome:open-search-palette")); } if (e.key === "Escape" && input) { e.preventDefault(); setInput(""); } pristine.current = false; }} placeholder="Search resources..." className="min-h-11 pl-10" aria-label="Search resources" data-testid="input-search-page" /></div>
         <div className="flex items-center gap-2"><span id="search-sort-label" className="text-xs text-muted-foreground">Sort</span><Select name="search-sort-results" value={state.sort in sortLabels ? state.sort : ""} onValueChange={v => update("sort", v)}><SelectTrigger id="search-sort-results" className="min-h-11 w-36" aria-labelledby="search-sort-label search-sort-value" data-testid="select-search-sort"><SelectValue id="search-sort-value" placeholder="Invalid sort" /></SelectTrigger><SelectContent>{Object.entries(sortLabels).map(([v, text]) => <SelectItem key={v} value={v}>{text}</SelectItem>)}</SelectContent></Select></div></div>
     </header>
+    {/* Before the facets, so Dismiss is not behind dozens of filter controls. */}
+    {pageNotice && <div className="flex items-center justify-between gap-3 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm" role="status" data-testid="notice-page-adjusted"><span>{pageNotice}</span><button className="min-h-8 max-lg:min-h-11 underline" onClick={() => { setPageNotice(null); /* C6-SWEEP-04: the notice unmounts; focus the results region */ resultsRef.current?.focus({ preventScroll: true }); }} data-testid="button-dismiss-page-notice">Dismiss</button></div>}
     <div className="flex flex-col items-stretch gap-4 lg:flex-row lg:items-start lg:gap-6">{/* G03: a too-long query runs no search, so there are no counts to narrow by and the facet panel is hidden; the active chips stay removable. */}{queryTooLong && (hasActiveFilters || !(state.sort in sortLabels)) && <div className="lg:w-64 lg:shrink-0"><ActiveFilters facets={facets} state={filterState} onChange={update} onClear={() => clearFilters()} /></div>}{!queryTooLong && <SearchFilters showActiveFilters state={filterState} facets={facets} onChange={update} onClear={() => clearFilters()} onSheetOpenChange={onFiltersSheetChange} otherControls={["search", "sort"]} />}<section ref={resultsRef} tabIndex={-1} aria-label="Search results" className="min-w-0 flex-1 outline-none">
-      {pageNotice && <div className="mb-4 flex items-center justify-between gap-3 rounded-md border border-[var(--border)] bg-[var(--surface)] px-4 py-2 text-sm" role="status" data-testid="notice-page-adjusted"><span>{pageNotice}</span><button className="min-h-8 max-lg:min-h-11 underline" onClick={() => { setPageNotice(null); /* C6-SWEEP-04: the notice unmounts; focus the results region */ resultsRef.current?.focus({ preventScroll: true }); }} data-testid="button-dismiss-page-notice">Dismiss</button></div>}
       {!shouldShowResults ? <StatePanel tone="empty" label={normalized ? "Query too short" : "No query"} title={normalized ? "Keep typing to search" : "Enter a query or choose filters"} inline testId="text-search-prompt" actions={<Button asChild variant="outline"><Link href="/categories">Browse categories</Link></Button>}>{normalized ? "Type a word of at least 2 letters or digits (common words like “and” or “the” are skipped), or choose a filter to browse." : facetNames.length > 0 ? `Narrow the catalog by ${orList(facetNames)}.` : "Type a word to search the catalog."}</StatePanel>
        : queryTooLong ? <StatePanel tone="empty" label="Query too long" title="Shorten your search" inline testId="search-query-too-long" actions={<Button variant="outline" onClick={clearSearch} data-testid="button-clear-long-query">Clear search</Button>}><span role="alert">Search is limited to {SEARCH_QUERY_MAX_LENGTH} characters. This query has {normalized.length.toLocaleString()} — shorten it to search.</span></StatePanel>
        : offline ? <StatePanel tone="error" label="Offline" title="You’re offline" inline testId="search-results-offline" actions={<RetryButton onRetry={retrySearch} handoffFocus={false} testId="button-retry-offline-search" />}>Search couldn’t reach the catalog because your device has no connection. Results will load on their own when you reconnect.{stillOffline && <p className="system-state-note" data-testid="text-search-still-offline">Still offline — reconnect and try again.</p>}</StatePanel>

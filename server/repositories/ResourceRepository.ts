@@ -690,12 +690,16 @@ export class ResourceRepository {
             // Every query word in the title ranks above a match found only in
             // the description or URL. A tag tier was measured and left out: the
             // canonical tag comparison added ~13 ms to every search.
-            const titleHasEveryWord = and(
-              ...termGroups.map((group) => sql`coalesce(${resources.title}, '') ~* ${group.forms.map(titleWordPattern).join("|")}`),
-            );
+            // In a longer search, a title with all but one of the words comes next:
+            // "wo-video-converter" for "online video converter".
+            const titleWords = termGroups.map((group) => sql`coalesce(${resources.title}, '') ~* ${group.forms.map(titleWordPattern).join("|")}`);
+            const titleHasEveryWord = and(...titleWords);
+            const titleMissesOneWord = titleWords.length > 2
+              ? sql`WHEN (${sql.join(titleWords.map((word) => sql`(${word})::int`), sql` + `)}) = ${sql.raw(String(titleWords.length - 1))} THEN 1`
+              : sql``;
             return [
               asc(sql`CASE WHEN lower(${resources.title}) = ${q} THEN 0 ELSE 1 END`),
-              asc(sql`CASE WHEN ${titleHasEveryWord} THEN 0 ELSE 1 END`),
+              asc(sql`CASE WHEN ${titleHasEveryWord} THEN 0 ${titleMissesOneWord} ELSE 2 END`),
               ...(literalTokens.length > 0
                 ? [desc(sql`${and(...literalTokens.map((token) => sql`coalesce(${resources.title}, '') ~* ${literalWordPattern(token)}`))}`)]
                 : []),
