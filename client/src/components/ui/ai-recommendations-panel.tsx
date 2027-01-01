@@ -47,7 +47,7 @@ import { RetryButton } from "@/components/layout/StatePanel";
 interface AIRecommendationsPanelProps {
   resources?: Resource[];
   showHeader?: boolean;
-  /** Holds room for the results below the header, whatever they turn out to be. */
+  /** Holds room for the results while they load; one screen once there are none. */
   bodyClassName?: string;
 }
 
@@ -189,9 +189,7 @@ export default function AIRecommendationsPanel({
           && !authoritativeExcludedIds.has(recommendation.resource.id),
       )
     : [];
-  const hiddenStates = feedbackStates.filter(
-    (state) => isRemovingFeedback(state.feedback) && state.resource,
-  );
+  const hiddenStates = feedbackStates.filter((state) => isRemovingFeedback(state.feedback) && state.resource);
 
   // One view per panel load: a fresh device cache reused without a request,
   // a finished request (including an empty result), or saved results kept
@@ -203,6 +201,7 @@ export default function AIRecommendationsPanel({
     && !isLoading
     && canRenderRecommendations
     && (isFromCache ? isError || (!isStale && (recommendations.length > 0 || reusedKey === generationKey)) : isSuccess);
+  const nothingToList = recommendations.length === 0 && (resultsSettled || isError);
   useEffect(() => {
     if (!resultsSettled || viewTrackedRef.current) return;
     viewTrackedRef.current = true;
@@ -443,7 +442,7 @@ export default function AIRecommendationsPanel({
         </Card>
       ) : null}
 
-      <div className={`space-y-6 ${bodyClassName}`} data-testid="recommendations-body">
+      <div className={`space-y-6 ${bodyClassName && nothingToList ? "min-h-screen" : bodyClassName}`} data-testid="recommendations-body">
       {isAuthenticated ? preferenceCard : null}
 
       {hiddenStates.length > 0 ? (
