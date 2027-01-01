@@ -22,7 +22,7 @@ import { safeSessionGetItem, safeSessionSetItem } from '@/lib/safeStorage';
 import { captureAcquisition, getAcquisition } from './acquisition';
 import type { AnalyticsDispatchRequest, SubmitAnalyticsFlow } from './analytics-dispatch';
 import { hasDeclinedAnalytics, isAnalyticsSuppressed, saveConsentChoice, syncReplitPageviewOptOut } from './analytics-suppression';
-import { claimPageView } from './page-title';
+import { claimPageView, hasSentPageView, markPageViewSent, releasePageView } from './page-title';
 import type { PerformancePageType } from '@shared/doc-template';
 import type { SiteErrorSource } from './site-error-detail';
 
@@ -192,6 +192,7 @@ export const optOutGA = () => {
   // Events waiting for the dispatcher chunk were accepted under the old grant;
   // drop them too (the dispatcher also re-checks consent before sending).
   queuedDispatches.length = 0;
+  releasePageView();
   const measurementId = getMeasurementId();
   if (measurementId) window[`ga-disable-${measurementId}`] = true;
   window.gtag?.('consent', 'update', { analytics_storage: 'denied' });
@@ -255,7 +256,9 @@ export const sendGaEvent = (
     if (merged[key] === undefined || merged[key] === null) delete merged[key];
   });
 
+  if (name === 'page_view' && hasSentPageView('ga', merged.page_path)) return;
   window.gtag('event', name, merged);
+  if (name === 'page_view') markPageViewSent('ga', merged.page_path);
 };
 export const trackPageView = (_url?: string) => {
   // A grant can reach one page from several places: count that page once.
