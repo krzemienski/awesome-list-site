@@ -122,6 +122,44 @@ function saveScroll(): void {
   }
 }
 
+// Re-applies a saved offset once the page is tall enough for it, holding saves
+// meanwhile. Returns the function that abandons it.
+function restoreScroll(saved: number): () => void {
+  restoringScroll = true;
+  let cancelled = false;
+  const deadline = Date.now() + 4000;
+  const tryRestore = () => {
+    if (cancelled) return;
+    const maxScroll =
+      document.documentElement.scrollHeight - window.innerHeight;
+    if (maxScroll >= saved) {
+      // "instant": under CSS scroll-behavior: smooth a plain scrollTo
+      // animates, and focus would be chosen against the starting offset.
+      window.scrollTo({ top: saved, behavior: "instant" });
+      restoringScroll = false;
+    } else if (Date.now() < deadline) {
+      requestAnimationFrame(tryRestore);
+    } else {
+      // Content never grew that tall (e.g. list shrank) — best effort.
+      window.scrollTo({ top: Math.max(0, maxScroll), behavior: "instant" });
+      restoringScroll = false;
+    }
+  };
+  requestAnimationFrame(tryRestore);
+  return () => {
+    cancelled = true;
+    restoringScroll = false;
+  };
+}
+
+// The restore a same-URL traversal started; the next navigation abandons it.
+let cancelSameUrlRestore: (() => void) | null = null;
+
+function abandonSameUrlRestore(): void {
+  cancelSameUrlRestore?.();
+  cancelSameUrlRestore = null;
+}
+
 // The pop flag MUST be set before React re-renders for the new location.
 // wouter subscribes to popstate during mount, so a listener registered in a
 // useEffect lands AFTER wouter's in the dispatch order — React 18 then
@@ -138,18 +176,21 @@ let pendingPop =
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => {
     const pathSearch = window.location.pathname + window.location.search;
+    abandonSameUrlRestore();
+    popCount += 1;
     if (pathSearch === lastPathSearch) {
       // Hash-only (or same-URL) traversal: the route does not change, so the
       // restore effect never runs and must not be left owed to the next
       // path navigation. Re-apply this entry's offset here (0 included), and
-      // leave the position only when nothing was saved for it.
+      // leave the position only when nothing was saved for it. The view can
+      // still change (admin #tabs), so wait for it: scrolling now would stop
+      // at the bottom of the shorter view being left.
       const saved = savedScroll();
-      if (saved !== null) window.scrollTo({ top: saved, behavior: "instant" });
+      if (saved !== null) cancelSameUrlRestore = restoreScroll(saved);
       return;
     }
     lastPathSearch = pathSearch;
     pendingPop = true;
-    popCount += 1;
   });
 }
 
@@ -161,7 +202,7 @@ let navigationIsPop = pendingPop;
 let restoringScroll = false;
 let popCount = 0;
 
-/** How many times Back or Forward has changed the page or its query since this document loaded. */
+/** How many times Back or Forward has moved (page, query or #tab) since this document loaded. */
 export function historyMoves(): number {
   return popCount;
 }
@@ -221,31 +262,7 @@ export function useScrollRestoration(location: string, search: string): void {
       return;
     }
 
-    restoringScroll = true;
-    let cancelled = false;
-    const deadline = Date.now() + 4000;
-    const tryRestore = () => {
-      if (cancelled) return;
-      const maxScroll =
-        document.documentElement.scrollHeight - window.innerHeight;
-      if (maxScroll >= saved) {
-        // "instant": under CSS scroll-behavior: smooth a plain scrollTo
-        // animates, and focus would be chosen against the starting offset.
-        window.scrollTo({ top: saved, behavior: "instant" });
-        restoringScroll = false;
-      } else if (Date.now() < deadline) {
-        requestAnimationFrame(tryRestore);
-      } else {
-        // Content never grew that tall (e.g. list shrank) — best effort.
-        window.scrollTo({ top: Math.max(0, maxScroll), behavior: "instant" });
-        restoringScroll = false;
-      }
-    };
-    requestAnimationFrame(tryRestore);
-    return () => {
-      cancelled = true;
-      restoringScroll = false;
-    };
+    return restoreScroll(saved);
   }, [location, search]);
 }
 
@@ -296,6 +313,7 @@ let lastPathname = typeof window !== "undefined" ? window.location.pathname : ""
 if (typeof window !== "undefined") {
   const push = window.history.pushState.bind(window.history);
   window.history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
+    abandonSameUrlRestore();
     if (!pendingPop && !restoringScroll) saveScroll();
     return push(withInAppMark(state), unused, url);
   };
@@ -384,23 +402,33 @@ function isTabInMain(element: Element | null): boolean {
   );
 }
 
-// The link in <main> a keyboard (or screen reader) user left each history entry
-// by, so Back returns focus to it and Tab goes on from their place, not from the
-// page heading. Mouse clicks clear it: they have a detail count, keys have none.
+// The link in <main> each history entry was left by, so Back returns focus to it
+// and Tab goes on from there, not from the page heading or the top menu. A mouse
+// choice counts too: the ring only shows after a key press.
 const LEFT_BY_KEY_PREFIX = "leftby:";
 
 function linksWithHref(main: HTMLElement | null, href: string): HTMLAnchorElement[] {
   return Array.from(main?.querySelectorAll("a") ?? []).filter((link) => link.getAttribute("href") === href);
 }
 
+/** The in-app link a click follows: the link itself, or for a click on the body of a card the card's own. */
+function followedLink(target: EventTarget | null): HTMLAnchorElement | null {
+  if (!(target instanceof Element)) return null;
+  const control = target.closest<HTMLElement>("a[href], button, input, select, label, [role=button]");
+  const link = control ?? target.closest(".resource-card")?.querySelector<HTMLElement>('a[href^="/resource/"]');
+  return link instanceof HTMLAnchorElement && link.origin === window.location.origin ? link : null;
+}
+
 if (typeof window !== "undefined") {
   document.addEventListener("click", (event) => {
+    // A new tab does not leave this page.
+    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
     const key = currentScrollKey();
     const main = document.getElementById("main");
-    const link = event.target instanceof Element ? event.target.closest("a[href]") : null;
-    if (!key || !(link instanceof HTMLAnchorElement) || link.origin !== window.location.origin) return;
+    const link = followedLink(event.target);
+    if (!key || !link || link.target === "_blank") return;
     try {
-      if (event.detail !== 0 || !main?.contains(link)) {
+      if (!main?.contains(link)) {
         sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
         return;
       }
@@ -425,6 +453,59 @@ function linkLeftBy(main: HTMLElement | null): HTMLElement | null {
   } catch {
     return null;
   }
+}
+
+// After Back or Forward with nothing else to return to: the first control on
+// screen, so the next Tab stays there instead of starting at the top.
+function firstControlOnScreen(main: HTMLElement | null): HTMLElement | null {
+  const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
+  return Array.from(main?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []).find((el) => {
+    const { top, bottom, height } = el.getBoundingClientRect();
+    return height > 0 && top >= Math.max(0, header) && bottom <= window.innerHeight;
+  }) ?? null;
+}
+
+// Back or Forward that only changes the query (page, filter, tag) stays on the
+// same route, so the hand-off below does not run. The list is replaced a moment
+// later and may move focus itself; focus is given back until it has settled.
+const QUERY_POP_SETTLE_MS = 1200;
+
+function returnFocusAfterQueryPop(): () => void {
+  const startedAt = Date.now();
+  let settledAt = 0;
+  let frame = 0;
+  function stop() {
+    cancelAnimationFrame(frame);
+    window.removeEventListener("keydown", stop, true);
+    window.removeEventListener("pointerdown", stop, true);
+  }
+  function tick() {
+    const main = document.getElementById("main");
+    const active = document.activeElement;
+    // An open filter sheet, a dialog and a search box keep focus.
+    if (active?.closest('[role="dialog"]') || isTextEntry(active)) return stop();
+    const now = Date.now();
+    const busy = restoringScroll || document.querySelector('#main [aria-busy="true"]') !== null;
+    if (busy) settledAt = 0;
+    else {
+      settledAt ||= now;
+      const link = linkLeftBy(main);
+      if (link && link !== active) focusForRoute(link);
+    }
+    if (settledAt ? now - settledAt < QUERY_POP_SETTLE_MS : now - startedAt < ROUTE_FOCUS_BUSY_LIMIT_MS) {
+      frame = requestAnimationFrame(tick);
+      return;
+    }
+    stop();
+    const current = document.activeElement;
+    if (current instanceof HTMLElement && current !== document.body && inViewport(current)) return;
+    const control = firstControlOnScreen(main);
+    if (control) focusForRoute(control);
+  }
+  window.addEventListener("keydown", stop, true);
+  window.addEventListener("pointerdown", stop, true);
+  frame = requestAnimationFrame(tick);
+  return stop;
 }
 
 interface Handoff {
@@ -478,7 +559,7 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
     const active = document.activeElement;
     const leftBy = isPop && !busy ? linkLeftBy(main) : null;
     if (leftBy) {
-      // Unmarked focus, so its ring shows; onFocusIn ends the hand-off.
+      // Unmarked focus, so its ring shows after a key; onFocusIn ends the hand-off.
       leftBy.focus({ preventScroll: true });
       if (document.activeElement === leftBy) return;
     }
@@ -494,7 +575,9 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
       return;
     }
     stop();
-    if (main && !main.contains(document.activeElement) && (!isPop || inViewport(main))) focusForRoute(main);
+    if (!main || main.contains(document.activeElement)) return;
+    const fallback = isPop ? firstControlOnScreen(main) ?? (inViewport(main) ? main : null) : main;
+    if (fallback) focusForRoute(fallback);
   }
   document.addEventListener("focusin", onFocusIn);
   window.addEventListener("keydown", stop, true);
@@ -503,8 +586,9 @@ function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
   return stop;
 }
 
-export function useRouteFocus(location: string): void {
+export function useRouteFocus(location: string, search: string): void {
   const lastPath = useRef<string | null>(null);
+  const lastRoute = useRef({ location, search });
   const stopHandoff = useRef<() => void>(() => {});
   useEffect(() => {
     const firstRun = lastPath.current === null;
@@ -526,6 +610,14 @@ export function useRouteFocus(location: string): void {
       isPop: navigationIsPop,
     });
   }, [location]);
+
+  useEffect(() => {
+    const last = lastRoute.current;
+    lastRoute.current = { location, search };
+    if (last.location !== location || last.search === search || !navigationIsPop) return;
+    stopHandoff.current();
+    stopHandoff.current = returnFocusAfterQueryPop();
+  }, [location, search]);
 
   // A same-document fragment activation never changes the wouter path, so the
   // effect above does not run. Native clicks also mark the navigation non-pop:

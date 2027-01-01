@@ -1,4 +1,5 @@
 import { parseRouteId } from "@shared/route-id";
+import { arrivedByHistory } from "@/lib/nav-history";
 import { useState, useRef, memo, lazy, Suspense } from "react";
 import { useLocation, Link } from "wouter";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -62,6 +63,8 @@ import { categoryGlyph as resourceCategoryMark } from "@/lib/category-glyph";
 // shorter; without this, Back would render it tall again and restore the
 // visitor's scroll position against the wrong page height.
 const failedImages = new Set<string>();
+// Cards whose hidden tags were revealed in this visit.
+const openTagRows = new Set<string>();
 
 function ResourceCard({
   resource,
@@ -80,7 +83,8 @@ function ResourceCard({
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
   // Run15 BUG-022: expandable tag row ("+N more" reveals the hidden tags)
-  const [showAllTags, setShowAllTags] = useState(false);
+  // Back shows the row as it was left, so a revealed tag that was used is there again.
+  const [showAllTags, setShowAllTags] = useState(() => arrivedByHistory() && openTagRows.has(resource.id));
 
   const numericId = parseRouteId(resource.id) ?? 0;
   const isValidDbResource = numericId > 0;
@@ -220,7 +224,9 @@ function ResourceCard({
       className="btn ghost resource-card__more-tags relative z-10"
       onClick={(e) => {
         e.stopPropagation();
-        setShowAllTags((v) => !v);
+        if (showAllTags) openTagRows.delete(resource.id);
+        else openTagRows.add(resource.id);
+        setShowAllTags(!showAllTags);
       }}
       aria-expanded={showAllTags}
       data-testid={`button-more-tags-${resource.id}`}
