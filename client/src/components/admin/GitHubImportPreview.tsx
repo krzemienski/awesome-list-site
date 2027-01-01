@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { describeWriteError } from "@/lib/apiError";
 import { formatAdminDateTime } from "@/lib/utils";
-import { describeTaxonomyPlan, type TaxonomyLevel } from "@shared/github-import";
+import { describeTaxonomyPlan, type LinkChange, type TaxonomyLevel } from "@shared/github-import";
 import "./github-import-preview.css";
 
 /** The plan half of POST /api/admin/import-github with dryRun: true. */
@@ -16,6 +16,7 @@ interface ImportPlan {
   warnings: string[];
   /** awesome-lint findings on the README, as "Line n: [rule] message". */
   lintWarnings: string[];
+  linkChanges: LinkChange[];
   wouldCreateTaxonomy: { level: TaxonomyLevel; name: string; parent?: string }[];
 }
 
@@ -46,7 +47,7 @@ function parseDryRun(body: unknown): { plan: ImportPlan; runError: string | null
   const b = body as Record<string, unknown>;
   const counts = [b.imported, b.updated, b.skipped];
   if (!counts.every((n) => typeof n === "number")) return null;
-  if (!isStringArray(b.errors) || !isStringArray(b.warnings) || !Array.isArray(b.wouldCreateTaxonomy)) return null;
+  if (!isStringArray(b.errors) || !isStringArray(b.warnings) || !Array.isArray(b.wouldCreateTaxonomy) || !Array.isArray(b.linkChanges)) return null;
   const lint = Array.isArray(b.validationWarnings) ? b.validationWarnings.filter(isLintFinding) : [];
   return {
     plan: {
@@ -108,7 +109,7 @@ export function useImportPreview(target: string | null) {
 
 export type ImportPreviewState = ReturnType<typeof useImportPreview>;
 
-function PlanList({ label, items }: { label: string; items: string[] }) {
+function PlanList({ label, items }: { label: string; items: ReactNode[] }) {
   return (
     <details className="github-import-preview__details">
       <summary>{label} ({items.length.toLocaleString()})</summary>
@@ -137,6 +138,18 @@ function PlanBody({ plan }: { plan: ImportPlan }) {
           label="Taxonomy it would create"
           items={plan.wouldCreateTaxonomy.map((node) =>
             `${node.level} “${node.name}”${node.parent ? ` under “${node.parent}”` : ""}`)}
+        />
+      )}
+      {plan.linkChanges.length > 0 && (
+        <PlanList
+          label="Links it would change"
+          items={plan.linkChanges.map((change) => (
+            <>
+              <strong>{change.title}</strong> (#{change.id})
+              <br />Now: {change.from}
+              <br />New: {change.to}
+            </>
+          ))}
         />
       )}
       {plan.errors.length > 0 && <PlanList label="Items that would fail" items={plan.errors} />}
