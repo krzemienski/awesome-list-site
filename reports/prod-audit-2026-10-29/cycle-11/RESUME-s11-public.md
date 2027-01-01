@@ -1,0 +1,18 @@
+# s11-public lane resume notes (sweep 11, rev 4ffb7e53)
+- Output cycle-11/s11-public.md (119 rows: PC-001..066, PS-001..022, PS-052..063, AX-001..019), rewrite in place, no duplicates, TOTALS counted from unique lines at the end.
+- Runner /tmp/s3pub/master16.sh -> master16.out (gated on 4ffb7e53), includes the former held re-runs (e12 PC-062 with dynamic chunk name, p9b PS-003/013/022, p9d, p9k PS-014, cl4 AX-013, off2/rec offline, cl5 PS-054, q3 PC-032, p9o PS-021, p9m AX-002/005, p9q PC-066, p9j PC-037/040/044/045, p9l PC-061, p9a/ex9b/mdcsv export, rm9 AX-012, ax11b AX-011, q1 PC-032, q4 PS-021, act9 activation). Do NOT run browser probes while it runs.
+- After it ends, run separately: walk.sh <path> <n> for the 13 Tab-walk pages (PS-058), cl3.sh list|compact|grid (AX-007), cp9 curl10-equivalent (curl script /tmp/s3pub/curl10.sh with version replaced), small.js sweeps at 390 (AX-010), PC-043 view parity probe, NEW-029..034 checks if asked.
+- Known UNVERIFIED by rule: PC-007, 020, 027, 035, 056, 060, 065, AX-009, 015, 016, 017, 018.
+- Status: master16 launched at 4ffb7e53; no rows yet.
+- UPDATE: 6 curl rows written from curl11.out (identical contract as asserted by this sweep's own curl run). master16 running.
+- UPDATE: 6 curl rows regenerated programmatically from curl11.out (not copied). Write remaining rows from master16.out batches by reading output; never from older sweep files.
+- UPDATE: 29 rows (through r1). PC-021 awaits r2 (3s focus read). master16 at r2.
+- UPDATE: 39 rows (through c5). master16 at t4.
+- UPDATE: 46 rows (through t23). Held for dedicated masters: PC-043 (p9j/view parity), PC-046 (offline sub-probe null here; off2/cl4 later in master16). master16 at g9.
+- UPDATE: 55 rows (through ps10). master16 at ra.
+- UPDATE: 62 rows (through m2). master16 at y4. PC-062/PS-003 awaiting e12/p9b later in the runner.
+- UPDATE: 70 rows (through i1). master16 at ad9.
+- UPDATE: 74 rows (through ax10). master16 at c4b.
+- UPDATE: rows through last6 written, deduped (PC-009 rewritten in place). Remaining to come from the rest of master16 and separate walks: PC-032 PC-043 PC-046 PC-061 PC-062 PS-003 PS-013 PS-014 PS-017..PS-022 PS-054 PS-057 PS-058 PS-060 AX-007 AX-010 AX-011 AX-012 AX-013.
+- HANDOFF NOTE (context ~70% used): s11-public.md has ~98 unique rows through the main pass (curl, master16 g1run..last6, plus rule UNVERIFIED rows). master16 is still running the tail (e12 p9b p9d p9k cl4 off2 rec cl5 q3 p9o p9m p9q p9j p9l p9a ex9b mdcsv rm9 ax11b q1 q4 act9) into /tmp/s3pub/master16.out (gated on 4ffb7e53). A fresh agent: (1) wait for "##### DONE" in master16.out, (2) write the remaining rows (PC-032 PC-043 PC-046 PC-061 PC-062 PS-003 PS-013 PS-014 PS-017 PS-018 PS-019 PS-020 PS-021 PS-022 PS-054 PS-057 PS-058 PS-060 AX-007 AX-010 AX-011 AX-012 AX-013) from that output and from separate sequential runs: walk.sh <path> <n> for 13 Tab-walk pages, cl3.sh list|compact|grid for AX-007, small.js at 390 for AX-010, view parity for PC-043; rewrite lines in place; (3) TOTALS from unique lines; (4) check /api/version still 4ffb7e53 at the end.
+- Row-writing rule: evidence only from master16.out and own probes this sweep; each ID once.

@@ -1,0 +1,64 @@
+{
+ "number": 466,
+ "state": "OPEN",
+ "isDraft": false,
+ "title": "fix: save outgoing scroll offset before pushState (D-1)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/466",
+ "mergedAt": null,
+ "updatedAt": "2026-11-17T06:33:50Z",
+ "headRefOid": "69ce31dce68ec906a1a56f122e3a478ecb573c3e",
+ "mergeCommit": null,
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:33:49Z"
+  }
+ ],
+ "threadCount": 2,
+ "unresolvedCount": 2,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M64TXLE",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/lib/nav-history.ts",
+   "line": 235,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T06:33:49Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Back restores stale position**\n\nWhen content is still too short to finish a Back/Forward restoration, and the user scrolls and pushes a route in the same frame, the guard skips saving the live outgoing offset during that push, leaving the entry's earlier value in storage; the pending scroll-listener frame then runs after the URL changes and can save under the destination key, so Back restores the stale position.\n\nSave the live outgoing offset for an intentional push during restoration, while ensuring restoration-generated scroll changes do not overwrite the saved position.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/lib/nav-history.ts` at line 235:\n\n**Back restores stale position**\n\nWhen content is still too short to finish a Back/Forward restoration, and the user scrolls and pushes a route in the same frame, the guard skips saving the live outgoing offset during that push, leaving the entry's earlier value in storage; the pending scroll-listener frame then runs after the URL changes and can save under the destination key, so Back restores the stale position.\n\nSave the live outgoing offset for an intentional push during restoration, while ensuring restoration-generated scroll changes do not overwrite the saved position.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/466#discussion_r4596167045"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64TXLI",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/lib/nav-history.ts",
+   "line": 235,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T06:33:50Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Scroll fix remains unverified**\n\nWhen the change is submitted while live verification is still pending, `saveScroll()`'s new pre-push path has not been exercised in the real running app and API, so the required verification of this navigation change is absent.\n\nVerify the same-task navigation behavior in the real running app and API before considering the change complete.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/lib/nav-history.ts` at line 235:\n\n**Scroll fix remains unverified**\n\nWhen the change is submitted while live verification is still pending, `saveScroll()`'s new pre-push path has not been exercised in the real running app and API, so the required verification of this navigation change is absent.\n\nVerify the same-task navigation behavior in the real running app and API before considering the change complete.\n~~~\n\n</details>\n\nFrom [`AGENTS.md` L17](https://github.com/krzemienski/awesome-list-site/blob/afe007fd813b10227bed8a88aa20f2f1253252e8/AGENTS.md?plain=1#L17):\n```markdown\n- There are no test suites (owner rule, removed in b4040bfe; see replit.md). Verify changes in the real running app and API.\n```",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/466#discussion_r4596167051"
+     }
+    ]
+   }
+  }
+ ]
+}

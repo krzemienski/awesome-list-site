@@ -1,0 +1,64 @@
+{
+ "number": 437,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix(client): honour Retry-After on every catalog path (B-008)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/437",
+ "mergedAt": "2026-11-16T01:27:05Z",
+ "updatedAt": "2026-11-16T01:30:22Z",
+ "headRefOid": "e409f56ca349c8474574d08b4f624525c2bd2de3",
+ "mergeCommit": "e16648a10eb3d53f0fff0e38fdd262979ce39be0",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-16T01:17:54Z"
+  }
+ ],
+ "threadCount": 2,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63wBGL",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "client/src/lib/queryClient.ts",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T01:17:55Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Expired retry delays stop retries**\n\nWhen a valid HTTP-date `Retry-After` expires while the response body is being read, `throwIfResNotOk` computes `retryAfterSeconds` after reading the body, so the expired date produces an `ApiError` without `retryAfterSec`; the query layer then skips the retry and the caller sees an error instead of a retry.\n\nCapture the retry delay before reading the response body and preserve that value on the resulting `ApiError`.\n\nAlso at `client/src/lib/queryClient.ts:61`, `client/src/lib/static-data.ts:38`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/lib/queryClient.ts` at line 60:\n\n**Expired retry delays stop retries**\n\nWhen a valid HTTP-date `Retry-After` expires while the response body is being read, `throwIfResNotOk` computes `retryAfterSeconds` after reading the body, so the expired date produces an `ApiError` without `retryAfterSec`; the query layer then skips the retry and the caller sees an error instead of a retry.\n\nCapture the retry delay before reading the response body and preserve that value on the resulting `ApiError`.\n\nAlso at `client/src/lib/queryClient.ts:61`, `client/src/lib/static-data.ts:38`.\n~~~\n\n</details>\n\n\u2705 Addressed in 5c5ca78d4d7fff89dfa7341f7afc8a160074cdfa: The retry delay is now captured before reading the response body and retained on the ApiError, so a dated Retry-After cannot expire during body consumption.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/437#discussion_r4581142753"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63wBGP",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "client/src/lib/static-data.ts",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T01:17:55Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Catalog fails after delayed 500**\n\nWhen the catalog endpoint returns a 500 response with a valid `Retry-After` header, `fetchStaticAwesomeList` rethrows the `ApiError`, but `isRetryableTransient` only retries 429 and 503, so the query layer makes no follow-up request and the catalog shows an error instead of retrying after the server\u2019s delay.\n\nMake the query retry policy honor valid `Retry-After` values for 500 responses, or keep those responses in the static fetch retry loop.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/lib/static-data.ts` at line 86:\n\n**Catalog fails after delayed 500**\n\nWhen the catalog endpoint returns a 500 response with a valid `Retry-After` header, `fetchStaticAwesomeList` rethrows the `ApiError`, but `isRetryableTransient` only retries 429 and 503, so the query layer makes no follow-up request and the catalog shows an error instead of retrying after the server\u2019s delay.\n\nMake the query retry policy honor valid `Retry-After` values for 500 responses, or keep those responses in the static fetch retry loop.\n~~~\n\n</details>\n\n\u2705 Addressed in 5c5ca78d4d7fff89dfa7341f7afc8a160074cdfa: Responses with Retry-After are rethrown only when they meet the shared retryable policy (429 or 503); a 500 instead remains in the static fetch retry loop.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/437#discussion_r4581142757"
+     }
+    ]
+   }
+  }
+ ]
+}

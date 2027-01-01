@@ -1,0 +1,72 @@
+# p1-shell-ops: partial rows to complete (69)
+Columns: missing widths | inventory row
+
+- AU-17 | missing 1440+820+390 | | AU-17 | ux-admin-ops | Audit status chips | Inspect create/update/delete, auth.*, recommendation invalid, unknown, and degraded rows | UI/client state; no direct API named | P2 |
+- AU-18 | missing 820+390 | | AU-18 | ux-admin-ops | Contact submissions | Load inbox | /api/admin/contact-submissions?limit=20&offset=0 | P2 |
+- DG-06 | missing 1440+820+390 | | DG-06 | ux-admin-ops | Digest jobs by channel/status | Load with no digest jobs | UI/client state; no direct API named | P2 |
+- EN-13 | missing 820+390 | | EN-13 | ux-admin-ai | Advanced enrichment | Edit `Model` | /api/health/ai | P1 |
+- EN-19 | missing 820+390 | | EN-19 | ux-admin-ai | Enrichment launch guards | Inspect active job, loading jobs, and failed jobs states | UI/client state; no direct API named | P2 |
+- EN-30 | missing 820+390 | | EN-30 | ux-admin-ai | Job Details Agent Graph and Agent Events | Inspect loading, waiting, empty, populated, and failed states | /api/enrichment/jobs/:id/events | P2 |
+- EX-08 | missing 1440+820+390 | | EX-08 | ux-admin-ops | Export link-check panel | Observe pending/processing/completed/failed/cancelled states | /api/admin/link-health/status | P1 |
+- EX-20 | missing 820+390 | | EX-20 | ux-admin-ops | Export history | Exercise loading, error+Retry, zero-total, empty-page, and populated states | UI/client state; no direct API named | P2 |
+- EX-26 | missing 820+390 | | EX-26 | ux-admin-ops | Full database backup list | Exercise loading, error+Retry, unconfigured, empty, and populated states | /api/admin/database-backups | P2 |
+- GH-15 | missing 1440+820+390 | | GH-15 | ux-admin-ai | GitHub Sync Status | Inspect pending, processing, completed, failed, partial, and committed-despite-error rows | /api/github/sync-status | P2 |
+- JN-06 | missing 820+390 | | JN-06 | ux-admin-content | Journey Steps dialog | Load steps | UI/client state; no direct API named | P2 |
+- JN-26 | missing 820+390 | | JN-26 | ux-admin-content | Journey step | Open `Edit`, change fields, and save | UI/client state; no direct API named | P0 |
+- JN-27 | missing 820+390 | | JN-27 | ux-admin-content | Journey step | Open `Delete`, cancel, or confirm | UI/client state; no direct API named | P0 |
+- JN-29 | missing 1440+820+390 | | JN-29 | ux-admin-content | Journey manager and step dialogs | Complete keyboard, 44px-target, focus-return, and reduced-motion sweep | UI/client state; no direct API named | P2 |
+- LH-27 | missing 820+390 | | LH-27 | ux-admin-ops | Link Health Trends | Observe chart loading, populated tooltip/legend, and 390 below-fold layout | UI/client state; no direct API named | P2 |
+- LH-29 | missing 820+390 | | LH-29 | ux-admin-ops | Problem Links | Exercise loading, unavailable, and filtered-empty states | UI/client state; no direct API named | P2 |
+- LH-30 | missing 820+390 | | LH-30 | ux-admin-ops | Problem Links populated table | Scroll both axes and open resource/external links | UI/client state; no direct API named | P2 |
+- LH-32 | missing 1440+820+390 | | LH-32 | ux-admin-ops | Link Health and reports | Complete keyboard, real-touch, reduced-motion, and horizontal/vertical sweep | UI/client state; no direct API named | P2 |
+- OV-01 | missing 820+390 | | OV-01 | ux-admin-content | `/admin#overview` Resources card | Activate card or its keyboard equivalent | /api/admin/stats, /api/categories | P0 |
+- OV-02 | missing 820+390 | | OV-02 | ux-admin-content | Overview Subcategories card | Activate card | /api/subcategories | P0 |
+- OV-03 | missing 820+390 | | OV-03 | ux-admin-content | Overview Active users card | Activate card | /api/admin/users | P0 |
+- OV-04 | missing 820+390 | | OV-04 | ux-admin-content | Overview Pending approvals card | Activate card | /api/admin/stats, /api/admin/pending-resources | P0 |
+- OV-05 | missing 820+390 | | OV-05 | ux-admin-content | Overview metric strip | Trigger partial source failure, then `Retry` | UI/client state; no direct API named | P2 |
+- OV-06 | missing 820+390 | | OV-06 | ux-admin-content | Overview Recent activity | Load activity | /api/admin/audit-logs?limit=6&offset=0 | P2 |
+- OV-07 | missing 820+390 | | OV-07 | ux-admin-content | Overview Recent activity | Activate `Retry` after failure | UI/client state; no direct API named | P2 |
+- OV-09 | missing 820+390 | | OV-09 | ux-admin-content | Overview Recent activity | Inspect populated six-row feed | UI/client state; no direct API named | P0 |
+- OV-10 | missing 820+390 | | OV-10 | ux-admin-content | Overview System health | Inspect all populated health rows | /api/health/ai | P0 |
+- OV-11 | missing 820+390 | | OV-11 | ux-admin-content | Overview System health | Trigger one and all health-source failures, then `Retry` | UI/client state; no direct API named | P2 |
+- OV-12 | missing 820+390 | | OV-12 | ux-admin-content | Overview Top categories | Load categories | /api/categories | P2 |
+- OV-13 | missing 820+390 | | OV-13 | ux-admin-content | Overview Top categories | Activate `Retry` after failure | /api/categories | P2 |
+- OV-15 | missing 820+390 | | OV-15 | ux-admin-content | Overview Top categories | Inspect top-five populated ranking | UI/client state; no direct API named | P0 |
+- RS-19 | missing 1440+820+390 | | RS-19 | ux-admin-ai | Researcher launch | Submit invalid brief/limits | /api/researcher/start | P1 |
+- RS-23 | missing 820+390 | | RS-23 | ux-admin-ai | Researcher launch guards | Inspect loading/failed jobs, active run, preflight failure, and stale preview states | UI/client state; no direct API named | P2 |
+- RS-36 | missing 820+390 | | RS-36 | ux-admin-ai | Research run discoveries | Observe active-empty and ended-empty states | UI/client state; no direct API named | P2 |
+- RS-46 | missing 1440+820+390 | | RS-46 | ux-admin-ai | Researcher canonical jobs | Exercise loading/error/empty/populated states and `Show more`/`Load more` | /api/researcher/jobs?limit=N | P2 |
+- RS-48 | missing 820+390 | | RS-48 | ux-admin-ai | Pending discoveries | Exercise loading/error/empty/populated states | /api/researcher/discoveries | P2 |
+- RS-51 | missing 820+390 | | RS-51 | ux-admin-ai | Full Job History | Use `Load more`, open row Details, or open active-job Cancel | UI/client state; no direct API named | P1 |
+- SH-01 | missing 820 | | SH-01 | ux-a11y | Global desktop header | Activate `Admin` | /api/auth/user | P1 |
+- SH-02 | missing 820 | | SH-02 | ux-a11y | Global sidebar | Activate `Admin` | /api/auth/user | P1 |
+- SH-03 | missing 820 | | SH-03 | ux-a11y | Account menu | Open menu, then activate `Admin` | UI/client state; no direct API named | P1 |
+- SH-10 | missing 820 | | SH-10 | ux-a11y | `/admin` signed out | Activate `Sign in to continue →` | UI/client state; no direct API named | P1 |
+- SH-14 | missing 820+390 | | SH-14 | ux-a11y | `/admin` initial stats failure | Activate dashboard `Retry` | /api/admin/stats | P2 |
+- SH-15 | missing 1440+820+390 | | SH-15 | ux-a11y | `/admin/<unknown>` | Open an unknown admin section | UI/client state; no direct API named | P2 |
+- SH-16 | missing 820 | | SH-16 | ux-a11y | `/admin/:section`, hash, aliases | Open every canonical section and aliases `link-health`, `sub-subcategories`, `sub-subcats`, `github-sync` | UI/client state; no direct API named | P2 |
+- SH-17 | missing 820+390 | | SH-17 | ux-a11y | `/admin#<tab>` and `?tab=` | Change hash/query, then use Back/Forward | UI/client state; no direct API named | P1 |
+- SH-20 | missing 820+390 | | SH-20 | ux-a11y | Admin tab strip | Use arrow keys, Enter, and Space | UI/client state; no direct API named | P1 |
+- SH-21 | missing 820 | | SH-21 | ux-a11y | Strip `Overview` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-22 | missing 820 | | SH-22 | ux-a11y | Strip `Approvals` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-23 | missing 820 | | SH-23 | ux-a11y | Strip `Edits` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-24 | missing 820 | | SH-24 | ux-a11y | Strip `Enrichment` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-25 | missing 820 | | SH-25 | ux-a11y | Strip `Researcher` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-26 | missing 820 | | SH-26 | ux-a11y | Strip `Export` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-27 | missing 820 | | SH-27 | ux-a11y | Strip `Database` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-28 | missing 820 | | SH-28 | ux-a11y | Strip `Resources` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-29 | missing 820 | | SH-29 | ux-a11y | Strip `Categories` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-30 | missing 820 | | SH-30 | ux-a11y | Strip `Subcategories` | Activate tab, including return from Sub-Subcats | UI/client state; no direct API named | P1 |
+- SH-31 | missing 820 | | SH-31 | ux-a11y | Strip `Users` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-32 | missing 820 | | SH-32 | ux-a11y | Strip `GitHub` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-33 | missing 820 | | SH-33 | ux-a11y | Strip `Link Health` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-34 | missing 820 | | SH-34 | ux-a11y | Strip `Audit` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-35 | missing 820 | | SH-35 | ux-a11y | Strip `Research` | Activate tab | UI/client state; no direct API named | P1 |
+- SH-36 | missing 820 | | SH-36 | ux-a11y | Masthead `Settings` | Open/close the Settings menu | UI/client state; no direct API named | P1 |
+- SH-37 | missing 820 | | SH-37 | ux-a11y | Settings menu | Activate `Theme settings` | UI/client state; no direct API named | P1 |
+- SH-38 | missing 820 | | SH-38 | ux-a11y | Settings menu, pending count > 0 | Activate `Pending approvals` | UI/client state; no direct API named | P1 |
+- SH-39 | missing 820 | | SH-39 | ux-a11y | Settings menu, rejected count > 0 | Activate `Rejected resources` | UI/client state; no direct API named | P1 |
+- SH-40 | missing 820 | | SH-40 | ux-a11y | Settings menu | Activate `Sub-Subcats` | UI/client state; no direct API named | P1 |
+- SH-41 | missing 820 | | SH-41 | ux-a11y | Settings menu | Activate `Journeys` | UI/client state; no direct API named | P1 |
+- SH-42 | missing 820 | | SH-42 | ux-a11y | Settings menu | Activate `Digests` | UI/client state; no direct API named | P1 |
+- SH-43 | missing 820 | | SH-43 | ux-a11y | Masthead `New entry` | Activate twice, including while Resources is already open | UI/client state; no direct API named | P1 |

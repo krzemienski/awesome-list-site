@@ -1,0 +1,121 @@
+{
+ "number": 423,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "docs: production state report and per-deploy changelog after #422",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/423",
+ "mergedAt": "2026-11-15T02:51:57Z",
+ "updatedAt": "2026-11-17T07:24:48Z",
+ "headRefOid": "bf16c4cc6ff25e77870607f59386345b7036ef04",
+ "mergeCommit": "a66c7daebc1052c5c40485701e129049278a5553",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-15T02:49:53Z"
+  }
+ ],
+ "threadCount": 5,
+ "unresolvedCount": 1,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63loZW",
+   "isResolved": false,
+   "isOutdated": true,
+   "path": "CHANGELOG.md",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-15T02:49:53Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Deploy headings misstate chronology**\n\nWhen readers use the headings as the per-deploy record, the headings attach PRs shipped in later batches, including #389 and #416, to earlier SHAs and list those PRs again later, so readers get an incorrect production chronology.\n\nAlign each deploy heading\u2019s PR list with the SHA that actually shipped those changes and remove the duplicate attributions.\n\nAlso at `CHANGELOG.md:16`, `CHANGELOG.md:31`, `CHANGELOG.md:48`, `CHANGELOG.md:57`, `CHANGELOG.md:86-90`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `CHANGELOG.md` at line 12:\n\n**Deploy headings misstate chronology**\n\nWhen readers use the headings as the per-deploy record, the headings attach PRs shipped in later batches, including #389 and #416, to earlier SHAs and list those PRs again later, so readers get an incorrect production chronology.\n\nAlign each deploy heading\u2019s PR list with the SHA that actually shipped those changes and remove the duplicate attributions.\n\nAlso at `CHANGELOG.md:16`, `CHANGELOG.md:31`, `CHANGELOG.md:48`, `CHANGELOG.md:57`, `CHANGELOG.md:86-90`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/423#discussion_r4576772035"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63loZa",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "CHANGELOG.md",
+   "line": 107,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-15T02:49:53Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Dialog fix appears live too early**\n\nWhen a reader uses the changelog to determine when the Report broken link dialog reset reached production, the Deploy 25 entry associates the empty-on-reopen behavior with `c68a4257`, but the report assigns LG-043 to #416, released in Deploy 26; readers therefore believe the fix shipped a deploy early and get the wrong production SHA.\n\nMove the dialog-reset entry to Deploy 26 and identify the release that actually shipped it.\n\nAlso at `CHANGELOG.md:93`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `CHANGELOG.md` at line 90:\n\n**Dialog fix appears live too early**\n\nWhen a reader uses the changelog to determine when the Report broken link dialog reset reached production, the Deploy 25 entry associates the empty-on-reopen behavior with `c68a4257`, but the report assigns LG-043 to #416, released in Deploy 26; readers therefore believe the fix shipped a deploy early and get the wrong production SHA.\n\nMove the dialog-reset entry to Deploy 26 and identify the release that actually shipped it.\n\nAlso at `CHANGELOG.md:93`.\n~~~\n\n</details>\n\n\u2705 Addressed in bf16c4cc6ff25e77870607f59386345b7036ef04: The Report broken link dialog reset is now listed under Deploy 26, live `980f031e`, and the Deploy 26 entry identifies #416 as its release.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/423#discussion_r4576772041"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63loZe",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "CHANGELOG.md",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-15T02:49:53Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Traffic flush appears live too early**\n\nWhen a reader uses the per-deploy history to determine when idle-instance traffic counts began being saved, deploy 2 attributes the idle-instance traffic flush to `5a995396`, although the report assigns LG-017 to #389 and Deploy 8 records the flush at `9e3b0b8f`; readers get the wrong release time and SHA.\n\nRemove the traffic-flush claim from Deploy 2 and attribute it to the correct Deploy 8 release.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `CHANGELOG.md` at line 13:\n\n**Traffic flush appears live too early**\n\nWhen a reader uses the per-deploy history to determine when idle-instance traffic counts began being saved, deploy 2 attributes the idle-instance traffic flush to `5a995396`, although the report assigns LG-017 to #389 and Deploy 8 records the flush at `9e3b0b8f`; readers get the wrong release time and SHA.\n\nRemove the traffic-flush claim from Deploy 2 and attribute it to the correct Deploy 8 release.\n~~~\n\n</details>\n\n\u2705 Addressed in bf16c4cc6ff25e77870607f59386345b7036ef04: The Deploy 2 entry now mentions only the TCP keepalive as a change begun there, and says it was completed in Deploy 8. The idle-instance traffic flush is recorded under Deploy 8 at live SHA `9e3b0b8f`.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/423#discussion_r4576772046"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63loZh",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-15T02:49:53Z",
+      "body": "**\u26aa Low \u00b7 Deployment source cannot be found**\n\nWhen a reader tries to verify the deploy count from the checked-in report, the report cites `deploys.md` without a directory or link, and that file is absent from the checked-in repository, so readers cannot follow the cited source to verify the 30-deploy summary.\n\nInclude `deploys.md` in the repository or cite its actual accessible location.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 6:\n\n**Deployment source cannot be found**\n\nWhen a reader tries to verify the deploy count from the checked-in report, the report cites `deploys.md` without a directory or link, and that file is absent from the checked-in repository, so readers cannot follow the cited source to verify the 30-deploy summary.\n\nInclude `deploys.md` in the repository or cite its actual accessible location.\n~~~\n\n</details>\n\n\u2705 Addressed in bf16c4cc6ff25e77870607f59386345b7036ef04: The report now cites the run-folder path for `deploys.md` and explicitly says it is not in the repository, while the checked-in CHANGELOG provides each deploy\u2019s time, SHA, and PRs.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/423#discussion_r4576772050"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63loZj",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-15T02:49:53Z",
+      "body": "**\u26aa Low \u00b7 Docs-only PR omitted from summary**\n\nWhen a reader relies on the report's parenthetical to identify the docs-only PRs, the deploy summary names #408, #414 and #419 as docs-only, but omits #400, which the changelog includes among the merged PRs and describes only as documentation changes. This makes the summary of the run's PRs incomplete.\n\nAdd #400 to the docs-only PR list.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 6:\n\n**Docs-only PR omitted from summary**\n\nWhen a reader relies on the report's parenthetical to identify the docs-only PRs, the deploy summary names #408, #414 and #419 as docs-only, but omits #400, which the changelog includes among the merged PRs and describes only as documentation changes. This makes the summary of the run's PRs incomplete.\n\nAdd #400 to the docs-only PR list.\n~~~\n\n</details>\n\n\u2705 Addressed in bf16c4cc6ff25e77870607f59386345b7036ef04: The docs-only PR list now includes #400 alongside #408, #414, and #419.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/423#discussion_r4576772053"
+     }
+    ]
+   }
+  }
+ ]
+}

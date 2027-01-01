@@ -1,0 +1,2 @@
+  [t1] awesome.video/resource/185834 - https://awesome.video/resource/185834
+→ [t4] GitHub - obsproject/obs-studio: OBS Studio - Free and open source software for live streaming and screen recording · GitHub - https://github.com/obsproject/obs-studio

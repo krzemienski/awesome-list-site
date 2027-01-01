@@ -1,0 +1,128 @@
+{
+ "number": 461,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix: move search palette status nodes out of the listbox (BUG-002)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/461",
+ "mergedAt": "2026-11-17T05:23:41Z",
+ "updatedAt": "2026-11-17T07:24:56Z",
+ "headRefOid": "dadf4ad45064b1420fd86d35d73aae4c0fe221c6",
+ "mergeCommit": "f0a0bfdcc0f1907b4dae949fb05f279e61723bf3",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T05:04:45Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T05:23:24Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T05:23:26Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T05:23:28Z"
+  }
+ ],
+ "threadCount": 3,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M64R5SW",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/styles/shell/palette.css",
+   "line": 96,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:04:45Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Retry action gets clipped**\n\nWhen the viewport is short enough that the input, status message, and footer exceed the palette\u2019s maximum height, the bare list provides no scrollable space and the status region cannot shrink, so the command\u2019s hidden overflow clips status content\u2014including \u201cTry again\u201d\u2014when the fixed input, status, and footer exceed the palette\u2019s available height; users cannot reach the retry action.\n\nKeep the status content reachable in short viewports by making its region scrollable or otherwise allowing it to fit within the palette.\n\nAlso at `client/src/styles/shell/palette.css:101`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/styles/shell/palette.css` at line 96:\n\n**Retry action gets clipped**\n\nWhen the viewport is short enough that the input, status message, and footer exceed the palette\u2019s maximum height, the bare list provides no scrollable space and the status region cannot shrink, so the command\u2019s hidden overflow clips status content\u2014including \u201cTry again\u201d\u2014when the fixed input, status, and footer exceed the palette\u2019s available height; users cannot reach the retry action.\n\nKeep the status content reachable in short viewports by making its region scrollable or otherwise allowing it to fit within the palette.\n\nAlso at `client/src/styles/shell/palette.css:101`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/461#discussion_r4595549151"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T05:23:24Z",
+      "body": "Checked by the independent reviewer (review-461, see issuecomment-6939399262): at 320x256 the \"Try again\" button stays clickable with this layout; only the footer hints (no controls) are cut off. On current production the footer covers that button at the same size, so this PR improves it. Resolving.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/461#discussion_r4595674999"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64R5Sd",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/components/ui/search-dialog.tsx",
+   "line": 522,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:04:45Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Status states expose empty listbox**\n\nWhen the query is too long, pending, or the resource query errors, `listHasRows` renders `null` while `CommandList` remains mounted with `role=listbox` and no option or group child, so axe reports an `aria-required-children` violation.\n\nUnmount the listbox during status-only states or ensure it contains a required option or group child.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/components/ui/search-dialog.tsx` at line 522:\n\n**Status states expose empty listbox**\n\nWhen the query is too long, pending, or the resource query errors, `listHasRows` renders `null` while `CommandList` remains mounted with `role=listbox` and no option or group child, so axe reports an `aria-required-children` violation.\n\nUnmount the listbox during status-only states or ensure it contains a required option or group child.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/461#discussion_r4595549159"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T05:23:26Z",
+      "body": "Partly valid, rated LOW by the reviewer: in the too-long, Searching and error states the listbox stays mounted with no rows. axe reports that as needs-review, not an aria-required-children violation (the BUG-002 acceptance). Tracked as a follow-up: hidden={!listHasRows} on CommandList. Resolving.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/461#discussion_r4595675247"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64R5Sj",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/components/ui/search-dialog.tsx",
+   "line": 614,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:04:45Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Live palette behavior unverified**\n\nWhen the changed palette has not been verified in the real running app and API, the required runtime verification is missing, so regressions in the changed status states can pass without checking the palette against the real app and API.\n\nRun and record the palette checks against the real running app and API before treating the change as verified.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/components/ui/search-dialog.tsx` at line 614:\n\n**Live palette behavior unverified**\n\nWhen the changed palette has not been verified in the real running app and API, the required runtime verification is missing, so regressions in the changed status states can pass without checking the palette against the real app and API.\n\nRun and record the palette checks against the real running app and API before treating the change as verified.\n~~~\n\n</details>\n\nFrom [`AGENTS.md` L17](https://github.com/krzemienski/awesome-list-site/blob/9af4759d693c7d25374c06db8b7a226ca51d61a8/AGENTS.md?plain=1#L17):\n```markdown\n- There are no test suites (owner rule, removed in b4040bfe; see replit.md). Verify changes in the real running app and API.\n```",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/461#discussion_r4595549168"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T05:23:28Z",
+      "body": "The reviewer ran a live baseline on production dabbb47c (loading, too-long, Searching and error fail aria-required-children; empty, ffmpeg and zzzqqq pass) and simulated this layout on the live page: 0 violations in every state (evidence .local/audit/20261117T0041Z/evidence/review-461/). The full live check runs after deploy at 1440/820/390. Resolving.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/461#discussion_r4595675556"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,752 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - button "Toggle sidebar" [ref=e4]
+        - StaticText "Toggle sidebar"
+      - link "AWESOME.VIDEO home" [ref=e5]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e6]
+        - StaticText "Search 4,058 resources"
+      - button "Sign in, account menu" [expanded=false, ref=e7]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - main
+      - generic
+        - navigation "Breadcrumb" [ref=e15]
+          - link "HOME" [ref=e36]
+          - link "PROTOCOLS & TRANSPORT" [ref=e37]
+          - StaticText "ADAPTIVE STREAMING"
+        - sectionheader
+          - heading "Adaptive Streaming" [level=1, ref=e38]
+            - StaticText "Adaptive Streaming"
+          - region "About this collection" [ref=e39]
+            - heading "About this collection" [level=2, ref=e80]
+            - paragraph
+              - StaticText "Adaptive Streaming is a focused collection within Protocols & Transport, with 120 curated resources. Notable topics include DASH and HLS."
+          - StaticText "120"
+          - StaticText " "
+          - StaticText "RESOURCES"
+          - StaticText "in "
+          - StaticText "Protocols & Transport"
+          - button "Filters & view" [expanded=false, ref=e40]
+            - StaticText "Filters & view"
+        - region "Topics" [ref=e16]
+          - heading "Topics" [level=2, ref=e41]
+          - link "DASH 44 resources" [ref=e42]
+            - StaticText "DASH"
+            - StaticText "44"
+          - link "HLS 65 resources" [ref=e43]
+            - StaticText "HLS"
+            - StaticText "65"
+          - link "Uncategorized 11 resources" [ref=e44]
+            - StaticText "Uncategorized"
+            - StaticText "11"
+        - generic "120 resources"
+          - heading "120 resources" [level=2, ref=e81]
+            - StaticText "120"
+            - StaticText " "
+            - StaticText "resources"
+          - article [ref=e45] clickable [cursor:pointer]
+            - generic
+              - link "View details for AWS Stale Playlist Detector" [ref=e124]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 3 more tags" [expanded=false, ref=e125]
+                - StaticText "+3 more"
+              - generic
+                - link "Open Link AWS Stale Playlist Detector (opens in new tab)" [ref=e224]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "AWS Stale Playlist Detector (opens in new tab)"
+                - button "Suggest an edit: AWS Stale Playlist Detector" [ref=e225]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: AWS Stale Playlist Detector" [ref=e126]
+                - image
+              - button "Bookmark on this device — no sign-in required: AWS Stale Playlist Detector" [ref=e127]
+                - image
+            - heading "AWS Stale Playlist Detector" [level=2, ref=e82]
+              - link "AWS Stale Playlist Detector" [ref=e128]
+            - paragraph
+              - StaticText "The Stale Playlist Detector (SPD) is a tool to monitor live HLS origin endpoints for changing playlists."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+            - link "Filter by tag HLS" [ref=e83]
+              - StaticText "#"
+              - StaticText "HLS"
+            - link "Filter by tag monitoring" [ref=e84]
+              - StaticText "#"
+              - StaticText "MONITORING"
+            - link "Filter by tag playlist" [ref=e85]
+              - StaticText "#"
+              - StaticText "PLAYLIST"
+          - article [ref=e46] clickable [cursor:pointer]
+            - generic
+              - link "View details for BOLA: Near-Optimal Bitrate Adaptation for Online Videos" [ref=e129]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link BOLA: Near-Optimal Bitrate Adaptation for Online Videos (opens in new tab)" [ref=e226]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "BOLA: Near-Optimal Bitrate Adaptation for Online Videos (opens in new tab)"
+                - button "Suggest an edit: BOLA: Near-Optimal Bitrate Adaptation for Online Videos" [ref=e227]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: BOLA: Near-Optimal Bitrate Adaptation for Online Videos" [ref=e130]
+                - image
+              - button "Bookmark on this device — no sign-in required: BOLA: Near-Optimal Bitrate Adaptation for Online Videos" [ref=e131]
+                - image
+            - heading "BOLA: Near-Optimal Bitrate Adaptation for Online Videos" [level=2, ref=e86]
+              - link "BOLA: Near-Optimal Bitrate Adaptation for Online Videos" [ref=e132]
+            - paragraph
+              - StaticText "Academic paper presenting the BOLA algorithm for adaptive bitrate selection in video streaming players."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+          - article [ref=e47] clickable [cursor:pointer]
+            - generic
+              - link "View details for CMAF for Low Latency Streaming – Bitmovin" [ref=e133]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link CMAF for Low Latency Streaming – Bitmovin (opens in new tab)" [ref=e228]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "CMAF for Low Latency Streaming – Bitmovin (opens in new tab)"
+                - button "Suggest an edit: CMAF for Low Latency Streaming – Bitmovin" [ref=e229]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: CMAF for Low Latency Streaming – Bitmovin" [ref=e134]
+                - image
+              - button "Bookmark on this device — no sign-in required: CMAF for Low Latency Streaming – Bitmovin" [ref=e135]
+                - image
+            - heading "CMAF for Low Latency Streaming – Bitmovin" [level=2, ref=e87]
+              - link "CMAF for Low Latency Streaming – Bitmovin" [ref=e136]
+            - paragraph
+              - StaticText "A detailed blog explaining how CMAF enables low-latency streaming. Bitmovin covers the technical aspects of chunked CMAF, the changes required in players and CDNs, and results from tests using their encoder and player in low-latency mode."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+          - article [ref=e48] clickable [cursor:pointer]
+            - generic
+              - link "View details for CTA WAVE Low Latency Service Guidelines" [ref=e137]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link CTA WAVE Low Latency Service Guidelines (opens in new tab)" [ref=e230]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "CTA WAVE Low Latency Service Guidelines (opens in new tab)"
+                - button "Suggest an edit: CTA WAVE Low Latency Service Guidelines" [ref=e231]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: CTA WAVE Low Latency Service Guidelines" [ref=e138]
+                - image
+              - button "Bookmark on this device — no sign-in required: CTA WAVE Low Latency Service Guidelines" [ref=e139]
+                - image
+            - heading "CTA WAVE Low Latency Service Guidelines" [level=2, ref=e88]
+              - link "CTA WAVE Low Latency Service Guidelines" [ref=e140]
+            - paragraph
+              - StaticText "Guidelines from the CTA WAVE (Web Application Video Ecosystem) project focusing on low-latency streaming service implementation, including Low-Latency DASH and HLS considerations."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e49] clickable [cursor:pointer]
+            - generic
+              - link "View details for Dl" [ref=e141]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e142]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Dl (opens in new tab)" [ref=e232]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Dl (opens in new tab)"
+                - button "Suggest an edit: Dl" [ref=e233]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Dl" [ref=e143]
+                - image
+              - button "Bookmark on this device — no sign-in required: Dl" [ref=e144]
+                - image
+            - heading "Dl" [level=2, ref=e89]
+              - link "Dl" [ref=e145]
+            - paragraph
+              - StaticText "Node.js DASH and HLS downloader."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+            - link "Filter by tag downloader" [ref=e90]
+              - StaticText "#"
+              - StaticText "DOWNLOADER"
+            - link "Filter by tag DASH" [ref=e91]
+              - StaticText "#"
+              - StaticText "DASH"
+            - link "Filter by tag HLS" [ref=e92]
+              - StaticText "#"
+              - StaticText "HLS"
+          - article [ref=e50] clickable [cursor:pointer]
+            - generic
+              - link "View details for HTTP Adaptive Streaming: A Review on Current Advances and Future Challenges" [ref=e146]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link HTTP Adaptive Streaming: A Review on Current Advances and Future Challenges (opens in new tab)" [ref=e234]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "HTTP Adaptive Streaming: A Review on Current Advances and Future Challenges (opens in new tab)"
+                - button "Suggest an edit: HTTP Adaptive Streaming: A Review on Current Advances and Future Challenges" [ref=e235]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: HTTP Adaptive Streaming: A Review on Current Advances and Future Challenges" [ref=e147]
+                - image
+              - button "Bookmark on this device — no sign-in required: HTTP Adaptive Streaming: A Review on Current Advances and Future Challenges" [ref=e148]
+                - image
+            - heading "HTTP Adaptive Streaming: A Review on Current Advances and Future Challenges" [level=2, ref=e93]
+              - link "HTTP Adaptive Streaming: A Review on Current Advances and Future Challenges" [ref=e149]
+            - paragraph
+              - StaticText "Recent ACM TOMM survey of HAS research: ABR classes, low-latency delivery, edge assistance and open problems."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+          - article [ref=e51] clickable [cursor:pointer]
+            - generic
+              - link "View details for HTTP Streaming" [ref=e150]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 3 more tags" [expanded=false, ref=e151]
+                - StaticText "+3 more"
+              - generic
+                - link "Open Link HTTP Streaming (opens in new tab)" [ref=e236]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "HTTP Streaming (opens in new tab)"
+                - button "Suggest an edit: HTTP Streaming" [ref=e237]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: HTTP Streaming" [ref=e152]
+                - image
+              - button "Bookmark on this device — no sign-in required: HTTP Streaming" [ref=e153]
+                - image
+            - heading "HTTP Streaming" [level=2, ref=e94]
+              - link "HTTP Streaming" [ref=e154]
+            - paragraph
+              - StaticText "HLS, DASH, and future HTTP streaming protocols library for video.js"
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "LIBRARIES"
+            - link "Filter by tag HLS" [ref=e95]
+              - StaticText "#"
+              - StaticText "HLS"
+            - link "Filter by tag DASH" [ref=e96]
+              - StaticText "#"
+              - StaticText "DASH"
+            - link "Filter by tag streaming" [ref=e97]
+              - StaticText "#"
+              - StaticText "STREAMING"
+          - article [ref=e52] clickable [cursor:pointer]
+            - generic
+              - link "View details for NeSt-VR: Network-aware Step-wise Adaptive Bitrate for VR Streaming over Wi-Fi" [ref=e155]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link NeSt-VR: Network-aware Step-wise Adaptive Bitrate for VR Streaming over Wi-Fi (opens in new tab)" [ref=e238]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "NeSt-VR: Network-aware Step-wise Adaptive Bitrate for VR Streaming over Wi-Fi (opens in new tab)"
+                - button "Suggest an edit: NeSt-VR: Network-aware Step-wise Adaptive Bitrate for VR Streaming over Wi-Fi" [ref=e239]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: NeSt-VR: Network-aware Step-wise Adaptive Bitrate for VR Streaming over Wi-Fi" [ref=e156]
+                - image
+              - button "Bookmark on this device — no sign-in required: NeSt-VR: Network-aware Step-wise Adaptive Bitrate for VR Streaming over Wi-Fi" [ref=e157]
+                - image
+            - heading "NeSt-VR: Network-aware Step-wise Adaptive Bitrate for VR Streaming over Wi-Fi" [level=2, ref=e98]
+              - link "NeSt-VR: Network-aware Step-wise Adaptive Bitrate for VR Streaming over Wi-Fi" [ref=e158]
+            - paragraph
+              - StaticText "Academic paper proposing a network-aware step-wise ABR algorithm for VR video streaming over Wi-Fi networks."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+          - article [ref=e53] clickable [cursor:pointer]
+            - generic
+              - link "View details for Pensieve (Adaptive Bitrate AI Algorithm)" [ref=e159]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Pensieve (Adaptive Bitrate AI Algorithm) (opens in new tab)" [ref=e240]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Pensieve (Adaptive Bitrate AI Algorithm) (opens in new tab)"
+                - button "Suggest an edit: Pensieve (Adaptive Bitrate AI Algorithm)" [ref=e241]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Pensieve (Adaptive Bitrate AI Algorithm)" [ref=e160]
+                - image
+              - button "Bookmark on this device — no sign-in required: Pensieve (Adaptive Bitrate AI Algorithm)" [ref=e161]
+                - image
+            - heading "Pensieve (Adaptive Bitrate AI Algorithm)" [level=2, ref=e99]
+              - link "Pensieve (Adaptive Bitrate AI Algorithm)" [ref=e162]
+            - paragraph
+              - StaticText "A research system that uses reinforcement learning to generate adaptive bitrate (ABR) algorithms. Pensieve learned an ABR algorithm that can outperform traditional heuristics under certain conditions."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+          - article [ref=e54] clickable [cursor:pointer]
+            - generic
+              - link "View details for Puffer (Stanford Live Streaming Research)" [ref=e163]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e164]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Puffer (Stanford Live Streaming Research) (opens in new tab)" [ref=e242]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Puffer (Stanford Live Streaming Research) (opens in new tab)"
+                - button "Suggest an edit: Puffer (Stanford Live Streaming Research)" [ref=e243]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Puffer (Stanford Live Streaming Research)" [ref=e165]
+                - image
+              - button "Bookmark on this device — no sign-in required: Puffer (Stanford Live Streaming Research)" [ref=e166]
+                - image
+            - heading "Puffer (Stanford Live Streaming Research)" [level=2, ref=e100]
+              - link "Puffer (Stanford Live Streaming Research)" [ref=e167]
+            - paragraph
+              - StaticText "A free live TV streaming research study by Stanford University that uses volunteer viewers to train and evaluate new adaptive streaming algorithms in real-world conditions."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+            - link "Filter by tag research" [ref=e101]
+              - StaticText "#"
+              - StaticText "RESEARCH"
+            - link "Filter by tag live streaming" [ref=e102]
+              - StaticText "#"
+              - StaticText "LIVE STREAMING"
+            - link "Filter by tag algorithm" [ref=e103]
+              - StaticText "#"
+              - StaticText "ALGORITHM"
+          - article [ref=e55] clickable [cursor:pointer]
+            - generic
+              - link "View details for Tiyuntsong" [ref=e168]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Tiyuntsong (opens in new tab)" [ref=e244]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Tiyuntsong (opens in new tab)"
+                - button "Suggest an edit: Tiyuntsong" [ref=e245]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Tiyuntsong" [ref=e169]
+                - image
+              - button "Bookmark on this device — no sign-in required: Tiyuntsong" [ref=e170]
+                - image
+            - heading "Tiyuntsong" [level=2, ref=e104]
+              - link "Tiyuntsong" [ref=e171]
+            - paragraph
+              - StaticText "Self-play reinforcement learning + GAN-based adaptive bitrate streaming algorithm implementation (TensorFlow/tflearn), companion to arXiv:1811.06166."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e56] clickable [cursor:pointer]
+            - generic
+              - link "View details for BBC R&D Adaptive Bitrate Test Media" [ref=e172]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link BBC R&D Adaptive Bitrate Test Media (opens in new tab)" [ref=e246]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "BBC R&D Adaptive Bitrate Test Media (opens in new tab)"
+                - button "Suggest an edit: BBC R&D Adaptive Bitrate Test Media" [ref=e247]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: BBC R&D Adaptive Bitrate Test Media" [ref=e173]
+                - image
+              - button "Bookmark on this device — no sign-in required: BBC R&D Adaptive Bitrate Test Media" [ref=e174]
+                - image
+            - heading "BBC R&D Adaptive Bitrate Test Media" [level=2, ref=e105]
+              - link "BBC R&D Adaptive Bitrate Test Media" [ref=e175]
+            - paragraph
+              - StaticText "The BBC Research & Development department offers MPEG-DASH test media for developers and researchers."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+          - article [ref=e57] clickable [cursor:pointer]
+            - generic
+              - link "View details for Bento4 mp4dash" [ref=e176]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Bento4 mp4dash (opens in new tab)" [ref=e248]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Bento4 mp4dash (opens in new tab)"
+                - button "Suggest an edit: Bento4 mp4dash" [ref=e249]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Bento4 mp4dash" [ref=e177]
+                - image
+              - button "Bookmark on this device — no sign-in required: Bento4 mp4dash" [ref=e178]
+                - image
+            - heading "Bento4 mp4dash" [level=2, ref=e106]
+              - link "Bento4 mp4dash" [ref=e179]
+            - paragraph
+              - StaticText "Command-line tool from Bento4 for creating DASH-compliant MP4 files and streaming packages."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e58] clickable [cursor:pointer]
+            - generic
+              - link "View details for Combine Mpd" [ref=e180]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link Combine Mpd (opens in new tab)" [ref=e250]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Combine Mpd (opens in new tab)"
+                - button "Suggest an edit: Combine Mpd" [ref=e251]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Combine Mpd" [ref=e181]
+                - image
+              - button "Bookmark on this device — no sign-in required: Combine Mpd" [ref=e182]
+                - image
+            - heading "Combine Mpd" [level=2, ref=e107]
+              - link "Combine Mpd" [ref=e183]
+            - paragraph
+              - StaticText "Combine MPEG DASH MPD manifest files."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e59] clickable [cursor:pointer]
+            - generic
+              - link "View details for DASH" [ref=e184]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link DASH (opens in new tab)" [ref=e252]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DASH (opens in new tab)"
+                - button "Suggest an edit: DASH" [ref=e253]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DASH" [ref=e185]
+                - image
+              - button "Bookmark on this device — no sign-in required: DASH" [ref=e186]
+                - image
+            - heading "DASH" [level=2, ref=e108]
+              - link "DASH" [ref=e187]
+            - paragraph
+              - StaticText "An MPEG/DASH client-server module for simulating rate adaptation mechanisms over HTTP/TCP."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e60] clickable [cursor:pointer]
+            - generic
+              - link "View details for DASH DRM" [ref=e188]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link DASH DRM (opens in new tab)" [ref=e254]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DASH DRM (opens in new tab)"
+                - button "Suggest an edit: DASH DRM" [ref=e255]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DASH DRM" [ref=e189]
+                - image
+              - button "Bookmark on this device — no sign-in required: DASH DRM" [ref=e190]
+                - image
+            - heading "DASH DRM" [level=2, ref=e109]
+              - link "DASH DRM" [ref=e191]
+            - paragraph
+              - StaticText "Example implementations demonstrating MPEG-DASH playback with DRM protection schemes."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e61] clickable [cursor:pointer]
+            - generic
+              - link "View details for DASH IF Conformance" [ref=e192]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link DASH IF Conformance (opens in new tab)" [ref=e256]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DASH IF Conformance (opens in new tab)"
+                - button "Suggest an edit: DASH IF Conformance" [ref=e257]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DASH IF Conformance" [ref=e193]
+                - image
+              - button "Bookmark on this device — no sign-in required: DASH IF Conformance" [ref=e194]
+                - image
+            - heading "DASH IF Conformance" [level=2, ref=e110]
+              - link "DASH IF Conformance" [ref=e195]
+            - paragraph
+              - StaticText "This repository provides the source code for MPEG-DASH/DASH-IF Conformance Software/Validator. It has been extended according to further standards, such as CMAF, DVB-DASH, HbbTV, and CTA WAVE."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e62] clickable [cursor:pointer]
+            - generic
+              - link "View details for DASH IF Test Assets Database" [ref=e196]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link DASH IF Test Assets Database (opens in new tab)" [ref=e258]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DASH IF Test Assets Database (opens in new tab)"
+                - button "Suggest an edit: DASH IF Test Assets Database" [ref=e259]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DASH IF Test Assets Database" [ref=e197]
+                - image
+              - button "Bookmark on this device — no sign-in required: DASH IF Test Assets Database" [ref=e198]
+                - image
+            - heading "DASH IF Test Assets Database" [level=2, ref=e111]
+              - link "DASH IF Test Assets Database" [ref=e199]
+            - paragraph
+              - StaticText "A database of test assets provided by the DASH Industry Forum for validating DASH implementations."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+          - article [ref=e63] clickable [cursor:pointer]
+            - generic
+              - link "View details for DASH JavaScript Player" [ref=e200]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link DASH JavaScript Player (opens in new tab)" [ref=e260]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DASH JavaScript Player (opens in new tab)"
+                - button "Suggest an edit: DASH JavaScript Player" [ref=e261]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DASH JavaScript Player" [ref=e201]
+                - image
+              - button "Bookmark on this device — no sign-in required: DASH JavaScript Player" [ref=e202]
+                - image
+            - heading "DASH JavaScript Player" [level=2, ref=e112]
+              - link "DASH JavaScript Player" [ref=e203]
+            - paragraph
+              - StaticText "Reference implementation player for MPEG-DASH using dash.js library, useful for testing and compliance verification."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "LIBRARIES"
+          - article [ref=e64] clickable [cursor:pointer]
+            - generic
+              - link "View details for DASH JS" [ref=e204]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link DASH JS (opens in new tab)" [ref=e262]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DASH JS (opens in new tab)"
+                - button "Suggest an edit: DASH JS" [ref=e263]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DASH JS" [ref=e205]
+                - image
+              - button "Bookmark on this device — no sign-in required: DASH JS" [ref=e206]
+                - image
+            - heading "DASH JS" [level=2, ref=e113]
+              - link "DASH JS" [ref=e207]
+            - paragraph
+              - StaticText "A reference client implementation for the playback of MPEG DASH via Javascript and compliant browsers."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e65] clickable [cursor:pointer]
+            - generic
+              - link "View details for DASH Live Source Simulator" [ref=e208]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link DASH Live Source Simulator (opens in new tab)" [ref=e264]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DASH Live Source Simulator (opens in new tab)"
+                - button "Suggest an edit: DASH Live Source Simulator" [ref=e265]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DASH Live Source Simulator" [ref=e209]
+                - image
+              - button "Bookmark on this device — no sign-in required: DASH Live Source Simulator" [ref=e210]
+                - image
+            - heading "DASH Live Source Simulator" [level=2, ref=e114]
+              - link "DASH Live Source Simulator" [ref=e211]
+            - paragraph
+              - StaticText "DASH live source simulator providing reference live content."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e66] clickable [cursor:pointer]
+            - generic
+              - link "View details for DASH Proxy" [ref=e212]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link DASH Proxy (opens in new tab)" [ref=e266]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DASH Proxy (opens in new tab)"
+                - button "Suggest an edit: DASH Proxy" [ref=e267]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DASH Proxy" [ref=e213]
+                - image
+              - button "Bookmark on this device — no sign-in required: DASH Proxy" [ref=e214]
+                - image
+            - heading "DASH Proxy" [level=2, ref=e115]
+              - link "DASH Proxy" [ref=e215]
+            - paragraph
+              - StaticText "Experimental MPEG-DASH media gateway - proxy on-the-fly modified MP4 segment metadata"
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e67] clickable [cursor:pointer]
+            - generic
+              - link "View details for DASH Proxy (Viblast)" [ref=e216]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link DASH Proxy (Viblast) (opens in new tab)" [ref=e268]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DASH Proxy (Viblast) (opens in new tab)"
+                - button "Suggest an edit: DASH Proxy (Viblast)" [ref=e269]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DASH Proxy (Viblast)" [ref=e217]
+                - image
+              - button "Bookmark on this device — no sign-in required: DASH Proxy (Viblast)" [ref=e218]
+                - image
+            - heading "DASH Proxy (Viblast)" [level=2, ref=e116]
+              - link "DASH Proxy (Viblast)" [ref=e219]
+            - paragraph
+              - StaticText "Easy downloading and mirroring of MPEG-DASH streams"
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "TOOLS & SDKS"
+          - article [ref=e68] clickable [cursor:pointer]
+            - generic
+              - link "View details for DASH Sequences (GPAC Wiki)" [ref=e220]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link DASH Sequences (GPAC Wiki) (opens in new tab)" [ref=e270]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DASH Sequences (GPAC Wiki) (opens in new tab)"
+                - button "Suggest an edit: DASH Sequences (GPAC Wiki)" [ref=e271]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DASH Sequences (GPAC Wiki)" [ref=e221]
+                - image
+              - button "Bookmark on this device — no sign-in required: DASH Sequences (GPAC Wiki)" [ref=e222]
+                - image
+            - heading "DASH Sequences (GPAC Wiki)" [level=2, ref=e117]
+              - link "DASH Sequences (GPAC Wiki)" [ref=e223]
+            - paragraph
+              - StaticText "The GPAC Wiki provides DASH sequences for conformance testing and validation."
+            - StaticText "PROTOCOLS & TRANSPORT"
+            - StaticText "PROTOCOLS"
+          - navigation "Pagination" [ref=e69]
+            - generic [disabled]
+              - image
+              - StaticText "Previous"
+            - link "Page 1, current page" [ref=e118]
+              - StaticText "1"
+            - link "Go to page 2" [ref=e119]
+              - StaticText "2"
+            - link "Go to page 3" [ref=e120]
+              - StaticText "3"
+            - link "Go to page 4" [ref=e121]
+              - StaticText "4"
+            - link "Go to page 5" [ref=e122]
+              - StaticText "5"
+            - link "Next" [ref=e123]
+              - StaticText "Next"
+              - image
+            - StaticText "Page "
+            - StaticText "1"
+            - StaticText " of "
+            - StaticText "5"
+        - region "More in Protocols & Transport" [ref=e17]
+          - heading "More in Protocols & Transport" [level=2, ref=e70]
+            - StaticText "More in Protocols & Transport"
+          - link "Transport Protocols 86 resources" [ref=e71]
+            - StaticText "Transport Protocols"
+            - StaticText "86"
+          - link "Low-Latency Streaming Tools 55 resources" [ref=e72]
+            - StaticText "Low-Latency Streaming Tools"
+            - StaticText "55"
+          - link "DASH Tools 28 resources" [ref=e73]
+            - StaticText "DASH Tools"
+            - StaticText "28"
+          - link "CMAF & fMP4 Packaging 24 resources" [ref=e74]
+            - StaticText "CMAF & fMP4 Packaging"
+            - StaticText "24"
+          - link "DASH Manifest Tools 24 resources" [ref=e75]
+            - StaticText "DASH Manifest Tools"
+            - StaticText "24"
+          - link "Adaptive Bitrate Algorithms & Tools 23 resources" [ref=e76]
+            - StaticText "Adaptive Bitrate Algorithms & Tools"
+            - StaticText "23"
+          - link "HLS Tools 22 resources" [ref=e77]
+            - StaticText "HLS Tools"
+            - StaticText "22"
+          - link "HLS Manifest Parsers & Generators 21 resources" [ref=e78]
+            - StaticText "HLS Manifest Parsers & Generators"
+            - StaticText "21"
+          - link "All of Protocols & Transport" [ref=e79]
+            - StaticText "All of "
+            - StaticText "Protocols & Transport"
+    - contentinfo
+      - StaticText "── INDEX"
+      - link "awesome.video home" [ref=e8]
+        - StaticText "awesome.video"
+      - paragraph
+        - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+      - heading "INDEXED" [level=2, ref=e9]
+      - paragraph
+        - StaticText "4,058"
+      - paragraph
+        - StaticText "9 categories"
+        - LineBreak "\n"
+        - StaticText "99 subcategories"
+        - LineBreak "\n"
+        - StaticText "live"
+      - navigation "Explore categories" [ref=e10]
+        - heading "EXPLORE" [level=2, ref=e18]
+        - link "Community & Events" [ref=e19]
+        - link "Encoding & Codecs" [ref=e20]
+        - link "General Tools" [ref=e21]
+        - link "Infrastructure & Delivery" [ref=e22]
+        - link "Intro & Learning" [ref=e23]
+        - link "Media Tools" [ref=e24]
+        - link "Players & Clients" [ref=e25]
+        - link "Protocols & Transport" [ref=e26]
+        - link "Standards & Industry" [ref=e27]
+      - heading "SOURCE" [level=2, ref=e11]
+      - link "krzemienski/ awesome-video" [ref=e12]
+        - StaticText "krzemienski"
+        - StaticText "/"
+        - StaticText "awesome-video"
+      - paragraph
+        - StaticText "Open-source."
+        - link "PRs welcome" [ref=e28]
+        - StaticText "."
+        - LineBreak "\n"
+        - StaticText "Indexed automatically from README.md."
+      - button "Contact maintainers" [ref=e13]
+      - StaticText "© "
+      - StaticText "2026"
+      - StaticText " "
+      - StaticText "awesome.video"
+      - StaticText " · content CC0, code MIT"
+      - navigation "Site policies" [ref=e14]
+        - link "About" [ref=e29]
+        - link "Terms" [ref=e30]
+        - link "Privacy" [ref=e31]
+        - link "Code of Conduct" [ref=e32]
+          - StaticText "Conduct"
+        - button "Cookie settings" [ref=e33]
+        - link "Issues ↗" [ref=e34]
+        - link "Sitemap" [ref=e35]
+      - StaticText "built with the awesome-list framework"

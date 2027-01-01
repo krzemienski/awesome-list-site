@@ -1,0 +1,94 @@
+- generic
+  - dialog "Search Resources"
+    - heading "Search Resources" [level=2, ref=e1]
+    - paragraph
+      - StaticText "Search resources, categories, and pages in the awesome video collection."
+    - generic
+      - LabelText [ref=e2] clickable [cursor:pointer]
+      - image
+      - combobox "Search resources, categories, and pages" [expanded=true, ref=e3]
+      - button "esc Close search" [ref=e4]
+        - StaticText "esc"
+        - StaticText "Close search"
+      - listbox "Suggestions" [ref=e5]
+        - group "JUMP TO"
+          - option "CAT Community & Events category · 135" [selected, ref=e6]
+            - StaticText "CAT"
+            - StaticText "Community & Events"
+            - generic
+              - StaticText "category · 135"
+          - option "CAT Encoding & Codecs category · 643" [ref=e7]
+            - StaticText "CAT"
+            - StaticText "Encoding & Codecs"
+            - generic
+              - StaticText "category · 643"
+          - option "CAT General Tools category · 525" [ref=e8]
+            - StaticText "CAT"
+            - StaticText "General Tools"
+            - generic
+              - StaticText "category · 525"
+          - option "CAT Infrastructure & Delivery category · 399" [ref=e9]
+            - StaticText "CAT"
+            - StaticText "Infrastructure & Delivery"
+            - generic
+              - StaticText "category · 399"
+          - option "CAT Intro & Learning category · 311" [ref=e10]
+            - StaticText "CAT"
+            - StaticText "Intro & Learning"
+            - generic
+              - StaticText "category · 311"
+          - option "ITEM Featured: OBS Studio OBS Studio - Free and open source software for live streaming and screen recording" [ref=e11]
+            - StaticText "ITEM"
+            - StaticText "Featured:"
+            - StaticText "OBS Studio"
+            - StaticText "OBS Studio - Free and open source software for live streaming and screen recording"
+          - option "ITEM Featured: FFmpeg Encoding Course An introduction to FFmpeg and its tools." [ref=e12]
+            - StaticText "ITEM"
+            - StaticText "Featured:"
+            - StaticText "FFmpeg Encoding Course"
+            - StaticText "An introduction to FFmpeg and its tools."
+          - option "ITEM Featured: Secure Reliable Transport (SRT) Protocol Specification An Internet Draft from the IETF detailing the SRT protocol, an open-source video transport protocol that utilizes UDP for low-latency and reliable video streaming. This document is essential for developers seeking an in-depth understanding of SRT's technical specifications." [ref=e13]
+            - StaticText "ITEM"
+            - StaticText "Featured:"
+            - StaticText "Secure Reliable Transport (SRT) Protocol Specification"
+            - StaticText "An Internet Draft from the IETF detailing the SRT protocol, an open-source video transport protocol that utilizes UDP for low-latency and reliable video streaming. This document is essential for developers seeking an in-depth understanding of SRT's technical specifications."
+          - option "ITEM Featured: AV1 Video Codec AV1 is an open-source, royalty-free video codec developed by the Alliance for Open Media, which includes companies like Amazon, Netflix, Google, Microsoft, Cisco, and Mozilla. AV1 is approximately 30% more efficient than HEVC and VP9, significantly reducing bandwidth and delivery costs. It is suitable for both low-latency streaming and 4K content, with growing adoption in both OTT and real-time applications." [ref=e14]
+            - StaticText "ITEM"
+            - StaticText "Featured:"
+            - StaticText "AV1 Video Codec"
+            - StaticText "AV1 is an open-source, royalty-free video codec developed by the Alliance for Open Media, which includes companies like Amazon, Netflix, Google, Microsoft, Cisco, and Mozilla. AV1 is approximately 30% more efficient than HEVC and VP9, significantly reducing bandwidth and delivery costs. It is suitable for both low-latency streaming and 4K content, with growing adoption in both OTT and real-time applications."
+        - group "PAGES"
+          - option "PAGE Browse categories Explore the full catalog" [ref=e15]
+            - StaticText "PAGE"
+            - StaticText "Browse categories"
+            - StaticText "Explore the full catalog"
+          - option "PAGE Advanced discovery Filter resources in detail" [ref=e16]
+            - StaticText "PAGE"
+            - StaticText "Advanced discovery"
+            - StaticText "Filter resources in detail"
+          - option "PAGE Submit a resource Suggest something useful" [ref=e17]
+            - StaticText "PAGE"
+            - StaticText "Submit a resource"
+            - StaticText "Suggest something useful"
+          - option "PAGE About Learn about this collection" [ref=e18]
+            - StaticText "PAGE"
+            - StaticText "About"
+            - StaticText "Learn about this collection"
+          - option "PAGE Get in touch Contact the maintainers" [ref=e19]
+            - StaticText "PAGE"
+            - StaticText "Get in touch"
+            - StaticText "Contact the maintainers"
+        - group "RECENT SEARCHES"
+          - button "Clear" [ref=e20]
+          - option "RECENT ffmpeg" [ref=e21]
+            - StaticText "RECENT"
+            - StaticText "ffmpeg"
+      - contentinfo
+        - StaticText "↑↓"
+        - StaticText " navigate"
+        - StaticText "↵"
+        - StaticText " open"
+        - StaticText "esc"
+        - StaticText " close"
+        - generic
+          - StaticText "15 suggestions"

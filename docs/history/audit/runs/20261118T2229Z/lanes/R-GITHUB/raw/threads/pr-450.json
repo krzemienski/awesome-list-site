@@ -1,0 +1,25 @@
+{
+ "number": 450,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix(ui): filters toggle never covers a summary chip (TV01); card actions share a row on phones (TV02)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/450",
+ "mergedAt": "2026-11-16T09:51:29Z",
+ "updatedAt": "2026-11-17T07:25:01Z",
+ "headRefOid": "77b08327b3da0432a2a08aec75f9044c7ab6351b",
+ "mergeCommit": "7e50a62347d0ae101ca672bb8eb11d18e6389d50",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-16T09:46:14Z"
+  }
+ ],
+ "threadCount": 0,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": []
+}

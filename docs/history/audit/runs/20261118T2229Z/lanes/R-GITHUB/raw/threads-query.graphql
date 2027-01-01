@@ -1,0 +1,30 @@
+query($n:Int!,$cursor:String){
+  repository(owner:"krzemienski",name:"awesome-list-site"){
+    pullRequest(number:$n){
+      number
+      state
+      isDraft
+      mergedAt
+      updatedAt
+      url
+      title
+      headRefOid
+      mergeCommit { oid }
+      reviewDecision
+      reviews(first:20){ nodes { author { login } state submittedAt } }
+      reviewThreads(first:100, after:$cursor){
+        pageInfo { hasNextPage endCursor }
+        nodes {
+          id
+          isResolved
+          isOutdated
+          path
+          line
+          comments(first:8){
+            nodes { author { login } createdAt body url }
+          }
+        }
+      }
+    }
+  }
+}

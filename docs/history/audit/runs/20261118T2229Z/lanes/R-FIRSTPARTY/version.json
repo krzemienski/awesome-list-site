@@ -1,0 +1,9 @@
+{
+  "endpoint": "https://awesome.video/api/version",
+  "fetchedAt": "2026-11-18T22:37:42.483Z",
+  "status": 200,
+  "date": "Wed, 18 Nov 2026 22:37:43 GMT",
+  "body": {
+    "revision": "3fffa03fb611d610dcf9aeec216c8e1de6bc9f50"
+  }
+}

@@ -1,0 +1,64 @@
+{
+ "number": 426,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix(resource): keep the Related card one height from loading to loaded (LG-053)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/426",
+ "mergedAt": "2026-11-15T08:02:56Z",
+ "updatedAt": "2026-11-17T07:25:02Z",
+ "headRefOid": "cad08b58b39f196e8907ef8f8fff288aa9d1d801",
+ "mergeCommit": "9b5d811f0ba8e49210be43e79017a71823690375",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-15T07:50:03Z"
+  }
+ ],
+ "threadCount": 2,
+ "unresolvedCount": 1,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63newy",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/styles/pages/resource.css",
+   "line": 199,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-15T07:50:04Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Wrapped reasons shift content down**\n\nWhen a related item has reason labels that wrap onto additional lines, the loaded reason chips wrap, so rows exceed `--related-row-h`; because the body uses `min-height`, it grows beyond the reserved height and pushes content below the card down.\n\nMake the reserved height account for wrapped reason labels or prevent the loaded rows from exceeding it.\n\nAlso at `client/src/styles/pages/resource.css:202-203`, `client/src/styles/pages/resource.css:205`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/styles/pages/resource.css` at line 199:\n\n**Wrapped reasons shift content down**\n\nWhen a related item has reason labels that wrap onto additional lines, the loaded reason chips wrap, so rows exceed `--related-row-h`; because the body uses `min-height`, it grows beyond the reserved height and pushes content below the card down.\n\nMake the reserved height account for wrapped reason labels or prevent the loaded rows from exceeding it.\n\nAlso at `client/src/styles/pages/resource.css:202-203`, `client/src/styles/pages/resource.css:205`.\n~~~\n\n</details>\n\n\u2705 Addressed in cad08b58b39f196e8907ef8f8fff288aa9d1d801: Reason chips are now kept on one line with `flex-nowrap`, truncation, and hidden overflow, preventing wrapped reasons from increasing the row height.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/426#discussion_r4577545857"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63new2",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "client/src/styles/pages/resource.css",
+   "line": 199,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-15T07:50:04Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Loading cards shift content down**\n\nWhen the related query is loading and renders its status element and two placeholders, `space-y-2` adds a gap before the first placeholder because the status element is its sibling, but the reserve accounts only for the gap between placeholders; the loading card is 8px taller and shifts content below it down.\n\nRemove the status element from the spacing flow or include its gap in the reserved height.\n\nAlso at `client/src/styles/pages/resource.css:200`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/styles/pages/resource.css` at line 199:\n\n**Loading cards shift content down**\n\nWhen the related query is loading and renders its status element and two placeholders, `space-y-2` adds a gap before the first placeholder because the status element is its sibling, but the reserve accounts only for the gap between placeholders; the loading card is 8px taller and shifts content below it down.\n\nRemove the status element from the spacing flow or include its gap in the reserved height.\n\nAlso at `client/src/styles/pages/resource.css:200`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/426#discussion_r4577545863"
+     }
+    ]
+   }
+  }
+ ]
+}

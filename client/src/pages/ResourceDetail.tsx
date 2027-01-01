@@ -816,6 +816,14 @@ export default function ResourceDetail() {
             {!decision.label.toLowerCase().includes(decision.host) && <span>{decision.host}</span>}
           </div>
         </div>
+        {/* Before the next choices: someone arriving from a search needs to see
+            what this is without scrolling. */}
+        <section className="resource-detail-description" aria-labelledby="resource-description-heading">
+          <h2 id="resource-description-heading" className="sr-only">Description</h2>
+          <p data-testid="text-description">
+            {resource.description || 'No description available for this resource.'}
+          </p>
+        </section>
         <ResourceTopNextSteps key={id} fromId={id} related={topRelated} loading={relatedQuery.isLoading}
           failed={relatedQuery.isError} collection={topCollection} onRelatedClick={handleTopRelatedClick} />
         <div className="resource-detail-chips">
@@ -1000,25 +1008,6 @@ export default function ResourceDetail() {
           </Button>
         </div>
       )}
-
-      <section className="resource-detail-description">
-        <h2 className="eyebrow">DESCRIPTION</h2>
-        <p data-testid="text-description">
-          {resource.description || 'No description available for this resource.'}
-        </p>
-        {decision.host && (
-          <a
-            href={resource.url}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() => handleVisitResource("after_description")}
-            className="resource-detail-description-visit"
-            data-testid="link-visit-after-description"
-          >
-            <span>{decision.label}</span> <span aria-hidden="true">↗</span>
-          </a>
-        )}
-      </section>
 
       <BookmarkNotesDialog
         open={notesDialogOpen}

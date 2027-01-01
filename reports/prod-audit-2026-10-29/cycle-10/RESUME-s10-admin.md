@@ -1,0 +1,6 @@
+# RESUME — S2-4 sweep 11 (report cycle-11/s11-admin-resources.md, ledger s11-qa-ledger.md), rev 4ffb7e53
+DONE: all 74 RM rows (RM-01..74): 72 PASS, 0 FAIL, 2 UNVERIFIED (RM-38, RM-74, rule-based). All RM QA rows (190496..190501) deleted, GET 404, live QA search 0.
+LEFT: CAT-01..23, SC-01..25, SSC-01..26 (74 rows). Rule-based UNVERIFIED: CAT-21, CAT-23, SC-23, SC-25, SSC-24, SSC-26. No TOTALS line yet (write one counting RM+CAT+SC+SSC = 148 rows at the end).
+Method for the rest: see cycle-09/s9-admin-resources.md and cycle-10/s10-admin-resources.md rows (CAT/SC/SSC pattern: create QA category -> QA subcategory under it -> QA sub-subcategory under that via the Add dialogs; delete BOTTOM-UP: ssc, then sc, then cat).
+Tools: /tmp/s11/lib.sh (source it; s10open W H path; rcI real click; E eval; api METHOD path), /tmp/s11/inj.sh (injopen W H path re mode [rules.json]). s10open closes the session first, so init-script injection must use injopen, not s10open. For native <select> use `agent-browser select <sel> <value>`. Long scripts: run in background with a FIN marker and watch with an until loop. Cookie /tmp/s10a-cookie (delete at end).
+Notes: RM-43 ?create=1 / ?resourceId=N are one-shot by design. Check /api/version = 4ffb7e53 before each batch.

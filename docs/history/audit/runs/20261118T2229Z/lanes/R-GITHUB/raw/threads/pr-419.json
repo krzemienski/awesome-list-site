@@ -1,0 +1,121 @@
+{
+ "number": 419,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "docs: production state report and changelog for #415\u2013#418",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/419",
+ "mergedAt": "2026-11-14T17:49:05Z",
+ "updatedAt": "2026-11-17T07:24:48Z",
+ "headRefOid": "66e71d1fdc56f44b66321bdaac3e67383bbce88d",
+ "mergeCommit": "4430de282ddc4c739f73a96b2ecfc44e9818c75e",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-14T17:39:08Z"
+  }
+ ],
+ "threadCount": 5,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63hJkk",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T17:39:09Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Express failures are misreported as successes**\n\nWhen a measured window includes an Express 4xx response, including the recorded duplicate-URL 409, the claim that everything reaching Express succeeded conflicts with the recorded 409 and with ordinary Express 4xx responses, so the report misstates the observed production results.\n\nReport Express 4xx responses separately instead of equating zero 5xx responses with every request succeeding.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 11:\n\n**Express failures are misreported as successes**\n\nWhen a measured window includes an Express 4xx response, including the recorded duplicate-URL 409, the claim that everything reaching Express succeeded conflicts with the recorded 409 and with ordinary Express 4xx responses, so the report misstates the observed production results.\n\nReport Express 4xx responses separately instead of equating zero 5xx responses with every request succeeding.\n~~~\n\n</details>\n\n\u2705 Addressed in 66e71d1fdc56f44b66321bdaac3e67383bbce88d: The report now explicitly separates the observed 4xx responses, including duplicate-request 409s, from the zero 5xx and error-log counts; it no longer claims every Express request succeeded.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/419#discussion_r4574902962"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63hJkn",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T17:39:09Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Merged PR count is overstated**\n\nWhen the stated range includes #417, which the report says was closed unmerged, the inclusive range #381\u2013#418 contains 38 PR numbers, but #417 did not merge, so only 37 PRs in that range merged and readers get an incorrect deployment count.\n\nCorrect the merged-PR count to 37 or change the range to match the count.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 6:\n\n**Merged PR count is overstated**\n\nWhen the stated range includes #417, which the report says was closed unmerged, the inclusive range #381\u2013#418 contains 38 PR numbers, but #417 did not merge, so only 37 PRs in that range merged and readers get an incorrect deployment count.\n\nCorrect the merged-PR count to 37 or change the range to match the count.\n~~~\n\n</details>\n\n\u2705 Addressed in 66e71d1fdc56f44b66321bdaac3e67383bbce88d: The merged count is corrected to 37 PRs, and the report notes that #417 was closed unmerged.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/419#discussion_r4574902966"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63hJkx",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T17:39:09Z",
+      "body": "**\u26aa Low \u00b7 Required deploy check omitted**\n\nWhen the report presents its batch gates as the complete sequence, the report's stated gate sequence omits the mandatory pre-publish schema check, leaving an incomplete record of whether the batches met the repository's deploy requirement.\n\nInclude the `replit-deploy` skill's pre-publish schema check in the listed gates.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 6:\n\n**Required deploy check omitted**\n\nWhen the report presents its batch gates as the complete sequence, the report's stated gate sequence omits the mandatory pre-publish schema check, leaving an incomplete record of whether the batches met the repository's deploy requirement.\n\nInclude the `replit-deploy` skill's pre-publish schema check in the listed gates.\n~~~\n\n</details>\n\nFrom [`CLAUDE.md` L40](https://github.com/krzemienski/awesome-list-site/blob/d286347a08280b714d8bfb7c5fc8fc589cbfb4b4/CLAUDE.md?plain=1#L40):\n```markdown\n- Deploys go through the `replit-deploy` skill, including its pre-publish schema check.\n```\n\n\u2705 Addressed in 66e71d1fdc56f44b66321bdaac3e67383bbce88d: The batch-gate list now includes the pre-publish schema and destructive-migration check.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/419#discussion_r4574902984"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63hJky",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": 45,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T17:39:09Z",
+      "body": "**\u26aa Low \u00b7 Request options cannot set sweep timestamps**\n\nWhen the report's example is meant to describe malformed start or heartbeat timestamps supplied through an import request, the report attributes the malformed sweep timestamps to import request options, but those options are stored while the row is pending and the transition to processing overwrites both timestamp keys with server-generated values. Ordinary imports therefore cannot produce the stated trigger through those fields.\n\nDescribe the malformed stored-row condition without attributing it to import options, or document a reachable path that persists malformed values in those timestamp fields.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 45:\n\n**Request options cannot set sweep timestamps**\n\nWhen the report's example is meant to describe malformed start or heartbeat timestamps supplied through an import request, the report attributes the malformed sweep timestamps to import request options, but those options are stored while the row is pending and the transition to processing overwrites both timestamp keys with server-generated values. Ordinary imports therefore cannot produce the stated trigger through those fields.\n\nDescribe the malformed stored-row condition without attributing it to import options, or document a reachable path that persists malformed values in those timestamp fields.\n~~~\n\n</details>\n\n\u2705 Addressed in 66e71d1fdc56f44b66321bdaac3e67383bbce88d: The report describes the trigger as a malformed timestamp in a stored processing-row metadata value, potentially from a legacy or hand-edited row, without attributing it to import options.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/419#discussion_r4574902988"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63hJk1",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T17:39:09Z",
+      "body": "**\u26aa Low \u00b7 Curl rows claim browser artifacts**\n\nWhen the blanket artifact claim includes L9 or L1-15, the report says every row-width cell has a screenshot and console log, but curl-only cells have neither, so its evidence inventory is inaccurate.\n\nSeparate browser-row artifacts from the evidence collected for curl-only rows.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 52:\n\n**Curl rows claim browser artifacts**\n\nWhen the blanket artifact claim includes L9 or L1-15, the report says every row-width cell has a screenshot and console log, but curl-only cells have neither, so its evidence inventory is inaccurate.\n\nSeparate browser-row artifacts from the evidence collected for curl-only rows.\n~~~\n\n</details>\n\n\u2705 Addressed in 66e71d1fdc56f44b66321bdaac3e67383bbce88d: The evidence inventory now distinguishes browser cells, which have screenshots and console logs, from curl-only cells, which have command, response headers/body, and version evidence.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/419#discussion_r4574902993"
+     }
+    ]
+   }
+  }
+ ]
+}
