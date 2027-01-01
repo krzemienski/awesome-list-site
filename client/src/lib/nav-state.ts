@@ -54,3 +54,12 @@ export function setRestoringScroll(value: boolean): void {
 export function countPop(): void {
   popCount += 1;
 }
+
+export function isTextEntry(element: Element | null): boolean {
+  return (
+    element instanceof HTMLInputElement ||
+    element instanceof HTMLTextAreaElement ||
+    element instanceof HTMLSelectElement ||
+    (element instanceof HTMLElement && element.isContentEditable)
+  );
+}

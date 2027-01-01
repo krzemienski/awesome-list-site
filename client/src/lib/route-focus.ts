@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 import { focusElement } from "@/hooks/focus-handoff";
-import { currentScrollKey, navigationIsPop, restoringScroll, setNavigationIsPop } from "./nav-state";
+import { currentScrollKey, isTextEntry, navigationIsPop, restoringScroll, setNavigationIsPop } from "./nav-state";
 
 // A path change moves focus to the new page's <h1>, or to the element a
 // #fragment names, so a screen reader names the page and Tab continues from
@@ -80,15 +80,6 @@ function focusForRoute(el: HTMLElement): boolean {
 function inViewport(el: HTMLElement): boolean {
   const { top, bottom } = el.getBoundingClientRect();
   return bottom > 0 && top < window.innerHeight;
-}
-
-function isTextEntry(element: Element | null): boolean {
-  return (
-    element instanceof HTMLInputElement ||
-    element instanceof HTMLTextAreaElement ||
-    element instanceof HTMLSelectElement ||
-    (element instanceof HTMLElement && element.isContentEditable)
-  );
 }
 
 function isTabInMain(element: Element | null): boolean {

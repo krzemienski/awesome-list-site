@@ -1,7 +1,8 @@
-import { abandonSameUrlRestore, restoreSameUrl, saveScroll, savedScroll } from "./scroll-restoration";
+import { cancelRestore, restoreScroll, saveScroll, savedScroll } from "./scroll-restoration";
 import { captureOutgoingPage, rememberClickedLink } from "./route-focus";
 import {
   countPop,
+  isTextEntry,
   navigationApi,
   navigationIsPop,
   pendingPop,
@@ -92,6 +93,14 @@ export function arrivedByHistory(): boolean {
   return navigationIsPop;
 }
 
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
+
+function changesRoute(url: string | URL | null | undefined): boolean {
+  if (url === null || url === undefined) return false;
+  const next = new URL(url, window.location.href);
+  return next.pathname + next.search !== window.location.pathname + window.location.search;
+}
+
 // The pop flag MUST be set before React re-renders for the new location.
 // wouter subscribes to popstate during mount, so a listener registered in a
 // useEffect lands AFTER wouter's in the dispatch order — React 18 then
@@ -104,7 +113,7 @@ let lastPathSearch =
 if (typeof window !== "undefined") {
   window.addEventListener("popstate", () => {
     const pathSearch = window.location.pathname + window.location.search;
-    abandonSameUrlRestore();
+    cancelRestore();
     countPop();
     if (pathSearch === lastPathSearch) {
       // Hash-only (or same-URL) traversal: the route does not change, so the
@@ -114,7 +123,7 @@ if (typeof window !== "undefined") {
       // still change (admin #tabs), so wait for it: scrolling now would stop
       // at the bottom of the shorter view being left.
       const saved = savedScroll();
-      if (saved !== null) restoreSameUrl(saved);
+      if (saved !== null) restoreScroll(saved);
       return;
     }
     lastPathSearch = pathSearch;
@@ -130,13 +139,30 @@ if (typeof window !== "undefined") {
 if (typeof window !== "undefined") {
   const push = window.history.pushState.bind(window.history);
   window.history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
-    abandonSameUrlRestore();
-    if (!pendingPop && !restoringScroll) saveScroll();
+    // Read before cancelling: a page left half-way through its restore must
+    // keep the offset already saved for it.
+    const held = pendingPop || restoringScroll;
+    cancelRestore();
+    if (!held) saveScroll();
     return push(withInAppMark(state), unused, url);
   };
   const replace = window.history.replaceState.bind(window.history);
-  window.history.replaceState = (state: unknown, unused: string, url?: string | URL | null) =>
-    replace(hasInAppMark() ? withInAppMark(state) : state, unused, url);
+  window.history.replaceState = (state: unknown, unused: string, url?: string | URL | null) => {
+    // A same-URL replace follows every Back (useAnalytics), so only a new path
+    // or query abandons the restore.
+    if (changesRoute(url)) cancelRestore();
+    return replace(hasInAppMark() ? withInAppMark(state) : state, unused, url);
+  };
+  // The visitor's own scroll wins over a restore still waiting for content.
+  const passive = { capture: true, passive: true };
+  window.addEventListener("wheel", (event) => {
+    // A sideways swipe (trackpad Back) does not scroll the page.
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) cancelRestore();
+  }, passive);
+  window.addEventListener("touchmove", cancelRestore, passive);
+  window.addEventListener("keydown", (event) => {
+    if (SCROLL_KEYS.has(event.key) && !isTextEntry(document.activeElement)) cancelRestore();
+  }, true);
 }
 
 if (typeof window !== "undefined") {

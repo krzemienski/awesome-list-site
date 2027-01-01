@@ -31,46 +31,43 @@ export function saveScroll(): void {
   }
 }
 
+// The one restore in progress, route or same-URL. Only it may scroll or clear
+// restoringScroll.
+let activeRestore: symbol | null = null;
+
+/** Abandons the restore in progress; saving resumes at once. */
+export function cancelRestore(): void {
+  if (!activeRestore) return;
+  activeRestore = null;
+  setRestoringScroll(false);
+}
+
 // Re-applies a saved offset once the page is tall enough for it, holding saves
-// meanwhile. Returns the function that abandons it.
-function restoreScroll(saved: number): () => void {
+// meanwhile. Cancels any other restore. Returns the function that abandons it.
+export function restoreScroll(saved: number): () => void {
+  cancelRestore();
+  const token = Symbol("restore");
+  activeRestore = token;
   setRestoringScroll(true);
-  let cancelled = false;
   const deadline = Date.now() + 4000;
   const tryRestore = () => {
-    if (cancelled) return;
+    if (activeRestore !== token) return;
     const maxScroll =
       document.documentElement.scrollHeight - window.innerHeight;
-    if (maxScroll >= saved) {
-      // "instant": under CSS scroll-behavior: smooth a plain scrollTo
-      // animates, and focus would be chosen against the starting offset.
-      window.scrollTo({ top: saved, behavior: "instant" });
-      setRestoringScroll(false);
-    } else if (Date.now() < deadline) {
+    if (maxScroll < saved && Date.now() < deadline) {
       requestAnimationFrame(tryRestore);
-    } else {
-      // Content never grew that tall (e.g. list shrank) — best effort.
-      window.scrollTo({ top: Math.max(0, maxScroll), behavior: "instant" });
-      setRestoringScroll(false);
+      return;
     }
+    // "instant": under CSS scroll-behavior: smooth a plain scrollTo animates,
+    // and focus would be chosen against the starting offset. If the content
+    // never grew that tall (the list shrank), this is the best effort.
+    window.scrollTo({ top: Math.max(0, Math.min(saved, maxScroll)), behavior: "instant" });
+    cancelRestore();
   };
   requestAnimationFrame(tryRestore);
   return () => {
-    cancelled = true;
-    setRestoringScroll(false);
+    if (activeRestore === token) cancelRestore();
   };
-}
-
-// The restore a same-URL traversal started; the next navigation abandons it.
-let cancelSameUrlRestore: (() => void) | null = null;
-
-export function abandonSameUrlRestore(): void {
-  cancelSameUrlRestore?.();
-  cancelSameUrlRestore = null;
-}
-
-export function restoreSameUrl(saved: number): void {
-  cancelSameUrlRestore = restoreScroll(saved);
 }
 
 // `location` is wouter's path; `search` its query. Positions are keyed by
