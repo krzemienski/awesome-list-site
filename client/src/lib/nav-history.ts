@@ -2,7 +2,9 @@ import { cancelRestore, restoreScroll, saveScroll, savedScroll } from "./scroll-
 import { captureOutgoingPage, rememberClickedLink } from "./route-focus";
 import {
   countPop,
+  currentEntryKey,
   isTextEntry,
+  keyCurrentEntry,
   navigationApi,
   navigationIsPop,
   pendingPop,
@@ -10,6 +12,7 @@ import {
   restoringScroll,
   setNavigationIsPop,
   setPendingPop,
+  withEntryKey,
 } from "./nav-state";
 
 export { useScrollRestoration } from "./scroll-restoration";
@@ -111,7 +114,11 @@ let lastPathSearch =
   typeof window !== "undefined" ? window.location.pathname + window.location.search : "";
 
 if (typeof window !== "undefined") {
+  keyCurrentEntry();
   window.addEventListener("popstate", () => {
+    // A native #fragment link fires popstate before hashchange: key its entry
+    // before any offset is read.
+    keyCurrentEntry();
     const pathSearch = window.location.pathname + window.location.search;
     cancelRestore();
     countPop();
@@ -144,14 +151,15 @@ if (typeof window !== "undefined") {
     const held = pendingPop || restoringScroll;
     cancelRestore();
     if (!held) saveScroll();
-    return push(withInAppMark(state), unused, url);
+    return push(withEntryKey(withInAppMark(state)), unused, url);
   };
   const replace = window.history.replaceState.bind(window.history);
   window.history.replaceState = (state: unknown, unused: string, url?: string | URL | null) => {
     // A same-URL replace follows every Back (useAnalytics), so only a new path
     // or query abandons the restore.
     if (changesRoute(url)) cancelRestore();
-    return replace(hasInAppMark() ? withInAppMark(state) : state, unused, url);
+    const marked = hasInAppMark() ? withInAppMark(state) : state;
+    return replace(withEntryKey(marked, currentEntryKey()), unused, url);
   };
   // The visitor's own scroll wins over a restore still waiting for content.
   const passive = { capture: true, passive: true };

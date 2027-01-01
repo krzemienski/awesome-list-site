@@ -15,19 +15,40 @@ const NO_SCROLL_KEY_PATHS = /^\/(sign-in|sign-up|forgot-password|reset-password|
 // LG-051: two history entries can share one URL (/category/x -> /resource/1 ->
 // /category/x), so a URL-only key restores the second visit's offset on Back to
 // the first. The Navigation API gives each history entry a browser-generated
-// key that is kept across reloads and replaceState; nothing is written to
-// history.state. Without the API the key stays the URL alone. Read only in
-// handlers and effects, never during render or at module load.
-function currentEntryKey(): string {
+// key that is kept across reloads and replaceState. Without the API a random key
+// is kept in history.state: nav-history's wrappers write it. Read only in
+// handlers and effects, never during render.
+const ENTRY_KEY = "navKey";
+
+function apiEntryKey(): string | undefined {
+  return navigationApi()?.currentEntry?.key;
+}
+
+export function currentEntryKey(): string {
   if (typeof window === "undefined") return "";
-  const key = navigationApi()?.currentEntry?.key;
-  return key ? key + ":" : "";
+  const state = window.history.state as Record<string, unknown> | null;
+  const own = state?.[ENTRY_KEY];
+  return apiEntryKey() ?? (typeof own === "string" ? own : "");
+}
+
+/** `state` with an entry key added, for browsers without the Navigation API. */
+export function withEntryKey(state: unknown, key = ""): unknown {
+  if (apiEntryKey() || (typeof state !== "object" && state !== undefined)) return state;
+  return { ...state, [ENTRY_KEY]: key === "" ? Math.random().toString(36).slice(2, 10) : key };
+}
+
+// Entries the wrappers never saw: the landing entry and native #hash links.
+// The prototype's method announces nothing: the URL does not change.
+export function keyCurrentEntry(): void {
+  if (currentEntryKey()) return;
+  History.prototype.replaceState.call(window.history, withEntryKey(window.history.state), "");
 }
 
 export function currentScrollKey(): string | null {
   const { pathname, search } = window.location;
   if (NO_SCROLL_KEY_PATHS.test(pathname)) return null;
-  return SCROLL_KEY_PREFIX + currentEntryKey() + pathname + search;
+  const entry = currentEntryKey();
+  return SCROLL_KEY_PREFIX + (entry ? entry + ":" : "") + pathname + search;
 }
 
 // Whether the current navigation is a Back/Forward (or a reload), and whether
