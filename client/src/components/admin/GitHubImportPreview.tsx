@@ -41,17 +41,27 @@ type ImportPreview = { repo: string; previewedAt: string } & (
 const isStringArray = (value: unknown): value is string[] =>
   Array.isArray(value) && value.every((item) => typeof item === "string");
 
+const isLinkChange = (value: unknown): value is LinkChange => {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return typeof v.id === "number" && typeof v.title === "string" && typeof v.from === "string" && typeof v.to === "string";
+};
+
 /** Reads a dry-run body, or returns null when it is not one. */
 function parseDryRun(body: unknown): { plan: ImportPlan; runError: string | null } | null {
   if (typeof body !== "object" || body === null) return null;
   const b = body as Record<string, unknown>;
   const counts = [b.imported, b.updated, b.skipped];
   if (!counts.every((n) => typeof n === "number")) return null;
-  if (!isStringArray(b.errors) || !isStringArray(b.warnings) || !Array.isArray(b.wouldCreateTaxonomy) || !Array.isArray(b.linkChanges)) return null;
+  if (!isStringArray(b.errors) || !isStringArray(b.warnings) || !Array.isArray(b.wouldCreateTaxonomy)) return null;
+  // A server from before link changes were reported sends none.
+  const linkChanges = b.linkChanges ?? [];
+  if (!Array.isArray(linkChanges) || !linkChanges.every(isLinkChange)) return null;
   const lint = Array.isArray(b.validationWarnings) ? b.validationWarnings.filter(isLintFinding) : [];
   return {
     plan: {
       ...(b as unknown as ImportPlan),
+      linkChanges,
       lintWarnings: lint.map((w) => `Line ${w.line}: [${w.rule}] ${w.message}`),
     },
     runError: typeof b.runError === "string" && b.runError ? b.runError : null,
