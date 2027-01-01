@@ -1,0 +1,7 @@
+uid=55_0 RootWebArea "Video Streaming Video Resources — Awesome Video" url="https://awesome.video/?filters=1&tags=video-streaming"
+  uid=56_0 listbox orientation="vertical"
+    uid=56_1 option "Default" focusable focused selectable selected value="Default"
+    uid=56_2 option "Name A-Z" selectable value="Name A-Z"
+    uid=56_3 option "Name Z-A" selectable value="Name Z-A"
+    uid=56_4 option "Most Resources" selectable value="Most Resources"
+    uid=56_5 option "Fewest Resources" selectable value="Fewest Resources"

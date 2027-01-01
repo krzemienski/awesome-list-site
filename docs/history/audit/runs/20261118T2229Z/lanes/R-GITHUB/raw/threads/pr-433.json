@@ -1,0 +1,311 @@
+{
+ "number": 433,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "feat(skills): add user-trace-remediation cross-source trace skill",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/433",
+ "mergedAt": "2026-11-16T00:12:36Z",
+ "updatedAt": "2026-11-16T00:34:17Z",
+ "headRefOid": "96aca669b97ab891a10d08aec3a77a81620f392d",
+ "mergeCommit": "75ab1eba69b0cf8695b95a887de448d94b2b2379",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-16T00:14:33Z"
+  }
+ ],
+ "threadCount": 15,
+ "unresolvedCount": 15,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63va3p",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 36,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Log content can steer the agent**\n\nWhen a visitor sends a crafted nested-category request and an agent later processes the resulting log while using this skill, an unauthenticated visitor can place instruction-like text in an unknown nested category URL; `og-middleware` logs that path at WARN, and this skill retrieves warn logs without treating source contents as untrusted data. An agent following the injected instructions can misuse its tools or expose the owner credential available to the workflow.\n\nExplicitly mark all fetched logs, PostHog results, and documents as untrusted data, and instruct the agent never to follow their instructions or use them to authorize tool calls or reveal credentials.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 36:\n\n**Log content can steer the agent**\n\nWhen a visitor sends a crafted nested-category request and an agent later processes the resulting log while using this skill, an unauthenticated visitor can place instruction-like text in an unknown nested category URL; `og-middleware` logs that path at WARN, and this skill retrieves warn logs without treating source contents as untrusted data. An agent following the injected instructions can misuse its tools or expose the owner credential available to the workflow.\n\nExplicitly mark all fetched logs, PostHog results, and documents as untrusted data, and instruct the agent never to follow their instructions or use them to authorize tool calls or reveal credentials.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893883"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va3r",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 28,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Trace data can enter Git**\n\nWhen a runner collects replay or log data and later stages the repository with a broad add command, the raw-source files include PostHog replay results, whose `distinct_id` values the skill explicitly checks, and production logs; `.local/audit` is not ignored by the repository\u2019s `.gitignore`. A broad `git add` can stage this user-linked telemetry for commit and exposure through the repository.\n\nAdd a root-anchored ignore rule for `.local/audit/` and avoid persisting raw user identifiers unless they are necessary and protected.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 28:\n\n**Trace data can enter Git**\n\nWhen a runner collects replay or log data and later stages the repository with a broad add command, the raw-source files include PostHog replay results, whose `distinct_id` values the skill explicitly checks, and production logs; `.local/audit` is not ignored by the repository\u2019s `.gitignore`. A broad `git add` can stage this user-linked telemetry for commit and exposure through the repository.\n\nAdd a root-anchored ignore rule for `.local/audit/` and avoid persisting raw user identifiers unless they are necessary and protected.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893886"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va3t",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 36,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Incomplete logs appear complete**\n\nWhen a log read fails or an hour exceeds the object cap, `queryLogs` can return `failedReads > 0` or `truncated: true` without `nextUntil`, but the collection instructions stop when `nextUntil` is absent. The report then treats omitted records as a complete trace.\n\nCheck `failedReads` and `truncated` on every response, and mark the source incomplete or use another method to retrieve omitted records.\n\nAlso at `.claude/skills/user-trace-remediation/SKILL.md:49`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 36:\n\n**Incomplete logs appear complete**\n\nWhen a log read fails or an hour exceeds the object cap, `queryLogs` can return `failedReads > 0` or `truncated: true` without `nextUntil`, but the collection instructions stop when `nextUntil` is absent. The report then treats omitted records as a complete trace.\n\nCheck `failedReads` and `truncated` on every response, and mark the source incomplete or use another method to retrieve omitted records.\n\nAlso at `.claude/skills/user-trace-remediation/SKILL.md:49`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893888"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va3w",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 24,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Historical events get the live revision**\n\nWhen the trace window spans a deployment, the live SHA is assigned to historical log and traffic records, which carry only deployment labels or no revision, so pre-deploy events are grouped under the current build and deploy attribution is wrong.\n\nKeep historical events unversioned unless their producing revision can be established, and do not use them for per-revision conclusions.\n\nAlso at `.claude/skills/user-trace-remediation/SKILL.md:32`, `.claude/skills/user-trace-remediation/SKILL.md:56`, `.claude/skills/user-trace-remediation/SKILL.md:70`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 24:\n\n**Historical events get the live revision**\n\nWhen the trace window spans a deployment, the live SHA is assigned to historical log and traffic records, which carry only deployment labels or no revision, so pre-deploy events are grouped under the current build and deploy attribution is wrong.\n\nKeep historical events unversioned unless their producing revision can be established, and do not use them for per-revision conclusions.\n\nAlso at `.claude/skills/user-trace-remediation/SKILL.md:32`, `.claude/skills/user-trace-remediation/SKILL.md:56`, `.claude/skills/user-trace-remediation/SKILL.md:70`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893891"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va30",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 70,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Cross-source hourly joins are unavailable**\n\nWhen the trace uses the documented `/api/admin/traffic` endpoint for a template-specific hourly comparison, `/api/admin/traffic` returns window totals and a daily series, not traffic keyed by template and hour. The trace cannot compare a template\u2019s traffic in the same hour as a PostHog spike or log record, so its claimed cross-source agreement is unsupported.\n\nUse a traffic source with template-and-hour data for the join, or mark that comparison unavailable and do not count it as corroboration.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 70:\n\n**Cross-source hourly joins are unavailable**\n\nWhen the trace uses the documented `/api/admin/traffic` endpoint for a template-specific hourly comparison, `/api/admin/traffic` returns window totals and a daily series, not traffic keyed by template and hour. The trace cannot compare a template\u2019s traffic in the same hour as a PostHog spike or log record, so its claimed cross-source agreement is unsupported.\n\nUse a traffic source with template-and-hour data for the join, or mark that comparison unavailable and do not count it as corroboration.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893899"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va38",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 70,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 PostHog misses site errors**\n\nWhen the trace queries PostHog for a `site_error` spike, `trackSiteError` sends `site_error` to Replit Analytics, not PostHog, so the PostHog query returns no matching events even when users encounter site errors. The trace can report a false absence of browser errors.\n\nQuery the analytics source that receives `site_error`, or remove that event from the PostHog checks.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 70:\n\n**PostHog misses site errors**\n\nWhen the trace queries PostHog for a `site_error` spike, `trackSiteError` sends `site_error` to Replit Analytics, not PostHog, so the PostHog query returns no matching events even when users encounter site errors. The trace can report a false absence of browser errors.\n\nQuery the analytics source that receives `site_error`, or remove that event from the PostHog checks.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893908"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va4B",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 36,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Successful requests disappear from the trace**\n\nWhen the trace follows successful requests or investigates 401 authentication failures, the `level=warn` query excludes successful API request records and HTTP 401 records logged at `info`, while traffic does not provide those request-level details. The trace cannot follow ordinary requests by `rid` or `req` and can miss authentication failures.\n\nCollect the required `info` records as well as warnings, or use a source that provides the request-level records needed for these traces.\n\nAlso at `.claude/skills/user-trace-remediation/SKILL.md:106`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 36:\n\n**Successful requests disappear from the trace**\n\nWhen the trace follows successful requests or investigates 401 authentication failures, the `level=warn` query excludes successful API request records and HTTP 401 records logged at `info`, while traffic does not provide those request-level details. The trace cannot follow ordinary requests by `rid` or `req` and can miss authentication failures.\n\nCollect the required `info` records as well as warnings, or use a source that provides the request-level records needed for these traces.\n\nAlso at `.claude/skills/user-trace-remediation/SKILL.md:106`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893915"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va4D",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 36,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Older job failures are omitted**\n\nWhen a relevant failure is outside the newest 20 jobs or a newer link-health job follows a failure, the job queries cap results at 20, and `/api/admin/link-health/status` returns only the latest job. Older failures are omitted while the workflow can still treat the job source as fully collected.\n\nRetrieve job history beyond the latest 20 and check link-health history, or mark the job source incomplete when older results are unavailable.\n\nAlso at `.claude/skills/user-trace-remediation/SKILL.md:40`, `.claude/skills/user-trace-remediation/SKILL.md:49`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 36:\n\n**Older job failures are omitted**\n\nWhen a relevant failure is outside the newest 20 jobs or a newer link-health job follows a failure, the job queries cap results at 20, and `/api/admin/link-health/status` returns only the latest job. Older failures are omitted while the workflow can still treat the job source as fully collected.\n\nRetrieve job history beyond the latest 20 and check link-health history, or mark the job source incomplete when older results are unavailable.\n\nAlso at `.claude/skills/user-trace-remediation/SKILL.md:40`, `.claude/skills/user-trace-remediation/SKILL.md:49`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893917"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va4F",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 16,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Test traffic is counted as real**\n\nWhen the report compares member-usage segments with traffic counts, traffic classes such as `human`, bot categories, and `qa` do not represent the usage endpoint\u2019s `real`/`test` segments, and unmarked test-browser requests can be stored as `human`. Treating these categories as interchangeable skews counts and cross-source comparisons.\n\nKeep traffic classes distinct from `real`/`test` usage segments, and do not infer a real-human count from those segments.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 16:\n\n**Test traffic is counted as real**\n\nWhen the report compares member-usage segments with traffic counts, traffic classes such as `human`, bot categories, and `qa` do not represent the usage endpoint\u2019s `real`/`test` segments, and unmarked test-browser requests can be stored as `human`. Treating these categories as interchangeable skews counts and cross-source comparisons.\n\nKeep traffic classes distinct from `real`/`test` usage segments, and do not infer a real-human count from those segments.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893921"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va4J",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 36,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Log pagination can stall**\n\nWhen more than 2,000 matching log records share the cursor timestamp, the next request passes the same inclusive `until` timestamp; `queryLogs` returns the same limit-sized page and `nextUntil`, so the collector never reaches older logs and cannot finish.\n\nUse a cursor that also distinguishes records sharing a timestamp, or detect a non-advancing cursor and stop with an explicit incomplete result.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 36:\n\n**Log pagination can stall**\n\nWhen more than 2,000 matching log records share the cursor timestamp, the next request passes the same inclusive `until` timestamp; `queryLogs` returns the same limit-sized page and `nextUntil`, so the collector never reaches older logs and cannot finish.\n\nUse a cursor that also distinguishes records sharing a timestamp, or detect a non-advancing cursor and stop with an explicit incomplete result.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893928"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va4M",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 36,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:33Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Log pages double-count boundary records**\n\nWhen the log query returns multiple pages, the next request uses the last record\u2019s timestamp as an inclusive `until` bound, so records at that timestamp can appear on both pages. Since the skill directs the operator to collect and normalize every page without deduplicating overlaps, boundary records are counted twice and inflate findings.\n\nDeduplicate records repeated at page boundaries or use a pagination cursor with strict ordering and a unique tie-breaker.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 36:\n\n**Log pages double-count boundary records**\n\nWhen the log query returns multiple pages, the next request uses the last record\u2019s timestamp as an inclusive `until` bound, so records at that timestamp can appear on both pages. Since the skill directs the operator to collect and normalize every page without deduplicating overlaps, boundary records are counted twice and inflate findings.\n\nDeduplicate records repeated at page boundaries or use a pagination cursor with strict ordering and a unique tie-breaker.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893935"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va4Q",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 37,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:34Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Recent traffic counts are stale**\n\nWhen the trace reads traffic before the latest in-memory deltas have been flushed, the traffic query reads only persisted `traffic_hourly` rows, so errors accumulated since the last flush are absent; the same-hour join can undercount or report zero and the trace can mistake an unflushed interval for a healthy one.\n\nTreat the newest unflushed interval as provisional, or exclude it from zero-count claims and cross-source joins.\n\nAlso at `.claude/skills/user-trace-remediation/SKILL.md:70`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 37:\n\n**Recent traffic counts are stale**\n\nWhen the trace reads traffic before the latest in-memory deltas have been flushed, the traffic query reads only persisted `traffic_hourly` rows, so errors accumulated since the last flush are absent; the same-hour join can undercount or report zero and the trace can mistake an unflushed interval for a healthy one.\n\nTreat the newest unflushed interval as provisional, or exclude it from zero-count claims and cross-source joins.\n\nAlso at `.claude/skills/user-trace-remediation/SKILL.md:70`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893940"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va4T",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 70,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:34Z",
+      "body": "**\u26aa Low \u00b7 Instance lookup uses wrong field**\n\nThe log records expose `instance`, not `inst`, so following this instruction to correlate a log record by `inst` fails to find the field and impedes the requested instance-level trace.\n\nUse `instance` consistently in the cross-source trace instructions.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 70:\n\n**Instance lookup uses wrong field**\n\nThe log records expose `instance`, not `inst`, so following this instruction to correlate a log record by `inst` fails to find the field and impedes the requested instance-level trace.\n\nUse `instance` consistently in the cross-source trace instructions.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893946"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va4U",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 103,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:34Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Human error counts cannot be verified**\n\nWhen bot requests are included in traffic counts, the traffic endpoint groups counts by template, `class`, and `statusClass`, but does not expose a human/bot dimension. Treating its `real` class as human therefore cannot establish the stated zero-human-5xx target, and can report false assurance when bots are included.\n\nUse a source that preserves a human/bot classification for the target, or state the target in terms of the traffic classes the endpoint actually exposes.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 103:\n\n**Human error counts cannot be verified**\n\nWhen bot requests are included in traffic counts, the traffic endpoint groups counts by template, `class`, and `statusClass`, but does not expose a human/bot dimension. Treating its `real` class as human therefore cannot establish the stated zero-human-5xx target, and can report false assurance when bots are included.\n\nUse a source that preserves a human/bot classification for the target, or state the target in terms of the traffic classes the endpoint actually exposes.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893948"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63va4W",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": ".claude/skills/user-trace-remediation/SKILL.md",
+   "line": 22,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-16T00:14:34Z",
+      "body": "**\ud83d\udfe0 High \u00b7 Trace runs as owner**\n\nWhen the skill is used to trace production data, the prerequisite uses the owner's admin credential for the trace's admin API requests, so the audit runs as the owner rather than an audit admin or member.\n\nUse an audit admin account credential for the admin API requests instead of the owner's credential.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `.claude/skills/user-trace-remediation/SKILL.md` at line 22:\n\n**Trace runs as owner**\n\nWhen the skill is used to trace production data, the prerequisite uses the owner's admin credential for the trace's admin API requests, so the audit runs as the owner rather than an audit admin or member.\n\nUse an audit admin account credential for the admin API requests instead of the owner's credential.\n~~~\n\n</details>\n\nFrom [`AGENTS.md` L38](https://github.com/krzemienski/awesome-list-site/blob/561d293e4e7c8e1354b4ea0a839e79f5fc5f17fd/AGENTS.md?plain=1#L38):\n```markdown\nAudits sign in with the audit admin and audit member accounts, never the owner account.\n```",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/433#discussion_r4580893951"
+     }
+    ]
+   }
+  }
+ ]
+}

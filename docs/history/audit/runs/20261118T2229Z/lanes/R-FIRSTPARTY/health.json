@@ -1,0 +1,724 @@
+{
+  "endpoint": "https://awesome.video/api/admin/operations/health",
+  "fetchedAt": "2026-11-18T22:39:02.285Z",
+  "status": 200,
+  "headers": {
+    "date": "Wed, 18 Nov 2026 22:39:03 GMT",
+    "cache-control": "no-store",
+    "content-type": "application/json; charset=utf-8"
+  },
+  "body": {
+    "status": "ready",
+    "readiness": {
+      "migrations": {
+        "status": "ready",
+        "completedAt": "2026-11-18T21:58:07.156Z"
+      },
+      "lastProbe": {
+        "ready": true,
+        "durationMs": 148,
+        "checkedAt": "2026-11-18T22:39:03.004Z"
+      },
+      "probeInFlight": false,
+      "policy": {
+        "acquireTimeoutMs": 750,
+        "queryTimeoutMs": 500
+      }
+    },
+    "databasePool": {
+      "max": 8,
+      "total": 8,
+      "idle": 8,
+      "active": 0,
+      "waiting": 0
+    },
+    "publicCache": {
+      "policy": {
+        "schemaVersion": 1,
+        "maxEntries": 4096,
+        "maxBytes": 50331648,
+        "maxInFlight": 64,
+        "staleOnError": false,
+        "processLocal": true
+      },
+      "generation": 2,
+      "entries": 306,
+      "bytes": 14315802,
+      "inFlight": 0,
+      "evictions": {
+        "live": 0,
+        "expired": 0
+      },
+      "invalidations": {
+        "catalog-stamp": 1,
+        "category-mutation": 0,
+        "journey-mutation": 0,
+        "manual": 0,
+        "resource-mutation": 0,
+        "seed-mutation": 0,
+        "tag-mutation": 0
+      },
+      "namespaces": {
+        "route-meta": {
+          "hits": 221,
+          "misses": 331,
+          "coalesced": 0,
+          "rebuilds": 331,
+          "rebuildFailures": 0,
+          "discardedRebuilds": 1,
+          "rejectedRebuilds": 0
+        },
+        "catalog-nav": {
+          "hits": 84,
+          "misses": 33,
+          "coalesced": 0,
+          "rebuilds": 33,
+          "rebuildFailures": 0,
+          "discardedRebuilds": 1,
+          "rejectedRebuilds": 0
+        },
+        "catalog-body": {
+          "hits": 44,
+          "misses": 27,
+          "coalesced": 0,
+          "rebuilds": 27,
+          "rebuildFailures": 0,
+          "discardedRebuilds": 0,
+          "rejectedRebuilds": 0
+        },
+        "catalog-taxonomy": {
+          "hits": 43,
+          "misses": 36,
+          "coalesced": 0,
+          "rebuilds": 36,
+          "rebuildFailures": 0,
+          "discardedRebuilds": 0,
+          "rejectedRebuilds": 0
+        },
+        "catalog-tree": {
+          "hits": 406,
+          "misses": 40,
+          "coalesced": 5,
+          "rebuilds": 35,
+          "rebuildFailures": 0,
+          "discardedRebuilds": 0,
+          "rejectedRebuilds": 0
+        }
+      }
+    },
+    "heavyWork": {
+      "policy": {
+        "maxActive": 1,
+        "maxQueued": 2,
+        "queueTimeoutMs": 2000
+      },
+      "active": 0,
+      "queued": 0,
+      "peakQueued": 0,
+      "operations": {}
+    },
+    "telemetry": {
+      "databaseQueries": {
+        "select": {
+          "count": 3469,
+          "errors": 0,
+          "slow": 8,
+          "totalMs": 212950,
+          "maxMs": 1101,
+          "averageMs": 61.4
+        },
+        "update": {
+          "count": 6,
+          "errors": 0,
+          "slow": 2,
+          "totalMs": 3764,
+          "maxMs": 2700,
+          "averageMs": 627.3
+        },
+        "insert": {
+          "count": 15,
+          "errors": 0,
+          "slow": 1,
+          "totalMs": 2227,
+          "maxMs": 1100,
+          "averageMs": 148.5
+        },
+        "begin": {
+          "count": 6,
+          "errors": 0,
+          "slow": 1,
+          "totalMs": 2049,
+          "maxMs": 1901,
+          "averageMs": 341.5
+        },
+        "set": {
+          "count": 10,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 304,
+          "maxMs": 50,
+          "averageMs": 30.4
+        },
+        "rollback": {
+          "count": 5,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 143,
+          "maxMs": 30,
+          "averageMs": 28.6
+        },
+        "delete": {
+          "count": 5,
+          "errors": 0,
+          "slow": 1,
+          "totalMs": 2524,
+          "maxMs": 2398,
+          "averageMs": 504.8
+        },
+        "commit": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 31,
+          "maxMs": 31,
+          "averageMs": 31
+        },
+        "with": {
+          "count": 2,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 78,
+          "maxMs": 46,
+          "averageMs": 39
+        }
+      },
+      "endpoints": {
+        "DOC:home:bot-other:2xx": {
+          "count": 49,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:subcategory:bot-other:2xx": {
+          "count": 8,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "GET:other:2xx": {
+          "count": 327,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 48768,
+          "maxMs": 872,
+          "averageMs": 149.1
+        },
+        "DOC:home:human:2xx": {
+          "count": 11,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:other:human:2xx": {
+          "count": 11,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:journeys:human:2xx": {
+          "count": 2,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:resource:human:2xx": {
+          "count": 134,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:tag:bot-other:2xx": {
+          "count": 19,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:category:bot-ai:2xx": {
+          "count": 2,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "GET:catalog:2xx": {
+          "count": 32,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 5474,
+          "maxMs": 540,
+          "averageMs": 171.1
+        },
+        "GET:health:2xx": {
+          "count": 16,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 1548,
+          "maxMs": 219,
+          "averageMs": 96.8
+        },
+        "DOC:home:qa:2xx": {
+          "count": 8,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:other:qa:2xx": {
+          "count": 8,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "GET:catalog:3xx": {
+          "count": 26,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 5472,
+          "maxMs": 602,
+          "averageMs": 210.5
+        },
+        "GET:resources:2xx": {
+          "count": 54,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 11993,
+          "maxMs": 604,
+          "averageMs": 222.1
+        },
+        "DOC:category:qa:2xx": {
+          "count": 3,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "GET:other:3xx": {
+          "count": 29,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 2501,
+          "maxMs": 337,
+          "averageMs": 86.2
+        },
+        "DOC:resource:qa:2xx": {
+          "count": 7,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:search:qa:2xx": {
+          "count": 3,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "GET:resources:3xx": {
+          "count": 27,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 6625,
+          "maxMs": 691,
+          "averageMs": 245.4
+        },
+        "DOC:category:human:2xx": {
+          "count": 8,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "GET:auth-session:2xx": {
+          "count": 17,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 851,
+          "maxMs": 227,
+          "averageMs": 50.1
+        },
+        "GET:link-health:2xx": {
+          "count": 3,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 609,
+          "maxMs": 241,
+          "averageMs": 203
+        },
+        "GET:github-sync:2xx": {
+          "count": 2,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 619,
+          "maxMs": 375,
+          "averageMs": 309.5
+        },
+        "DOC:subcategory:qa:2xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:subsubcategory:qa:2xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:resource:bot-ai:2xx": {
+          "count": 49,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:tag:qa:2xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:tag:human:2xx": {
+          "count": 18,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:tag:bot-search:2xx": {
+          "count": 4,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:other:human:4xx": {
+          "count": 2,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "GET:public-api:2xx": {
+          "count": 4,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 517,
+          "maxMs": 199,
+          "averageMs": 129.3
+        },
+        "GET:public-api:4xx": {
+          "count": 3,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 92,
+          "maxMs": 31,
+          "averageMs": 30.7
+        },
+        "DOC:other:bot-other:4xx": {
+          "count": 3,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "POST:other:2xx": {
+          "count": 10,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 618,
+          "maxMs": 143,
+          "averageMs": 61.8
+        },
+        "DOC:journey:bot-other:4xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "GET:other:4xx": {
+          "count": 8,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 414,
+          "maxMs": 107,
+          "averageMs": 51.8
+        },
+        "DOC:tag:bot-other:4xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:subcategory:bot-other:4xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:resource:bot-other:4xx": {
+          "count": 2,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:collection:bot-other:4xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "GET:resources:4xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 92,
+          "maxMs": 92,
+          "averageMs": 92
+        },
+        "DOC:resource:bot-other:3xx": {
+          "count": 3,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:resource:bot-other:2xx": {
+          "count": 44,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:search:bot-other:2xx": {
+          "count": 31,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:subsubcategory:bot-ai:3xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:subsubcategory:bot-ai:2xx": {
+          "count": 2,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:other:bot-search:3xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:journeys:bot-search:2xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:resource:bot-ai:4xx": {
+          "count": 7,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:resource:bot-search:4xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:resource:bot-search:2xx": {
+          "count": 8,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:subcategory:human:2xx": {
+          "count": 8,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:subcategory:bot-ai:2xx": {
+          "count": 2,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:category:bot-other:2xx": {
+          "count": 3,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:category:bot-other:3xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:resource:human:4xx": {
+          "count": 8,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:subsubcategory:bot-other:2xx": {
+          "count": 6,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:home:bot-search:2xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:other:bot-other:3xx": {
+          "count": 22,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:tag:bot-ai:2xx": {
+          "count": 2,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:other:bot-other:2xx": {
+          "count": 57,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:subcategory:bot-search:2xx": {
+          "count": 2,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "DOC:subsubcategory:human:2xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 0,
+          "maxMs": 0,
+          "averageMs": 0
+        },
+        "GET:auth-session:3xx": {
+          "count": 1,
+          "errors": 0,
+          "slow": 0,
+          "totalMs": 30,
+          "maxMs": 30,
+          "averageMs": 30
+        }
+      },
+      "pool": {
+        "errors": 0,
+        "peakActive": 8,
+        "peakWaiting": 7
+      }
+    }
+  }
+}

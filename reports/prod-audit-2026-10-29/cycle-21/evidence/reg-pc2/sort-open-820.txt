@@ -1,0 +1,5 @@
+uid=80_0 RootWebArea "Video Encoding & Codecs: AV1, HEVC, H.264 — Awesome Video" url="https://awesome.video/category/encoding-codecs?kind=libraries"
+  uid=83_0 listbox orientation="vertical"
+    uid=83_1 option "Default" focusable focused selectable selected value="Default"
+    uid=83_2 option "Name A-Z" selectable value="Name A-Z"
+    uid=83_3 option "Name Z-A" selectable value="Name Z-A"

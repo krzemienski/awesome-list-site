@@ -1,0 +1,174 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - link "AWESOME.VIDEO home" [ref=e4]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e5]
+        - StaticText "Search 4,058 resources"
+      - navigation "Primary" [ref=e6]
+        - link "Browse" [ref=e8]
+        - link "Submit" [ref=e9]
+        - link "About" [ref=e10]
+        - link "Docs ↗" [ref=e11]
+      - button "Sign in, account menu" [expanded=false, ref=e7]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - generic
+      - main
+        - navigation "Breadcrumb" [ref=e12]
+          - list
+            - listitem [level=1]
+              - link "Home" [ref=e61]
+            - listitem [level=1]
+              - link "WebAV — browser audio/video processing on WebCodecs" [disabled, ref=e62]
+        - generic
+          - button "Back" [ref=e50]
+            - image
+            - StaticText "Back"
+          - StaticText "RESOURCE · DETAIL"
+          - heading "WebAV — browser audio/video processing on WebCodecs" [level=1, ref=e20]
+          - link "GENERAL TOOLS" [ref=e21]
+            - StaticText "GENERAL TOOLS"
+          - StaticText "LIBRARIES"
+          - link "CROSS-PLATFORM MEDIA TOOLS" [ref=e22]
+            - StaticText "CROSS-PLATFORM MEDIA TOOLS"
+          - navigation "MORE LIKE THIS" [ref=e23]
+            - heading "MORE LIKE THIS" [level=2, ref=e51]
+            - list
+              - listitem [level=1]
+                - link "mediabunny — TypeScript media toolkit on WebCodecs" [ref=e66]
+                  - StaticText "mediabunny — TypeScript media toolkit on WebCodecs"
+              - listitem [level=1]
+                - link "nokhwa" [ref=e67]
+                  - StaticText "nokhwa"
+              - listitem [level=1]
+                - link "Centricular devlog — pip-installable GStreamer Python wheels" [ref=e68]
+                  - StaticText "Centricular devlog — pip-installable GStreamer Python wheels"
+          - generic
+            - heading "DESCRIPTION" [level=2, ref=e52]
+            - paragraph
+              - StaticText "Browser-side SDK for recording, clipping and compositing audio/video built on WebCodecs and mp4box.js."
+          - link "View on GitHub" [ref=e24]
+          - button "Favorite · account — sign in required" [ref=e25]
+            - image
+            - StaticText "Favorite"
+            - StaticText "· account"
+          - button "Bookmark · this device — no sign-in required" [ref=e26]
+            - image
+            - StaticText "Bookmark"
+            - StaticText "· this device"
+          - button "Share this resource" [ref=e27]
+            - image
+            - StaticText "Share"
+          - button "Suggest Edit" [ref=e28]
+            - image
+            - StaticText "Suggest Edit"
+          - button "Report broken link" [ref=e29]
+            - StaticText "Report broken link"
+          - navigation "KEEP EXPLORING" [ref=e30]
+            - heading "KEEP EXPLORING" [level=2, ref=e53]
+            - button "Search all resources" [ref=e54]
+              - StaticText "Search all resources"
+            - heading "In this collection" [level=3, ref=e55]
+            - link "More in Cross-Platform Media Tools" [ref=e56]
+              - StaticText "More in Cross-Platform Media Tools"
+            - link "View all in General Tools" [ref=e57]
+              - StaticText "View all in General Tools"
+          - region "Related Resources" [ref=e31]
+            - article
+              - heading "Related Resources" [level=2, ref=e63]
+                - image
+                - StaticText "Related Resources"
+              - StaticText "Resources you might find interesting"
+              - link "libvoyaplayer 45% MATCH Free cross-platform media player library for music and video with broad codec support (AAC/FLAC/MP3/Vorbis/WMA). Why recommended: Same subcategory: Cross-Platform Media Tools" [ref=e64]
+                - StaticText "libvoyaplayer"
+                - StaticText "45"
+                - StaticText "% MATCH"
+                - paragraph
+                  - StaticText "Free cross-platform media player library for music and video with broad codec support (AAC/FLAC/MP3/Vorbis/WMA)."
+                - StaticText "Why recommended:"
+                - StaticText "Same subcategory: Cross-Platform Media Tools"
+              - link "Chewie 45% MATCH Flutter video player UI wrapper providing Material/Cupertino-style controls atop video_player. Why recommended: Same subcategory: Cross-Platform Media Tools" [ref=e65]
+                - StaticText "Chewie"
+                - StaticText "45"
+                - StaticText "% MATCH"
+                - paragraph
+                  - StaticText "Flutter video player UI wrapper providing Material/Cupertino-style controls atop video_player."
+                - StaticText "Why recommended:"
+                - StaticText "Same subcategory: Cross-Platform Media Tools"
+          - article
+            - heading "RESOURCE DETAILS" [level=2, ref=e58]
+            - DescriptionList
+              - term "Category path"
+              - definition
+                - StaticText "General Tools"
+                - image
+                - StaticText "Cross-Platform Media Tools"
+              - term "Classification"
+              - definition
+                - StaticText "Not yet classified"
+            - paragraph
+              - StaticText "WebAV — browser audio/video processing on WebCodecs is cataloged in General Tools and Cross-Platform Media Tools."
+            - heading "CANONICAL URL" [level=2, ref=e59]
+            - link "https://github.com/WebAV-Tech/WebAV ↗" [ref=e60]
+              - StaticText "https://github.com/WebAV-Tech/WebAV ↗"
+            - image
+            - StaticText "Added on "
+            - StaticText "Jul 26, 2026"
+      - contentinfo
+        - StaticText "── INDEX"
+        - link "awesome.video home" [ref=e13]
+          - StaticText "awesome.video"
+        - paragraph
+          - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+        - heading "INDEXED" [level=2, ref=e14]
+        - paragraph
+          - StaticText "4,058"
+        - paragraph
+          - StaticText "9 categories"
+          - LineBreak "\n"
+          - StaticText "99 subcategories"
+          - LineBreak "\n"
+          - StaticText "live"
+        - navigation "Explore categories" [ref=e15]
+          - heading "EXPLORE" [level=2, ref=e32]
+          - link "Community & Events" [ref=e33]
+          - link "Encoding & Codecs" [ref=e34]
+          - link "General Tools" [ref=e35]
+          - link "Infrastructure & Delivery" [ref=e36]
+          - link "Intro & Learning" [ref=e37]
+          - link "Media Tools" [ref=e38]
+          - link "Players & Clients" [ref=e39]
+          - link "Protocols & Transport" [ref=e40]
+          - link "Standards & Industry" [ref=e41]
+        - heading "SOURCE" [level=2, ref=e16]
+        - link "krzemienski/ awesome-video" [ref=e17]
+          - StaticText "krzemienski"
+          - StaticText "/"
+          - StaticText "awesome-video"
+        - paragraph
+          - StaticText "Open-source."
+          - link "PRs welcome" [ref=e42]
+          - StaticText "."
+          - LineBreak "\n"
+          - StaticText "Indexed automatically from README.md."
+        - button "Contact maintainers" [ref=e18]
+        - StaticText "© "
+        - StaticText "2026"
+        - StaticText " "
+        - StaticText "awesome.video"
+        - StaticText " · content CC0, code MIT"
+        - navigation "Site policies" [ref=e19]
+          - link "About" [ref=e43]
+          - link "Terms" [ref=e44]
+          - link "Privacy" [ref=e45]
+          - link "Code of Conduct" [ref=e46]
+            - StaticText "Conduct"
+          - button "Cookie settings" [ref=e47]
+          - link "Issues ↗" [ref=e48]
+          - link "Sitemap" [ref=e49]
+        - StaticText "built with the awesome-list framework"

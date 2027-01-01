@@ -504,7 +504,7 @@ export const trackResourceSaveToggle = (
       : saved ? 'resource_favorited' : 'resource_unfavorited';
   track(name, { resource_id: String(resourceId) }, { ga: false });
 };
-export type ResourceLinkPlacement = 'header' | 'after_description' | 'canonical_url';
+export type ResourceLinkPlacement = 'header' | 'canonical_url';
 
 export const trackResourceClick = (
   resourceTitle: string,

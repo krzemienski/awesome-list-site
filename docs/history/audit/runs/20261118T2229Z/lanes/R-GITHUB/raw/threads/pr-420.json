@@ -1,0 +1,45 @@
+{
+ "number": 420,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix(server): review-thread findings on #363\u2013#379 (schedulers, related ordering, pool error context, SSR deadline, link-report race, contact 404)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/420",
+ "mergedAt": "2026-11-14T21:16:47Z",
+ "updatedAt": "2026-11-17T07:25:03Z",
+ "headRefOid": "3098ef21a47a0319ff3c88bdde59bb5676440b51",
+ "mergeCommit": "bfc7c9cf85704caf4fc8f2cf2a0a73f1e725fe06",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-14T21:08:50Z"
+  }
+ ],
+ "threadCount": 1,
+ "unresolvedCount": 1,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63i8mX",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/ssr.ts",
+   "line": 397,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T21:08:50Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Homepage deadline is exceeded**\n\nWhen synchronous rendering and document construction take longer than the remaining homepage deadline, `render.renderHome` and document construction run synchronously after `homeDeadlineRemainingMs(res)` is checked, and `handleSSR` sends their result without checking the deadline again, so an over-budget render returns SSR instead of the SPA fallback.\n\nRecheck the deadline after rendering and document construction, and take the fallback path before `res.send` if it has expired.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/ssr.ts` at line 397:\n\n**Homepage deadline is exceeded**\n\nWhen synchronous rendering and document construction take longer than the remaining homepage deadline, `render.renderHome` and document construction run synchronously after `homeDeadlineRemainingMs(res)` is checked, and `handleSSR` sends their result without checking the deadline again, so an over-budget render returns SSR instead of the SPA fallback.\n\nRecheck the deadline after rendering and document construction, and take the fallback path before `res.send` if it has expired.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/420#discussion_r4575655961"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,25 @@
+{
+ "number": 445,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix(admin): Database stat cards never wrap 3+1 (PC01)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/445",
+ "mergedAt": "2026-11-16T06:38:23Z",
+ "updatedAt": "2026-11-17T07:24:47Z",
+ "headRefOid": "2c5ea6fb1d79a2410080473690f8905bb39ddd8f",
+ "mergeCommit": "5e3fa7dab60c1eec6c19e41f6e85b689392c51ed",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-16T06:36:53Z"
+  }
+ ],
+ "threadCount": 0,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": []
+}

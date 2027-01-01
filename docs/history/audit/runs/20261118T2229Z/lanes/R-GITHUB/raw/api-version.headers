@@ -1,0 +1,22 @@
+HTTP/2 200 
+cache-control: no-store
+content-length: 55
+content-security-policy: default-src 'self'; script-src 'self' 'nonce-JCGbv6Tx8xqvvFXDeLP+Qw==' https://www.googletagmanager.com https://cdn.mxpnl.com https://us-assets.i.posthog.com https://cdn.amplitude.com https://replit.com https://replit-cdn.com https://i.replit.com https://challenges.cloudflare.com; worker-src 'self' blob:; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data: https:; connect-src 'self' https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://www.google.com https://api-js.mixpanel.com https://api.mixpanel.com https://us.i.posthog.com https://us-assets.i.posthog.com https://*.amplitude.com https://replit.com https://replit-cdn.com https://i.replit.com https://challenges.cloudflare.com; frame-src 'self' https://challenges.cloudflare.com; frame-ancestors 'none'; form-action 'self'; base-uri 'self'; object-src 'none'
+content-type: application/json; charset=utf-8
+cross-origin-opener-policy: same-origin-allow-popups
+cross-origin-resource-policy: same-origin
+date: Wed, 18 Nov 2026 22:35:37 GMT
+etag: W/"37-8FOk6ynhuyHNhcNUjrd4/ajfKTE"
+expires: Wed, 18 Nov 2026 22:35:37 GMT
+permissions-policy: camera=(), microphone=(), geolocation=()
+referrer-policy: strict-origin
+server: Google Frontend
+set-cookie: GAESA=CrABMDBlOGE0MDhiZGZhY2JjN2VhMzkxNDYyZTY1ZGM4YmI2NTlmZDIyMDQxMWVkZTU4N2JlYzA0N2ZiNzFlNjRmZWEyMmE0NDM1MWMyOTIyNTczNTQ0ZmQ1NjJlNGQyNWUwN2JkZWY1ZWEwZDNlNzg2NDQ3YjMxYjU1MTUxZmY2YTFkOTY3ODJlZDkzNmJjODlkNDc1YTBlMmRlN2RjMjcwMTRiMDU4YWQxZWVhZjI5MzMQzMG0hp80; expires=Fri, 18-Dec-2026 22:35:37 GMT; path=/
+strict-transport-security: max-age=63072000; includeSubDomains
+vary: Accept-Encoding
+x-cloud-trace-context: 428c63f02503874138f8e57cbf0845b7
+x-content-type-options: nosniff
+x-frame-options: DENY
+via: 1.1 google
+alt-svc: h3=":443"; ma=2592000
+

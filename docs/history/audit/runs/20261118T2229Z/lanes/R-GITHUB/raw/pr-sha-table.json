@@ -1,0 +1,463 @@
+[
+ {
+  "number": 423,
+  "title": "docs: production state report and per-deploy changelog after #422",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/423",
+  "mergedAt": "2026-11-15T02:51:57Z",
+  "headRefOid": "bf16c4cc6ff25e77870607f59386345b7036ef04",
+  "mergeCommit": "a66c7daebc1052c5c40485701e129049278a5553",
+  "author": "krzemienski"
+ },
+ {
+  "number": 424,
+  "title": "fix: per-entry scroll offsets for same-URL history entries (LG-051); turn-cap label (LG-036)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/424",
+  "mergedAt": "2026-11-15T04:52:57Z",
+  "headRefOid": "1ab415233e5f4fab46ac01bc956c877c35635874",
+  "mergeCommit": "163be64255f64334f191d7e2489e152363a9e395",
+  "author": "krzemienski"
+ },
+ {
+  "number": 425,
+  "title": "fix(ui): return dropdown focus without scrolling the page (LG-052)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/425",
+  "mergedAt": "2026-11-15T07:10:57Z",
+  "headRefOid": "00a72cce786941e746e04ff9659952ab3a305dcd",
+  "mergeCommit": "3a1adacf774dfed2a37aaf358b5873df599b5e28",
+  "author": "krzemienski"
+ },
+ {
+  "number": 426,
+  "title": "fix(resource): keep the Related card one height from loading to loaded (LG-053)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/426",
+  "mergedAt": "2026-11-15T08:02:56Z",
+  "headRefOid": "cad08b58b39f196e8907ef8f8fff288aa9d1d801",
+  "mergeCommit": "9b5d811f0ba8e49210be43e79017a71823690375",
+  "author": "krzemienski"
+ },
+ {
+  "number": 427,
+  "title": "fix(advanced): keep the AI Recommendations tab label whole on phones (LG-054)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/427",
+  "mergedAt": "2026-11-15T11:16:34Z",
+  "headRefOid": "a46213592db8c8ca6ee981068874361947c524e8",
+  "mergeCommit": "b64619ab5f11d3a6b4b1189573c22e48d940b1f0",
+  "author": "krzemienski"
+ },
+ {
+  "number": 428,
+  "title": "fix(admin): research turn label says the stop cut a turn off (LG-056); long discovery badges wrap (LG-057)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/428",
+  "mergedAt": "2026-11-15T15:24:15Z",
+  "headRefOid": "aa01bf91eafd1e0de15d7b7de743826791dc29f5",
+  "mergeCommit": "5e38e5e8d1d2a09d094962cb35c97562646bf4e4",
+  "author": "krzemienski"
+ },
+ {
+  "number": 429,
+  "title": "fix(admin): research Job Details wraps between words (LG-058)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/429",
+  "mergedAt": "2026-11-15T16:27:06Z",
+  "headRefOid": "269c4fa72dccafb200345cc3cb51c7c5134bbf80",
+  "mergeCommit": "561d293e4e7c8e1354b4ea0a839e79f5fc5f17fd",
+  "author": "krzemienski"
+ },
+ {
+  "number": 430,
+  "title": "fix(client): retry a 503 that carries Retry-After (B-002)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/430",
+  "mergedAt": "2026-11-16T00:12:29Z",
+  "headRefOid": "6ec8e4fb45d1977de3c6261f757b1c42d4accb74",
+  "mergeCommit": "c9efbe3dab8fca494c332ed284104c75056d1842",
+  "author": "krzemienski"
+ },
+ {
+  "number": 431,
+  "title": "fix(db): classify a Drizzle-wrapped connection drop as unavailable (B-003)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/431",
+  "mergedAt": "2026-11-16T00:12:31Z",
+  "headRefOid": "9f1c5d1df07dac93517fc3edffe9bcaabe1f7f1d",
+  "mergeCommit": "43f94732be0cc007c611b938f1c90b36aa2cf3f8",
+  "author": "krzemienski"
+ },
+ {
+  "number": 432,
+  "title": "fix(related): show the shared word as written, not its stem (B-004)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/432",
+  "mergedAt": "2026-11-16T00:12:34Z",
+  "headRefOid": "7cb7dab4884c7c76ffb10063ffa65a2b766a876f",
+  "mergeCommit": "279f084438fef0faacec879f9c0cedcaebb10bc1",
+  "author": "krzemienski"
+ },
+ {
+  "number": 433,
+  "title": "feat(skills): add user-trace-remediation cross-source trace skill",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/433",
+  "mergedAt": "2026-11-16T00:12:36Z",
+  "headRefOid": "96aca669b97ab891a10d08aec3a77a81620f392d",
+  "mergeCommit": "75ab1eba69b0cf8695b95a887de448d94b2b2379",
+  "author": "krzemienski"
+ },
+ {
+  "number": 434,
+  "title": "fix(client): listing, catalog and tag fetches retry a 503 too (B-006)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/434",
+  "mergedAt": "2026-11-16T00:56:45Z",
+  "headRefOid": "0111931f152a753d1f41f371562a4ce33390b36e",
+  "mergeCommit": "f146a241afb9df4e338ebac5c9dc6db16127c3c5",
+  "author": "krzemienski"
+ },
+ {
+  "number": 435,
+  "title": "fix(db): a SQLSTATE-coded error is never 'database unavailable' (B-007)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/435",
+  "mergedAt": "2026-11-16T01:22:39Z",
+  "headRefOid": "3a7b3e5f4ce80328e9e7f26030c69da3140717ed",
+  "mergeCommit": "1d98d9c45e8b2a542d0bc2737eb13d40f4286b69",
+  "author": "krzemienski"
+ },
+ {
+  "number": 436,
+  "title": "fix(skills): user-trace-remediation treats sources as untrusted and marks partial reads",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/436",
+  "mergedAt": "2026-11-16T01:27:57Z",
+  "headRefOid": "abd77894b82c11bb6bcec89cc2f64259dde4df8b",
+  "mergeCommit": "72de472bcd8761c46e607d5746a2b90818bfbd5e",
+  "author": "krzemienski"
+ },
+ {
+  "number": 437,
+  "title": "fix(client): honour Retry-After on every catalog path (B-008)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/437",
+  "mergedAt": "2026-11-16T01:27:05Z",
+  "headRefOid": "e409f56ca349c8474574d08b4f624525c2bd2de3",
+  "mergeCommit": "e16648a10eb3d53f0fff0e38fdd262979ce39be0",
+  "author": "krzemienski"
+ },
+ {
+  "number": 438,
+  "title": "fix(db): classify connection failures by what failed, not by query text (F-2)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/438",
+  "mergedAt": "2026-11-16T01:42:35Z",
+  "headRefOid": "e0bd048a59638b8615cbecf0a1bc377ebb1deb18",
+  "mergeCommit": "0d7ba4d8f6957259c2cb0df2df1ed30a3bb2a648",
+  "author": "krzemienski"
+ },
+ {
+  "number": 439,
+  "title": "fix: audit 20261116 cycle 1 \u2014 admin resources single search (A03), one submit announcement (M01)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/439",
+  "mergedAt": "2026-11-16T03:50:41Z",
+  "headRefOid": "cdb8bca4c0a41d28c4b81ba6a529005902251b22",
+  "mergeCommit": "6a0748e35d2d7a4729c092066e3d3895522738e4",
+  "author": "krzemienski"
+ },
+ {
+  "number": 440,
+  "title": "fix: audit 20261116 confirmation pass 1 \u2014 admin section titles (CA02), tile-count note under search and facets (CV01)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/440",
+  "mergedAt": "2026-11-16T05:15:06Z",
+  "headRefOid": "8ac8786bf248c2fdc3d61643d8c873777ee51d76",
+  "mergeCommit": "ff5c3de219b116be8bc27dc467fc3a3cf5c593b4",
+  "author": "krzemienski"
+ },
+ {
+  "number": 441,
+  "title": "fix(taxonomy): space the tile-count note from the tile grid (R201)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/441",
+  "mergedAt": "2026-11-16T05:30:17Z",
+  "headRefOid": "e89c9b584cd1b5b3c6da9ce45894f06f857ff856",
+  "mergeCommit": "d327a7fc0c9aa66335c9265d9a02270dc4b81503",
+  "author": "krzemienski"
+ },
+ {
+  "number": 442,
+  "title": "fix: overview stat cards never wrap 3+1 (PA01); tile-count note reads as a sentence (PV-01)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/442",
+  "mergedAt": "2026-11-16T05:46:43Z",
+  "headRefOid": "f879cf7c0fbaa1e378d2b2f04c1c46aeb373ed41",
+  "mergeCommit": "a158e8f43931beaecd969e9f1771455fa604f9b1",
+  "author": "krzemienski"
+ },
+ {
+  "number": 443,
+  "title": "fix(copy): say 'sign in' everywhere, not 'log in' (PV-02)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/443",
+  "mergedAt": "2026-11-16T06:12:02Z",
+  "headRefOid": "23dc7f206eb408898b2191052f91b87970647b81",
+  "mergeCommit": "f50d6b40928c6abce68bea4eac1127fd4a9c0e23",
+  "author": "krzemienski"
+ },
+ {
+  "number": 444,
+  "title": "fix(admin): Database stats say they count app tables only (PB01)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/444",
+  "mergedAt": "2026-11-16T06:22:41Z",
+  "headRefOid": "5b92550374f2621ca8e2f650cdd1e8314be51a39",
+  "mergeCommit": "227da749a1e55ec508ef33e0af1c05251d802008",
+  "author": "krzemienski"
+ },
+ {
+  "number": 445,
+  "title": "fix(admin): Database stat cards never wrap 3+1 (PC01)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/445",
+  "mergedAt": "2026-11-16T06:38:23Z",
+  "headRefOid": "2c5ea6fb1d79a2410080473690f8905bb39ddd8f",
+  "mergeCommit": "5e3fa7dab60c1eec6c19e41f6e85b689392c51ed",
+  "author": "krzemienski"
+ },
+ {
+  "number": 446,
+  "title": "fix(taxonomy): touch visitors see the Featured chip (PD01)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/446",
+  "mergedAt": "2026-11-16T07:05:14Z",
+  "headRefOid": "ac08590090016a5fd6840d10036b76b83ea258a0",
+  "mergeCommit": "ad798f5d5881f3f6eda1925da7f4579680dc417b",
+  "author": "krzemienski"
+ },
+ {
+  "number": 447,
+  "title": "fix(admin): researcher field grids never wrap 3+1 (PC02); no extra gap after admin count (PC03)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/447",
+  "mergedAt": "2026-11-16T07:10:53Z",
+  "headRefOid": "8084d89a18e547268ea153c32a3f884bb96f5a98",
+  "mergeCommit": "7626e8eb591e7ac996f9eab2dd5811b4c0025c5d",
+  "author": "krzemienski"
+ },
+ {
+  "number": 448,
+  "title": "fix(admin): mask submitter emails on Approvals (PE02); intro count fits in every design system (PE01)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/448",
+  "mergedAt": "2026-11-16T07:59:35Z",
+  "headRefOid": "bd2ce838f09f1f94bd0a95e2361c8cfbc6297645",
+  "mergeCommit": "0f1b0372bc2312a809a1c92389dcb354db73ed53",
+  "author": "krzemienski"
+ },
+ {
+  "number": 449,
+  "title": "fix: Explorer tag toggle never clipped (RV01); subcategory badge count (RV02); /about cards never 3+1 (RV03)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/449",
+  "mergedAt": "2026-11-16T08:16:25Z",
+  "headRefOid": "a19dfed3d62f712fe8e7b192e1755b0b35892971",
+  "mergeCommit": "89f7dbbc48ced4099b445d3bda487fa4ba174c5f",
+  "author": "krzemienski"
+ },
+ {
+  "number": 450,
+  "title": "fix(ui): filters toggle never covers a summary chip (TV01); card actions share a row on phones (TV02)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/450",
+  "mergedAt": "2026-11-16T09:51:29Z",
+  "headRefOid": "77b08327b3da0432a2a08aec75f9044c7ab6351b",
+  "mergeCommit": "7e50a62347d0ae101ca672bb8eb11d18e6389d50",
+  "author": "krzemienski"
+ },
+ {
+  "number": 451,
+  "title": "fix(a11y): admin table regions draw their focus ring inside the card (AF01)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/451",
+  "mergedAt": "2026-11-16T11:29:42Z",
+  "headRefOid": "3382799ff774275abc9abf771035e8424731f1e2",
+  "mergeCommit": "a481b6470da41cb4495337d66dc0a3fd9b5706c5",
+  "author": "krzemienski"
+ },
+ {
+  "number": 452,
+  "title": "fix(ui): mouse clicks on tabs draw no keyboard ring (G02); no empty filters panel for a too-long search (G03)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/452",
+  "mergedAt": "2026-11-16T12:31:52Z",
+  "headRefOid": "531c1d419f477760886f144568d1458904b16752",
+  "mergeCommit": "dabbb47c88a4e133035ae2782fb11ff94156cbfd",
+  "author": "krzemienski"
+ },
+ {
+  "number": 453,
+  "title": "docs: codify Insights recommendations as rules, skills and hook-enforced checks",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/453",
+  "mergedAt": "2026-11-17T02:26:36Z",
+  "headRefOid": "255540343eef147d496782719a2800d8c4338f6a",
+  "mergeCommit": "5a508aa6d22efb9f49fbf2309d908dcb66472cac",
+  "author": "krzemienski"
+ },
+ {
+  "number": 454,
+  "title": "fix: review-pr without EnterWorktree and hook gaps N1-N6 from the #453 re-review",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/454",
+  "mergedAt": "2026-11-17T03:26:46Z",
+  "headRefOid": "0d7d27a89031d40dac558a6f948e1dc0a6209335",
+  "mergeCommit": "ecdae7af2378ab5f3a22e82490c197c88d3db2f5",
+  "author": "krzemienski"
+ },
+ {
+  "number": 455,
+  "title": "fix: retry scheduled jobs once after a database connection drop; warn on idle-client drops",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/455",
+  "mergedAt": "2026-11-17T03:15:22Z",
+  "headRefOid": "af976968ebb6ca6d0eb55025ef5ed2388f41fff1",
+  "mergeCommit": "1dafe535d0714bc27731fbf43e302dc8c97e7fdc",
+  "author": "krzemienski"
+ },
+ {
+  "number": 457,
+  "title": "fix: skip doomed preferences PUT when a completed profile has an emptied section (D-4)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/457",
+  "mergedAt": "2026-11-17T03:58:02Z",
+  "headRefOid": "346f951b6151196c95c28178d7c7fe2b6364ae0f",
+  "mergeCommit": "0fea58d8d8eccbc844608caafbd0b2d3ac29a441",
+  "author": "krzemienski"
+ },
+ {
+  "number": 458,
+  "title": "fix: log a dropped database connection as a warning in the remaining paths (D-2b)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/458",
+  "mergedAt": "2026-11-17T04:41:31Z",
+  "headRefOid": "73c73ce13f748c8617fd5745753a20c51845eaee",
+  "mergeCommit": "9af4759d693c7d25374c06db8b7a226ca51d61a8",
+  "author": "krzemienski"
+ },
+ {
+  "number": 459,
+  "title": "fix: keep Submit in view after a duplicate-URL 409 in the suggest-edit dialog (D-6)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/459",
+  "mergedAt": "2026-11-17T04:25:48Z",
+  "headRefOid": "60e16290d9b0c38f9641c5e71dc59dc0e0726ec2",
+  "mergeCommit": "d622d1a674be0b8bcc40bd3c495e5fafcda7735c",
+  "author": "krzemienski"
+ },
+ {
+  "number": 460,
+  "title": "fix: Advanced footer links go where their labels say (BUG-001)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/460",
+  "mergedAt": "2026-11-17T05:05:24Z",
+  "headRefOid": "20a568569ee28cb416bd3283341d1a201057b053",
+  "mergeCommit": "595a329014019e0145051c970b7963d065540192",
+  "author": "krzemienski"
+ },
+ {
+  "number": 461,
+  "title": "fix: move search palette status nodes out of the listbox (BUG-002)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/461",
+  "mergedAt": "2026-11-17T05:23:41Z",
+  "headRefOid": "dadf4ad45064b1420fd86d35d73aae4c0fe221c6",
+  "mergeCommit": "f0a0bfdcc0f1907b4dae949fb05f279e61723bf3",
+  "author": "krzemienski"
+ },
+ {
+  "number": 462,
+  "title": "fix: show the contact Message 20-character minimum before submit (BUG-005)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/462",
+  "mergedAt": "2026-11-17T05:32:24Z",
+  "headRefOid": "c575331759bdae19940f9336f66fb6c529c8483b",
+  "mergeCommit": "c11aac5d4b5f96470f421796a39009d0958e327d",
+  "author": "krzemienski"
+ },
+ {
+  "number": 463,
+  "title": "fix: preload Clerk bundles on sign-in/sign-up (BUG-004)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/463",
+  "mergedAt": "2026-11-17T06:23:27Z",
+  "headRefOid": "fa381b09251cf34e3a77d8dfb5299a0e67a3a155",
+  "mergeCommit": "afe007fd813b10227bed8a88aa20f2f1253252e8",
+  "author": "krzemienski"
+ },
+ {
+  "number": 467,
+  "title": "fix: stop reserving a 60px back-to-top gutter; show the button only on an upward scroll",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/467",
+  "mergedAt": "2026-11-17T09:32:15Z",
+  "headRefOid": "00be812df0dcc90ca9814345b487dac2899b78f7",
+  "mergeCommit": "bc205b71c6ef8f44894b35599b8e832ebb75d2f7",
+  "author": "krzemienski"
+ },
+ {
+  "number": 468,
+  "title": "fix: server-render the consent banner on every crawler-shell route (P-1)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/468",
+  "mergedAt": "2026-11-17T09:20:49Z",
+  "headRefOid": "e7c2f96c6b2e07b0d5f66fe6123e1c987b8982a2",
+  "mergeCommit": "dc7e23f0a2dd128a8d86bb4d951b51c6b0f67ba4",
+  "author": "krzemienski"
+ },
+ {
+  "number": 470,
+  "title": "feat: app-owned sign-in form behind /sign-in?form=custom (BUG-006, BUG-007)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/470",
+  "mergedAt": "2026-11-17T09:52:35Z",
+  "headRefOid": "5ec434ab89d110cab32355be2f8ed4b01fa622f2",
+  "mergeCommit": "91249f25eff3ba7b7adf514cfd121c33bf31ccfb",
+  "author": "krzemienski"
+ },
+ {
+  "number": 471,
+  "title": "fix: close production outage and audit-evidence review findings",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/471",
+  "mergedAt": "2026-11-18T21:43:25Z",
+  "headRefOid": "6a6fab1cb26e3b4aa12eb05fd9aa9277068ac630",
+  "mergeCommit": "3fffa03fb611d610dcf9aeec216c8e1de6bc9f50",
+  "author": "krzemienski"
+ },
+ {
+  "number": 456,
+  "state": "OPEN",
+  "title": "docs: apply the 14-day reflect proposals (owner route, audit recipes, agent rules, deploy steps, prod-write hook)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/456",
+  "updatedAt": "2026-11-17T04:38:56Z",
+  "headRefOid": "814d45d56883eaa60f8fc699d431098daf754790",
+  "mergeCommit": null,
+  "isDraft": true,
+  "reviewDecision": null,
+  "threadCount": 0,
+  "unresolvedCount": 0
+ },
+ {
+  "number": 464,
+  "state": "OPEN",
+  "title": "fix: 503 not 500 for a dropped database in the public API and apiAuth; warn until the outage is sustained (D-7)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/464",
+  "updatedAt": "2026-11-17T06:39:11Z",
+  "headRefOid": "ae051d85864a1846cd73582c7474045ddcd83580",
+  "mergeCommit": null,
+  "isDraft": false,
+  "reviewDecision": null,
+  "threadCount": 12,
+  "unresolvedCount": 7
+ },
+ {
+  "number": 465,
+  "state": "OPEN",
+  "title": "fix: D-2c backup drop levels, register audit retry, no echoed values in logs",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/465",
+  "updatedAt": "2026-11-17T06:38:34Z",
+  "headRefOid": "f2445e457fd1ef8bfda42a2be0f49eae09fcf52d",
+  "mergeCommit": null,
+  "isDraft": false,
+  "reviewDecision": null,
+  "threadCount": 8,
+  "unresolvedCount": 8
+ },
+ {
+  "number": 466,
+  "state": "OPEN",
+  "title": "fix: save outgoing scroll offset before pushState (D-1)",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/466",
+  "updatedAt": "2026-11-17T06:33:50Z",
+  "headRefOid": "69ce31dce68ec906a1a56f122e3a478ecb573c3e",
+  "mergeCommit": null,
+  "isDraft": false,
+  "reviewDecision": null,
+  "threadCount": 2,
+  "unresolvedCount": 2
+ },
+ {
+  "number": 469,
+  "state": "OPEN",
+  "title": "fix: integrate #456, #464, #465 and #466 with D-7 review fixes",
+  "url": "https://github.com/krzemienski/awesome-list-site/pull/469",
+  "updatedAt": "2026-11-17T11:19:26Z",
+  "headRefOid": "623f9114840325f97354845df8f44ad9fc851788",
+  "mergeCommit": null,
+  "isDraft": false,
+  "reviewDecision": null,
+  "threadCount": 18,
+  "unresolvedCount": 4
+ }
+]

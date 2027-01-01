@@ -1,0 +1,102 @@
+{
+ "number": 417,
+ "state": "CLOSED",
+ "isDraft": false,
+ "title": "docs: production state report and changelog for #415\u2013#416",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/417",
+ "mergedAt": null,
+ "updatedAt": "2026-11-14T14:24:10Z",
+ "headRefOid": "eff80e5aa52d68a4bf666096bc00ca8314776e68",
+ "mergeCommit": null,
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-14T14:22:50Z"
+  }
+ ],
+ "threadCount": 4,
+ "unresolvedCount": 4,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M63e0MG",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": 41,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T14:22:50Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Malformed timestamps block orphan cleanup**\n\nWhen a processing queue row contains an impossible calendar date or invalid timezone offset that still matches the timestamp regex, `sweepOrphanedJobs` accepts an ISO-shaped timestamp such as `2026-02-31T12:00:00Z` through its regex, then PostgreSQL rejects the `timestamptz` cast. The queue update aborts, and the startup wrapper only logs the error, leaving stale processing sync rows untouched.\n\nValidate timestamps with a safe cast or strict date validation before using them in the sweep, and ensure one invalid value cannot abort processing of other rows.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 41:\n\n**Malformed timestamps block orphan cleanup**\n\nWhen a processing queue row contains an impossible calendar date or invalid timezone offset that still matches the timestamp regex, `sweepOrphanedJobs` accepts an ISO-shaped timestamp such as `2026-02-31T12:00:00Z` through its regex, then PostgreSQL rejects the `timestamptz` cast. The queue update aborts, and the startup wrapper only logs the error, leaving stale processing sync rows untouched.\n\nValidate timestamps with a safe cast or strict date validation before using them in the sweep, and ensure one invalid value cannot abort processing of other rows.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/417#discussion_r4573917812"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63e0MJ",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "CHANGELOG.md",
+   "line": 22,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T14:22:50Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Changelog overstates sync protection**\n\nWhen a live sync spends more than five minutes between progress points, a processing row lacks valid liveness metadata, or a pending row is over seven days old, `queueHeartbeat` updates only at progress points, while `sweepOrphanedJobs` also falls back to `created_at` for processing rows without valid liveness metadata and fails week-old pending rows. It can therefore fail a live sync or pending row despite the changelog\u2019s claim that only syncs with stopped heartbeats are failed.\n\nRevise the changelog to describe progress-point heartbeats and all sweep conditions, including the `created_at` fallback and stale pending rows.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `CHANGELOG.md` at line 22:\n\n**Changelog overstates sync protection**\n\nWhen a live sync spends more than five minutes between progress points, a processing row lacks valid liveness metadata, or a pending row is over seven days old, `queueHeartbeat` updates only at progress points, while `sweepOrphanedJobs` also falls back to `created_at` for processing rows without valid liveness metadata and fails week-old pending rows. It can therefore fail a live sync or pending row despite the changelog\u2019s claim that only syncs with stopped heartbeats are failed.\n\nRevise the changelog to describe progress-point heartbeats and all sweep conditions, including the `created_at` fallback and stale pending rows.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/417#discussion_r4573917815"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63e0ML",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": 137,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T14:22:50Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Cleanup audit trail is inconsistent**\n\nWhen the FINAL deploy refers to the deployment at 11:23:42Z, the report dates the final cleanup at 08:44Z and its snapshot at 08:55Z, both before that deployment, so the cleanup cannot verify post-deploy QA residue; readers also cannot tell whether the cleanup time or its association with the FINAL deploy is wrong.\n\nReconcile the cleanup timestamp and its association with the FINAL deploy, and state accurately what the cleanup evidence verifies.\n\nAlso at `docs/production-state-2026-11-13.md:5`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 137:\n\n**Cleanup audit trail is inconsistent**\n\nWhen the FINAL deploy refers to the deployment at 11:23:42Z, the report dates the final cleanup at 08:44Z and its snapshot at 08:55Z, both before that deployment, so the cleanup cannot verify post-deploy QA residue; readers also cannot tell whether the cleanup time or its association with the FINAL deploy is wrong.\n\nReconcile the cleanup timestamp and its association with the FINAL deploy, and state accurately what the cleanup evidence verifies.\n\nAlso at `docs/production-state-2026-11-13.md:5`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/417#discussion_r4573917822"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M63e0MM",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "docs/production-state-2026-11-13.md",
+   "line": 49,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-14T14:22:50Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Curl checks aren\u2019t three-width runs**\n\nThe report\u2019s outcome says every row was re-driven at 390, 768 and 1280, but its matrix defines L9 as curl-only cells and identifies L1-15 as curl-only too. Those rows were not driven at all three viewport widths, so the report overstates final-pass coverage.\n\nChange the coverage claim to say that viewport-driven rows were run at all three widths and curl-only rows were run once.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `docs/production-state-2026-11-13.md` at line 49:\n\n**Curl checks aren\u2019t three-width runs**\n\nThe report\u2019s outcome says every row was re-driven at 390, 768 and 1280, but its matrix defines L9 as curl-only cells and identifies L1-15 as curl-only too. Those rows were not driven at all three viewport widths, so the report overstates final-pass coverage.\n\nChange the coverage claim to say that viewport-driven rows were run at all three widths and curl-only rows were run once.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/417#discussion_r4573917823"
+     }
+    ]
+   }
+  }
+ ]
+}

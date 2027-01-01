@@ -1,0 +1,692 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - link "AWESOME.VIDEO home" [ref=e7]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e8]
+        - StaticText "Search 4,058 resources"
+      - navigation "Primary" [ref=e9]
+        - link "Browse" [ref=e12]
+        - link "Submit" [ref=e13]
+        - link "About" [ref=e14]
+        - link "Docs ↗" [ref=e15]
+      - button "Sign in, account menu" [expanded=false, ref=e10]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - generic
+      - main
+        - navigation "Breadcrumb" [ref=e16]
+          - list
+            - listitem [level=1]
+              - link "Home" [ref=e137]
+            - listitem [level=1]
+              - link "Search" [disabled, ref=e138]
+        - sectionheader
+          - image
+          - heading "Search" [level=1, ref=e25]
+          - paragraph
+            - StaticText "A precise index of tools, standards, and ideas for video developers."
+          - generic
+            - image
+            - textbox "Search resources" [ref=e70]: video
+              - StaticText "video"
+          - StaticText "Sort"
+          - combobox "Sort results" [expanded=false, ref=e26]: Relevance
+            - generic [ref=e71] clickable [cursor:pointer, onclick]
+              - StaticText "Relevance"
+        - complementary
+          - paragraph
+            - StaticText "Narrow results"
+          - paragraph
+            - StaticText "Counts update for this combination."
+          - group "CATEGORY"
+            - Legend
+              - StaticText "CATEGORY"
+            - button "Media Tools 334 results" [ref=e72]
+              - StaticText "Media Tools"
+              - StaticText "334"
+            - button "Encoding & Codecs 318 results" [ref=e73]
+              - StaticText "Encoding & Codecs"
+              - StaticText "318"
+            - button "Players & Clients 231 results" [ref=e74]
+              - StaticText "Players & Clients"
+              - StaticText "231"
+            - button "Intro & Learning 201 results" [ref=e75]
+              - StaticText "Intro & Learning"
+              - StaticText "201"
+            - button "Infrastructure & Delivery 189 results" [ref=e76]
+              - StaticText "Infrastructure & Delivery"
+              - StaticText "189"
+            - button "General Tools 159 results" [ref=e77]
+              - StaticText "General Tools"
+              - StaticText "159"
+            - button "Standards & Industry 112 results" [ref=e78]
+              - StaticText "Standards & Industry"
+              - StaticText "112"
+            - button "Protocols & Transport 101 results" [ref=e79]
+              - StaticText "Protocols & Transport"
+              - StaticText "101"
+            - button "Community & Events 88 results" [ref=e80]
+              - StaticText "Community & Events"
+              - StaticText "88"
+          - group
+            - DisclosureTriangle "SUBCATEGORY" [expanded=false]
+          - group
+            - DisclosureTriangle "SUB-SUBCATEGORY" [expanded=false]
+          - group
+            - DisclosureTriangle "TAGS" [expanded=false]
+        - region "Search results" [ref=e17]
+          - paragraph
+            - StaticText "Page 2 of 73 · showing 25–48 of 1733 results for “video”"
+          - article [ref=e27] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Coding Video: A Practical Guide to HEVC and Beyond" [ref=e139]
+                - image
+              - button "Bookmark on this device — no sign-in required: Coding Video: A Practical Guide to HEVC and Beyond" [ref=e140]
+                - image
+            - heading "Coding Video: A Practical Guide to HEVC and Beyond" [level=2, ref=e81]
+              - link "Coding Video: A Practical Guide to HEVC and Beyond" [ref=e141]
+            - paragraph
+              - StaticText "A comprehensive book that provides a practical guide to High Efficiency Video Coding (HEVC) and other video coding standards. It includes a chapter on the history of video coding and video coding standards, offering insights into the development and evolution of video compression technologies."
+            - link "View details for Coding Video: A Practical Guide to HEVC and Beyond" [ref=e82]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INTRO & LEARNING"
+            - generic
+              - link "Open Link Coding Video: A Practical Guide to HEVC and Beyond (opens in new tab)" [ref=e142]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Coding Video: A Practical Guide to HEVC and Beyond (opens in new tab)"
+              - button "Suggest an edit: Coding Video: A Practical Guide to HEVC and Beyond" [ref=e143]
+                - image
+          - article [ref=e28] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Creating a secure video-on-demand (VOD) platform using AWS" [ref=e144]
+                - image
+              - button "Bookmark on this device — no sign-in required: Creating a secure video-on-demand (VOD) platform using AWS" [ref=e145]
+                - image
+            - heading "Creating a secure video-on-demand (VOD) platform using AWS" [level=2, ref=e83]
+              - link "Creating a secure video-on-demand (VOD) platform using AWS" [ref=e146]
+            - paragraph
+              - StaticText "Authored by Chirag Oswal, Solution Architect, AWS, and Vikas Tiwari, Solution Architect Manager, AWS Video has become the primary means of Information sharing and learning. Customers are investing in innovative solutions to tap into the e-learning and video space. Video content is their IP and needs to be protected and securely delivered. Online video is a […]"
+            - link "View details for Creating a secure video-on-demand (VOD) platform using AWS" [ref=e84]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - generic
+              - link "Open Link Creating a secure video-on-demand (VOD) platform using AWS (opens in new tab)" [ref=e147]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Creating a secure video-on-demand (VOD) platform using AWS (opens in new tab)"
+              - button "Suggest an edit: Creating a secure video-on-demand (VOD) platform using AWS" [ref=e148]
+                - image
+          - article [ref=e29] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: VideoLingo" [ref=e149]
+                - image
+              - button "Bookmark on this device — no sign-in required: VideoLingo" [ref=e150]
+                - image
+            - heading "VideoLingo" [level=2, ref=e85]
+              - link "VideoLingo" [ref=e151]
+            - paragraph
+              - StaticText "VideoLingo is an all-in-one video translation, localization, and dubbing tool designed to generate Netflix-quality subtitles. It automates processes such as subtitle cutting, translation, alignment, and dubbing, enabling seamless video localization across language barriers. Key features include YouTube video download via yt-dlp, word-level subtitle recognition with WhisperX, NLP and GPT-based subtitle segmentation, and dubbing alignment with GPT-SoVITS."
+            - link "View details for VideoLingo" [ref=e86]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "MEDIA TOOLS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link VideoLingo (opens in new tab)" [ref=e152]
+                - image
+                - StaticText "Open Link"
+                - StaticText "VideoLingo (opens in new tab)"
+              - button "Suggest an edit: VideoLingo" [ref=e153]
+                - image
+          - article [ref=e30] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: CrafyVideoJS" [ref=e154]
+                - image
+              - button "Bookmark on this device — no sign-in required: CrafyVideoJS" [ref=e155]
+                - image
+            - heading "CrafyVideoJS" [level=2, ref=e87]
+              - link "CrafyVideoJS" [ref=e156]
+            - paragraph
+              - StaticText "CrafyVideoJS is a lightweight, hardware-accelerated JavaScript library that enables in-browser manipulation, decoding, and encoding of MP4 H.264 (AVC) videos. It leverages the browser's VideoEncoder and VideoDecoder APIs along with mp4box.js to provide efficient video processing without server-side support. Features include video trimming, bitrate adjustment, resolution changes, and metadata extraction."
+            - link "View details for CrafyVideoJS" [ref=e88]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - generic
+              - link "Open Link CrafyVideoJS (opens in new tab)" [ref=e157]
+                - image
+                - StaticText "Open Link"
+                - StaticText "CrafyVideoJS (opens in new tab)"
+              - button "Suggest an edit: CrafyVideoJS" [ref=e158]
+                - image
+          - article [ref=e31] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Creative COW" [ref=e159]
+                - image
+              - button "Bookmark on this device — no sign-in required: Creative COW" [ref=e160]
+                - image
+            - heading "Creative COW" [level=2, ref=e89]
+              - link "Creative COW" [ref=e161]
+            - paragraph
+              - StaticText "Creative COW is a website of support communities for digital video, video editing, and media production professionals in broadcasting, motion graphics, visual effects, and film. It provides over 60 online support discussion forums spanning a wide range of professional video tools and software, along with over 1,000 free text and video tutorials, podcasts, and other resources for video professionals."
+            - link "View details for Creative COW" [ref=e90]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - generic
+              - link "Open Link Creative COW (opens in new tab)" [ref=e162]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Creative COW (opens in new tab)"
+              - button "Suggest an edit: Creative COW" [ref=e163]
+                - image
+          - article [ref=e32] clickable [cursor:pointer]
+            - StaticText "★ FEATURED"
+            - generic
+              - button "Favorite to your account — sign in required: Demuxed 2024" [ref=e164]
+                - image
+              - button "Bookmark on this device — no sign-in required: Demuxed 2024" [ref=e165]
+                - image
+            - heading "Demuxed 2024" [level=2, ref=e91]
+              - link "Demuxed 2024" [ref=e166]
+            - paragraph
+              - StaticText "Demuxed is a conference for video engineers focusing on video technology, encompassing topics from encoding to delivery and playback. Originating from the SF Video Technology meetup, it aims to create a community for engineers building the technology powering video. The event features discussions on various aspects of video engineering and is organized by a community-led group with support from Mux."
+            - link "View details for Demuxed 2024" [ref=e92]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - generic
+              - link "Open Link Demuxed 2024 (opens in new tab)" [ref=e167]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Demuxed 2024 (opens in new tab)"
+              - button "Suggest an edit: Demuxed 2024" [ref=e168]
+                - image
+          - article [ref=e33] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: ffmpeg-tools" [ref=e169]
+                - image
+              - button "Bookmark on this device — no sign-in required: ffmpeg-tools" [ref=e170]
+                - image
+            - heading "ffmpeg-tools" [level=2, ref=e93]
+              - link "ffmpeg-tools" [ref=e171]
+            - paragraph
+              - StaticText "ffmpeg-tools offers a collection of helpful FFmpeg commands designed to simplify common video processing tasks. It provides scripts for operations like splitting videos into chapters, concatenating multiple videos, and stacking videos horizontally or vertically. This tool is beneficial for developers and archivists who frequently work with FFmpeg for video manipulation."
+            - link "View details for ffmpeg-tools" [ref=e94]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "GENERAL TOOLS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link ffmpeg-tools (opens in new tab)" [ref=e172]
+                - image
+                - StaticText "Open Link"
+                - StaticText "ffmpeg-tools (opens in new tab)"
+              - button "Suggest an edit: ffmpeg-tools" [ref=e173]
+                - image
+          - article [ref=e34] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Video Tech NYC" [ref=e174]
+                - image
+              - button "Bookmark on this device — no sign-in required: Video Tech NYC" [ref=e175]
+                - image
+            - heading "Video Tech NYC" [level=2, ref=e95]
+              - link "Video Tech NYC" [ref=e176]
+            - paragraph
+              - StaticText "A meetup group in New York City for individuals interested in the technology behind video and online video publishing, covering topics like HTML5 video, streaming, transcoding, codecs, advertising, open standards, video testing pipelines, VR/360, and analytics. The focus is on the engineering aspects, though creatives are also welcome."
+            - link "View details for Video Tech NYC" [ref=e96]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - generic
+              - link "Open Link Video Tech NYC (opens in new tab)" [ref=e177]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Video Tech NYC (opens in new tab)"
+              - button "Suggest an edit: Video Tech NYC" [ref=e178]
+                - image
+          - article [ref=e35] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Hippo Video SDK" [ref=e179]
+                - image
+              - button "Bookmark on this device — no sign-in required: Hippo Video SDK" [ref=e180]
+                - image
+            - heading "Hippo Video SDK" [level=2, ref=e97]
+              - link "Hippo Video SDK" [ref=e181]
+            - paragraph
+              - StaticText "Hippo Video SDK provides a complete video infrastructure that can be integrated into platforms with minimal code. It supports rapid deployment of video experiences, enabling developers to enhance their applications with video capabilities efficiently."
+            - link "View details for Hippo Video SDK" [ref=e98]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "MEDIA TOOLS"
+            - StaticText "LIBRARIES"
+            - generic
+              - link "Open Link Hippo Video SDK (opens in new tab)" [ref=e182]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Hippo Video SDK (opens in new tab)"
+              - button "Suggest an edit: Hippo Video SDK" [ref=e183]
+                - image
+          - article [ref=e36] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: MPEG-5 Standard" [ref=e184]
+                - image
+              - button "Bookmark on this device — no sign-in required: MPEG-5 Standard" [ref=e185]
+                - image
+            - heading "MPEG-5 Standard" [level=2, ref=e99]
+              - link "MPEG-5 Standard" [ref=e186]
+            - paragraph
+              - StaticText "MPEG-5 is a standard that collects video coding parts, including Essential Video Coding (EVC) and Low Complexity Enhancement Video Coding (LCEVC). It aims to provide efficient and flexible video coding solutions for various applications, balancing compression efficiency and computational complexity. This standard is beneficial for developers seeking advanced video coding techniques."
+            - link "View details for MPEG-5 Standard" [ref=e100]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "STANDARDS & INDUSTRY"
+            - StaticText "STANDARDS"
+            - generic
+              - link "Open Link MPEG-5 Standard (opens in new tab)" [ref=e187]
+                - image
+                - StaticText "Open Link"
+                - StaticText "MPEG-5 Standard (opens in new tab)"
+              - button "Suggest an edit: MPEG-5 Standard" [ref=e188]
+                - image
+          - article [ref=e37] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Daily Video SDKs" [ref=e189]
+                - image
+              - button "Bookmark on this device — no sign-in required: Daily Video SDKs" [ref=e190]
+                - image
+            - heading "Daily Video SDKs" [level=2, ref=e101]
+              - link "Daily Video SDKs" [ref=e191]
+            - paragraph
+              - StaticText "Daily provides cross-platform video SDKs for real-time video, live streaming, and recording. With support for JavaScript, React Native, iOS, Android, Python, and Flutter, developers can build scalable and flexible video applications with features like adaptive video codecs, RTMP, media ingest, and real-time transcription."
+            - link "View details for Daily Video SDKs" [ref=e102]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "PLAYERS & CLIENTS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link Daily Video SDKs (opens in new tab)" [ref=e192]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Daily Video SDKs (opens in new tab)"
+              - button "Suggest an edit: Daily Video SDKs" [ref=e193]
+                - image
+          - article [ref=e38] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: AWS Media Services" [ref=e194]
+                - image
+              - button "Bookmark on this device — no sign-in required: AWS Media Services" [ref=e195]
+                - image
+            - heading "AWS Media Services" [level=2, ref=e103]
+              - link "AWS Media Services" [ref=e196]
+            - paragraph
+              - StaticText "AWS Media Services offer a suite of cloud-based services that enable the creation, transformation, and delivery of digital content. These services include AWS Elemental MediaConnect for live video transport, AWS Elemental MediaConvert for file-based video transcoding, and AWS Elemental MediaLive for live video processing. They provide scalable and flexible solutions for video streaming and encoding, allowing developers to build and adapt video workflows quickly without the overhead of managing physical infrastructure."
+            - link "View details for AWS Media Services" [ref=e104]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link AWS Media Services (opens in new tab)" [ref=e197]
+                - image
+                - StaticText "Open Link"
+                - StaticText "AWS Media Services (opens in new tab)"
+              - button "Suggest an edit: AWS Media Services" [ref=e198]
+                - image
+          - article [ref=e39] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: WASM Video Filters" [ref=e199]
+                - image
+              - button "Bookmark on this device — no sign-in required: WASM Video Filters" [ref=e200]
+                - image
+            - heading "WASM Video Filters" [level=2, ref=e105]
+              - link "WASM Video Filters" [ref=e201]
+            - paragraph
+              - StaticText "WASM Video Filters is a demonstration of applying video filters using WebAssembly. Based on the MDN tutorial on manipulating video using canvas, this project illustrates how to implement video processing functionalities in web applications through WebAssembly."
+            - link "View details for WASM Video Filters" [ref=e106]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INTRO & LEARNING"
+            - generic
+              - link "Open Link WASM Video Filters (opens in new tab)" [ref=e202]
+                - image
+                - StaticText "Open Link"
+                - StaticText "WASM Video Filters (opens in new tab)"
+              - button "Suggest an edit: WASM Video Filters" [ref=e203]
+                - image
+          - article [ref=e40] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: CDN Video Streaming" [ref=e204]
+                - image
+              - button "Bookmark on this device — no sign-in required: CDN Video Streaming" [ref=e205]
+                - image
+            - heading "CDN Video Streaming" [level=2, ref=e107]
+              - link "CDN Video Streaming" [ref=e206]
+            - paragraph
+              - StaticText "This project delves into video streaming via CDN, focusing on implementing adaptive bitrate selection, DNS load balancing, and an HTTP proxy server to stream video efficiently. It provides insights into building a video CDN, making it a valuable resource for developers aiming to enhance their understanding of video content distribution and CDN integration."
+            - link "View details for CDN Video Streaming" [ref=e108]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INFRASTRUCTURE & DELIVERY"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link CDN Video Streaming (opens in new tab)" [ref=e207]
+                - image
+                - StaticText "Open Link"
+                - StaticText "CDN Video Streaming (opens in new tab)"
+              - button "Suggest an edit: CDN Video Streaming" [ref=e208]
+                - image
+          - article [ref=e41] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: video-transcoding-api" [ref=e209]
+                - image
+              - button "Bookmark on this device — no sign-in required: video-transcoding-api" [ref=e210]
+                - image
+            - heading "video-transcoding-api" [level=2, ref=e109]
+              - link "video-transcoding-api" [ref=e211]
+            - paragraph
+              - StaticText "The video-transcoding-api provides an HTTP API for transcoding media files into different formats using pluggable providers. It supports multiple transcoding services, offering flexibility and scalability for developers integrating video transcoding into their applications."
+            - link "View details for video-transcoding-api" [ref=e110]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "ENCODING & CODECS"
+            - StaticText "LIBRARIES"
+            - generic
+              - link "Open Link video-transcoding-api (opens in new tab)" [ref=e212]
+                - image
+                - StaticText "Open Link"
+                - StaticText "video-transcoding-api (opens in new tab)"
+              - button "Suggest an edit: video-transcoding-api" [ref=e213]
+                - image
+          - article [ref=e42] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: MPEG Video Tool Library" [ref=e214]
+                - image
+              - button "Bookmark on this device — no sign-in required: MPEG Video Tool Library" [ref=e215]
+                - image
+            - heading "MPEG Video Tool Library" [level=2, ref=e111]
+              - link "MPEG Video Tool Library" [ref=e216]
+            - paragraph
+              - StaticText "Part of the MPEG-C standard, the Video Tool Library provides reference software for various video coding tools, including those for High Efficiency Video Coding (HEVC), aiding developers in implementing and testing video coding technologies."
+            - link "View details for MPEG Video Tool Library" [ref=e112]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "STANDARDS & INDUSTRY"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link MPEG Video Tool Library (opens in new tab)" [ref=e217]
+                - image
+                - StaticText "Open Link"
+                - StaticText "MPEG Video Tool Library (opens in new tab)"
+              - button "Suggest an edit: MPEG Video Tool Library" [ref=e218]
+                - image
+          - article [ref=e43] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: video-editor-wasm-react" [ref=e219]
+                - image
+              - button "Bookmark on this device — no sign-in required: video-editor-wasm-react" [ref=e220]
+                - image
+            - heading "video-editor-wasm-react" [level=2, ref=e113]
+              - link "video-editor-wasm-react" [ref=e221]
+            - paragraph
+              - StaticText "A web-based video editor built with React and WebAssembly, featuring functionalities like video trimming and conversion to GIF. It leverages ffmpeg.wasm to perform video processing directly in the browser, offering a seamless user experience without server-side dependencies."
+            - link "View details for video-editor-wasm-react" [ref=e114]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INTRO & LEARNING"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link video-editor-wasm-react (opens in new tab)" [ref=e222]
+                - image
+                - StaticText "Open Link"
+                - StaticText "video-editor-wasm-react (opens in new tab)"
+              - button "Suggest an edit: video-editor-wasm-react" [ref=e223]
+                - image
+          - article [ref=e44] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Kaltura Mobile Video SDK" [ref=e224]
+                - image
+              - button "Bookmark on this device — no sign-in required: Kaltura Mobile Video SDK" [ref=e225]
+                - image
+            - heading "Kaltura Mobile Video SDK" [level=2, ref=e115]
+              - link "Kaltura Mobile Video SDK" [ref=e226]
+            - paragraph
+              - StaticText "Kaltura provides mobile video SDKs and reference applications for iOS and Android, enabling seamless, high-quality video delivery across mobile devices. These SDKs support live and on-demand video streaming, enhancing mobile video experiences."
+            - link "View details for Kaltura Mobile Video SDK" [ref=e116]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "PLAYERS & CLIENTS"
+            - StaticText "LIBRARIES"
+            - generic
+              - link "Open Link Kaltura Mobile Video SDK (opens in new tab)" [ref=e227]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Kaltura Mobile Video SDK (opens in new tab)"
+              - button "Suggest an edit: Kaltura Mobile Video SDK" [ref=e228]
+                - image
+          - article [ref=e45] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Stream Video Android SDK" [ref=e229]
+                - image
+              - button "Bookmark on this device — no sign-in required: Stream Video Android SDK" [ref=e230]
+                - image
+            - heading "Stream Video Android SDK" [level=2, ref=e117]
+              - link "Stream Video Android SDK" [ref=e231]
+            - paragraph
+              - StaticText "Stream Video Android SDK provides versatile Core and Compose UI component libraries that enable developers to build video calling, audio room, and live streaming applications based on WebRTC, running on Stream's global edge network. It includes both low-level video SDKs and reusable UI components, facilitating rapid development of video features in Android apps."
+            - link "View details for Stream Video Android SDK" [ref=e118]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "PLAYERS & CLIENTS"
+            - StaticText "LIBRARIES"
+            - generic
+              - link "Open Link Stream Video Android SDK (opens in new tab)" [ref=e232]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Stream Video Android SDK (opens in new tab)"
+              - button "Suggest an edit: Stream Video Android SDK" [ref=e233]
+                - image
+          - article [ref=e46] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: LiVES Video Editing System" [ref=e234]
+                - image
+              - button "Bookmark on this device — no sign-in required: LiVES Video Editing System" [ref=e235]
+                - image
+            - heading "LiVES Video Editing System" [level=2, ref=e119]
+              - link "LiVES Video Editing System" [ref=e236]
+            - paragraph
+              - StaticText "LiVES is an open-source video editing system designed for both professional and amateur video editors. It supports real-time and non-linear editing, a wide range of video formats, and includes features like frame accurate cutting, real-time effects, and support for various audio and video codecs. Note: the official site is served over plain HTTP — the host does not support HTTPS."
+            - link "View details for LiVES Video Editing System" [ref=e120]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "MEDIA TOOLS"
+            - StaticText "TOOLS & SDKS"
+            - generic
+              - link "Open Link LiVES Video Editing System (opens in new tab)" [ref=e237]
+                - image
+                - StaticText "Open Link"
+                - StaticText "LiVES Video Editing System (opens in new tab)"
+              - button "Suggest an edit: LiVES Video Editing System" [ref=e238]
+                - image
+          - article [ref=e47] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: SF Video Technology Meetup" [ref=e239]
+                - image
+              - button "Bookmark on this device — no sign-in required: SF Video Technology Meetup" [ref=e240]
+                - image
+            - heading "SF Video Technology Meetup" [level=2, ref=e121]
+              - link "SF Video Technology Meetup" [ref=e241]
+            - paragraph
+              - StaticText "The SF Video Technology meetup in San Francisco caters to those interested in the technology behind video and video publishing. Discussions cover HTML5 video, streaming, transcoding, codecs, advertising, and open standards, with a focus on engineering rather than creative aspects."
+            - link "View details for SF Video Technology Meetup" [ref=e122]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - generic
+              - link "Open Link SF Video Technology Meetup (opens in new tab)" [ref=e242]
+                - image
+                - StaticText "Open Link"
+                - StaticText "SF Video Technology Meetup (opens in new tab)"
+              - button "Suggest an edit: SF Video Technology Meetup" [ref=e243]
+                - image
+          - article [ref=e48] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Video Streaming Cheatsheet" [ref=e244]
+                - image
+              - button "Bookmark on this device — no sign-in required: Video Streaming Cheatsheet" [ref=e245]
+                - image
+            - heading "Video Streaming Cheatsheet" [level=2, ref=e123]
+              - link "Video Streaming Cheatsheet" [ref=e246]
+            - paragraph
+              - StaticText "The Video Streaming Cheatsheet is a double sided page, suitable for printing, that contains common terminology used in the video streaming industry in a quick reference format"
+            - link "View details for Video Streaming Cheatsheet" [ref=e124]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "INTRO & LEARNING"
+            - generic
+              - link "Open Link Video Streaming Cheatsheet (opens in new tab)" [ref=e247]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Video Streaming Cheatsheet (opens in new tab)"
+              - button "Suggest an edit: Video Streaming Cheatsheet" [ref=e248]
+                - image
+          - article [ref=e49] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: BOS Video Technology Meetup" [ref=e249]
+                - image
+              - button "Bookmark on this device — no sign-in required: BOS Video Technology Meetup" [ref=e250]
+                - image
+            - heading "BOS Video Technology Meetup" [level=2, ref=e125]
+              - link "BOS Video Technology Meetup" [ref=e251]
+            - paragraph
+              - StaticText "The BOS Video Technology meetup in Boston is for individuals interested in the technology behind video playback, storage, and delivery. Topics include HTML5 video, streaming, transcoding, codecs, advertising, open standards, and CDNs. The group focuses on the engineering aspects of video technology."
+            - link "View details for BOS Video Technology Meetup" [ref=e126]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - generic
+              - link "Open Link BOS Video Technology Meetup (opens in new tab)" [ref=e252]
+                - image
+                - StaticText "Open Link"
+                - StaticText "BOS Video Technology Meetup (opens in new tab)"
+              - button "Suggest an edit: BOS Video Technology Meetup" [ref=e253]
+                - image
+          - article [ref=e50] clickable [cursor:pointer]
+            - generic
+              - button "Favorite to your account — sign in required: Los Angeles Video Technology" [ref=e254]
+                - image
+              - button "Bookmark on this device — no sign-in required: Los Angeles Video Technology" [ref=e255]
+                - image
+            - heading "Los Angeles Video Technology" [level=2, ref=e127]
+              - link "Los Angeles Video Technology" [ref=e256]
+            - paragraph
+              - StaticText "A Los Angeles-based meetup for those interested in the technology behind video and video publishing, covering topics like HTML5 video, streaming, transcoding, codecs, advertising, open standards, virtual reality, 360-degree video, and HDR. The group focuses on the engineering side, offering a platform for developers to exchange ideas and knowledge."
+            - link "View details for Los Angeles Video Technology" [ref=e128]
+              - image
+              - StaticText "VIEW DETAILS"
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - generic
+              - link "Open Link Los Angeles Video Technology (opens in new tab)" [ref=e257]
+                - image
+                - StaticText "Open Link"
+                - StaticText "Los Angeles Video Technology (opens in new tab)"
+              - button "Suggest an edit: Los Angeles Video Technology" [ref=e258]
+                - image
+          - navigation "Pagination" [ref=e51]
+            - link "Previous" [ref=e129]
+              - image
+              - StaticText "Previous"
+            - link "Go to page 1" [ref=e130]
+              - StaticText "1"
+            - link "Page 2, current page" [ref=e131]
+              - StaticText "2"
+            - link "Go to page 3" [ref=e132]
+              - StaticText "3"
+            - link "Go to page 73" [ref=e133]
+              - StaticText "73"
+            - link "Next" [ref=e134]
+              - StaticText "Next"
+              - image
+            - StaticText "Page "
+            - StaticText "2"
+            - StaticText " of "
+            - StaticText "73"
+            - LabelText [ref=e135] clickable [cursor:pointer]
+              - StaticText "Go to page"
+            - textbox "Page number, 1 to 73" [ref=e136]: 2
+              - StaticText "2"
+      - contentinfo
+        - StaticText "── INDEX"
+        - link "awesome.video home" [ref=e18]
+          - StaticText "awesome.video"
+        - paragraph
+          - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+        - heading "INDEXED" [level=2, ref=e19]
+        - paragraph
+          - StaticText "4,058"
+        - paragraph
+          - StaticText "9 categories"
+          - LineBreak "\n"
+          - StaticText "99 subcategories"
+          - LineBreak "\n"
+          - StaticText "live"
+        - navigation "Explore categories" [ref=e20]
+          - heading "EXPLORE" [level=2, ref=e52]
+          - link "Community & Events" [ref=e53]
+          - link "Encoding & Codecs" [ref=e54]
+          - link "General Tools" [ref=e55]
+          - link "Infrastructure & Delivery" [ref=e56]
+          - link "Intro & Learning" [ref=e57]
+          - link "Media Tools" [ref=e58]
+          - link "Players & Clients" [ref=e59]
+          - link "Protocols & Transport" [ref=e60]
+          - link "Standards & Industry" [ref=e61]
+        - heading "SOURCE" [level=2, ref=e21]
+        - link "krzemienski/ awesome-video" [ref=e22]
+          - StaticText "krzemienski"
+          - StaticText "/"
+          - StaticText "awesome-video"
+        - paragraph
+          - StaticText "Open-source."
+          - link "PRs welcome" [ref=e62]
+          - StaticText "."
+          - LineBreak "\n"
+          - StaticText "Indexed automatically from README.md."
+        - button "Contact maintainers" [ref=e23]
+        - StaticText "© "
+        - StaticText "2026"
+        - StaticText " "
+        - StaticText "awesome.video"
+        - StaticText " · content CC0, code MIT"
+        - navigation "Site policies" [ref=e24]
+          - link "About" [ref=e63]
+          - link "Terms" [ref=e64]
+          - link "Privacy" [ref=e65]
+          - link "Code of Conduct" [ref=e66]
+            - StaticText "Conduct"
+          - button "Cookie settings" [ref=e67]
+          - link "Issues ↗" [ref=e68]
+          - link "Sitemap" [ref=e69]
+        - StaticText "built with the awesome-list framework"
+  - region "Analytics consent" [ref=e4]
+    - paragraph
+      - StaticText "We use analytics (Google Analytics, Mixpanel, PostHog, and Amplitude) to understand how the site is used — only if you allow it. Decline and none of them load. Unless you decline, our host Replit counts page views without cookies; Decline stops that on this browser. Allow and, if you are signed in, your name and email are attached to your analytics profile. See our"
+      - link "Privacy Policy" [ref=e11]
+      - StaticText "."
+    - button "Decline" [ref=e5]
+    - button "Allow analytics" [ref=e6]

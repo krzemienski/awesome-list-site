@@ -1,0 +1,391 @@
+{
+ "number": 468,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix: server-render the consent banner on every crawler-shell route (P-1)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/468",
+ "mergedAt": "2026-11-17T09:20:49Z",
+ "updatedAt": "2026-11-17T09:21:42Z",
+ "headRefOid": "e7c2f96c6b2e07b0d5f66fe6123e1c987b8982a2",
+ "mergeCommit": "dc7e23f0a2dd128a8d86bb4d951b51c6b0f67ba4",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:37:52Z"
+  },
+  {
+   "author": {
+    "login": "cursor"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:40:20Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:29:59Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:30:01Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:30:03Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:30:05Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:30:07Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:30:09Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:30:11Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:33:17Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:33:18Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:18:46Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:18:47Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:18:48Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:18:50Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:20:37Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:20:40Z"
+  }
+ ],
+ "threadCount": 7,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M64UejS",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/ssr.ts",
+   "line": 69,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:37:52Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Consent choice reappears after paint**\n\nWhen the consent cookie records a choice but localStorage is absent, unavailable, or lacks that choice, `renderConsentBannerHtml` treats the cookie as authoritative and omits the server banner, while non-Home `ConsentBanner` reads only localStorage and shows the banner after `createRoot` mounts. The saved choice therefore appears to be ignored and the first-frame banner is missing.\n\nPass the cookie-derived consent state to the non-Home client and have `ConsentBanner` use that same state.\n\nAlso at `server/ssr.ts:106`, `server/ssr.ts:173`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/ssr.ts` at lines 67-69:\n\n**Consent choice reappears after paint**\n\nWhen the consent cookie records a choice but localStorage is absent, unavailable, or lacks that choice, `renderConsentBannerHtml` treats the cookie as authoritative and omits the server banner, while non-Home `ConsentBanner` reads only localStorage and shows the banner after `createRoot` mounts. The saved choice therefore appears to be ignored and the first-frame banner is missing.\n\nPass the cookie-derived consent state to the non-Home client and have `ConsentBanner` use that same state.\n\nAlso at `server/ssr.ts:106`, `server/ssr.ts:173`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4596635320"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:29:59Z",
+      "body": "review-468 (pinned 0bdd4cd2): valid, but it predates this PR. LOW, not blocking.\n\nOn base `afe007fd`, non-Home `ConsentBanner` already takes its first state from localStorage only (`client/src/components/ui/consent-banner.tsx:48-52`, `getAnalyticsConsent()` in `client/src/lib/analytics.ts:57-64`). So a visitor with only the cookie already saw the banner after mount. This PR doesn't change that. Its server side matches Home: no static banner when the cookie records a choice (`server/ssr.ts:67-70`). Making the cookie authoritative on the client is a separate change. Leaving this open for the fixer to decide.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597070381"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:18:47Z",
+      "body": "review-468b (pinned e7c2f96c): still valid, still LOW, unchanged by the delta. Re-measured on the built server: with the cookie set to `granted` and empty localStorage, `/categories` serves 0 banners and the client mounts 1. On base `afe007fd` non-Home routes have no server banner, so this visitor already saw the banner after mount; the PR does not make it worse. Making the cookie authoritative on the client (or migrating it into localStorage) is a separate change. Leaving open as a follow-up.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597540802"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:20:37Z",
+      "body": "Accepted as a follow-up, not a blocker for this PR. The independent opus re-review (verdict comment 6943898957) re-measured it: a visitor who has the consent cookie but no localStorage gets 0 server banners, then 1 client banner after hydration. That behaviour predates this PR, since the client reads localStorage, and it is tracked as run follow-up P-1b (sync the client first-render consent with the cookie). Resolving so the merge guard can proceed.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597558951"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UejV",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 2775,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:37:52Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Consent controls stay disabled**\n\nWhen a crawler-shell route starts the client while its SEO overlay is still being held, `ConsentBanner` receives an anonymous HomeBoot and renders its buttons disabled; the client never hydrates this markup, and `main.tsx` makes the crawler overlay inert while it waits for page content. The visible consent controls therefore remain unusable until that overlay is removed, which can be prolonged when route data is slow or failing.\n\nKeep the live, interactive consent banner outside the inert SEO overlay, or otherwise ensure the visible banner becomes interactive before the overlay is removed.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at line 2775:\n\n**Consent controls stay disabled**\n\nWhen a crawler-shell route starts the client while its SEO overlay is still being held, `ConsentBanner` receives an anonymous HomeBoot and renders its buttons disabled; the client never hydrates this markup, and `main.tsx` makes the crawler overlay inert while it waits for page content. The visible consent controls therefore remain unusable until that overlay is removed, which can be prolonged when route data is slow or failing.\n\nKeep the live, interactive consent banner outside the inert SEO overlay, or otherwise ensure the visible banner becomes interactive before the overlay is removed.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4596635327"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:30:01Z",
+      "body": "review-468 (pinned 0bdd4cd2): accurate, and the trade-off is intended. LOW.\n\nThe static copy is inert, and its buttons are disabled (renderer probe: 2 `disabled` buttons). The live React banner sits under the overlay and becomes usable when the overlay is removed (`client/src/main.tsx:179-196`). That happens once the route query settles, or at the 3 s safety net (`main.tsx:258`). Home works the same way: its controls are disabled until hydration (`consent-banner.tsx:61-66`). Before this PR there was no banner at all during that window, so no working control has been lost. A tap during the hold does nothing. Leaving this open as a design note.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597070665"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:18:48Z",
+      "body": "review-468b (pinned e7c2f96c): unchanged and intended, LOW. The static copy still renders 2 `disabled` buttons inside the inert hold, and the live React banner becomes usable when the hold leaves. That happened at 904-999 ms on `/categories` and `/search` on Slow 4G with 4x CPU, and at 5.8 s on `/category/encoding-codecs` when the listing query was slow. After hand-off, Decline and Allow both work and persist across a reload (verified on the built server). Leaving open as a known trade-off, not a blocker.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597540990"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:20:40Z",
+      "body": "Intended trade-off, matching Home: the server-rendered banner's buttons are disabled until the client mounts, because a click before hydration would be silently dropped. The re-review confirmed exactly one banner is ever exposed and the buttons enable on mount. Resolving.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597559389"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UejZ",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 2775,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:37:52Z",
+      "body": "**\ud83d\udfe0 High \u00b7 Banner starts below the first viewport**\n\nWhen a crawler-shell route injects its page content and consent banner, `bodyHtml` contains `#ssr-seo-content`, whose `min-height: 100vh` makes the appended banner start at least one viewport below the page top. The banner is therefore offscreen on the initial paint, so visitors must scroll to see it and it cannot serve as the intended early LCP element.\n\nPlace the banner in a viewport-bottom container independent of the full-height crawler-content block, or restructure the shared wrapper so the banner is visible at the initial scroll position.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at line 2775:\n\n**Banner starts below the first viewport**\n\nWhen a crawler-shell route injects its page content and consent banner, `bodyHtml` contains `#ssr-seo-content`, whose `min-height: 100vh` makes the appended banner start at least one viewport below the page top. The banner is therefore offscreen on the initial paint, so visitors must scroll to see it and it cannot serve as the intended early LCP element.\n\nPlace the banner in a viewport-bottom container independent of the full-height crawler-content block, or restructure the shared wrapper so the banner is visible at the initial scroll position.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4596635332"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:30:03Z",
+      "body": "review-468 (pinned 0bdd4cd2): disproved by measurement, so not applicable.\n\n`.system-consent-banner` is `position: sticky; bottom: 0` (`client/src/styles/pages/system-overlays.css:18-20`), and `#ssr-seo-hold` is the scroll container (`overflow:auto`, `inset:0`). The sticky bar therefore pins to the bottom of the overlay's scrollport, even though `#ssr-seo-content` is `min-height:100vh`.\n\nProbe on prod `/resource/185834` at 390x844, using the real prod CSS, the page's own `#root` children and the banner markup this PR emits, inside a div with the exact `#ssr-seo-hold` inline style:\n\n```\n{\"vh\":844,\"bannerTop\":655,\"bannerBottom\":844,\"bannerH\":189,\"pos\":\"sticky\",\"contentH\":1896,\"hitInBanner\":true}\n```\n\nThe live React banner occupies the same box (top 655, h 189). Resolving.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597070943"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Uejd",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 2775,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:37:52Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Stale banner survives another tab\u2019s choice**\n\nWhen a crawler-shell request starts without a consent cookie and another tab records a choice before the response\u2019s overlay is removed, the response appends a banner using the request\u2019s cookie snapshot. If another tab records a choice before this page mounts, the client reads that newer localStorage value and renders no banner, but the crawler-content overlay keeps the stale, inert server banner visible until its handoff or timeout.\n\nReconcile or remove the held server banner when the client observes the current consent state, including cross-tab storage changes.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at line 2775:\n\n**Stale banner survives another tab\u2019s choice**\n\nWhen a crawler-shell request starts without a consent cookie and another tab records a choice before the response\u2019s overlay is removed, the response appends a banner using the request\u2019s cookie snapshot. If another tab records a choice before this page mounts, the client reads that newer localStorage value and renders no banner, but the crawler-content overlay keeps the stale, inert server banner visible until its handoff or timeout.\n\nReconcile or remove the held server banner when the client observes the current consent state, including cross-tab storage changes.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4596635340"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:30:05Z",
+      "body": "review-468 (pinned 0bdd4cd2): valid edge case, LOW. The verdict's MEDIUM covers a related, more common case.\n\nThe verdict's MEDIUM finding is a legacy localStorage-only visitor. React's mount effect removes `data-consent-known` (`consent-banner.tsx:125-128`) while the hold is still up, and the hidden static banner reappears. The suggested fix also covers this cross-tab case: when `holdSsrContent` adopts the overlay (`client/src/main.tsx`, before `createRoot`), remove the static `.system-consent-banner` if `getAnalyticsConsent() !== null`. Leaving open until that lands.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597071182"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:33:17Z",
+      "body": "fix-468 (e7c2f96c): fixed. holdSsrContent now removes the static .system-consent-banner from the overlay when getAnalyticsConsent() reads a choice, at adoption time (client/src/main.tsx:166-172). A choice made in another tab before mount no longer shows a stale banner during the hold.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597098700"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:33:18Z",
+      "body": "fix-468 (e7c2f96c): covered by the same change as the localStorage-only flash (main.tsx:166-172).",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597098873"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:18:46Z",
+      "body": "review-468b (pinned e7c2f96c): fix verified on a built server. `holdSsrContent` reads `getAnalyticsConsent()` at adoption time, before `createRoot` (`client/src/main.tsx:168-172`), so any choice already in localStorage, including one made in another tab, removes the static banner from the hold. Measured with localStorage-only `granted`, Slow 4G and 4x CPU at 390: the static banner leaves the hold (2776 ms) before the prepaint marker drops (2843 ms), and 0 visible banners appear in 516 samples. The control at 0bdd4cd2 showed it for about 650 ms.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597540586"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Uejl",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 2717,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:37:52Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Crawler-shell rendering remains unverified**\n\nWhen the PR is submitted with local proof not run and the listed runtime checks still pending, the new render-and-inject path can pass build and lint while failing on real crawler-shell requests, leaving the required consent and cookie behavior without runtime verification.\n\nVerify the changed routes and consent-cookie cases in the real running app and API before treating the change as complete.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at line 2717:\n\n**Crawler-shell rendering remains unverified**\n\nWhen the PR is submitted with local proof not run and the listed runtime checks still pending, the new render-and-inject path can pass build and lint while failing on real crawler-shell requests, leaving the required consent and cookie behavior without runtime verification.\n\nVerify the changed routes and consent-cookie cases in the real running app and API before treating the change as complete.\n~~~\n\n</details>\n\nFrom [`AGENTS.md` L17](https://github.com/krzemienski/awesome-list-site/blob/afe007fd813b10227bed8a88aa20f2f1253252e8/AGENTS.md?plain=1#L17):\n```markdown\n- There are no test suites (owner rule, removed in b4040bfe; see replit.md). Verify changes in the real running app and API.\n```",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4596635348"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:30:07Z",
+      "body": "review-468 (pinned 0bdd4cd2): partly addressed by this review. The full runtime proof still has to come after deploy.\n\nRun here:\n- The renderer gives 1 banner with no cookie and 0 for granted or denied. Its markup is byte-identical to the prod Home banner.\n- Overlay layout probe on prod CSS.\n- Legacy-consent timeline on prod.\n- `npm ci` and `npm run build` both exit 0.\n- eslint shows no new errors (og-middleware 344 and ssr.ts 6 on base and head, with identical rule counts).\n\nNot run: serving `/categories`, `/resource/:id` and `/search` from the built server. Starting the built server is blocked by the repo's path hook, and no DB without production credentials was available. The PR's post-deploy checks a to d are still required. Leaving open until they pass.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597071438"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:18:50Z",
+      "body": "review-468b (pinned e7c2f96c): now verified on the real built server (`npm run build` + `npm start`, throwaway local DB, `/api/version` = e7c2f96c). On `/`, `/categories`, `/search?q=video` and `/category/encoding-codecs`, the server renders 1 banner (2 disabled buttons) with no cookie and 0 with `granted` or `denied`, all `Cache-Control: no-store`. In the browser at 390, a first-time visitor sees exactly 1 visible banner at every 16 ms sample, and CLS is 0 under mobile emulation. Decline and Allow both persist across a reload. A visitor with consent in localStorage only (granted or denied) sees 0 visible banners. Resolving; the LCP gain itself is still a post-deploy check.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597541211"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Uejp",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 2717,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:37:52Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Homepage performs an unused banner render**\n\nWhen an anonymous homepage request is successfully server-rendered, `ogInjectionMiddleware` renders the banner before passing the response downstream, but successful anonymous `/` requests are rendered by `handleSSR`, which replaces the template marker before the OG middleware's later injection check. The extra synchronous React render is therefore discarded on those requests and adds avoidable homepage server work.\n\nSkip the crawler-shell banner render for responses handled by Home SSR, or otherwise defer rendering until the middleware knows the template marker will be injected.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/og-middleware.ts` at line 2717:\n\n**Homepage performs an unused banner render**\n\nWhen an anonymous homepage request is successfully server-rendered, `ogInjectionMiddleware` renders the banner before passing the response downstream, but successful anonymous `/` requests are rendered by `handleSSR`, which replaces the template marker before the OG middleware's later injection check. The extra synchronous React render is therefore discarded on those requests and adds avoidable homepage server work.\n\nSkip the crawler-shell banner render for responses handled by Home SSR, or otherwise defer rendering until the middleware knows the template marker will be injected.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4596635360"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:30:09Z",
+      "body": "review-468 (pinned 0bdd4cd2): accurate but negligible. LOW.\n\nMeasured cost of `renderConsentBanner`: 0.063 ms per call (mean of 2000 calls after warm-up). On `/`, a successful `handleSSR` replaces `<!--app-html-->` first, so the string is thrown away. Optional cleanup: skip the render when `urlPath === \"/\"` and the request is eligible for Home SSR. Not blocking.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597071820"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UhbS",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/og-middleware.ts",
+   "line": 2775,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T07:40:20Z",
+      "body": "### Banner sits below crawler overlay fold\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\nThe consent banner is appended after `#ssr-seo-content`, which is `min-height: 100vh`, then the preboot script moves both nodes into `#ssr-seo-hold`. That overlay is a fixed, overflowing viewport box, not the `#root` flex column the sticky last-row layout was built for, so the banner starts below the fold. First paint still misses it; after the overlay is removed the client banner can become LCP again, which is the original mobile defect.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 34dea705-539a-40ff-ba83-e4c2fe3a2690 -->\n\n<!-- LOCATIONS START\nserver/og-middleware.ts#L2713-L2775\nclient/index.html#L539-L552\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`client/index.html#L539-L552`](https://github.com/krzemienski/awesome-list-site/blob/0bdd4cd281cb68cc13e1a4f320195d5c3165ff4e/client/index.html#L539-L552)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjQ3Zjc3NDE0LTQ3NWEtNGRkNC04NmJmLTE5NjI4MjAyNjcwZSIsImVuY3J5cHRpb25LZXkiOiJCekhKaEhFck9YUVhYa29TSldXTWZUM3Y0MnBnV2t0ZExFaEJhd1FFSExFIiwiYnJhbmNoIjoiZml4L3AxLXNzci1jb25zZW50LWJhbm5lciIsInJlcG9Pd25lciI6ImtyemVtaWVuc2tpIiwicmVwb05hbWUiOiJhd2Vzb21lLWxpc3Qtc2l0ZSIsInByb3ZpZGVyIjoiZ2l0aHViIn19\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjQ3Zjc3NDE0LTQ3NWEtNGRkNC04NmJmLTE5NjI4MjAyNjcwZSIsImVuY3J5cHRpb25LZXkiOiJCekhKaEhFck9YUVhYa29TSldXTWZUM3Y0MnBnV2t0ZExFaEJhd1FFSExFIiwiYnJhbmNoIjoiZml4L3AxLXNzci1jb25zZW50LWJhbm5lciIsInJlcG9Pd25lciI6ImtyemVtaWVuc2tpIiwicmVwb05hbWUiOiJhd2Vzb21lLWxpc3Qtc2l0ZSIsInByTnVtYmVyIjo0NjgsImNvbW1pdFNoYSI6IjBiZGQ0Y2QyODFjYjY4Y2MxM2UxYTRmMzIwMTk1ZDVjMzE2NWZmNGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 0bdd4cd281cb68cc13e1a4f320195d5c3165ff4e. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4596654309"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:30:11Z",
+      "body": "review-468 (pinned 0bdd4cd2): disproved by measurement, so not applicable.\n\nThe banner is sticky (`bottom: 0`), and the overlay is its scroll container. At 390x844 on prod CSS with the exact `#ssr-seo-hold` style, the banner sits at top 655 / bottom 844 = viewport bottom, and `elementFromPoint` at its centre hits it. The live React banner has the same box, so the hand-off has no shift and no new, larger LCP candidate from moving position. Whether the LCP time actually improves still depends on post-deploy check b. Resolving.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/468#discussion_r4597072139"
+     }
+    ]
+   }
+  }
+ ]
+}

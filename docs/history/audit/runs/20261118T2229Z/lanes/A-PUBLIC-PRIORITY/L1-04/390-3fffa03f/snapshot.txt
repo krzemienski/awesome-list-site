@@ -1,0 +1,939 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - button "Toggle sidebar" [ref=e7]
+        - StaticText "Toggle sidebar"
+      - link "AWESOME.VIDEO home" [ref=e8]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e9]
+        - StaticText "Search 4,058 resources"
+      - button "Sign in, account menu" [expanded=false, ref=e10]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - main
+      - navigation "Breadcrumb" [ref=e12]
+        - list
+          - listitem [level=1]
+            - link "Home" [ref=e72]
+          - listitem [level=1]
+            - link "Community & Events" [disabled, ref=e73]
+      - generic
+        - link "Browse" [ref=e20]
+        - sectionheader
+          - generic
+            - StaticText "CATEGORY · COMMUNITY & EVENTS"
+          - heading "Community & Events" [level=1, ref=e40]
+          - region "About this collection" [ref=e41]
+            - heading "About this collection" [level=2, ref=e74]
+            - paragraph
+              - StaticText "Community & Events brings together 135 curated resources from across the video technology landscape. Notable topics include Community Groups and Events & Conferences."
+          - StaticText "135"
+          - StaticText " "
+          - StaticText "RESOURCES"
+          - StaticText "2"
+          - StaticText " "
+          - StaticText "SUBCATEGORIES"
+          - button "Filters & view" [expanded=false, ref=e42]
+            - StaticText "Filters & view"
+        - region "Subcategories" [ref=e21]
+          - heading "Subcategories" [level=2, ref=e43]
+          - link "Community Groups 60 resources" [ref=e44]
+            - StaticText "Community Groups"
+            - StaticText "60"
+          - link "Events & Conferences 75 resources" [ref=e45]
+            - StaticText "Events & Conferences"
+            - StaticText "75"
+        - generic "Resources (135)"
+          - heading "Resources (135)" [level=2, ref=e46]
+          - article [ref=e47] clickable [cursor:pointer]
+            - generic
+              - link "View details for AOSP and AAOS Meetup Archive" [ref=e175]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e176]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link AOSP and AAOS Meetup Archive (opens in new tab)" [ref=e294]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "AOSP and AAOS Meetup Archive (opens in new tab)"
+                - button "Suggest an edit: AOSP and AAOS Meetup Archive" [ref=e295]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: AOSP and AAOS Meetup Archive" [ref=e177]
+                - image
+              - button "Bookmark on this device — no sign-in required: AOSP and AAOS Meetup Archive" [ref=e178]
+                - image
+            - heading "AOSP and AAOS Meetup Archive" [level=2, ref=e75]
+              - link "AOSP and AAOS Meetup Archive" [ref=e179]
+            - paragraph
+              - StaticText "A comprehensive archive of meetings focused on the Android Open Source Project (AOSP) and Android Automotive OS (AAOS). The archive includes slides and videos from various talks, providing valuable insights into Android development and related technologies."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag AOSP" [ref=e76]
+              - StaticText "#"
+              - StaticText "AOSP"
+            - link "Filter by tag AAOS" [ref=e77]
+              - StaticText "#"
+              - StaticText "AAOS"
+            - link "Filter by tag Android development" [ref=e78]
+              - StaticText "#"
+              - StaticText "ANDROID DEVELOPMENT"
+          - article [ref=e48] clickable [cursor:pointer]
+            - generic
+              - link "View details for Apple Developer Forums - Media Technologies" [ref=e180]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e181]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Apple Developer Forums - Media Technologies (opens in new tab)" [ref=e296]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Apple Developer Forums - Media Technologies (opens in new tab)"
+                - button "Suggest an edit: Apple Developer Forums - Media Technologies" [ref=e297]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Apple Developer Forums - Media Technologies" [ref=e182]
+                - image
+              - button "Bookmark on this device — no sign-in required: Apple Developer Forums - Media Technologies" [ref=e183]
+                - image
+            - heading "Apple Developer Forums - Media Technologies" [level=2, ref=e79]
+              - link "Apple Developer Forums - Media Technologies" [ref=e184]
+            - paragraph
+              - StaticText "Apple's Developer Forums offer a dedicated section for Media Technologies, including streaming. Developers can engage in discussions about HTTP Live Streaming (HLS), AVFoundation, and other Apple media technologies, making it a crucial resource for those developing on Apple platforms."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag Apple" [ref=e80]
+              - StaticText "#"
+              - StaticText "APPLE"
+            - link "Filter by tag developer forum" [ref=e81]
+              - StaticText "#"
+              - StaticText "DEVELOPER FORUM"
+            - link "Filter by tag media technology" [ref=e82]
+              - StaticText "#"
+              - StaticText "MEDIA TECHNOLOGY"
+          - article [ref=e49] clickable [cursor:pointer]
+            - generic
+              - link "View details for Atlanta Tech Resources" [ref=e185]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e186]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Atlanta Tech Resources (opens in new tab)" [ref=e298]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Atlanta Tech Resources (opens in new tab)"
+                - button "Suggest an edit: Atlanta Tech Resources" [ref=e299]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Atlanta Tech Resources" [ref=e187]
+                - image
+              - button "Bookmark on this device — no sign-in required: Atlanta Tech Resources" [ref=e188]
+                - image
+            - heading "Atlanta Tech Resources" [level=2, ref=e83]
+              - link "Atlanta Tech Resources" [ref=e189]
+            - paragraph
+              - StaticText "A curated collection of groups, events, and opportunities for developers in the Atlanta, GA area. This repository serves as a comprehensive guide to active tech meetups, affordable conventions, and networking opportunities, making it easier for developers to connect and collaborate."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag developer meetups" [ref=e84]
+              - StaticText "#"
+              - StaticText "DEVELOPER MEETUPS"
+            - link "Filter by tag Atlanta" [ref=e85]
+              - StaticText "#"
+              - StaticText "ATLANTA"
+            - link "Filter by tag tech events" [ref=e86]
+              - StaticText "#"
+              - StaticText "TECH EVENTS"
+          - article [ref=e50] clickable [cursor:pointer]
+            - generic
+              - link "View details for Awesome Tech Communities" [ref=e190]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e191]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Awesome Tech Communities (opens in new tab)" [ref=e300]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Awesome Tech Communities (opens in new tab)"
+                - button "Suggest an edit: Awesome Tech Communities" [ref=e301]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Awesome Tech Communities" [ref=e192]
+                - image
+              - button "Bookmark on this device — no sign-in required: Awesome Tech Communities" [ref=e193]
+                - image
+            - heading "Awesome Tech Communities" [level=2, ref=e87]
+              - link "Awesome Tech Communities" [ref=e194]
+            - paragraph
+              - StaticText "A curated list of tech communities across various regions, including those focused on video technology. This resource helps developers find and connect with local and global tech groups, fostering collaboration and knowledge sharing."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag tech communities" [ref=e88]
+              - StaticText "#"
+              - StaticText "TECH COMMUNITIES"
+            - link "Filter by tag developer meetups" [ref=e89]
+              - StaticText "#"
+              - StaticText "DEVELOPER MEETUPS"
+            - link "Filter by tag networking" [ref=e90]
+              - StaticText "#"
+              - StaticText "NETWORKING"
+          - article [ref=e51] clickable [cursor:pointer]
+            - generic
+              - link "View details for Bay Area Tech Meetups" [ref=e195]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e196]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Bay Area Tech Meetups (opens in new tab)" [ref=e302]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Bay Area Tech Meetups (opens in new tab)"
+                - button "Suggest an edit: Bay Area Tech Meetups" [ref=e303]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Bay Area Tech Meetups" [ref=e197]
+                - image
+              - button "Bookmark on this device — no sign-in required: Bay Area Tech Meetups" [ref=e198]
+                - image
+            - heading "Bay Area Tech Meetups" [level=2, ref=e91]
+              - link "Bay Area Tech Meetups" [ref=e199]
+            - paragraph
+              - StaticText "A comprehensive list of tech meetups in the San Francisco Bay Area, covering topics like mobile development, iOS, AI, and more. It provides details on meetup topics, locations, and schedules, aiding developers in finding relevant community events."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag Bay Area" [ref=e92]
+              - StaticText "#"
+              - StaticText "BAY AREA"
+            - link "Filter by tag tech meetups" [ref=e93]
+              - StaticText "#"
+              - StaticText "TECH MEETUPS"
+            - link "Filter by tag developer community" [ref=e94]
+              - StaticText "#"
+              - StaticText "DEVELOPER COMMUNITY"
+          - article [ref=e52] clickable [cursor:pointer]
+            - generic
+              - link "View details for Bitmovin Community Site" [ref=e200]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e201]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Bitmovin Community Site (opens in new tab)" [ref=e304]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Bitmovin Community Site (opens in new tab)"
+                - button "Suggest an edit: Bitmovin Community Site" [ref=e305]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Bitmovin Community Site" [ref=e202]
+                - image
+              - button "Bookmark on this device — no sign-in required: Bitmovin Community Site" [ref=e203]
+                - image
+            - heading "Bitmovin Community Site" [level=2, ref=e95]
+              - link "Bitmovin Community Site" [ref=e204]
+            - paragraph
+              - StaticText "Bitmovin's community site offers a wealth of public projects, open and solved questions, forums, and hundreds of resources for video technology developers. It's an excellent location to exchange information with peers and share opinions about Bitmovin's products and video streaming technologies."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag video technology" [ref=e96]
+              - StaticText "#"
+              - StaticText "VIDEO TECHNOLOGY"
+            - link "Filter by tag developer community" [ref=e97]
+              - StaticText "#"
+              - StaticText "DEVELOPER COMMUNITY"
+            - link "Filter by tag forum" [ref=e98]
+              - StaticText "#"
+              - StaticText "FORUM"
+          - article [ref=e53] clickable [cursor:pointer]
+            - generic
+              - link "View details for BOS Video Technology Meetup" [ref=e205]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e206]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link BOS Video Technology Meetup (opens in new tab)" [ref=e306]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "BOS Video Technology Meetup (opens in new tab)"
+                - button "Suggest an edit: BOS Video Technology Meetup" [ref=e307]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: BOS Video Technology Meetup" [ref=e207]
+                - image
+              - button "Bookmark on this device — no sign-in required: BOS Video Technology Meetup" [ref=e208]
+                - image
+            - heading "BOS Video Technology Meetup" [level=2, ref=e99]
+              - link "BOS Video Technology Meetup" [ref=e209]
+            - paragraph
+              - StaticText "The BOS Video Technology meetup in Boston is for individuals interested in the technology behind video playback, storage, and delivery. Topics include HTML5 video, streaming, transcoding, codecs, advertising, open standards, and CDNs. The group focuses on the engineering aspects of video technology."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag video technology" [ref=e100]
+              - StaticText "#"
+              - StaticText "VIDEO TECHNOLOGY"
+            - link "Filter by tag streaming" [ref=e101]
+              - StaticText "#"
+              - StaticText "STREAMING"
+            - link "Filter by tag transcoding" [ref=e102]
+              - StaticText "#"
+              - StaticText "TRANSCODING"
+          - article [ref=e54] clickable [cursor:pointer]
+            - generic
+              - link "View details for Canon Video Forums" [ref=e210]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e211]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Canon Video Forums (opens in new tab)" [ref=e308]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Canon Video Forums (opens in new tab)"
+                - button "Suggest an edit: Canon Video Forums" [ref=e309]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Canon Video Forums" [ref=e212]
+                - image
+              - button "Bookmark on this device — no sign-in required: Canon Video Forums" [ref=e213]
+                - image
+            - heading "Canon Video Forums" [level=2, ref=e103]
+              - link "Canon Video Forums" [ref=e214]
+            - paragraph
+              - StaticText "The Canon Video Forums provide a platform for discussions related to Canon's video products, including camcorders, professional video equipment, and video accessories. Users can seek advice, share experiences, and discuss technical aspects, making it a valuable community for developers and professionals working with Canon's video technology."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag video technology" [ref=e104]
+              - StaticText "#"
+              - StaticText "VIDEO TECHNOLOGY"
+            - link "Filter by tag Canon" [ref=e105]
+              - StaticText "#"
+              - StaticText "CANON"
+            - link "Filter by tag developer forum" [ref=e106]
+              - StaticText "#"
+              - StaticText "DEVELOPER FORUM"
+          - article [ref=e55] clickable [cursor:pointer]
+            - generic
+              - link "View details for CNCF Community Groups" [ref=e215]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e216]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link CNCF Community Groups (opens in new tab)" [ref=e310]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "CNCF Community Groups (opens in new tab)"
+                - button "Suggest an edit: CNCF Community Groups" [ref=e311]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: CNCF Community Groups" [ref=e217]
+                - image
+              - button "Bookmark on this device — no sign-in required: CNCF Community Groups" [ref=e218]
+                - image
+            - heading "CNCF Community Groups" [level=2, ref=e107]
+              - link "CNCF Community Groups" [ref=e219]
+            - paragraph
+              - StaticText "Managed by the Cloud Native Computing Foundation, this repository organizes community groups (formerly meetups) focused on cloud-native technologies. It offers resources for organizing and participating in community events, including training sessions and support for event management."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag CNCF" [ref=e108]
+              - StaticText "#"
+              - StaticText "CNCF"
+            - link "Filter by tag cloud-native" [ref=e109]
+              - StaticText "#"
+              - StaticText "CLOUD-NATIVE"
+            - link "Filter by tag community groups" [ref=e110]
+              - StaticText "#"
+              - StaticText "COMMUNITY GROUPS"
+          - article [ref=e56] clickable [cursor:pointer]
+            - generic
+              - link "View details for Codec Developers - Google Groups" [ref=e220]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e221]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Codec Developers - Google Groups (opens in new tab)" [ref=e312]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Codec Developers - Google Groups (opens in new tab)"
+                - button "Suggest an edit: Codec Developers - Google Groups" [ref=e313]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Codec Developers - Google Groups" [ref=e222]
+                - image
+              - button "Bookmark on this device — no sign-in required: Codec Developers - Google Groups" [ref=e223]
+                - image
+            - heading "Codec Developers - Google Groups" [level=2, ref=e111]
+              - link "Codec Developers - Google Groups" [ref=e224]
+            - paragraph
+              - StaticText "The Codec Developers Google Group is a mailing list for discussions related to codec development, including topics on libvpx and AV1. It's a platform for developers to share information, ask questions, and collaborate on codec-related projects."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag codec development" [ref=e112]
+              - StaticText "#"
+              - StaticText "CODEC DEVELOPMENT"
+            - link "Filter by tag libvpx" [ref=e113]
+              - StaticText "#"
+              - StaticText "LIBVPX"
+            - link "Filter by tag AV1" [ref=e114]
+              - StaticText "#"
+              - StaticText "AV1"
+          - article [ref=e57] clickable [cursor:pointer]
+            - generic
+              - link "View details for ConferenceXP" [ref=e225]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e226]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link ConferenceXP (opens in new tab)" [ref=e314]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "ConferenceXP (opens in new tab)"
+                - button "Suggest an edit: ConferenceXP" [ref=e315]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: ConferenceXP" [ref=e227]
+                - image
+              - button "Bookmark on this device — no sign-in required: ConferenceXP" [ref=e228]
+                - image
+            - heading "ConferenceXP" [level=2, ref=e115]
+              - link "ConferenceXP" [ref=e229]
+            - paragraph
+              - StaticText "ConferenceXP is an open-source video conferencing and collaboration platform developed by Microsoft Research. It supports low-latency, high-fidelity conferencing applications and is optimized for multicast networks, making it suitable for academic, government, and research networks."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag video conferencing" [ref=e116]
+              - StaticText "#"
+              - StaticText "VIDEO CONFERENCING"
+            - link "Filter by tag collaboration" [ref=e117]
+              - StaticText "#"
+              - StaticText "COLLABORATION"
+            - link "Filter by tag open-source" [ref=e118]
+              - StaticText "#"
+              - StaticText "OPEN-SOURCE"
+          - article [ref=e58] clickable [cursor:pointer]
+            - generic
+              - link "View details for Creative COW" [ref=e230]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e231]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Creative COW (opens in new tab)" [ref=e316]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Creative COW (opens in new tab)"
+                - button "Suggest an edit: Creative COW" [ref=e317]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Creative COW" [ref=e232]
+                - image
+              - button "Bookmark on this device — no sign-in required: Creative COW" [ref=e233]
+                - image
+            - heading "Creative COW" [level=2, ref=e119]
+              - link "Creative COW" [ref=e234]
+            - paragraph
+              - StaticText "Creative COW is a website of support communities for digital video, video editing, and media production professionals in broadcasting, motion graphics, visual effects, and film. It provides over 60 online support discussion forums spanning a wide range of professional video tools and software, along with over 1,000 free text and video tutorials, podcasts, and other resources for video professionals."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag video editing" [ref=e120]
+              - StaticText "#"
+              - StaticText "VIDEO EDITING"
+            - link "Filter by tag media production" [ref=e121]
+              - StaticText "#"
+              - StaticText "MEDIA PRODUCTION"
+            - link "Filter by tag broadcasting" [ref=e122]
+              - StaticText "#"
+              - StaticText "BROADCASTING"
+          - article [ref=e59] clickable [cursor:pointer]
+            - generic
+              - link "View details for Denver Video Technology Meetup" [ref=e235]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e236]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Denver Video Technology Meetup (opens in new tab)" [ref=e318]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Denver Video Technology Meetup (opens in new tab)"
+                - button "Suggest an edit: Denver Video Technology Meetup" [ref=e319]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Denver Video Technology Meetup" [ref=e237]
+                - image
+              - button "Bookmark on this device — no sign-in required: Denver Video Technology Meetup" [ref=e238]
+                - image
+            - heading "Denver Video Technology Meetup" [level=2, ref=e123]
+              - link "Denver Video Technology Meetup" [ref=e239]
+            - paragraph
+              - StaticText "The Denver Video Technology meetup is for individuals interested in the technology behind video and video publishing, focusing on software development. Topics include video streaming, transcoding, codecs, and open standards, emphasizing the software aspects of video technology."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag video technology" [ref=e124]
+              - StaticText "#"
+              - StaticText "VIDEO TECHNOLOGY"
+            - link "Filter by tag streaming" [ref=e125]
+              - StaticText "#"
+              - StaticText "STREAMING"
+            - link "Filter by tag transcoding" [ref=e126]
+              - StaticText "#"
+              - StaticText "TRANSCODING"
+          - article [ref=e60] clickable [cursor:pointer]
+            - generic
+              - link "View details for Digital Video Forum – The Digital FAQ" [ref=e240]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e241]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Digital Video Forum – The Digital FAQ (opens in new tab)" [ref=e320]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Digital Video Forum – The Digital FAQ (opens in new tab)"
+                - button "Suggest an edit: Digital Video Forum – The Digital FAQ" [ref=e321]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Digital Video Forum – The Digital FAQ" [ref=e242]
+                - image
+              - button "Bookmark on this device — no sign-in required: Digital Video Forum – The Digital FAQ" [ref=e243]
+                - image
+            - heading "Digital Video Forum – The Digital FAQ" [level=2, ref=e127]
+              - link "Digital Video Forum – The Digital FAQ" [ref=e244]
+            - paragraph
+              - StaticText "The Digital Video Forum on The Digital FAQ website offers discussions on DVD and Blu-ray creation, video hardware repair, videography, and blank media. It includes sub-forums for project planning, workflows, capturing, editing, encoding, and authoring, providing a comprehensive resource for developers and professionals in video streaming and encoding."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag video streaming" [ref=e128]
+              - StaticText "#"
+              - StaticText "VIDEO STREAMING"
+            - link "Filter by tag video encoding" [ref=e129]
+              - StaticText "#"
+              - StaticText "VIDEO ENCODING"
+            - link "Filter by tag video hardware" [ref=e130]
+              - StaticText "#"
+              - StaticText "VIDEO HARDWARE"
+          - article [ref=e61] clickable [cursor:pointer]
+            - generic
+              - link "View details for Digital Video Information Network (DVinfo.net)" [ref=e245]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e246]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Digital Video Information Network (DVinfo.net) (opens in new tab)" [ref=e322]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Digital Video Information Network (DVinfo.net) (opens in new tab)"
+                - button "Suggest an edit: Digital Video Information Network (DVinfo.net)" [ref=e323]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Digital Video Information Network (DVinfo.net)" [ref=e247]
+                - image
+              - button "Bookmark on this device — no sign-in required: Digital Video Information Network (DVinfo.net)" [ref=e248]
+                - image
+            - heading "Digital Video Information Network (DVinfo.net)" [level=2, ref=e131]
+              - link "Digital Video Information Network (DVinfo.net)" [ref=e249]
+            - paragraph
+              - StaticText "DVinfo.net is a platform offering forums and resources focused on digital video technology, including discussions on video cameras, editing software, and production techniques. It's a valuable resource for developers seeking information on video streaming and encoding technologies."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag digital video" [ref=e132]
+              - StaticText "#"
+              - StaticText "DIGITAL VIDEO"
+            - link "Filter by tag video technology" [ref=e133]
+              - StaticText "#"
+              - StaticText "VIDEO TECHNOLOGY"
+            - link "Filter by tag forum" [ref=e134]
+              - StaticText "#"
+              - StaticText "FORUM"
+          - article [ref=e62] clickable [cursor:pointer]
+            - generic
+              - link "View details for Digital Video Talk Forum" [ref=e250]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e251]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Digital Video Talk Forum (opens in new tab)" [ref=e324]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Digital Video Talk Forum (opens in new tab)"
+                - button "Suggest an edit: Digital Video Talk Forum" [ref=e325]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Digital Video Talk Forum" [ref=e252]
+                - image
+              - button "Bookmark on this device — no sign-in required: Digital Video Talk Forum" [ref=e253]
+                - image
+            - heading "Digital Video Talk Forum" [level=2, ref=e135]
+              - link "Digital Video Talk Forum" [ref=e254]
+            - paragraph
+              - StaticText "Hosted by Digital Photography Review, this forum is dedicated to discussions on digital video capture and processing, encompassing topics from digital still cameras to camcorders. It's a valuable resource for sharing knowledge and troubleshooting video-related issues."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag digital video" [ref=e136]
+              - StaticText "#"
+              - StaticText "DIGITAL VIDEO"
+            - link "Filter by tag video processing" [ref=e137]
+              - StaticText "#"
+              - StaticText "VIDEO PROCESSING"
+            - link "Filter by tag camcorders" [ref=e138]
+              - StaticText "#"
+              - StaticText "CAMCORDERS"
+          - article [ref=e63] clickable [cursor:pointer]
+            - generic
+              - link "View details for Digital Video Talk Forum on DPReview" [ref=e255]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e256]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Digital Video Talk Forum on DPReview (opens in new tab)" [ref=e326]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Digital Video Talk Forum on DPReview (opens in new tab)"
+                - button "Suggest an edit: Digital Video Talk Forum on DPReview" [ref=e327]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Digital Video Talk Forum on DPReview" [ref=e257]
+                - image
+              - button "Bookmark on this device — no sign-in required: Digital Video Talk Forum on DPReview" [ref=e258]
+                - image
+            - heading "Digital Video Talk Forum on DPReview" [level=2, ref=e139]
+              - link "Digital Video Talk Forum on DPReview" [ref=e259]
+            - paragraph
+              - StaticText "The Digital Video Talk Forum on DPReview is a community where videographers and video editors discuss topics related to videography, video editing, and equipment. It's a valuable platform for sharing knowledge and seeking advice on video production."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag videography" [ref=e140]
+              - StaticText "#"
+              - StaticText "VIDEOGRAPHY"
+            - link "Filter by tag video editing" [ref=e141]
+              - StaticText "#"
+              - StaticText "VIDEO EDITING"
+            - link "Filter by tag forum" [ref=e142]
+              - StaticText "#"
+              - StaticText "FORUM"
+          - article [ref=e64] clickable [cursor:pointer]
+            - generic
+              - link "View details for Doom9's Forum" [ref=e260]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e261]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Doom9's Forum (opens in new tab)" [ref=e328]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Doom9's Forum (opens in new tab)"
+                - button "Suggest an edit: Doom9's Forum" [ref=e329]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Doom9's Forum" [ref=e262]
+                - image
+              - button "Bookmark on this device — no sign-in required: Doom9's Forum" [ref=e263]
+                - image
+            - heading "Doom9's Forum" [level=2, ref=e143]
+              - link "Doom9's Forum" [ref=e264]
+            - paragraph
+              - StaticText "Doom9's Forum is a longstanding community dedicated to digital audio and video manipulation. It hosts discussions on various video encoding tools and codecs, including x264, AviSynth, and MeGUI. The forum is frequented by developers and enthusiasts, making it a rich resource for technical insights and support."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag video encoding" [ref=e144]
+              - StaticText "#"
+              - StaticText "VIDEO ENCODING"
+            - link "Filter by tag x264" [ref=e145]
+              - StaticText "#"
+              - StaticText "X264"
+            - link "Filter by tag AviSynth" [ref=e146]
+              - StaticText "#"
+              - StaticText "AVISYNTH"
+          - article [ref=e65] clickable [cursor:pointer]
+            - generic
+              - link "View details for Doom9's Forum - Video Encoding Section" [ref=e265]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e266]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Doom9's Forum - Video Encoding Section (opens in new tab)" [ref=e330]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Doom9's Forum - Video Encoding Section (opens in new tab)"
+                - button "Suggest an edit: Doom9's Forum - Video Encoding Section" [ref=e331]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Doom9's Forum - Video Encoding Section" [ref=e267]
+                - image
+              - button "Bookmark on this device — no sign-in required: Doom9's Forum - Video Encoding Section" [ref=e268]
+                - image
+            - heading "Doom9's Forum - Video Encoding Section" [level=2, ref=e147]
+              - link "Doom9's Forum - Video Encoding Section" [ref=e269]
+            - paragraph
+              - StaticText "An online forum dedicated to discussions on digital audio and video manipulation, including video encoding. It serves as a hub for major video encoding tools and technologies, offering a wealth of information and community support."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag video encoding" [ref=e148]
+              - StaticText "#"
+              - StaticText "VIDEO ENCODING"
+            - link "Filter by tag forum" [ref=e149]
+              - StaticText "#"
+              - StaticText "FORUM"
+            - link "Filter by tag digital video" [ref=e150]
+              - StaticText "#"
+              - StaticText "DIGITAL VIDEO"
+          - article [ref=e66] clickable [cursor:pointer]
+            - generic
+              - link "View details for DV Info Net Forums" [ref=e270]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e271]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link DV Info Net Forums (opens in new tab)" [ref=e332]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DV Info Net Forums (opens in new tab)"
+                - button "Suggest an edit: DV Info Net Forums" [ref=e333]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DV Info Net Forums" [ref=e272]
+                - image
+              - button "Bookmark on this device — no sign-in required: DV Info Net Forums" [ref=e273]
+                - image
+            - heading "DV Info Net Forums" [level=2, ref=e151]
+              - link "DV Info Net Forums" [ref=e274]
+            - paragraph
+              - StaticText "DV Info Net Forums is a community dedicated to digital video production, covering topics such as camera systems, editing software, and production techniques. It provides a platform for professionals and enthusiasts to share knowledge, ask questions, and discuss the latest developments in video technology."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag digital video" [ref=e152]
+              - StaticText "#"
+              - StaticText "DIGITAL VIDEO"
+            - link "Filter by tag production" [ref=e153]
+              - StaticText "#"
+              - StaticText "PRODUCTION"
+            - link "Filter by tag camera systems" [ref=e154]
+              - StaticText "#"
+              - StaticText "CAMERA SYSTEMS"
+          - article [ref=e67] clickable [cursor:pointer]
+            - generic
+              - link "View details for DVXuser Forums" [ref=e275]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e276]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link DVXuser Forums (opens in new tab)" [ref=e334]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "DVXuser Forums (opens in new tab)"
+                - button "Suggest an edit: DVXuser Forums" [ref=e335]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: DVXuser Forums" [ref=e277]
+                - image
+              - button "Bookmark on this device — no sign-in required: DVXuser Forums" [ref=e278]
+                - image
+            - heading "DVXuser Forums" [level=2, ref=e155]
+              - link "DVXuser Forums" [ref=e279]
+            - paragraph
+              - StaticText "DVXuser is a forum community focused on digital video production, covering topics from camera equipment to editing software. It's a valuable resource for developers interested in video streaming and encoding, offering discussions and insights from industry professionals."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag digital video production" [ref=e156]
+              - StaticText "#"
+              - StaticText "DIGITAL VIDEO PRODUCTION"
+            - link "Filter by tag camera equipment" [ref=e157]
+              - StaticText "#"
+              - StaticText "CAMERA EQUIPMENT"
+            - link "Filter by tag editing software" [ref=e158]
+              - StaticText "#"
+              - StaticText "EDITING SOFTWARE"
+          - article [ref=e68] clickable [cursor:pointer]
+            - generic
+              - link "View details for FFmpeg Mailing Lists & IRC (Official)" [ref=e280]
+                - image
+                - StaticText "VIEW DETAILS"
+              - generic
+                - link "Open Link FFmpeg Mailing Lists & IRC (Official) (opens in new tab)" [ref=e336]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "FFmpeg Mailing Lists & IRC (Official) (opens in new tab)"
+                - button "Suggest an edit: FFmpeg Mailing Lists & IRC (Official)" [ref=e337]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: FFmpeg Mailing Lists & IRC (Official)" [ref=e281]
+                - image
+              - button "Bookmark on this device — no sign-in required: FFmpeg Mailing Lists & IRC (Official)" [ref=e282]
+                - image
+            - heading "FFmpeg Mailing Lists & IRC (Official)" [level=2, ref=e159]
+              - link "FFmpeg Mailing Lists & IRC (Official)" [ref=e283]
+            - paragraph
+              - StaticText "Official FFmpeg community channels: ffmpeg-devel (patch review), ffmpeg-user (help), libav-user mailing lists, plus IRC channel info."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+          - article [ref=e69] clickable [cursor:pointer]
+            - generic
+              - link "View details for Hybrid Meetup Platform" [ref=e284]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e285]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Hybrid Meetup Platform (opens in new tab)" [ref=e338]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Hybrid Meetup Platform (opens in new tab)"
+                - button "Suggest an edit: Hybrid Meetup Platform" [ref=e339]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Hybrid Meetup Platform" [ref=e286]
+                - image
+              - button "Bookmark on this device — no sign-in required: Hybrid Meetup Platform" [ref=e287]
+                - image
+            - heading "Hybrid Meetup Platform" [level=2, ref=e160]
+              - link "Hybrid Meetup Platform" [ref=e288]
+            - paragraph
+              - StaticText "An open-source project designed to host and run hybrid meetups for the video community. Built by video developers for video developers, it leverages WebRTC technology to facilitate seamless virtual and in-person interactions."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag WebRTC" [ref=e161]
+              - StaticText "#"
+              - StaticText "WEBRTC"
+            - link "Filter by tag hybrid meetups" [ref=e162]
+              - StaticText "#"
+              - StaticText "HYBRID MEETUPS"
+            - link "Filter by tag video technology" [ref=e163]
+              - StaticText "#"
+              - StaticText "VIDEO TECHNOLOGY"
+          - article [ref=e70] clickable [cursor:pointer]
+            - generic
+              - link "View details for Kaltura Community Forums" [ref=e289]
+                - image
+                - StaticText "VIEW DETAILS"
+              - button "Show 2 more tags" [expanded=false, ref=e290]
+                - StaticText "+2 more"
+              - generic
+                - link "Open Link Kaltura Community Forums (opens in new tab)" [ref=e340]
+                  - image
+                  - StaticText "Open Link"
+                  - StaticText "Kaltura Community Forums (opens in new tab)"
+                - button "Suggest an edit: Kaltura Community Forums" [ref=e341]
+                  - image
+            - generic
+              - button "Favorite to your account — sign in required: Kaltura Community Forums" [ref=e291]
+                - image
+              - button "Bookmark on this device — no sign-in required: Kaltura Community Forums" [ref=e292]
+                - image
+            - heading "Kaltura Community Forums" [level=2, ref=e164]
+              - link "Kaltura Community Forums" [ref=e293]
+            - paragraph
+              - StaticText "The Kaltura Community Forums provide a platform for developers and users to discuss various aspects of Kaltura's video technology, including APIs, SDKs, and server management. It's a valuable resource for troubleshooting, sharing best practices, and staying updated on Kaltura's offerings."
+            - StaticText "COMMUNITY & EVENTS"
+            - StaticText "EVENTS"
+            - link "Filter by tag Kaltura" [ref=e165]
+              - StaticText "#"
+              - StaticText "KALTURA"
+            - link "Filter by tag video technology" [ref=e166]
+              - StaticText "#"
+              - StaticText "VIDEO TECHNOLOGY"
+            - link "Filter by tag developer support" [ref=e167]
+              - StaticText "#"
+              - StaticText "DEVELOPER SUPPORT"
+          - navigation "Pagination" [ref=e71]
+            - generic [disabled]
+              - image
+              - StaticText "Previous"
+            - link "Page 1, current page" [ref=e168]
+              - StaticText "1"
+            - link "Go to page 2" [ref=e169]
+              - StaticText "2"
+            - link "Go to page 3" [ref=e170]
+              - StaticText "3"
+            - link "Go to page 4" [ref=e171]
+              - StaticText "4"
+            - link "Go to page 5" [ref=e172]
+              - StaticText "5"
+            - link "Go to page 6" [ref=e173]
+              - StaticText "6"
+            - link "Next" [ref=e174]
+              - StaticText "Next"
+              - image
+            - StaticText "Page "
+            - StaticText "1"
+            - StaticText " of "
+            - StaticText "6"
+    - contentinfo
+      - StaticText "── INDEX"
+      - link "awesome.video home" [ref=e13]
+        - StaticText "awesome.video"
+      - paragraph
+        - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+      - heading "INDEXED" [level=2, ref=e14]
+      - paragraph
+        - StaticText "4,058"
+      - paragraph
+        - StaticText "9 categories"
+        - LineBreak "\n"
+        - StaticText "99 subcategories"
+        - LineBreak "\n"
+        - StaticText "live"
+      - navigation "Explore categories" [ref=e15]
+        - heading "EXPLORE" [level=2, ref=e22]
+        - link "Community & Events" [ref=e23]
+        - link "Encoding & Codecs" [ref=e24]
+        - link "General Tools" [ref=e25]
+        - link "Infrastructure & Delivery" [ref=e26]
+        - link "Intro & Learning" [ref=e27]
+        - link "Media Tools" [ref=e28]
+        - link "Players & Clients" [ref=e29]
+        - link "Protocols & Transport" [ref=e30]
+        - link "Standards & Industry" [ref=e31]
+      - heading "SOURCE" [level=2, ref=e16]
+      - link "krzemienski/ awesome-video" [ref=e17]
+        - StaticText "krzemienski"
+        - StaticText "/"
+        - StaticText "awesome-video"
+      - paragraph
+        - StaticText "Open-source."
+        - link "PRs welcome" [ref=e32]
+        - StaticText "."
+        - LineBreak "\n"
+        - StaticText "Indexed automatically from README.md."
+      - button "Contact maintainers" [ref=e18]
+      - StaticText "© "
+      - StaticText "2026"
+      - StaticText " "
+      - StaticText "awesome.video"
+      - StaticText " · content CC0, code MIT"
+      - navigation "Site policies" [ref=e19]
+        - link "About" [ref=e33]
+        - link "Terms" [ref=e34]
+        - link "Privacy" [ref=e35]
+        - link "Code of Conduct" [ref=e36]
+          - StaticText "Conduct"
+        - button "Cookie settings" [ref=e37]
+        - link "Issues ↗" [ref=e38]
+        - link "Sitemap" [ref=e39]
+      - StaticText "built with the awesome-list framework"
+  - region "Analytics consent" [ref=e4]
+    - paragraph
+      - StaticText "We use analytics (Google Analytics, Mixpanel, PostHog, and Amplitude) to understand how the site is used — only if you allow it. Decline and none of them load. Unless you decline, our host Replit counts page views without cookies; Decline stops that on this browser. Allow and, if you are signed in, your name and email are attached to your analytics profile. See our"
+      - link "Privacy Policy" [ref=e11]
+      - StaticText "."
+    - button "Decline" [ref=e5]
+    - button "Allow analytics" [ref=e6]

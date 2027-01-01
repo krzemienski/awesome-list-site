@@ -1,0 +1,60 @@
+{
+ "number": 460,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix: Advanced footer links go where their labels say (BUG-001)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/460",
+ "mergedAt": "2026-11-17T05:05:24Z",
+ "updatedAt": "2026-11-17T07:24:56Z",
+ "headRefOid": "20a568569ee28cb416bd3283341d1a201057b053",
+ "mergeCommit": "595a329014019e0145051c970b7963d065540192",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T04:59:11Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T05:03:35Z"
+  }
+ ],
+ "threadCount": 1,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M64Rzrz",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "client/src/pages/Advanced.tsx",
+   "line": 369,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T04:59:12Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Changed destinations remain unverified**\n\nWhen the changed links have not been rendered in the running app, the changed `Link` destinations are supported by build, lint, and API checks, but the PR states they were not rendered in a browser. The required real-app verification is therefore incomplete, so callers lack confirmation that either link reaches the intended page.\n\nVerify both links in the real running app and confirm that each reaches its intended destination, in addition to the API check.\n\nAlso at `client/src/pages/Advanced.tsx:376`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `client/src/pages/Advanced.tsx` at line 369:\n\n**Changed destinations remain unverified**\n\nWhen the changed links have not been rendered in the running app, the changed `Link` destinations are supported by build, lint, and API checks, but the PR states they were not rendered in a browser. The required real-app verification is therefore incomplete, so callers lack confirmation that either link reaches the intended page.\n\nVerify both links in the real running app and confirm that each reaches its intended destination, in addition to the API check.\n\nAlso at `client/src/pages/Advanced.tsx:376`.\n~~~\n\n</details>\n\nFrom [`AGENTS.md` L17](https://github.com/krzemienski/awesome-list-site/blob/9af4759d693c7d25374c06db8b7a226ca51d61a8/AGENTS.md?plain=1#L17):\n```markdown\n- There are no test suites (owner rule, removed in b4040bfe; see replit.md). Verify changes in the real running app and API.\n```",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/460#discussion_r4595512239"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T05:03:35Z",
+      "body": "Answered by the pinned review (review-460, head 20a56856). Both destinations were rendered on production (dabbb47c) in system Chrome, anonymous:\n- `/search?sort=name-asc` at 1440x900, 820x1180 and 390x844: h1 \"Search\", no \"enter a query\" prompt, \"Page 1 of 170 \u00b7 showing 1\u201324 of 4066 results\", first rows \"100-4K (BVI-1004K) Test Sequence Dataset\", \"100ms: RTMP vs WebRTC vs HLS\u2026\", \"151st MPEG Meeting Report\". The pager Next link opens `&page=2` (\"Page 2 of 170 \u00b7 showing 25\u201348\").\n- An in-app history navigation from `/advanced` to that URL renders the same list (no prompt).\n- `/categories`: 200, h1 \"All Categories\".\nClicking the new links themselves is only possible after deploy; that check is listed in the verdict comment.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/460#discussion_r4595541754"
+     }
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,194 @@
+- generic
+  - dialog "Filters"
+    - heading "Filters" [level=2, ref=e1]
+    - paragraph
+      - StaticText "1 filter applied."
+    - paragraph
+      - StaticText "Narrow results"
+    - paragraph
+      - StaticText "Counts update for this combination."
+    - button "Clear all" [ref=e3]
+    - group "CATEGORY"
+      - Legend
+        - StaticText "CATEGORY"
+      - button "Media Tools 334 results" [ref=e5]
+        - StaticText "Media Tools"
+        - StaticText "334"
+      - button "Encoding & Codecs 318 results" [ref=e6]
+        - image
+        - StaticText "Encoding & Codecs"
+        - StaticText "318"
+      - button "Players & Clients 231 results" [ref=e7]
+        - StaticText "Players & Clients"
+        - StaticText "231"
+      - button "Intro & Learning 201 results" [ref=e8]
+        - StaticText "Intro & Learning"
+        - StaticText "201"
+      - button "Infrastructure & Delivery 189 results" [ref=e9]
+        - StaticText "Infrastructure & Delivery"
+        - StaticText "189"
+      - button "General Tools 159 results" [ref=e10]
+        - StaticText "General Tools"
+        - StaticText "159"
+      - button "Standards & Industry 112 results" [ref=e11]
+        - StaticText "Standards & Industry"
+        - StaticText "112"
+      - button "Protocols & Transport 101 results" [ref=e12]
+        - StaticText "Protocols & Transport"
+        - StaticText "101"
+      - button "Community & Events 88 results" [ref=e13]
+        - StaticText "Community & Events"
+        - StaticText "88"
+    - group "SUBCATEGORY"
+      - Legend
+        - StaticText "SUBCATEGORY"
+      - generic
+        - button "Encoding Tools 70 results" [ref=e42]
+          - StaticText "Encoding Tools"
+          - StaticText "70"
+        - button "Codecs 23 results" [ref=e43]
+          - StaticText "Codecs"
+          - StaticText "23"
+        - button "Hardware Codecs & Acceleration 21 results" [ref=e44]
+          - StaticText "Hardware Codecs & Acceleration"
+          - StaticText "21"
+        - button "Hardware Accelerated Transcoding 15 results" [ref=e45]
+          - StaticText "Hardware Accelerated Transcoding"
+          - StaticText "15"
+        - button "Cloud-Based Encoding Solutions 12 results" [ref=e46]
+          - StaticText "Cloud-Based Encoding Solutions"
+          - StaticText "12"
+        - button "FFmpeg-Based Tools 12 results" [ref=e47]
+          - StaticText "FFmpeg-Based Tools"
+          - StaticText "12"
+        - button "Next-Generation Codecs AV1 VVC 12 results" [ref=e48]
+          - StaticText "Next-Generation Codecs AV1 VVC"
+          - StaticText "12"
+        - button "Real-Time Encoding Solutions 12 results" [ref=e49]
+          - StaticText "Real-Time Encoding Solutions"
+          - StaticText "12"
+        - button "Benchmarking & Performance Tools for Codecs 11 results" [ref=e50]
+          - StaticText "Benchmarking & Performance Tools for Codecs"
+          - StaticText "11"
+        - button "Software Transcoding Tools 10 results" [ref=e51]
+          - StaticText "Software Transcoding Tools"
+          - StaticText "10"
+        - button "Comparative Analysis of Codecs 9 results" [ref=e52]
+          - StaticText "Comparative Analysis of Codecs"
+          - StaticText "9"
+        - button "Open Source Encoder Projects 9 results" [ref=e53]
+          - StaticText "Open Source Encoder Projects"
+          - StaticText "9"
+        - button "Scripting & Automation Tools 8 results" [ref=e54]
+          - StaticText "Scripting & Automation Tools"
+          - StaticText "8"
+        - button "Software Codecs 8 results" [ref=e55]
+          - StaticText "Software Codecs"
+          - StaticText "8"
+        - button "Containerization & Packaging Tools 5 results" [ref=e56]
+          - StaticText "Containerization & Packaging Tools"
+          - StaticText "5"
+        - button "Multi-format Packaging Tools 3 results" [ref=e57]
+          - StaticText "Multi-format Packaging Tools"
+          - StaticText "3"
+      - paragraph
+        - StaticText "16 options · scroll the list for more"
+    - group "SUB-SUBCATEGORY"
+      - Legend
+        - StaticText "SUB-SUBCATEGORY"
+      - button "FFmpeg 19 results" [ref=e14]
+        - StaticText "FFmpeg"
+        - StaticText "19"
+      - button "HEVC 10 results" [ref=e15]
+        - StaticText "HEVC"
+        - StaticText "10"
+      - button "AV1 3 results" [ref=e16]
+        - StaticText "AV1"
+        - StaticText "3"
+      - button "VP9 3 results" [ref=e17]
+        - StaticText "VP9"
+        - StaticText "3"
+    - group "TAGS"
+      - Legend
+        - StaticText "TAGS"
+      - generic
+        - image
+        - textbox "Search tags" [ref=e58]
+      - button "Open Source 38 results" [ref=e18]
+        - StaticText "Open Source"
+        - StaticText "38"
+      - button "Video Processing 23 results" [ref=e19]
+        - StaticText "Video Processing"
+        - StaticText "23"
+      - button "Video Encoding 21 results" [ref=e20]
+        - StaticText "Video Encoding"
+        - StaticText "21"
+      - button "FFmpeg 18 results" [ref=e21]
+        - StaticText "FFmpeg"
+        - StaticText "18"
+      - button "Encoding 17 results" [ref=e22]
+        - StaticText "Encoding"
+        - StaticText "17"
+      - button "Transcoding 13 results" [ref=e23]
+        - StaticText "Transcoding"
+        - StaticText "13"
+      - button "Codec 11 results" [ref=e24]
+        - StaticText "Codec"
+        - StaticText "11"
+      - button "Video Compression 9 results" [ref=e25]
+        - StaticText "Video Compression"
+        - StaticText "9"
+      - button "Cross Platform 8 results" [ref=e26]
+        - StaticText "Cross Platform"
+        - StaticText "8"
+      - button "Compression 7 results" [ref=e27]
+        - StaticText "Compression"
+        - StaticText "7"
+      - button "H.264 7 results" [ref=e28]
+        - StaticText "H.264"
+        - StaticText "7"
+      - button "Video 7 results" [ref=e29]
+        - StaticText "Video"
+        - StaticText "7"
+      - button "Video Codec 7 results" [ref=e30]
+        - StaticText "Video Codec"
+        - StaticText "7"
+      - button "Video Editing 7 results" [ref=e31]
+        - StaticText "Video Editing"
+        - StaticText "7"
+      - button "Decoding 6 results" [ref=e32]
+        - StaticText "Decoding"
+        - StaticText "6"
+      - button "Hardware Acceleration 6 results" [ref=e33]
+        - StaticText "Hardware Acceleration"
+        - StaticText "6"
+      - button "Python 6 results" [ref=e34]
+        - StaticText "Python"
+        - StaticText "6"
+      - button "Video Decoding 6 results" [ref=e35]
+        - StaticText "Video Decoding"
+        - StaticText "6"
+      - button "Video Editor 6 results" [ref=e36]
+        - StaticText "Video Editor"
+        - StaticText "6"
+      - button "AV1 5 results" [ref=e37]
+        - StaticText "AV1"
+        - StaticText "5"
+      - button "Library 5 results" [ref=e38]
+        - StaticText "Library"
+        - StaticText "5"
+      - button "Multimedia 5 results" [ref=e39]
+        - StaticText "Multimedia"
+        - StaticText "5"
+      - button "Streaming 5 results" [ref=e40]
+        - StaticText "Streaming"
+        - StaticText "5"
+      - button "Video Transcoding 5 results" [ref=e41]
+        - StaticText "Video Transcoding"
+        - StaticText "5"
+      - paragraph
+        - StaticText "24 of 233 tags listed. Search to find the other 209."
+    - button "Done" [ref=e4]
+    - button "Close" [ref=e2]
+      - image
+      - StaticText "Close"

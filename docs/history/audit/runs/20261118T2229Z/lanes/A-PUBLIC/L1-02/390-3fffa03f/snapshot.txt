@@ -1,0 +1,157 @@
+- generic [ref=e1] clickable [onclick]
+  - region "Notifications (F8)" [ref=e2]
+    - list
+  - link "Skip to main content" [ref=e3]
+  - generic
+    - banner
+      - button "Toggle sidebar" [ref=e4]
+        - StaticText "Toggle sidebar"
+      - link "AWESOME.VIDEO home" [ref=e5]
+        - StaticText "AWESOME.VIDEO"
+        - StaticText " home"
+      - button "Search 4,058 resources" [ref=e6]
+        - StaticText "Search 4,058 resources"
+      - button "Sign in, account menu" [expanded=false, ref=e7]
+        - StaticText "Sign in"
+        - StaticText ", account menu"
+    - main
+      - navigation "Breadcrumb" [ref=e8]
+        - list
+          - listitem [level=1]
+            - link "Home" [ref=e56]
+          - listitem [level=1]
+            - link "Browse" [disabled, ref=e57]
+      - sectionheader
+        - heading "All Categories" [level=1, ref=e25]
+        - paragraph
+          - StaticText "Browse every category of curated video development resources."
+        - LabelText [ref=e26] clickable [cursor:pointer]
+          - StaticText "Sort by"
+        - combobox "Sort by" [expanded=false, ref=e27]: Name (A–Z)
+          - generic [ref=e46] clickable [cursor:pointer, onclick]
+            - StaticText "Name (A–Z)"
+      - link [ref=e9]
+        - article
+          - image
+          - heading "Community & Events" [level=2, ref=e47]
+            - StaticText "Community & Events"
+            - image
+          - generic
+            - StaticText "135 resources"
+      - link [ref=e10]
+        - article
+          - image
+          - heading "Encoding & Codecs" [level=2, ref=e48]
+            - StaticText "Encoding & Codecs"
+            - image
+          - generic
+            - StaticText "643 resources"
+      - link [ref=e11]
+        - article
+          - image
+          - heading "General Tools" [level=2, ref=e49]
+            - StaticText "General Tools"
+            - image
+          - generic
+            - StaticText "525 resources"
+      - link [ref=e12]
+        - article
+          - image
+          - heading "Infrastructure & Delivery" [level=2, ref=e50]
+            - StaticText "Infrastructure & Delivery"
+            - image
+          - generic
+            - StaticText "399 resources"
+      - link [ref=e13]
+        - article
+          - image
+          - heading "Intro & Learning" [level=2, ref=e51]
+            - StaticText "Intro & Learning"
+            - image
+          - generic
+            - StaticText "311 resources"
+      - link [ref=e14]
+        - article
+          - image
+          - heading "Media Tools" [level=2, ref=e52]
+            - StaticText "Media Tools"
+            - image
+          - generic
+            - StaticText "752 resources"
+      - link [ref=e15]
+        - article
+          - image
+          - heading "Players & Clients" [level=2, ref=e53]
+            - StaticText "Players & Clients"
+            - image
+          - generic
+            - StaticText "460 resources"
+      - link [ref=e16]
+        - article
+          - image
+          - heading "Protocols & Transport" [level=2, ref=e54]
+            - StaticText "Protocols & Transport"
+            - image
+          - generic
+            - StaticText "476 resources"
+      - link [ref=e17]
+        - article
+          - image
+          - heading "Standards & Industry" [level=2, ref=e55]
+            - StaticText "Standards & Industry"
+            - image
+          - generic
+            - StaticText "357 resources"
+    - contentinfo
+      - StaticText "── INDEX"
+      - link "awesome.video home" [ref=e18]
+        - StaticText "awesome.video"
+      - paragraph
+        - StaticText "A curated collection of awesome video resources, tools, and technologies for developers and content creators"
+      - heading "INDEXED" [level=2, ref=e19]
+      - paragraph
+        - StaticText "4,058"
+      - paragraph
+        - StaticText "9 categories"
+        - LineBreak "\n"
+        - StaticText "99 subcategories"
+        - LineBreak "\n"
+        - StaticText "live"
+      - navigation "Explore categories" [ref=e20]
+        - heading "EXPLORE" [level=2, ref=e28]
+        - link "Community & Events" [ref=e29]
+        - link "Encoding & Codecs" [ref=e30]
+        - link "General Tools" [ref=e31]
+        - link "Infrastructure & Delivery" [ref=e32]
+        - link "Intro & Learning" [ref=e33]
+        - link "Media Tools" [ref=e34]
+        - link "Players & Clients" [ref=e35]
+        - link "Protocols & Transport" [ref=e36]
+        - link "Standards & Industry" [ref=e37]
+      - heading "SOURCE" [level=2, ref=e21]
+      - link "krzemienski/ awesome-video" [ref=e22]
+        - StaticText "krzemienski"
+        - StaticText "/"
+        - StaticText "awesome-video"
+      - paragraph
+        - StaticText "Open-source."
+        - link "PRs welcome" [ref=e38]
+        - StaticText "."
+        - LineBreak "\n"
+        - StaticText "Indexed automatically from README.md."
+      - button "Contact maintainers" [ref=e23]
+      - StaticText "© "
+      - StaticText "2026"
+      - StaticText " "
+      - StaticText "awesome.video"
+      - StaticText " · content CC0, code MIT"
+      - navigation "Site policies" [ref=e24]
+        - link "About" [ref=e39]
+        - link "Terms" [ref=e40]
+        - link "Privacy" [ref=e41]
+        - link "Code of Conduct" [ref=e42]
+          - StaticText "Conduct"
+        - button "Cookie settings" [ref=e43]
+        - link "Issues ↗" [ref=e44]
+        - link "Sitemap" [ref=e45]
+      - StaticText "built with the awesome-list framework"

@@ -1,0 +1,456 @@
+{
+ "number": 464,
+ "state": "OPEN",
+ "isDraft": false,
+ "title": "fix: 503 not 500 for a dropped database in the public API and apiAuth; warn until the outage is sustained (D-7)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/464",
+ "mergedAt": null,
+ "updatedAt": "2026-11-17T06:39:11Z",
+ "headRefOid": "ae051d85864a1846cd73582c7474045ddcd83580",
+ "mergeCommit": null,
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T05:50:30Z"
+  },
+  {
+   "author": {
+    "login": "cursor"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T05:58:02Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:31Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:32Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:33Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:34Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:35Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:37Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:38Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:39Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:40Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:41Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:42Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:37:44Z"
+  },
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T06:38:57Z"
+  }
+ ],
+ "threadCount": 12,
+ "unresolvedCount": 7,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M64SoI-",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/lib/logger.ts",
+   "line": 271,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:50:30Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Unrelated errors lose error-level visibility**\n\nWhen a request or job catches a database-unavailable error and later encounters an unrelated error before its context ends, `requestHadDatabaseUnavailableError()` stays true for the context, so `emit` downgrades the unrelated error to a warning\u2014even after a successful query resets the outage state\u2014and its error-level record and stack are hidden.\n\nScope the downgrade to logs for the database-unavailable failure instead of applying it to every later error in the request or job.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/lib/logger.ts` at line 271:\n\n**Unrelated errors lose error-level visibility**\n\nWhen a request or job catches a database-unavailable error and later encounters an unrelated error before its context ends, `requestHadDatabaseUnavailableError()` stays true for the context, so `emit` downgrades the unrelated error to a warning\u2014even after a successful query resets the outage state\u2014and its error-level record and stack are hidden.\n\nScope the downgrade to logs for the database-unavailable failure instead of applying it to every later error in the request or job.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595858291"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:31Z",
+      "body": "Reviewer (review-464): **confirmed, MEDIUM, blocking.** Probe on the PR head (`.local/r464/outage-probe.ts`, vite-node): in a job context that saw one DB drop, an unrelated `TypeError` logged with `logger.error` comes out as `WARN [probe] Unrelated bug after a retried DB drop ... job=probe-job`; the same call outside a context logs `ERROR` with its stack. Concrete regression: `digestScheduler.ts:15` wraps the whole cycle in `runWithJobContext`, so the \"Digest cycle failed; retrying next hour\" line at `digestScheduler.ts:29` (the second failure after `retryOnDatabaseDrop`, 3 s later) is now WARN, which breaks the contract in `retryOnDatabaseDrop.ts:10-12`. Same for link-health and contact-retention ticks. Scope the downgrade to the DB-unavailable lines themselves (they already go through `databaseFailureLevel`), or downgrade only when the logged error is itself `isDatabaseUnavailableError`.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596191754"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SoJD",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/db/index.ts",
+   "line": 71,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:50:30Z",
+      "body": "**\ud83d\udfe0 High \u00b7 Connection failures return 500**\n\nWhen a transaction fails while acquiring a pool client, before a client query runs, `pool.connect()` fails without calling `markTransientRequestFailure()`, so the request is not marked database-unavailable and route catches can return 500 without `Retry-After` or the intended log downgrade.\n\nHandle pool-client acquisition failures through `markTransientRequestFailure()` so the request can be translated to 503.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/db/index.ts` at line 71:\n\n**Connection failures return 500**\n\nWhen a transaction fails while acquiring a pool client, before a client query runs, `pool.connect()` fails without calling `markTransientRequestFailure()`, so the request is not marked database-unavailable and route catches can return 500 without `Retry-After` or the intended log downgrade.\n\nHandle pool-client acquisition failures through `markTransientRequestFailure()` so the request can be translated to 503.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595858299"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:32Z",
+      "body": "Reviewer (review-464): **confirmed by code and live, pre-existing (also on base), MEDIUM for the D-7 goal.** `server/db/index.ts:159-160` wraps only the callback form of `pool.connect`; the promise form (Drizzle transactions, `server/health.ts` readiness probe) rejects without `markTransientRequestFailure`. Live on head with Postgres stopped: `GET /api/health/ready` gives 503 and `ERROR [http] GET /api/health/ready status=503`, the only ERROR line among 7 routes probed (`/`, `/category/x`, `/resource/1`, `/api/categories`, `/api/awesome-list/nav`, `/api/resources` all logged WARN). Fix: mark failures on the promise path too (`.catch(e => { markTransientRequestFailure(e); throw e; })`), and have the readiness route mark its 503 as database-unavailable when `reason === \"database\"`.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596191862"
+     },
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T06:38:57Z",
+      "body": "Agreed\u2014this remains unresolved in the current head. `server/db/index.ts` only wraps callback-style `pool.connect()` calls; the promise path returns `originalPoolConnect()` directly, so an acquisition rejection bypasses `markTransientRequestFailure()`. And `server/health.ts` converts probe failures into `reason: \"database\"` without marking the request, which explains why the readiness 503 is still logged at ERROR. The two changes you identified are needed to close this gap.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596200962"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SoJI",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/middleware/databaseUnavailable.ts",
+   "line": 14,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:50:30Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Capacity errors count as database outages**\n\nWhen a non-database `ServiceUnavailableError` reaches `sendDatabaseUnavailable()`, `sendDatabaseUnavailable()` calls `noteDatabaseUnreachable()` and marks the response as database-related, so capacity or cancellation errors poison the outage timer, can prematurely escalate later database failures, and are counted as database outages.\n\nOnly record the outage and mark the response as database-related when the error represents an actual database failure.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/middleware/databaseUnavailable.ts` at line 14:\n\n**Capacity errors count as database outages**\n\nWhen a non-database `ServiceUnavailableError` reaches `sendDatabaseUnavailable()`, `sendDatabaseUnavailable()` calls `noteDatabaseUnreachable()` and marks the response as database-related, so capacity or cancellation errors poison the outage timer, can prematurely escalate later database failures, and are counted as database outages.\n\nOnly record the outage and mark the response as database-related when the error represents an actual database failure.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595858309"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:33Z",
+      "body": "Reviewer (review-464): **valid, LOW.** `isDatabaseUnavailableError` returns true for every `ServiceUnavailableError` (`server/db/errors.ts:47`), so heavy-work capacity, public-cache and og-middleware abort 503s reach `sendDatabaseUnavailable` (`databaseUnavailable.ts:14-15`), start the outage clock and get flagged `databaseUnavailable` in the access log. Under load the clock is normally cleared again by successful queries, so the practical impact is small, but the fix is cheap: call `noteDatabaseUnreachable()` only for non-`AppError` errors, or drop it here altogether, because the query wrapper already records the failure (`db/index.ts:71`). Same as #12 and #9.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596191978"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SoJQ",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/db/outage.ts",
+   "line": 19,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:50:30Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Autoscale replicas never escalate outage**\n\nWhen a sustained database outage affects Autoscale replicas whose individual failures are more than 60 seconds apart or whose processes restart before escalation, `unreachableSince` and `lastFailureAt` exist only in one process. During a shared database outage, failures distributed across Replit Autoscale replicas with gaps over 60 seconds per replica\u2014or replicas that restart before 30 seconds\u2014remain warnings indefinitely, so operators do not get the intended sustained-outage error signal.\n\nAggregate outage duration across replicas using shared state or a cross-instance monitoring signal so escalation reflects the database outage rather than one process's request history.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/db/outage.ts` at lines 18-19:\n\n**Autoscale replicas never escalate outage**\n\nWhen a sustained database outage affects Autoscale replicas whose individual failures are more than 60 seconds apart or whose processes restart before escalation, `unreachableSince` and `lastFailureAt` exist only in one process. During a shared database outage, failures distributed across Replit Autoscale replicas with gaps over 60 seconds per replica\u2014or replicas that restart before 30 seconds\u2014remain warnings indefinitely, so operators do not get the intended sustained-outage error signal.\n\nAggregate outage duration across replicas using shared state or a cross-instance monitoring signal so escalation reflects the database outage rather than one process's request history.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595858318"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:34Z",
+      "body": "Reviewer (review-464): per-process state is a reasonable design (Node is single-threaded, so there is no race inside a process), and shared cross-replica state is not needed. The part you can act on is sparse failures resetting the window, and that is tracked in the sparse-failures thread on `outage.ts:22` (confirmed there: 0 of 40 failures escalate at 1 request per 90 s). Fixing that also covers replicas that each see sparse traffic. I'm resolving this one as a duplicate of that thread.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596192119"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SoJV",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/db/outage.ts",
+   "line": 22,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:50:30Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Sparse failures never reach escalation**\n\nWhen the database remains unavailable and failures are more than 60 seconds apart, with no successful query between them, `noteDatabaseUnreachable()` restarts `unreachableSince` after the gap, and `databaseOutageLevel()` also requires a recent failure, so the 30-second escalation threshold is never reached and operators continue to see warnings.\n\nKeep the outage start time until a successful query confirms recovery, and do not require a recent failure to escalate an ongoing outage.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/db/outage.ts` at line 22:\n\n**Sparse failures never reach escalation**\n\nWhen the database remains unavailable and failures are more than 60 seconds apart, with no successful query between them, `noteDatabaseUnreachable()` restarts `unreachableSince` after the gap, and `databaseOutageLevel()` also requires a recent failure, so the 30-second escalation threshold is never reached and operators continue to see warnings.\n\nKeep the outage start time until a successful query confirms recovery, and do not require a recent failure to escalate an ongoing outage.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595858327"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:35Z",
+      "body": "Reviewer (review-464): **confirmed, MEDIUM, blocking** (part of the tracker finding). Probe with explicit clocks: a hard outage with one request every 90 s for 60 minutes gives **0/40** error-level failures, because `outage.ts:22` restarts `unreachableSince` after a 60 s gap even though no query succeeded. At one request every 59 s it is 39/40. The related case: a single success resets the clock (`outage.ts:26-28`, called on every successful query at `db/index.ts:105`). A 10-minute partial outage with 95% of queries failing gives **0/570** escalations. Live on head, 3 x (18 s down, 1 success) gave 54 x 503 and 0 ERROR. Suggestion: never reset on a gap alone, because only a success proves recovery. Treat a success as recovery only after the database has stayed healthy for a quiet period (for example no failure for 10 s), or escalate on failure rate within a window.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596192239"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SoJY",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/db/errors.ts",
+   "line": 75,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:50:30Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Rate-limit outages never escalate**\n\nWhen the rate-limit pool is the only database path failing for more than 30 seconds, the rate-limit pool does not update the outage tracker, so `databaseFailureLevel()` keeps reading its initial warning state and sustained failures remain warnings.\n\nUpdate the shared outage tracker from rate-limit-pool failures and successful queries.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/db/errors.ts` at line 75:\n\n**Rate-limit outages never escalate**\n\nWhen the rate-limit pool is the only database path failing for more than 30 seconds, the rate-limit pool does not update the outage tracker, so `databaseFailureLevel()` keeps reading its initial warning state and sustained failures remain warnings.\n\nUpdate the shared outage tracker from rate-limit-pool failures and successful queries.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595858332"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:37Z",
+      "body": "Reviewer (review-464): not applicable in practice. In a shared database outage the main pool fails too, because every request that passes the limiter then queries the main pool, and that drives the tracker (verified live: the 40 s outage escalated at +30.3 s while the rate-limit store was also failing). A database that refuses only the 2-connection rate-limit pool is not an app outage, and the store already falls back to in-memory limiting. Resolving.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596192365"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SoJf",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/index.ts",
+   "line": 555,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:50:30Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Non-API outages log as errors**\n\nWhen a non-API request is translated to 503 after a database connection failure, the non-API `logHttpRequest` call omits `databaseUnavailable`, so the access logger applies the generic 5xx rule and records the transient database failure at error level.\n\nPass the database-unavailable flag to `logHttpRequest` in the non-API request branch.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/index.ts` at line 555:\n\n**Non-API outages log as errors**\n\nWhen a non-API request is translated to 503 after a database connection failure, the non-API `logHttpRequest` call omits `databaseUnavailable`, so the access logger applies the generic 5xx rule and records the transient database failure at error level.\n\nPass the database-unavailable flag to `logHttpRequest` in the non-API request branch.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595858346"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:38Z",
+      "body": "Reviewer (review-464): not reproduced. With Postgres stopped on the PR head, `GET /`, `/category/encoding` and `/resource/1` all answered 503 with Retry-After 1, and the access log wrote `WARN [http] GET / status=503`, because `emit()` downgrades error lines in a request that saw a DB failure (`logger.ts:269-271`). Resolving. Caveat for the fixer: if you narrow that `emit()` downgrade (the sticky-flag thread), pass `databaseUnavailable` on the non-API `logHttpRequest` call (`server/index.ts:569-578`) too, or these lines go back to ERROR.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596192483"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SoJj",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/index.ts",
+   "line": 555,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:50:30Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Database 503s log as errors**\n\nWhen a route using a local `sendOperationalFailure` helper handles a database-unavailable error, route catches that return a database-related 503 directly do not set `res.locals.databaseUnavailable`, so the access logger treats those responses as ordinary 5xx errors even when the query failure was transient.\n\nRoute database-unavailable 503 responses through the shared helper or set the database-unavailable response marker consistently in those helpers.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/index.ts` at line 555:\n\n**Database 503s log as errors**\n\nWhen a route using a local `sendOperationalFailure` helper handles a database-unavailable error, route catches that return a database-related 503 directly do not set `res.locals.databaseUnavailable`, so the access logger treats those responses as ordinary 5xx errors even when the query failure was transient.\n\nRoute database-unavailable 503 responses through the shared helper or set the database-unavailable response marker consistently in those helpers.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595858354"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:39Z",
+      "body": "Reviewer (review-464): not reproduced. With Postgres stopped on the PR head, `/api/categories`, `/api/resources` and `/api/awesome-list/nav` (local catch / `sendOperationalFailure` paths) answered 503 with Retry-After 1, and both the route line and the access line logged at WARN, through the `emit()` downgrade. Resolving, with the same caveat as the non-API thread: narrowing `emit()` means these routes need `res.locals.databaseUnavailable` set for their DB 503s.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596192580"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SoJr",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/middleware/databaseUnavailable.ts",
+   "line": 14,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:50:30Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Delayed responses reopen the outage timer**\n\nWhen a failed query's response is sent after another request has successfully queried the database, `sendDatabaseUnavailable()` calls `noteDatabaseUnreachable()` after the successful query cleared the outage state, reopening the timer; a later isolated failure is then logged as an error after 30 seconds without an intervening failure.\n\nRecord database failures when they occur, not again when a delayed error response is sent.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/middleware/databaseUnavailable.ts` at line 14:\n\n**Delayed responses reopen the outage timer**\n\nWhen a failed query's response is sent after another request has successfully queried the database, `sendDatabaseUnavailable()` calls `noteDatabaseUnreachable()` after the successful query cleared the outage state, reopening the timer; a later isolated failure is then logged as an error after 30 seconds without an intervening failure.\n\nRecord database failures when they occur, not again when a delayed error response is sent.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595858364"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:40Z",
+      "body": "Reviewer (review-464): **valid, LOW.** `sendDatabaseUnavailable` runs `noteDatabaseUnreachable()` at response time (`databaseUnavailable.ts:14`), after the query wrapper has already recorded the failure at query time (`db/index.ts:71`). A response that goes out after another request's success re-opens the window. Removing the call from `sendDatabaseUnavailable` fixes this and the capacity-503 thread together.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596192701"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SoJx",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/api/public.ts",
+   "line": 234,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T05:50:30Z",
+      "body": "**\u26aa Low \u00b7 OpenAPI omits retryable responses**\n\nWhen a client relies on the published OpenAPI contract for these endpoints, the catches forward database failures to the handler that returns 503 with `Retry-After`, but the endpoint specifications document 500 and omit 503, leaving clients and generated clients without the retryable response contract.\n\nDocument the 503 response and its `Retry-After` behavior in the affected endpoint specifications.\n\nAlso at `server/api/public.ts:330`, `server/api/public.ts:384`, `server/api/public.ts:438`, `server/middleware/apiAuth.ts:98`, `server/middleware/apiAuth.ts:118`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/api/public.ts` at line 234:\n\n**OpenAPI omits retryable responses**\n\nWhen a client relies on the published OpenAPI contract for these endpoints, the catches forward database failures to the handler that returns 503 with `Retry-After`, but the endpoint specifications document 500 and omit 503, leaving clients and generated clients without the retryable response contract.\n\nDocument the 503 response and its `Retry-After` behavior in the affected endpoint specifications.\n\nAlso at `server/api/public.ts:330`, `server/api/public.ts:384`, `server/api/public.ts:438`, `server/middleware/apiAuth.ts:98`, `server/middleware/apiAuth.ts:118`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595858372"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:41Z",
+      "body": "Reviewer (review-464): valid, LOW, not blocking. The published contract is built from literal `res.status()` codes, so the central 503 path is undocumented for every route, not only these six. That gap already existed and is better handled as a follow-up that documents 503 + Retry-After across `/api/public/*`.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596192809"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SxO1",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/lib/logger.ts",
+   "line": 271,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T05:58:02Z",
+      "body": "### Sticky flag demotes recovered job errors\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\n`emit` demotes every `logger.error` to `databaseOutageLevel()` while `requestHadDatabaseUnavailableError()` is true, and that ALS flag is never cleared. After a drop recovers, later real failures in the same request or job still log at warn, so digest, contact-retention, and other in-context job errors can vanish from error-level alerting.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 76788150-0131-430b-a1ab-73f23555fd1b -->\n\n<!-- LOCATIONS START\nserver/lib/logger.ts#L267-L271\nserver/ops/requestContext.ts#L28-L32\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`server/ops/requestContext.ts#L28-L32`](https://github.com/krzemienski/awesome-list-site/blob/ae051d85864a1846cd73582c7474045ddcd83580/server/ops/requestContext.ts#L28-L32)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjNjMmM3NmRlLWNjNTctNDFmZi1hOGJlLWFlM2NlYWIyOTA5YyIsImVuY3J5cHRpb25LZXkiOiI2WVd2WFVnVFNlVEVnVjVhbjdsVkRacXpMOXRwMHRzdnVWREpKLW43UEdRIiwiYnJhbmNoIjoiZml4L2Q3LWRyb3AtNTAzLWFuZC1sZXZlbHMiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjNjMmM3NmRlLWNjNTctNDFmZi1hOGJlLWFlM2NlYWIyOTA5YyIsImVuY3J5cHRpb25LZXkiOiI2WVd2WFVnVFNlVEVnVjVhbjdsVkRacXpMOXRwMHRzdnVWREpKLW43UEdRIiwiYnJhbmNoIjoiZml4L2Q3LWRyb3AtNTAzLWFuZC1sZXZlbHMiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDY0LCJjb21taXRTaGEiOiJhZTA1MWQ4NTg2NGExODQ2Y2Q3MzU4MmM3NDc0MDQ1ZGRjZDgzNTgwIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit ae051d85864a1846cd73582c7474045ddcd83580. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595917696"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:42Z",
+      "body": "Reviewer (review-464): **confirmed, MEDIUM, blocking.** This duplicates the sourcery thread on the same line. Probe evidence and the digest-scheduler regression are posted there.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596192932"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64SxO5",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/middleware/databaseUnavailable.ts",
+   "line": 20,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T05:58:02Z",
+      "body": "### Load-shed 503s start database outage\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\n`sendDatabaseUnavailable` always calls `noteDatabaseUnreachable()` and sets `res.locals.databaseUnavailable`. `errorHandler` routes every `isDatabaseUnavailableError` here, and that helper is true for all `ServiceUnavailableError`s, so capacity/load-shed 503s start the 30s outage clock and mark access logs as a database outage.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 6b4060b2-238f-44c7-b8ba-01dc97dce8d4 -->\n\n<!-- LOCATIONS START\nserver/middleware/databaseUnavailable.ts#L12-L20\nserver/middleware/errorHandler.ts#L110-L113\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`server/middleware/errorHandler.ts#L110-L113`](https://github.com/krzemienski/awesome-list-site/blob/ae051d85864a1846cd73582c7474045ddcd83580/server/middleware/errorHandler.ts#L110-L113)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjhmNGU5MTI0LTBkYWUtNDk4OC1hNzk3LTRjYjM4Y2YxNzIzYyIsImVuY3J5cHRpb25LZXkiOiJsMkpVLTRKQlRocTNSd1d1ZGRiRE1hamVHbGdtUWc4d3BxeHlob0VlTV9BIiwiYnJhbmNoIjoiZml4L2Q3LWRyb3AtNTAzLWFuZC1sZXZlbHMiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwcm92aWRlciI6ImdpdGh1YiJ9fQ\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjhmNGU5MTI0LTBkYWUtNDk4OC1hNzk3LTRjYjM4Y2YxNzIzYyIsImVuY3J5cHRpb25LZXkiOiJsMkpVLTRKQlRocTNSd1d1ZGRiRE1hamVHbGdtUWc4d3BxeHlob0VlTV9BIiwiYnJhbmNoIjoiZml4L2Q3LWRyb3AtNTAzLWFuZC1sZXZlbHMiLCJyZXBvT3duZXIiOiJrcnplbWllbnNraSIsInJlcG9OYW1lIjoiYXdlc29tZS1saXN0LXNpdGUiLCJwck51bWJlciI6NDY0LCJjb21taXRTaGEiOiJhZTA1MWQ4NTg2NGExODQ2Y2Q3MzU4MmM3NDc0MDQ1ZGRjZDgzNTgwIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit ae051d85864a1846cd73582c7474045ddcd83580. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4595917701"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T06:37:44Z",
+      "body": "Reviewer (review-464): valid, LOW. This duplicates the sourcery capacity-errors thread on `databaseUnavailable.ts:14`. The fix is to not note an outage for `AppError`s here, or to drop the redundant `noteDatabaseUnreachable()` call.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/464#discussion_r4596193052"
+     }
+    ]
+   }
+  }
+ ]
+}

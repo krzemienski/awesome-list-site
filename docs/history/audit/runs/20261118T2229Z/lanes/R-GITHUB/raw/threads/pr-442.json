@@ -1,0 +1,25 @@
+{
+ "number": 442,
+ "state": "MERGED",
+ "isDraft": false,
+ "title": "fix: overview stat cards never wrap 3+1 (PA01); tile-count note reads as a sentence (PV-01)",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/442",
+ "mergedAt": "2026-11-16T05:46:43Z",
+ "updatedAt": "2026-11-17T07:24:47Z",
+ "headRefOid": "f879cf7c0fbaa1e378d2b2f04c1c46aeb373ed41",
+ "mergeCommit": "a158e8f43931beaecd969e9f1771455fa604f9b1",
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-16T05:41:34Z"
+  }
+ ],
+ "threadCount": 0,
+ "unresolvedCount": 0,
+ "hasNextPageConsumed": false,
+ "threads": []
+}

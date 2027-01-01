@@ -1,0 +1,717 @@
+{
+ "number": 469,
+ "state": "OPEN",
+ "isDraft": false,
+ "title": "fix: integrate #456, #464, #465 and #466 with D-7 review fixes",
+ "url": "https://github.com/krzemienski/awesome-list-site/pull/469",
+ "mergedAt": null,
+ "updatedAt": "2026-11-17T11:19:26Z",
+ "headRefOid": "623f9114840325f97354845df8f44ad9fc851788",
+ "mergeCommit": null,
+ "reviewDecision": null,
+ "reviews": [
+  {
+   "author": {
+    "login": "sourcery-ai"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:42:42Z"
+  },
+  {
+   "author": {
+    "login": "cursor"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T07:48:41Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:07:43Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:07:46Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:07:48Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:07:50Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:07:52Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:07:54Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:07:56Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:07:58Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:08:00Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:08:02Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:08:04Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:08:07Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:08:08Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T08:08:11Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:06:33Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:06:35Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:06:38Z"
+  },
+  {
+   "author": {
+    "login": "krzemienski"
+   },
+   "state": "COMMENTED",
+   "submittedAt": "2026-11-17T09:06:40Z"
+  }
+ ],
+ "threadCount": 18,
+ "unresolvedCount": 4,
+ "hasNextPageConsumed": false,
+ "threads": [
+  {
+   "id": "PRRT_kwDOOuKO-M64UkMQ",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "scripts/hooks/prod-write-guard.mjs",
+   "line": 114,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\ud83d\udfe0 High \u00b7 Malformed hook input bypasses approval**\n\nWhen the hook receives malformed JSON or a payload with an unexpected shape, `JSON.parse` or the payload access can throw, and the catch silently emits no hook decision; because this script is registered as a `PreToolUse` Bash hook, malformed input lets the production-write command proceed without these checks.\n\nValidate the hook payload and return a deny decision when it is invalid or cannot be checked.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `scripts/hooks/prod-write-guard.mjs` at lines 106-110:\n\n**Malformed hook input bypasses approval**\n\nWhen the hook receives malformed JSON or a payload with an unexpected shape, `JSON.parse` or the payload access can throw, and the catch silently emits no hook decision; because this script is registered as a `PreToolUse` Bash hook, malformed input lets the production-write command proceed without these checks.\n\nValidate the hook payload and return a deny decision when it is invalid or cannot be checked.\n~~~\n\n</details>\n\nFrom [`AGENTS.md` L13](https://github.com/krzemienski/awesome-list-site/blob/5a508aa6d22efb9f49fbf2309d908dcb66472cac/AGENTS.md?plain=1#L13):\n```markdown\n- Validate input at system boundaries\n```",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672152"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:07:43Z",
+      "body": "review-469 (pinned 03ce647b): not applying. Failing open is the documented design (`prod-write-guard.mjs:3`): a guard that fails closed on a parse hiccup would deny every Bash call in the repo. The hook asks; it is not a security boundary. Probe: empty stdin, non-JSON, a payload with no command, and a non-Bash tool all exit 0 with no decision. All 19 real-command cases decide as intended (`reviews/469/hook-cases.out`). Resolving.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596871659"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UkMX",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "scripts/hooks/prod-write-guard.mjs",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\ud83d\udfe0 High \u00b7 Bulk deletes bypass approval**\n\nWhen an authenticated production admin POST includes `[QA-` in a URL or header but not in its body, `check()` searches the entire curl segment for `[QA-` and skips the approval prompt, so a bulk-delete request proceeds and deletes the supplied resource IDs.\n\nExempt a POST only when `[QA-` appears in the request body as a QA title.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `scripts/hooks/prod-write-guard.mjs` at line 93:\n\n**Bulk deletes bypass approval**\n\nWhen an authenticated production admin POST includes `[QA-` in a URL or header but not in its body, `check()` searches the entire curl segment for `[QA-` and skips the approval prompt, so a bulk-delete request proceeds and deletes the supplied resource IDs.\n\nExempt a POST only when `[QA-` appears in the request body as a QA title.\n~~~\n\n</details>\n\n\u2705 Addressed in 42f91a7cb7afc5fa3e8b89eed9b01db039c247fd: The exemption now checks `bodyArgs(seg)` rather than the entire curl segment, so a `[QA-` marker in a URL or header no longer exempts the POST.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672166"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:07:46Z",
+      "body": "review-469 (pinned 03ce647b): confirmed. `curl -X POST 'https://awesome.video/api/admin/resources/bulk?n=[QA-x]' -H @owner.hdr -d '{\"ids\":[1,2]}'` passes with no ask, because `seg.includes('[QA-')` at `prod-write-guard.mjs:93` reads the whole segment, not the body. LOW: the hook is a guardrail for cooperative agents, but agents have reworded commands past blocks before. Fix: test only the data-flag value (`-d/--data*/--json`). Leaving open as a LOW in the verdict.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596871954"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:06:33Z",
+      "body": "Fixed in 42f91a7c (scripts/hooks/prod-write-guard.mjs:46-47,97). The [QA- exemption now reads only the values of -d, --data*, and --json, so a [QA- in the URL or query no longer skips the ask. Hook cases: 32/32 as expected, including a [QA- in the URL (ask) and in the body (pass).",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4597420216"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UkMa",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "scripts/hooks/prod-write-guard.mjs",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\ud83d\udfe0 High \u00b7 Nested shell writes skip approval**\n\nWhen a credentialed production write or schema push is passed as a quoted script to `bash -c`, `segmentsAfter` does not find commands inside a shell-quoted `bash -c` argument, so credentialed admin writes run without the hook\u2019s approval prompt when invoked that way. The same parsing gap also hides quoted local `db:push` commands from the push guard.\n\nParse supported nested shell command forms or reject unparsed shell wrappers that contain production-write patterns.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `scripts/hooks/prod-write-guard.mjs` at line 12:\n\n**Nested shell writes skip approval**\n\nWhen a credentialed production write or schema push is passed as a quoted script to `bash -c`, `segmentsAfter` does not find commands inside a shell-quoted `bash -c` argument, so credentialed admin writes run without the hook\u2019s approval prompt when invoked that way. The same parsing gap also hides quoted local `db:push` commands from the push guard.\n\nParse supported nested shell command forms or reject unparsed shell wrappers that contain production-write patterns.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672173"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:07:47Z",
+      "body": "review-469 (pinned 03ce647b): not reproduced. `bash -c 'cd /x && curl -X DELETE https://awesome.video/api/admin/resources/1234 -H @/h/owner.hdr'` gets `ask`: BOUNDARY matches the `&&` inside the quoted script, and `segmentsAfter` scans the raw command, not the masked one. Resolving. The `!` and `if` prefixes are a real gap; see the sibling thread on line 12.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596872188"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UkMd",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "scripts/hooks/prod-write-guard.mjs",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\ud83d\udfe0 High \u00b7 Shell prefixes bypass write approval**\n\nWhen a credentialed non-GET admin curl command is prefixed with shell negation or placed in an `if` condition, `segmentsAfter` recognizes `curl` only after the listed boundaries, which omit shell negation and `if`; a credentialed write such as `! curl -X DELETE .../api/admin/...` therefore runs without the hook asking for approval.\n\nUse a shell-aware command parser or extend command detection to cover these shell forms before deciding whether to allow the call.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `scripts/hooks/prod-write-guard.mjs` at line 12:\n\n**Shell prefixes bypass write approval**\n\nWhen a credentialed non-GET admin curl command is prefixed with shell negation or placed in an `if` condition, `segmentsAfter` recognizes `curl` only after the listed boundaries, which omit shell negation and `if`; a credentialed write such as `! curl -X DELETE .../api/admin/...` therefore runs without the hook asking for approval.\n\nUse a shell-aware command parser or extend command detection to cover these shell forms before deciding whether to allow the call.\n~~~\n\n</details>\n\n\u2705 Addressed in 42f91a7cb7afc5fa3e8b89eed9b01db039c247fd: The command boundary now includes `!`, `if`, `elif`, `while`, and `until`, so the cited negation and conditional forms are recognized.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672180"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:07:50Z",
+      "body": "review-469 (pinned 03ce647b): confirmed. `! curl -X DELETE https://awesome.video/api/admin/resources/1234 -H @owner.hdr` and `if curl -X DELETE ...; then ...; fi` both pass with no ask. BOUNDARY (`prod-write-guard.mjs:12`) has no `!` and no `if`/`while`/`until`. LOW: add `!\\s*` and `(?:if|while|until|elif)\\s` to the boundary alternatives. Leaving open as a LOW in the verdict.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596872556"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:06:35Z",
+      "body": "Fixed in 42f91a7c (scripts/hooks/prod-write-guard.mjs:12). The command boundary now includes !, if, elif, while and until, so '! curl ...', 'if curl ...' and 'while ! curl ...' ask. Covered by three new hook cases.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4597420645"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UkMk",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "scripts/hooks/prod-write-guard.mjs",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\ud83d\udfe0 High \u00b7 Production schema guard bypassed**\n\nWhen an operator or agent runs the installed `drizzle-kit` binary directly while `DATABASE_URL` points to production, `pushRe` recognizes only `npx drizzle-kit push` and `npm run db:push`. Running the installed binary directly, such as `./node_modules/.bin/drizzle-kit push`, gets no denial or approval prompt, so it can apply schema changes using a production `DATABASE_URL` without the required local-URL check.\n\nRecognize direct and package-manager-prefixed invocations of the installed binary, or enforce the target database at the execution layer rather than matching a few command spellings.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `scripts/hooks/prod-write-guard.mjs` at line 68:\n\n**Production schema guard bypassed**\n\nWhen an operator or agent runs the installed `drizzle-kit` binary directly while `DATABASE_URL` points to production, `pushRe` recognizes only `npx drizzle-kit push` and `npm run db:push`. Running the installed binary directly, such as `./node_modules/.bin/drizzle-kit push`, gets no denial or approval prompt, so it can apply schema changes using a production `DATABASE_URL` without the required local-URL check.\n\nRecognize direct and package-manager-prefixed invocations of the installed binary, or enforce the target database at the execution layer rather than matching a few command spellings.\n~~~\n\n</details>\n\n\u2705 Addressed in 8fbaba065ad2f692ed949e424a95b03824cb0e9e: The push matcher now accepts an optional path prefix before `drizzle-kit`, so a direct invocation such as `./node_modules/.bin/drizzle-kit push` is checked for a local `DATABASE_URL`.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672188"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:07:52Z",
+      "body": "review-469 (pinned 03ce647b): valid by reading `pushRe` (`prod-write-guard.mjs:68`). It needs BOUNDARY then `npx drizzle-kit push` or `npm run db:push`. A path-prefixed binary has `/` before `drizzle-kit`, so it never matches. I did not execute that case: my session's scout hook blocks commands naming that directory. LOW, the same class as the boundary gaps. Leaving open.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596872862"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:06:38Z",
+      "body": "Fixed in 42f91a7c (scripts/hooks/prod-write-guard.mjs:72). The push pattern accepts a path prefix, so ./node_modules/.bin/drizzle-kit push and an absolute-path binary are denied like npx drizzle-kit push; an inline local DATABASE_URL still passes.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4597421079"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UkMq",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/clerkAuth.ts",
+   "line": 201,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Audit rows duplicate or disappear**\n\nWhen the first audit insert commits but its acknowledgement is lost, or the process exits before the asynchronous write completes, `retryOnDatabaseDrop` reruns `writeRegisterAudit` without an idempotency key, creating a duplicate `auth.register` row when the first insert committed; because the write is fire-and-forget, a process exit before it completes leaves the row missing.\n\nMake the audit insert idempotent and ensure the write completes before the process can exit.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/clerkAuth.ts` at line 201:\n\n**Audit rows duplicate or disappear**\n\nWhen the first audit insert commits but its acknowledgement is lost, or the process exits before the asynchronous write completes, `retryOnDatabaseDrop` reruns `writeRegisterAudit` without an idempotency key, creating a duplicate `auth.register` row when the first insert committed; because the write is fire-and-forget, a process exit before it completes leaves the row missing.\n\nMake the audit insert idempotent and ensure the write completes before the process can exit.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672197"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:07:54Z",
+      "body": "review-469 (pinned 03ce647b): accepted trade-off, not a defect of this PR. Before #465 a single drop lost the `auth.register` row for good. Now the only failure left is a duplicate row when an insert commits but its ack is lost, which is rare and harmless in an audit log. #465's probe showed the retry writing the row that base lost (rows written 0 -> 1). Losing the row to a process exit is fire-and-forget behaviour that predates this PR. Resolving; an idempotency key can be a follow-up.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596873180"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UkMs",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "server/db/index.ts",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Outage failures are double-counted**\n\nWhen a transient error from `pool.query` reaches both the instrumented client and pool rejection handlers, `client.query` calls `markTransientRequestFailure` on the failed query, then the outer `pool.query` rejection handler calls it again for the same error. `noteDatabaseUnreachable` therefore counts one query failure twice, making the outage tracker escalate some flapping connections as sustained outages.\n\nEnsure a failed pool query is noted once, while still recording acquisition failures that occur before a client query runs.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/db/index.ts` at line 71:\n\n**Outage failures are double-counted**\n\nWhen a transient error from `pool.query` reaches both the instrumented client and pool rejection handlers, `client.query` calls `markTransientRequestFailure` on the failed query, then the outer `pool.query` rejection handler calls it again for the same error. `noteDatabaseUnreachable` therefore counts one query failure twice, making the outage tracker escalate some flapping connections as sustained outages.\n\nEnsure a failed pool query is noted once, while still recording acquisition failures that occur before a client query runs.\n~~~\n\n</details>\n\n\u2705 Addressed in 87622ab3397f52fb6afecb9f68555b40fabd959b: A WeakSet now deduplicates the same error object across the client and pool handlers, while pool acquisition failures are still noted by the pool-level wrappers.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672200"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:07:56Z",
+      "body": "review-469 (pinned 03ce647b): confirmed with a real query. One `pool.query` failure (backend terminated, transient) followed by one success leaves the episode open: `databaseOutageLevel` 31 s later is `error` (`reviews/469/thread-probe.out`, case C). Counted once, 1 fail <= 1 success would close it. Both `finish()` (`db/index.ts:105`) and the pool.query catch (`:180-184`) call `markTransientRequestFailure` -> `noteDatabaseUnreachable` (`:69-72`), so every Drizzle query failure counts twice. It errs toward escalation (noise, not hidden errors). LOW, but it skews the ratio rule that M2 now depends on: fix it together with the M2 residual. Leaving open.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596873563"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:06:40Z",
+      "body": "Fixed in 87622ab3 (server/db/index.ts:72-81): each failed query is noted once per error object, and the tracker is now one episode state machine (86bb2fd2). Probe: one failed query plus one success stays WARN after 35 s.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4597421450"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UkM0",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "server/db/outage.ts",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Outage escalation is delayed**\n\nWhen heavy healthy query traffic is followed by a sustained, mostly-failing outage with occasional successful queries before the prior successes age out of the 60-second ring, `noteDatabaseReachable` compares failures with successes from the entire rolling window, including successes before the outage began. Those stale successes reset `episodeStart` during a mostly-failing flap, delaying the promised 30-second error escalation and leaving outage logs at warning level longer than intended.\n\nBase the recovery comparison on successes and failures observed since the current episode began, or otherwise prevent pre-episode successes from closing it.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/db/outage.ts` at line 75:\n\n**Outage escalation is delayed**\n\nWhen heavy healthy query traffic is followed by a sustained, mostly-failing outage with occasional successful queries before the prior successes age out of the 60-second ring, `noteDatabaseReachable` compares failures with successes from the entire rolling window, including successes before the outage began. Those stale successes reset `episodeStart` during a mostly-failing flap, delaying the promised 30-second error escalation and leaving outage logs at warning level longer than intended.\n\nBase the recovery comparison on successes and failures observed since the current episode began, or otherwise prevent pre-episode successes from closing it.\n~~~\n\n</details>\n\n\u2705 Addressed in 86bb2fd2668f93b89c4a214fb6a7c3fc4e0f7d32: The current tracker counts successes and failures only within the active outage episode, so successes from before that episode cannot reset it.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672209"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:07:58Z",
+      "body": "review-469 (pinned 03ce647b): confirmed and part of the MEDIUM in the verdict. Injected clock: 60 s of healthy 20 rps, then a 95%-failing flap at 20 rps, first escalates 59 s after the flap began, not 30 s. Live (real servers, fault proxy, 2 req/s flap, about 89% 503): first ERROR at 76.5 s. A related gap: `quiet` (`outage.ts:74-75`) closes the episode on any success 10 s after the last failure, so at under 1 request per 10 s a 75%-failing outage never escalates (live, 3.5 min: ERROR 0; injected, 10 min: 0 of 42). Fix: count since `episodeStart`, and close on quiet only after two consecutive successes. Leaving open.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596873845"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:06:42Z",
+      "body": "Fixed in 86bb2fd2 (server/db/outage.ts:47-75). Failures and successes are counted from the episode start only, so earlier healthy traffic no longer delays escalation. Live: 60 s healthy at 2 req/s then a 95% flap, first ERROR 30.7 s after the flap began (was 59 s to 76.5 s).",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4597421731"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UkM5",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "server/lib/logger.ts",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 Capacity errors become warnings**\n\nWhen a capacity path logs a `ServiceUnavailableError` while there is no sustained database outage, `isTransientDatabaseError` treats every `ServiceUnavailableError` as a database drop, so `emit` downgrades unrelated capacity errors to the outage level\u2014normally WARN\u2014and the incident disappears from error-level logs.\n\nExclude capacity `ServiceUnavailableError` instances from the logger\u2019s transient-database classification, or distinguish database-originated service-unavailable errors explicitly.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/lib/logger.ts` at line 266:\n\n**Capacity errors become warnings**\n\nWhen a capacity path logs a `ServiceUnavailableError` while there is no sustained database outage, `isTransientDatabaseError` treats every `ServiceUnavailableError` as a database drop, so `emit` downgrades unrelated capacity errors to the outage level\u2014normally WARN\u2014and the incident disappears from error-level logs.\n\nExclude capacity `ServiceUnavailableError` instances from the logger\u2019s transient-database classification, or distinguish database-originated service-unavailable errors explicitly.\n~~~\n\n</details>\n\n\u2705 Addressed in bd418ecfd7407e51ca770c10e8e26ef712db0d92: `isTransientDatabaseError` now excludes `AppError` instances, preventing capacity `ServiceUnavailableError`s from being downgraded as database drops.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672218"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:08:00Z",
+      "body": "review-469 (pinned 03ce647b): confirmed. `logger.error(msg, new ServiceUnavailableError('Heavy work is at capacity'))` prints WARN (`reviews/469/thread-probe.out`, case B), because `isDatabaseUnavailableError` returns true for any ServiceUnavailableError (`db/errors.ts:59`). `errorHandler.ts:158` logs every AppError 5xx with `logger.error`, so a capacity shed's \"Request failed\" line moves from ERROR (base) to the outage level. It agrees with the shed=WARN access-log policy (`logger.ts` logHttpRequest), but it couples a capacity log to DB outage state. LOW: exclude `AppError` in `isTransientDatabaseError` (`logger.ts:265`). Leaving open.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596874188"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:06:44Z",
+      "body": "Fixed in bd418ecf (server/lib/logger.ts:267): an AppError, including a capacity ServiceUnavailableError, is never downgraded. Probe case 9: ERROR 'Request failed status=503'.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4597422066"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UkM8",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/middleware/databaseUnavailable.ts",
+   "line": 14,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\ud83d\udfe1 Medium \u00b7 503 responses lack no-store**\n\nWhen a public API request receives a database-unavailable 503, `sendDatabaseUnavailable` sets `Retry-After` but omits `Cache-Control: no-store`, so the response fails the generated public API header contract and callers and intermediaries receive no instruction to avoid caching it.\n\nSet `Cache-Control: no-store` on database-unavailable responses.\n\nAlso at `server/contracts/install.ts:176`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `server/middleware/databaseUnavailable.ts` at line 14:\n\n**503 responses lack no-store**\n\nWhen a public API request receives a database-unavailable 503, `sendDatabaseUnavailable` sets `Retry-After` but omits `Cache-Control: no-store`, so the response fails the generated public API header contract and callers and intermediaries receive no instruction to avoid caching it.\n\nSet `Cache-Control: no-store` on database-unavailable responses.\n\nAlso at `server/contracts/install.ts:176`.\n~~~\n\n</details>",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672224"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:08:02Z",
+      "body": "review-469 (pinned 03ce647b): not reproduced. Every database 503 from the real head server carried `Cache-Control: no-store` and `Retry-After: 1`: refused (6 x 503), 40 s outage (40 x 503), flap (161 x 503), 35 s and 45 s spacing, and low-rate partial (`reviews/469/results.jsonl`). The `/api` writeHead patch forces no-store for status >= 400. The served `/api/openapi.json` documents both headers on `/api/public/*` 503s. Resolving.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596874523"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UkND",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "AGENTS.md",
+   "line": 8,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "sourcery-ai"
+      },
+      "createdAt": "2026-11-17T07:42:43Z",
+      "body": "**\u26aa Low \u00b7 Guidance omits the tests directory**\n\nThe revised directory list omits `tests/`, so contributors following either guidance file are not directed to the repository location the knowledge-base rule specifies for working files and tests.\n\nKeep the approved-directory guidance consistent with the knowledge-base rule, including `tests/`.\n\nAlso at `CLAUDE.md:8`.\n\n<details>\n<summary>Prompt for AI agents</summary>\n\n~~~markdown\nIn `AGENTS.md` at line 8:\n\n**Guidance omits the tests directory**\n\nThe revised directory list omits `tests/`, so contributors following either guidance file are not directed to the repository location the knowledge-base rule specifies for working files and tests.\n\nKeep the approved-directory guidance consistent with the knowledge-base rule, including `tests/`.\n\nAlso at `CLAUDE.md:8`.\n~~~\n\n</details>\n\nFrom [`AGENTS.md` L8](https://github.com/krzemienski/awesome-list-site/blob/5a508aa6d22efb9f49fbf2309d908dcb66472cac/AGENTS.md?plain=1#L8):\n```markdown\nuse the existing directories (`client/`, `server/`, `shared/`, `scripts/`, `tests/`, `docs/`)\n```",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596672233"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:08:04Z",
+      "body": "review-469 (pinned 03ce647b): does not apply. `tests/` does not exist in the tree (`ls tests` -> No such file or directory). The owner removed the test suites (CLAUDE.md, Build & Test), so dropping it from the directory list is correct. Resolving.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596874918"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UreN",
+   "isResolved": true,
+   "isOutdated": false,
+   "path": "server/health.ts",
+   "line": 105,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T07:48:42Z",
+      "body": "### Readiness timeout still logs ERROR\n\n**High Severity**\n\n<!-- DESCRIPTION START -->\nThe readiness probe races `pool.connect()` against a 750 ms timer and throws `readiness pool acquisition timeout`. That message is not a database-unavailable error, so `transient` stays unset and `/api/health/ready` 503s still log at ERROR. Hung connects (Neon cold start, blackholed TCP) hit this path instead of `ECONNREFUSED`, which is the drop the access-log downgrade was meant to cover.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: b8e24927-29ba-4931-91b1-1acb745cd605 -->\n\n<!-- LOCATIONS START\nserver/health.ts#L45-L105\nserver/routes/domains/operations.ts#L79-L84\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`server/routes/domains/operations.ts#L79-L84`](https://github.com/krzemienski/awesome-list-site/blob/03ce647b3921d339ce49834d46ce4b94507ed1ad/server/routes/domains/operations.ts#L79-L84)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjE5ZWJjMTdjLTI1NWUtNDFmNi05MDA2LTMzYWE3OGQzZGFlNCIsImVuY3J5cHRpb25LZXkiOiI0RDJueFEta3RzTkhZQ3hrcUNKZUZuR1Q5UDUzSjRDTGhZVlp2VzhzN1NNIiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjE5ZWJjMTdjLTI1NWUtNDFmNi05MDA2LTMzYWE3OGQzZGFlNCIsImVuY3J5cHRpb25LZXkiOiI0RDJueFEta3RzTkhZQ3hrcUNKZUZuR1Q5UDUzSjRDTGhZVlp2VzhzN1NNIiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJOdW1iZXIiOjQ2OSwiY29tbWl0U2hhIjoiMDNjZTY0N2IzOTIxZDMzOWNlNDk4MzRkNDZjZTRiOTQ1MDdlZDFhZCIsInByb3ZpZGVyIjoiZ2l0aHViIn19\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 03ce647b3921d339ce49834d46ce4b94507ed1ad. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596720675"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:08:06Z",
+      "body": "review-469 (pinned 03ce647b): confirmed. Neither `readiness pool acquisition timeout` message (`health.ts:38,47`) matches a CONNECTION_FAILURE_PHRASES entry: `isDatabaseUnavailableError` is false for both (`reviews/469/thread-probe.out`, case A). A hung or cold-start connect therefore gives a readiness 503 with an ERROR access line. Refused connections are fixed (live refused case: head WARN 29 / ERROR 0). This is not a regression, since base logs every readiness 503 at ERROR, so LOW. It does count against the 2 h \"0 error records\" window during a Neon wake. Fix: mark the probe `transient` for the acquisition timeout, or use `reason === \"database\"` as the original L2 suggested. Leaving open.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596875276"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:06:48Z",
+      "body": "Fixed in eba6dfac (server/db/errors.ts:24): the readiness acquisition-timeout messages raised at server/health.ts:38,47 count as a transient database failure, so a cold-start readiness 503 follows the outage level.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4597422582"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64UreT",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "server/db/index.ts",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T07:48:42Z",
+      "body": "### Query failures counted twice\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\n`markTransientRequestFailure` now increments the outage ring, and both the `client.query` wrapper and the `pool.query` wrapper call it for the same failed query. Successes are counted once. The \u201cmostly healthy\u201d close (`failed <= successes`) therefore treats roughly a one-third failure rate as a continuing outage, so episodes stay open and keep logging ERROR after partial recovery.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 5648c818-4e23-43bb-ba9b-e370b26a4011 -->\n\n<!-- LOCATIONS START\nserver/db/index.ts#L67-L72\nserver/db/index.ts#L100-L106\nserver/db/index.ts#L180-L184\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (2)</summary>\n\n- [`server/db/index.ts#L100-L106`](https://github.com/krzemienski/awesome-list-site/blob/03ce647b3921d339ce49834d46ce4b94507ed1ad/server/db/index.ts#L100-L106)\n- [`server/db/index.ts#L180-L184`](https://github.com/krzemienski/awesome-list-site/blob/03ce647b3921d339ce49834d46ce4b94507ed1ad/server/db/index.ts#L180-L184)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjdjNjhlMTdkLThjMTQtNDYzNi05OTc3LWFmZmJjNTg2YWNjOCIsImVuY3J5cHRpb25LZXkiOiJNbU1nZDVqV19Kd1QtcEx0eEJIVURGMjVSTnVhUWFvbjlkc196eFJYVnN3IiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjdjNjhlMTdkLThjMTQtNDYzNi05OTc3LWFmZmJjNTg2YWNjOCIsImVuY3J5cHRpb25LZXkiOiJNbU1nZDVqV19Kd1QtcEx0eEJIVURGMjVSTnVhUWFvbjlkc196eFJYVnN3IiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJOdW1iZXIiOjQ2OSwiY29tbWl0U2hhIjoiMDNjZTY0N2IzOTIxZDMzOWNlNDk4MzRkNDZjZTRiOTQ1MDdlZDFhZCIsInByb3ZpZGVyIjoiZ2l0aHViIn19\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 03ce647b3921d339ce49834d46ce4b94507ed1ad. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596720684"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:08:08Z",
+      "body": "review-469 (pinned 03ce647b): confirmed. The sourcery thread on the same line has the real-query probe. One failure plus one success stays open, and `error` 31 s later. LOW, fix together with the M2 residual. Leaving open.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596875627"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:06:50Z",
+      "body": "Fixed in 87622ab3 (server/db/index.ts:72-81): a failure is noted once per error object, however many paths see it.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4597422949"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64Ureb",
+   "isResolved": true,
+   "isOutdated": true,
+   "path": "server/db/errors.ts",
+   "line": null,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T07:48:42Z",
+      "body": "### Retry persistence ignored in log helper\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\n`retryOnDatabaseDrop` marks the second failure persistent, but `databaseFailureLevel` / `logDatabaseError` never consult that mark. Callers such as the Clerk register-audit catch still log at `databaseOutageLevel()`, which is warn for the first 30 s of an episode. A drop that survives the 3 s retry therefore stays a warning instead of becoming ERROR.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 683dc8bb-0ea9-4c06-a6b7-3c1a314875ec -->\n\n<!-- LOCATIONS START\nserver/db/errors.ts#L83-L86\nserver/clerkAuth.ts#L200-L203\nserver/db/retryOnDatabaseDrop.ts#L27-L32\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (2)</summary>\n\n- [`server/clerkAuth.ts#L200-L203`](https://github.com/krzemienski/awesome-list-site/blob/03ce647b3921d339ce49834d46ce4b94507ed1ad/server/clerkAuth.ts#L200-L203)\n- [`server/db/retryOnDatabaseDrop.ts#L27-L32`](https://github.com/krzemienski/awesome-list-site/blob/03ce647b3921d339ce49834d46ce4b94507ed1ad/server/db/retryOnDatabaseDrop.ts#L27-L32)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjFiMGY2NjVjLWViNWEtNDhlYS1iMWUzLTYzOTMwOGFjYzEwMyIsImVuY3J5cHRpb25LZXkiOiJNYTNmVlRDRWpwRTg5UXQxczdXaHVZZ3loMTloOURJNVd4X25MN3FTeDg4IiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjFiMGY2NjVjLWViNWEtNDhlYS1iMWUzLTYzOTMwOGFjYzEwMyIsImVuY3J5cHRpb25LZXkiOiJNYTNmVlRDRWpwRTg5UXQxczdXaHVZZ3loMTloOURJNVd4X25MN3FTeDg4IiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJOdW1iZXIiOjQ2OSwiY29tbWl0U2hhIjoiMDNjZTY0N2IzOTIxZDMzOWNlNDk4MzRkNDZjZTRiOTQ1MDdlZDFhZCIsInByb3ZpZGVyIjoiZ2l0aHViIn19\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 03ce647b3921d339ce49834d46ce4b94507ed1ad. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596720692"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T08:08:10Z",
+      "body": "review-469 (pinned 03ce647b): confirmed. Inside a job context, `retryOnDatabaseDrop` fails twice. The second error logged with `logger.error` is ERROR (the persistence mark works). The same error through `logDatabaseError` (the register-audit catch, `clerkAuth.ts:202`) is WARN (`reviews/469/logger-probe.out`, CASE6a vs CASE6b). LOW: have `databaseFailureLevel` (`db/errors.ts:84-86`) return `error` when `isDatabaseFailurePersistent(error)`. Leaving open.",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4596875975"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T09:06:52Z",
+      "body": "Fixed in 14b5cc2d (server/db/errors.ts:87-89): databaseFailureLevel returns error for a failure marked persistent. Probe case 8: the register-audit second failure logs ERROR (base logged WARN).",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4597423297"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64YaZ0",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "scripts/hooks/prod-write-guard.mjs",
+   "line": 36,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T10:28:59Z",
+      "body": "### Write guard misses quoted curl\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\nThe production write guard only treats `curl` as a command when it sits at a shell boundary, so a credentialed admin write inside `bash -c 'curl \u2026'` (the documented form for control flow) or as `/usr/bin/curl` never asks. Those calls fail open and can change production without a prompt. `drizzle-kit` already allows a path prefix; `curl` does not.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 040b09e4-d1b2-4d3c-b1d6-2f841b7ccfba -->\n\n<!-- LOCATIONS START\nscripts/hooks/prod-write-guard.mjs#L11-L36\nscripts/hooks/prod-write-guard.mjs#L83-L102\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`scripts/hooks/prod-write-guard.mjs#L83-L102`](https://github.com/krzemienski/awesome-list-site/blob/8fbaba065ad2f692ed949e424a95b03824cb0e9e/scripts/hooks/prod-write-guard.mjs#L83-L102)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjhkMzE2NTc1LWI3YmMtNDExMC1iZjViLWY1NDE5MzNiODY5OSIsImVuY3J5cHRpb25LZXkiOiJwTnI1YTVyY2J6aUMyN0ZvSXZNMy1zTFJRLUF1eHA4NFMzRHJvNUFUTGwwIiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjhkMzE2NTc1LWI3YmMtNDExMC1iZjViLWY1NDE5MzNiODY5OSIsImVuY3J5cHRpb25LZXkiOiJwTnI1YTVyY2J6aUMyN0ZvSXZNMy1zTFJRLUF1eHA4NFMzRHJvNUFUTGwwIiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJOdW1iZXIiOjQ2OSwiY29tbWl0U2hhIjoiOGZiYWJhMDY1YWQyZjY5MmVkOTQ5ZTQyNGE5NWIwMzgyNGNiMGU5ZSIsInByb3ZpZGVyIjoiZ2l0aHViIn19\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 8fbaba065ad2f692ed949e424a95b03824cb0e9e. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4598300539"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T11:17:59Z",
+      "body": "Reproduced at 623f9114 (review-469c). I fed hook JSON to `scripts/hooks/prod-write-guard.mjs` as data; nothing was executed. Target: `PUT https://awesome.video/api/admin/resources/123 -b cj.txt`.\n\n| Command form | Decision |\n|---|---|\n| plain `curl -X PUT -b cj.txt \u2026` | ask |\n| `bash -c 'curl -X PUT -b cj.txt \u2026'` | **pass** |\n| `bash -c \"curl -X PUT -b cj.txt \u2026\"` | **pass** |\n| `sh -c 'curl -X DELETE -b cj.txt \u2026'` | **pass** |\n| `/usr/bin/curl -X PUT -b cj.txt \u2026` | **pass** |\n| `echo 1 \\| xargs curl -X PUT \u2026` | **pass** |\n| `bash -c 'for i in 1 2; do curl -X PUT \u2026; done'` | ask (only because `do ` is a boundary) |\n\nCause: `BOUNDARY` (`prod-write-guard.mjs:12`) does not count a quote opened after `sh -c`/`bash -c` as a command start. `segmentsAfter(cmd, 'curl')` (`:85`) also matches only a bare `curl`. `drizzle-kit` already accepts a path prefix (`:72`). Round 2 reported \"`bash -c` curl \u2192 ask\", but that case had a loop body.\n\nFix: accept `(?:\\S*/)?curl`, and treat `(?:ba|z|da)?sh\\s+-\\w*c\\s+['\"]` as a boundary. Then re-run the cases above. Left unresolved because it is not fixed at this head. It is in the round-3 verdict.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4598834226"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64YaaG",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/ops/requestContext.ts",
+   "line": 98,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T10:28:59Z",
+      "body": "### Readiness timeouts skip outage tracker\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\nA readiness acquisition timeout is tagged as a transient database 503 on `res.locals` for the access log, but the outage tracker only records ALS flags set by pool wrappers. That timeout never sets those flags, and the still-pending `pool.connect()` settles after `close`, so a sustained outage seen only through `/api/health/ready` never opens an episode and stays WARN.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: 0e10f7fa-18d0-438b-bd7c-77161dc3ccb9 -->\n\n<!-- LOCATIONS START\nserver/ops/requestContext.ts#L94-L98\nserver/routes/domains/operations.ts#L79-L84\nserver/health.ts#L34-L64\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (2)</summary>\n\n- [`server/routes/domains/operations.ts#L79-L84`](https://github.com/krzemienski/awesome-list-site/blob/8fbaba065ad2f692ed949e424a95b03824cb0e9e/server/routes/domains/operations.ts#L79-L84)\n- [`server/health.ts#L34-L64`](https://github.com/krzemienski/awesome-list-site/blob/8fbaba065ad2f692ed949e424a95b03824cb0e9e/server/health.ts#L34-L64)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjdmODAwOTA5LTZhMzYtNGIzNi1iYWVmLTVhZTk4MzRmZjkwYSIsImVuY3J5cHRpb25LZXkiOiIzX2lCZlZJYWRwNmJrTk1rX3VmUnZEeVVSdlN1d0NOcU5vSjVUTHo5QnNvIiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjdmODAwOTA5LTZhMzYtNGIzNi1iYWVmLTVhZTk4MzRmZjkwYSIsImVuY3J5cHRpb25LZXkiOiIzX2lCZlZJYWRwNmJrTk1rX3VmUnZEeVVSdlN1d0NOcU5vSjVUTHo5QnNvIiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJOdW1iZXIiOjQ2OSwiY29tbWl0U2hhIjoiOGZiYWJhMDY1YWQyZjY5MmVkOTQ5ZTQyNGE5NWIwMzgyNGNiMGU5ZSIsInByb3ZpZGVyIjoiZ2l0aHViIn19\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 8fbaba065ad2f692ed949e424a95b03824cb0e9e. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4598300567"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T11:18:01Z",
+      "body": "Confirmed live at 623f9114 (review-469c). Setup: throwaway Postgres 15 behind a fault proxy in **blackhole** mode, where connects are accepted and never answered. Both servers were started with `npm start`.\n\n- **Readiness only, every 2 s for 70 s:** 35 x 503. All 35 access-log lines on head are **WARN**. Base logs ERROR.\n- **Why the failure is lost:**\n  - The probe gives up at `health.ts:47` (750 ms). That rejection never passes through a `db/index.ts` wrapper. `operations.ts:81` sets only `res.locals`.\n  - The real `pool.connect()` rejects about 8 s later (`DB_CONNECT_TIMEOUT_MS`). Its catch at `db/index.ts:174-176` sets the flag after `res.once('close')` (`requestContext.ts:95-98`) has already run.\n  - Later probes hit `abandonedAcquisition` (`health.ts:36-38`) and never touch the pool.\n- **Same cause, wider than readiness:** a client that gives up before the 8 s connect timeout loses the failure too. In the run, 35 `/api/resources` requests were aborted at 3 s over 2 minutes. Every per-request line on head stayed WARN. Patient clients escalate at about 37 s.\n\nFix sketch:\n1. In `operations.ts:81`, also call `markRequestDatabaseUnavailable()` when `readiness.transient` is set.\n2. In `requestContext`, note a failure that arrives after `close` once, using a per-request `noted` flag.\n\nThen re-run the blackhole readiness case and the aborted-client case. Left unresolved because it is not fixed at this head. It is M-c in the round-3 verdict.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4598834557"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64ZIBd",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/index.ts",
+   "line": 555,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T10:56:42Z",
+      "body": "### Page 503s still log ERROR\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\nThe status wrapper sets `res.locals.databaseUnavailable` on any 503 after a drop, but only the `/api` access-log branch reads that flag. Document 503s (home feed, SSR pages) still go through `logHttpRequest` without `databaseUnavailable`, so a drop logs `ERROR` on the access line. That is the L2 follow-up this round claimed to fix and it breaks the D-7 \u201c0 error records at the next natural drop\u201d check on the busiest path.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: f3b6ee81-09f2-4708-9608-7a66e6953776 -->\n\n<!-- LOCATIONS START\nserver/index.ts#L568-L579\nserver/ops/requestContext.ts#L112-L115\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (1)</summary>\n\n- [`server/ops/requestContext.ts#L112-L115`](https://github.com/krzemienski/awesome-list-site/blob/623f9114840325f97354845df8f44ad9fc851788/server/ops/requestContext.ts#L112-L115)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjEwZGRjNjVjLWU4N2QtNGU4YS05NGU3LWEyOWUwMDMyNjc4NyIsImVuY3J5cHRpb25LZXkiOiJIT0RsaHBDWmdUTUJDV3J3Ym55ZVZGdWNEdzBfVVdEMDNZbThmLVd4U3lzIiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90OjEwZGRjNjVjLWU4N2QtNGU4YS05NGU3LWEyOWUwMDMyNjc4NyIsImVuY3J5cHRpb25LZXkiOiJIT0RsaHBDWmdUTUJDV3J3Ym55ZVZGdWNEdzBfVVdEMDNZbThmLVd4U3lzIiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJOdW1iZXIiOjQ2OSwiY29tbWl0U2hhIjoiNjIzZjkxMTQ4NDAzMjVmOTczNTQ4NDVkZjhmNDRhZDlmYzg1MTc4OCIsInByb3ZpZGVyIjoiZ2l0aHViIn19\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 623f9114840325f97354845df8f44ad9fc851788. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4598598817"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T11:19:18Z",
+      "body": "Confirmed live at 623f9114 (review-469c). Setup: real `npm start`, Postgres 15 behind a fault proxy that refuses connections.\n\nThe trigger was a `GET /` about 2 s into a fresh episode:\n- `[public-cache-stamp] \u2026 ECONNREFUSED` and `[og-middleware] bounded dependency failure` came first. Both are WARN.\n- They were followed by `ERROR [http] GET / status=503` with the same rid.\n- That happened 8 times across the runs (`reviews/469c/head.log`, for example 10:59:05.464Z rid=0ec08a). Every one fell inside the first seconds of an outage, where the tracker says WARN.\n\nCause: the page branch of the access log (`server/index.ts:570-578`) does not pass `databaseUnavailable`. `logHttpRequest` (`server/lib/logger.ts:426`) therefore takes `status >= 500 \u2192 error`. The `/api` branch at `:555` does pass it.\n\nFix: pass `databaseUnavailable: res.statusCode === 503 && res.locals.databaseUnavailable === true` in the page branch too. Left unresolved because it is not fixed at this head. It is M-e in the round-3 verdict addendum.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4598849021"
+     }
+    ]
+   }
+  },
+  {
+   "id": "PRRT_kwDOOuKO-M64ZIBo",
+   "isResolved": false,
+   "isOutdated": false,
+   "path": "server/routes/domains/operations.ts",
+   "line": 81,
+   "comments": {
+    "nodes": [
+     {
+      "author": {
+       "login": "cursor"
+      },
+      "createdAt": "2026-11-17T10:56:42Z",
+      "body": "### Readiness timeouts skip outage tracker\n\n**Medium Severity**\n\n<!-- DESCRIPTION START -->\nA readiness probe that loses `Promise.race` at 750 ms sets `res.locals.databaseUnavailable` for the access log but never `markRequestDatabaseUnavailable()`. The tracker only notes ALS flags on `res` `close`. A later `pool.connect()` failure still sees `isInsideRequest()` and skips the per-query note, so hung connects (Neon cold start or a dead compute) never open or escalate an episode when traffic is mostly health checks.\n<!-- DESCRIPTION END -->\n\n<!-- BUGBOT_BUG_ID: a1495e91-fae4-4410-870a-5f1f75af1cbc -->\n\n<!-- LOCATIONS START\nserver/routes/domains/operations.ts#L79-L81\nserver/ops/requestContext.ts#L94-L97\nserver/health.ts#L34-L61\nLOCATIONS END -->\n<details>\n<summary>Additional Locations (2)</summary>\n\n- [`server/ops/requestContext.ts#L94-L97`](https://github.com/krzemienski/awesome-list-site/blob/623f9114840325f97354845df8f44ad9fc851788/server/ops/requestContext.ts#L94-L97)\n- [`server/health.ts#L34-L61`](https://github.com/krzemienski/awesome-list-site/blob/623f9114840325f97354845df8f44ad9fc851788/server/health.ts#L34-L61)\n\n</details>\n\n<div><a href=\"https://cursor.com/open?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9DVVJTT1IiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90Ojg4NTNmNjk3LTJiZmItNDQ3Ny05YTc4LTcwZGY3ZTQyOGJlYiIsImVuY3J5cHRpb25LZXkiOiJlWHZPREpIM1lnSW9qQXVCaktzSTh2VldhLVJqQmttT3NnV05ra1dCMXZjIiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJvdmlkZXIiOiJnaXRodWIifX0\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-cursor-light.png\"><img alt=\"Fix in Cursor\" width=\"115\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-cursor-dark.png\"></picture></a>&nbsp;<a href=\"https://cursor.com/agents?link=eyJ2ZXJzaW9uIjoxLCJ0eXBlIjoiQlVHQk9UX0ZJWF9JTl9XRUIiLCJkYXRhIjp7InJlZGlzS2V5IjoiYnVnYm90Ojg4NTNmNjk3LTJiZmItNDQ3Ny05YTc4LTcwZGY3ZTQyOGJlYiIsImVuY3J5cHRpb25LZXkiOiJlWHZPREpIM1lnSW9qQXVCaktzSTh2VldhLVJqQmttT3NnV05ra1dCMXZjIiwiYnJhbmNoIjoiaW50ZWdyYXRpb24vMjAyNjExMTctYmF0Y2gyIiwicmVwb093bmVyIjoia3J6ZW1pZW5za2kiLCJyZXBvTmFtZSI6ImF3ZXNvbWUtbGlzdC1zaXRlIiwicHJOdW1iZXIiOjQ2OSwiY29tbWl0U2hhIjoiNjIzZjkxMTQ4NDAzMjVmOTczNTQ4NDVkZjhmNDRhZDlmYzg1MTc4OCIsInByb3ZpZGVyIjoiZ2l0aHViIn19\" target=\"_blank\" rel=\"noopener noreferrer\"><picture><source media=\"(prefers-color-scheme: dark)\" srcset=\"https://cursor.com/assets/images/fix-in-web-dark.png\"><source media=\"(prefers-color-scheme: light)\" srcset=\"https://cursor.com/assets/images/fix-in-web-light.png\"><img alt=\"Fix in Web\" width=\"99\" height=\"28\" src=\"https://cursor.com/assets/images/fix-in-web-dark.png\"></picture></a></div>\n\n\n<sup>Reviewed by [Cursor Bugbot](https://cursor.com/bugbot) for commit 623f9114840325f97354845df8f44ad9fc851788. Configure [here](https://www.cursor.com/dashboard/bugbot).</sup>\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4598598837"
+     },
+     {
+      "author": {
+       "login": "krzemienski"
+      },
+      "createdAt": "2026-11-17T11:19:20Z",
+      "body": "Same defect as the earlier thread on `requestContext.ts:98`. I confirmed it live at 623f9114 there:\n- Readiness only, against a hanging DB, 70 s: all 35 x 503 access lines are WARN.\n- Clients that abort before the 8 s connect timeout lose the failure too.\n\nThat is M-c in the round-3 verdict. Left unresolved because it is not fixed at this head.\n",
+      "url": "https://github.com/krzemienski/awesome-list-site/pull/469#discussion_r4598849354"
+     }
+    ]
+   }
+  }
+ ]
+}

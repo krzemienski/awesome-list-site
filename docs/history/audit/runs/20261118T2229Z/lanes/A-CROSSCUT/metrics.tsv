@@ -1,0 +1,9 @@
+surface	viewport	live_sha	lcp_ms	max_event_duration_ms	cls_total	cls_excluding_recent_input	evidence
+home	390	3fffa03fb611d610dcf9aeec216c8e1de6bc9f50	432	32	0.1665625	0	docs/history/audit/runs/20261118T2229Z/lanes/A-CROSSCUT/PERF-home/390-3fffa03f/
+home	768	3fffa03fb611d610dcf9aeec216c8e1de6bc9f50	656	48	0.1586417469	0.0028270941	docs/history/audit/runs/20261118T2229Z/lanes/A-CROSSCUT/PERF-home/768-3fffa03f/
+home	1280	3fffa03fb611d610dcf9aeec216c8e1de6bc9f50	420	48	0.0666694590	0.0008329308	docs/history/audit/runs/20261118T2229Z/lanes/A-CROSSCUT/PERF-home/1280-3fffa03f/
+resource	390	3fffa03fb611d610dcf9aeec216c8e1de6bc9f50	228	32	0.2185324074	0	docs/history/audit/runs/20261118T2229Z/lanes/A-CROSSCUT/PERF-resource/390-3fffa03f/
+resource	768	3fffa03fb611d610dcf9aeec216c8e1de6bc9f50	284	32	0.2193506108	0	docs/history/audit/runs/20261118T2229Z/lanes/A-CROSSCUT/PERF-resource/768-3fffa03f/
+resource	1280	3fffa03fb611d610dcf9aeec216c8e1de6bc9f50	264	32	0.0928625533	0.0001801103	docs/history/audit/runs/20261118T2229Z/lanes/A-CROSSCUT/PERF-resource/1280-3fffa03f/
+
+These are single browser observations, not percentile estimates. CLS total includes the intentional search interaction; excluding-recent-input is the relevant non-interaction signal. Lighthouse/axe remains pending, so L10-01 and L10-05 are not marked PASS from these metrics.

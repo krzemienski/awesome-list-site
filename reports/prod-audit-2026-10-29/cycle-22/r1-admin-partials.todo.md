@@ -1,0 +1,9 @@
+# r1-admin-partials todo — the remaining PARTIAL cells (follow MOCK-BRIEF.md + PARTIALS-BRIEF.md)
+| ID | cells to drive | how |
+|---|---|---|
+| SC-14 | 390 duplicate-slug | Create Subcategory at 390: guard POST https://awesome.video/api/admin/subcategories (abort), mock it -> the real 409/400 body the server returns for a duplicate slug (read server/routes for the exact message; p2 saw 'The slug "..." is already in use'). Use a fake parent? No: pick a real parent only in the form, the write never leaves the browser. Confirm message shown, field aria-invalid, focus, nothing created (GET subcategories count 99 before/after) |
+| SSC-15 | 390 duplicate-name/slug | same for sub-subcategories (count 32 before/after) |
+| RS-51 | 390 Job History details dialog + active-job Cancel; 820/1440 active-job Cancel | Full Job History at 390: open Details for a real job (read-only). Active-job Cancel: mock researcher jobs with an active job 999990 (status running) at the top; open its Cancel, Keep running, then confirm with DELETE /api/researcher/jobs/999990 guarded + mocked 200; at 1440, 820, 390 |
+| GH-15 | 1440 + 390 (820 if missing states) | mock GitHub sync history rows covering pending, processing, completed, failed, partial, committed-despite-error (read GitHubSyncPanel.tsx for the field names/status values that render each), open each row's Logs (read-only) |
+| EX-08 | 1440, 820, 390 | mock GET /api/admin/link-health/status through pending, processing, failed, cancelled (completed is real) on the Export tab link-check panel; Cancel link check only on the mocked job (DELETE .../jobs/999990 guarded + mocked) |
+| AU-17 | 1440 + 390 | mock /api/admin/audit rows covering create/update/delete, auth.*, recommendation invalid, unknown action, degraded status chips (read AuditTab.tsx / AdminOpsPrimitives chip tone map for values); measure chips, no overflow |

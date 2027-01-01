@@ -1,0 +1,59 @@
+## Accepted
+
+| Problem | Proposal | Routing |
+|---|---|---|
+| Items such as the www redirect loop, GA4 and the qa-audit row deletes were filed "only you" after an empty ToolSearch or on the brief's wording, while Wrangler, an installed but unloaded Cloudflare plugin and the admin API could reach them (R1-1, R3-7). | Say that a NEEDS-YOU probe must test the routes that could fix the item: installed plugins including unloaded ones (`installed_plugins.json`, each `.mcp.json`), logged-in CLIs, and the product's own admin API. Also say that an empty ToolSearch or the brief's wording is not a probe. | `~/.claude/plugins/cache/proofpunk-v7/proofpunk/7.0.1/skills/pp-unstick/SKILL.md`, "NEEDS-YOU" |
+| The report said "218 rows, 0 failures", but the rows came from the lead's compressed lane briefs, so featured content, the researcher finding resources, /docs, /tag/* and the palette were never in the denominator (R1-3, R3-1, R1-13). | Build the criteria denominator from the request's clauses plus the surface scout's route and feature inventory, minus explicit exclusions; diff the executed cells against it, and write every total as "N of M", never "all" or "zero". | `.../proofpunk/7.0.1/skills/pp-orchestrate/SKILL.md`, stage 2 (Context) and stage 7 (Plan) |
+| Write flows counted as PASS at 768 and 390 when only the render ran there, which inflated the exercised count (R3-3). | Count a cell as exercised only when its action ran, and report render-only cells in their own column, not as PASS. | `.../pp-orchestrate/SKILL.md`, stage 10 (Rounds) and the verifier's result rules |
+| The user asked to slow down and see the plan, then added scope in an angry follow-up; the lead read that as permission and launched lanes within minutes, twice (R1-6). | Add a steering kind "hold: show plan": the next reply presents the plan and dispatches nothing until the user answers, and any scope that arrives meanwhile goes into that plan. | `.../pp-orchestrate/SKILL.md`, "Steering" |
+| Under `--auto` the read-back is only recorded as approved, so the user saw no plan and no before/after evidence all run (R1-7). | In `--auto`, still show `readback.md` in chat or as a published page, keep it current, and attach before/after evidence for each fix; `--auto` removes only the wait for approval. | `.../pp-orchestrate/SKILL.md`, stage 8 (Read-back) and "Talking to the user" |
+| Fix research grepped only the feature's own component and missed other readers and writers of the same shared key (`analytics-suppression.ts`, the stale `duplicateOf` pointer), so five PRs needed a second review round (R1-9). | Have the research and builder brief require a grep for every reader, writer and reset transition of any shared state the fix touches (storage key, cookie, DB column, pointer). | `.../pp-orchestrate/references/dispatch.md`, builder and research brief template |
+| Docs-only report PRs (#349 to #353) were deployed after the final pass to keep the SHAs matched, which voided that pass and restarted the 2-hour zero-5xx window (R1-5, R3-6). | Before publishing, check for an open final pass or timed observation window; if the diff since BEFORE is docs or reports only, skip the publish or name the window it resets, and merge reports before the last code deploy. | `/Users/nick/Desktop/awesome-list-site/.claude/skills/replit-deploy/SKILL.md`, step 1 "Pin the target" |
+| `search_apps` by URL returned `{"apps":[]}`, and passing the `deploymentId` as `replId` failed with "No Replit app matched this ID" (R2-1). | In step 5.1, fall back to the `User` of the `awesome-replit` SSH config (`ssh -G awesome-replit`) as the replId, and warn that the `deploymentId` from publish status is a different UUID. | `replit-deploy/SKILL.md`, step 5 "Publish", item 1 |
+| After an `ECONNREFUSED` from the Replit MCP, a re-auth was floated and `/mcp reconnect` failed, when the cause was a brief local DNS failure that cleared on its own (R2-2). | Before asking for re-auth, probe with `curl -w '%{http_code}' https://mcp.replit.com/server/mcp` (401 means reachable and auth intact) and compare `dig @1.1.1.1` against the local resolver. | `replit-deploy/SKILL.md`, Prerequisites item 1 |
+| The www to apex redirect loop on production went unnoticed by the deploy's visitor check (R2-6b). | Add `curl -sSI https://www.awesome.video/`, which must return one 301 to the apex, to the step 7 visitor check. | `replit-deploy/SKILL.md`, step 7 "Prove it live" |
+| The Cloudflare skill did not fire for a redirect loop on a Cloudflare-proxied domain; it loaded only after the user asked about it (R2-6a). | Add "redirect rules, www to apex, zone rulesets, redirect loop on a domain proxied through Cloudflare" to the trigger phrases. | `tune description: /Users/nick/.claude/plugins/cache/claude-community/cloudflare/1.0.0/skills/cloudflare/SKILL.md` |
+| `verify/SKILL.md:72` says to build the production admin session from `.env` `OWNER_PASSWORD`, which the ProofPunk T3 hook blocks; the lanes actually used the audit-actor env files (R2-5). | Make `~/.cache/awesome-audit/{audit-admin,member}.env` the default for production admin and member sessions, with one sign-in per lane in its own isolated context, and note that the T3 hook denies reading `.env`. | `/Users/nick/Desktop/awesome-list-site/.claude/skills/verify/SKILL.md`, "Production", line 72 |
+| `verify/SKILL.md:102` makes PostHog ingestion an owner step, but the PostHog MCP `call execute-sql` read `$pageview` and `$exception` counts directly (R2-4). | Replace "Ingestion and dashboards stay an owner step" with: check ingestion through the PostHog MCP (`call execute-sql` for event counts and the latest timestamp). | `verify/SKILL.md`, "Evidence", PostHog bullet (line 102) |
+| The admin "Back up now" button does not run the scheduled path that D2 changed, so the planned proof could not exercise the fix (R1-11). | Under "It works", require confirming that the chosen trigger runs the changed code path (manual control vs scheduled job) before planning the proof. | `verify/SKILL.md`, the verified-only-when list, item 1 |
+| The project's verify skill and its feature catalog (`admin-researcher.md` with a 2 to 3 discovery target, AR-REVIEW) never shaped the audit matrix; memory notes it is shadowed by the built-in `/verify` (R3-2). | Front-load "audit matrix, feature catalog, researcher finds resources, submit to approve to public journey, featured content" in the description so it fires for audits. | `tune description: /Users/nick/Desktop/awesome-list-site/.claude/skills/verify/SKILL.md` |
+| The user's "slow down and present this" was answered with PLAYBOOK.md written to disk and lanes launched within minutes, twice (R3-9). | Reword "Present the framing" to mean in chat or as a published page, and when the user asked to see the plan, dispatch nothing until they reply. | `/Users/nick/.claude/plugins/cache/pstack-claude/pstack/0.9.133/skills/figure-it-out/SKILL.md`, Phase A "Present the framing" |
+| After "you didn't look", the lead launched a crawl of 4,063 links (707 inconclusive) instead of the journeys the user named (R3-10). | When the user says you did not look, first drive the journeys they named, end to end, by hand; breadth automation comes only after that. | `.../pstack/0.9.133/skills/figure-it-out/SKILL.md`, Phase B "Design the workflow" |
+
+## Rejected
+
+- Principle: A finish line is met only on its literal artifact, SHA and metric, never a proxy (R1-2).
+  - Reason: already-covered. pp-unstick "Never" forbids weakening a criterion, and pp-orchestrate gives the verdict to two judges. The run skipped the judge stage and never created `.proofpunk/runs/<id>`, so this was an execution failure; see Backlog.
+- Principle: Phases a brief orders by priority stay in scope (R1-4).
+  - Reason: already-covered. Clause numbering plus judge-gated DONE in pp-orchestrate already keeps every clause open. The run did not use that structure.
+- Principle: The lead personally looks at screenshots and raw analytics before making claims (R1-8).
+  - Reason: already-covered. CLAUDE.md §7 says to "spot-check their evidence and do the final end-user check yourself", and pp-orchestrate says to read result files rather than summaries.
+- Principle: A PR's "X is unchanged" claim needs proof on every moved path (R1-10).
+  - Reason: skill-not-used. No `pp-builder` was dispatched (the transcript shows 98 general-purpose and 31 code-reviewer spawns), so pp-build never loaded.
+- Principle: Read an idle agent's transcript before replacing it, and have reviewers write verdict files (R1-12).
+  - Reason: already-covered. pp-orchestrate requires a named result file per agent and says to read it rather than trust the summary.
+- Principle: Fact-check the closing report and state totals as "N of M" (R1-13).
+  - Reason: duplicate. It is folded into the accepted denominator row.
+- Principle: High context is a reason to checkpoint, not to pause (R1-14).
+  - Reason: already-covered. pp-orchestrate says to write run files as you go and to resume after compaction.
+- Principle: PostHog `exec` syntax is `call <tool> <json>`, and autocapture lives on `project-settings-update` (R2-3).
+  - Reason: decision-changing. The tool's own error gives the correct syntax and was fixed in one turn; the settings field name is hyper-specific.
+- Principle: Seed missing data with the QA account instead of marking a check NOT-RUN (R3-4).
+  - Reason: already-covered. The verify "Seed gaps" paragraph says to seed through the real UI, and the "NOT-RUN is never done" memory exists.
+- Principle: Reflect should include a reviewer that scores the run against the brief's done-definition (R3-5).
+  - Reason: existing-skill-first. That is the pp-orchestrate judge stage's job, which the run skipped.
+- Principle: Authorization for one effect does not carry over to a new system such as a Cloudflare ruleset (R3-8).
+  - Reason: already-covered. safe-effects already says an "earlier approval ... is not authority to execute a different external change".
+- Principle: Check-in ticks that see no state change should stay silent (R3-11).
+  - Reason: structural. The cadence comes from CLAUDE.md §7 and the lead-stays-present memory, not pp-orchestrate; see Backlog.
+- Principle: Owner model rules outrank a plugin's per-role model sheet (R3-12).
+  - Reason: structural. It is a config fix; see Backlog.
+- Principle: Block an unbraced `$VAR:` in zsh (R2-7).
+  - Reason: structural. It belongs in the hook; see Backlog.
+
+## Backlog
+
+- **zsh history-modifier trap.** `git show $M:server/x.ts` turned into `origin/mainntQuery.ts` because zsh applied `:s`. Mechanism: add a pattern to `~/.claude/hooks/zsh-pitfall-guard.py` that blocks an unbraced `\$[A-Za-z_]+:[a-z]` and suggests `"${NAME}:path"`. I grepped the hook and found no existing pattern for this.
+- **pstack model sheet overrides the owner's Sonnet rule.** `~/.claude/pstack-models.md:15-16` set both reflect role lines to `opus`, so 7 reflect spawns ran on Opus despite the CLAUDE.md §7 Sonnet rule. Mechanism: rerun `/setup-pstack`, or edit the sheet to `sonnet`, so the config matches the standing rule.
+- **ProofPunk run loaded without a run directory.** `proofpunk:pp-orchestrate` was invoked, but no `.proofpunk/runs/<id>` or `current` was created, so the judge stage and the stop hook's "no DONE without a COMPLETE verdict" guard never engaged. Mechanism: a ProofPunk hook that flags a session which loaded pp-orchestrate but never wrote `.proofpunk/current`, or a stop-hook check for it.
+- **Clock-driven check-ins burn context.** The run had 12 check-in posts, two of them one minute apart with no change, plus 27 ListAgents calls, and it compacted twice under the 75% stop hook. Mechanism: the check-in loop diffs agent and PR state and writes only to PROGRESS.md when nothing changed; lane completions trigger the user-facing posts.
