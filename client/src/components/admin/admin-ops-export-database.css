@@ -719,6 +719,18 @@
   font-size: 0.75rem;
 }
 
+/* Two short columns: the shared 42rem floor pushed "Rows in backup" off a
+   phone screen. */
+.admin-ops-backup__contents .admin-ops-table {
+  min-width: 0;
+}
+
+/* Long table names wrap rather than push the second column out again. */
+.admin-ops-database .admin-ops-backup__contents .admin-ops-table td {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
+
 .admin-ops-backup__toggle {
   justify-self: start;
   min-height: 44px;

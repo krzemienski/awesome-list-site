@@ -85,6 +85,13 @@
   overflow-x: auto;
 }
 
+/* Once "Load more" is gone the region ends at the card's rounded, clipping
+   edge, which cut the corners off its focus ring: follow the same curve. */
+.queues-agent__canonical-table:last-child {
+  border-end-start-radius: calc(var(--radius) - var(--hairline-w, 1px));
+  border-end-end-radius: calc(var(--radius) - var(--hairline-w, 1px));
+}
+
 .queues-agent__canonical-table .table {
   min-width: 0;
   width: 100%;
