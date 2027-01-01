@@ -162,9 +162,10 @@ if (typeof window !== "undefined") {
     if (!held) saveScroll();
     setQueryPop(false);
     const pathChanges = url != null && new URL(url, window.location.href).pathname !== window.location.pathname;
-    entryHandlers.forEach((handler) => handler.leave(pathChanges));
+    const entered = Array.from(entryHandlers, (handler) => handler.leave(pathChanges));
     if (changesUrl(url)) commitClickedLink();
-    return push(withEntryKey(withInAppMark(state)), unused, url);
+    push(withEntryKey(withInAppMark(state)), unused, url);
+    entered.forEach((run) => run?.());
   };
   const replace = window.history.replaceState.bind(window.history);
   window.history.replaceState = (state: unknown, unused: string, url?: string | URL | null) => {

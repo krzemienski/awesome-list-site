@@ -19,25 +19,36 @@ function rememberOpenRow(resourceId: string): void {
   }
 }
 
+// A push that keeps the path (a filter, another page) carries the open rows to
+// the new entry, so a card rebuilt behind a loading state is still open.
+onEntryChange({
+  leave: (pathChanges) => {
+    const from = `${currentEntryKey()}:`;
+    if (pathChanges) return undefined;
+    return () => {
+      [...openRows].filter((key) => key.startsWith(from)).forEach((key) => rememberOpenRow(key.slice(from.length)));
+    };
+  },
+  arrive: () => undefined,
+});
+
 // Run15 BUG-022: a card's tag row shows three tags; "+N more" is a real control
 // that reveals the rest (and collapses them again). The card places the button
 // and the pills itself, because the taxonomy variant keeps them apart.
 export function useTagRow(resourceId: string, rawTags: string[] | undefined) {
   const [showAll, setShowAll] = useState(() => openRows.has(rowKey(resourceId)));
-  // A card can stay mounted while the list around it changes. A push records an
-  // open row under the entry being left (a filter keeps it open; another page
-  // starts collapsed), and Back/Forward shows the row as that entry had it.
+  // A card can stay mounted while the route moves under it: on another page it
+  // starts collapsed, and Back/Forward shows the row as that entry had it.
   useEffect(
     () =>
       onEntryChange({
         leave: (pathChanges) => {
-          if (!showAll) return;
-          rememberOpenRow(resourceId);
           if (pathChanges) setShowAll(false);
+          return undefined;
         },
         arrive: () => setShowAll(openRows.has(rowKey(resourceId))),
       }),
-    [showAll, resourceId],
+    [resourceId],
   );
 
   const tags = uniqueTags(rawTags);
