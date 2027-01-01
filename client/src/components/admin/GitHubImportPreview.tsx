@@ -47,13 +47,19 @@ const isLinkChange = (value: unknown): value is LinkChange => {
   return typeof v.id === "number" && typeof v.title === "string" && typeof v.from === "string" && typeof v.to === "string";
 };
 
+const isPlannedNode = (value: unknown): value is ImportPlan["wouldCreateTaxonomy"][number] => {
+  if (typeof value !== "object" || value === null) return false;
+  const v = value as Record<string, unknown>;
+  return typeof v.level === "string" && typeof v.name === "string" && (v.parent === undefined || typeof v.parent === "string");
+};
+
 /** Reads a dry-run body, or returns null when it is not one. */
 function parseDryRun(body: unknown): { plan: ImportPlan; runError: string | null } | null {
   if (typeof body !== "object" || body === null) return null;
   const b = body as Record<string, unknown>;
   const counts = [b.imported, b.updated, b.skipped];
   if (!counts.every((n) => typeof n === "number")) return null;
-  if (!isStringArray(b.errors) || !isStringArray(b.warnings) || !Array.isArray(b.wouldCreateTaxonomy)) return null;
+  if (!isStringArray(b.errors) || !isStringArray(b.warnings) || !Array.isArray(b.wouldCreateTaxonomy) || !b.wouldCreateTaxonomy.every(isPlannedNode)) return null;
   // A server from before link changes were reported sends none.
   const linkChanges = b.linkChanges ?? [];
   if (!Array.isArray(linkChanges) || !linkChanges.every(isLinkChange)) return null;
