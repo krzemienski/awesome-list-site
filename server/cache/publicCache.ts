@@ -67,9 +67,9 @@ type CacheMetrics = {
   rejectedRebuilds: number;
 };
 
-// ~2,700 legitimate route-meta keys plus ~300 other keys
-// (docs/history/reports/prod-ops-2026-11-06 B14); the byte cap below, not this count, bounds memory.
-const MAX_ENTRIES = 4096;
+// One page per entry (4,267 on December 31, 2026) plus tag, category and shared
+// values; the byte cap below, not this count, bounds memory.
+const MAX_ENTRIES = 8192;
 // A serialized filtered catalog variant includes the full category tree as
 // well as its filtered flat resource list (roughly 1–3 MB depending on the
 // branch). The previous 24 MB cap evicted useful hot variants after only a

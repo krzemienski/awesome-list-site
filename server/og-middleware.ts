@@ -1,3 +1,4 @@
+import { deflateRawSync, inflateRawSync } from "node:zlib";
 import { publicRead } from "./db/publicRead";
 import { missingLinks } from "@shared/missing-links";
 import { loadListingBranch } from "./services/listingBranch";
@@ -414,6 +415,23 @@ function activeTagFilters(url: string): string[] {
 // write calls invalidatePublicCache(), which clears this namespace.
 const ROUTE_META_TTL_MS = 6 * 60 * 60 * 1000;
 
+// A resolved page is about 15 KB, so a crawl of every entry would not fit in the
+// cache and would push out pages visitors use. Compressed, all of them fit.
+// `found` and `degraded` stay readable: the cache decides on them.
+type PackedRoute = Pick<ResolvedRoute, "found" | "degraded"> & { packed: string };
+
+function packRoute(route: ResolvedRoute): PackedRoute {
+  return {
+    found: route.found,
+    degraded: route.degraded,
+    packed: deflateRawSync(JSON.stringify(route)).toString("base64"),
+  };
+}
+
+function unpackRoute({ packed }: PackedRoute): ResolvedRoute {
+  return JSON.parse(inflateRawSync(Buffer.from(packed, "base64")).toString()) as ResolvedRoute;
+}
+
 async function resolveRoute(
   url: string,
   signal?: AbortSignal,
@@ -441,12 +459,12 @@ async function resolveRoute(
     ? "/sign-in?admin"
     : adminQueryTab ? `/admin?tab=${adminQueryTab}`
     : page > 1 ? `${cleanPath}?page=${page}` : cleanPath;
-  return getPublicCacheValue({
+  return unpackRoute(await getPublicCacheValue({
     namespace: "route-meta",
     key,
     ttlMs: ROUTE_META_TTL_MS,
-    load: () => resolveRouteUncached(url, signal),
-  });
+    load: async () => packRoute(await resolveRouteUncached(url, signal)),
+  }));
 }
 
 // A taxonomy node with nothing approved in it is a valid page (it shows an
