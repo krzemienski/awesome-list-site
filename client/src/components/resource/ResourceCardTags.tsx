@@ -46,7 +46,13 @@ export function useTagRow(resourceId: string, rawTags: string[] | undefined) {
           if (pathChanges) setShowAll(false);
           return undefined;
         },
-        arrive: () => setShowAll(openRows.has(rowKey(resourceId))),
+        // A new #fragment entry keeps the row as it is on screen.
+        arrive: (newEntry) =>
+          setShowAll((open) => {
+            if (!newEntry) return openRows.has(rowKey(resourceId));
+            if (open) rememberOpenRow(resourceId);
+            return open;
+          }),
       }),
     [resourceId],
   );

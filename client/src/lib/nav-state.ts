@@ -107,10 +107,11 @@ export function takeQueryPop(): boolean {
 // What a mounted component does when the route moves under it: `leave` runs
 // just before a push, while the entry being left is still current (what it
 // returns runs once the new entry is current), and `arrive`
-// after a Back/Forward to another path or query, once its entry is current.
+// after a Back/Forward, once its entry is current. A native #fragment link also
+// arrives, with `newEntry` set: the entry has no state of its own yet.
 export interface EntryHandler {
   leave: (pathChanges: boolean) => (() => void) | undefined;
-  arrive: () => void;
+  arrive: (newEntry: boolean) => void;
 }
 export const entryHandlers = new Set<EntryHandler>();
 

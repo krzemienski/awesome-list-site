@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { currentScrollKey, pendingPop, restoringScroll, setAwaitingScroll, setPendingPop, setRestoringScroll } from "./nav-state";
+import { currentScrollKey, isTextEntry, pendingPop, restoringScroll, setAwaitingScroll, setPendingPop, setRestoringScroll } from "./nav-state";
 
 // Run17 BUG-052: browser-native scroll restoration can't work in this SPA —
 // on Back the route content re-renders (often async) at near-zero height, so
@@ -65,15 +65,22 @@ export function restoreScroll(saved: number): () => void {
     if (placedHeight !== null) correcting = false;
   };
   // A press on the page's own scrollbar (beyond the client area) is the visitor
-  // scrolling: it wins at once, before the offset is placed too.
+  // scrolling, and a press on a field is the visitor about to use it: both win
+  // at once, before the offset is placed too, so the page never jumps away.
   const onPointerDown = (event: PointerEvent) => {
     const root = document.documentElement;
     if (event.target === root && (event.clientX >= root.clientWidth || event.clientY >= root.clientHeight)) return cancelRestore();
+    if (event.target instanceof Element && isTextEntry(event.target)) return cancelRestore();
     leaveAlone();
+  };
+  // Tab into a field: the key is released on the field it reached.
+  const onKeyUp = (event: KeyboardEvent) => {
+    if (event.key === "Tab" && isTextEntry(document.activeElement)) cancelRestore();
   };
   const listen = { capture: true, signal: restore.signal };
   window.addEventListener("keydown", leaveAlone, listen);
   window.addEventListener("pointerdown", onPointerDown, listen);
+  window.addEventListener("keyup", onKeyUp, listen);
   let justPlaced = false;
   const tick = () => {
     if (restore.signal.aborted) return;
