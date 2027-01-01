@@ -5,6 +5,7 @@ import {
   currentEntryKey,
   isTextEntry,
   keyCurrentEntry,
+  leaveEntryHandlers,
   navigationApi,
   navigationIsPop,
   pendingPop,
@@ -18,7 +19,7 @@ import {
 
 export { useScrollRestoration } from "./scroll-restoration";
 export { useRouteFocus, useScrollToHash } from "./route-focus";
-export { currentScrollKey } from "./nav-state";
+export { currentEntryKey, currentScrollKey, onLeaveEntry } from "./nav-state";
 
 // Navigation history, in four files. nav-state.ts holds the shared state,
 // scroll-restoration.ts the saved offsets, route-focus.ts the focus hand-off.
@@ -159,6 +160,7 @@ if (typeof window !== "undefined") {
     cancelRestore();
     if (!held) saveScroll();
     setQueryPop(false);
+    leaveEntryHandlers.forEach((handler) => handler());
     if (changesUrl(url)) commitClickedLink();
     return push(withEntryKey(withInAppMark(state)), unused, url);
   };

@@ -98,3 +98,13 @@ export function takeQueryPop(): boolean {
   queryPop = false;
   return value;
 }
+
+// Run just before a push, while the entry being left is still current.
+export const leaveEntryHandlers = new Set<() => void>();
+
+export function onLeaveEntry(handler: () => void): () => void {
+  leaveEntryHandlers.add(handler);
+  return () => {
+    leaveEntryHandlers.delete(handler);
+  };
+}
