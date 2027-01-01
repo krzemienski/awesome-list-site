@@ -25,7 +25,7 @@ import type { OverridedMixpanel } from 'mixpanel-browser';
 import type { IdentityUser } from './analytics-sdk-options';
 import { vendorSdksAllowed } from './analytics';
 import { getAcquisition } from './acquisition';
-import { hasSentPageView, markPageViewSent } from './page-title';
+import { sendOncePerVisit } from './page-title';
 
 const getToken = (): string | undefined =>
   import.meta.env.VITE_MIXPANEL_TOKEN as string | undefined;
@@ -43,7 +43,7 @@ let disabled = false; // set on consent revoke — hard-stops the dispatcher
 // it after first paint, but the landing page_viewed fires at React mount).
 // Flushed once the SDK loads; cleared on revoke.
 const MAX_PENDING_EVENTS = 100;
-let pending: Array<{ name: string; props: Record<string, unknown> }> = [];
+let pending: Array<{ name: string; props: Record<string, unknown>; visit?: number }> = [];
 
 // Idempotent, consent-gated init. Called at module-load time from main.tsx
 // (alongside initGA) and again by the consent banner right after "Accept".
@@ -106,7 +106,7 @@ export const initMixpanel = () => {
       applyPendingIdentity();
       const flush = pending;
       pending = [];
-      flush.forEach(({ name, props }) => mpTrack(name, props));
+      flush.forEach(({ name, props, visit }) => mpTrack(name, props, visit));
     })
     .catch(() => {
       initStarted = false; // allow a later retry (e.g. transient load failure)
@@ -149,7 +149,7 @@ const autoUrlOverrides = (): Record<string, unknown> => {
 // Mixpanel half of the shared dispatcher (analytics-dispatch.ts is the only
 // caller; props arrive already cleaned). PostHog and Amplitude receive the
 // same event from the dispatcher, each behind its own consent gate.
-export const mpTrack = (name: string, props: Record<string, unknown> = {}) => {
+export const mpTrack = (name: string, props: Record<string, unknown> = {}, visit?: number) => {
   if (disabled || !vendorSdksAllowed()) return;
   // Page context is read now, so a buffered event keeps the page it fired on.
   const merged: Record<string, unknown> = {
@@ -158,17 +158,15 @@ export const mpTrack = (name: string, props: Record<string, unknown> = {}) => {
     ...autoUrlOverrides(),
     ...props,
   };
-  if (name === 'page_viewed' && hasSentPageView('mixpanel', merged.page_path)) return;
   if (!mp) {
     // Never buffer before consent, after Decline, or while suppressed.
     if (vendorSdksAllowed() && pending.length < MAX_PENDING_EVENTS) {
-      pending.push({ name, props: merged });
+      pending.push({ name, props: merged, visit });
     }
     return;
   }
   try {
-    mp.track(name, merged);
-    if (name === 'page_viewed') markPageViewSent('mixpanel', merged.page_path);
+    sendOncePerVisit('mixpanel', visit, () => mp?.track(name, merged));
   } catch {
     // Analytics must never break the app.
   }

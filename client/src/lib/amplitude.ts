@@ -1,6 +1,6 @@
 import { getAnalyticsConsent, vendorSdksAllowed } from "./analytics";
 import { isAnalyticsSuppressed } from "./analytics-suppression";
-import { hasSentPageView, markPageViewSent } from "./page-title";
+import { sendOncePerVisit } from "./page-title";
 import type { AmplitudeProductSlots, ManagedPlugin } from "./analytics-sdk-options";
 
 let initialized = false;
@@ -29,7 +29,7 @@ let lifecycleVersion = 0;
 // pre-consent, after Decline or while suppressed, and cleared on every revoke,
 // mirroring the Mixpanel/PostHog wrappers.
 const MAX_PENDING_EVENTS = 100;
-let pendingEvents: { name: string; props: Record<string, unknown> }[] = [];
+let pendingEvents: { name: string; props: Record<string, unknown>; visit?: number }[] = [];
 
 function clearAmplitudeStorage(): void {
   for (const area of ["localStorage", "sessionStorage"] as const) {
@@ -298,7 +298,7 @@ export function initAmplitude(): void {
     }
     const flush = pendingEvents;
     pendingEvents = [];
-    flush.forEach(({ name, props }) => ampTrack(name, props));
+    flush.forEach(({ name, props, visit }) => ampTrack(name, props, visit));
 
     // Guides & Surveys is a ~500 ms task on a throttled phone. It is not
     // needed for tracking, so it waits until the first seconds of taps are over.
@@ -314,7 +314,7 @@ export function initAmplitude(): void {
 // Amplitude half of the shared dispatcher (analytics-dispatch.ts is the only
 // caller; props arrive already cleaned). Same auto props as mpTrack/phCapture
 // so the three product tools see identical event shapes.
-export function ampTrack(name: string, props: Record<string, unknown> = {}): void {
+export function ampTrack(name: string, props: Record<string, unknown> = {}, visit?: number): void {
   if (disabled || getAnalyticsConsent() !== "granted") return;
   // Page context is read now, so a buffered event keeps the page it fired on.
   const merged: Record<string, unknown> = {
@@ -322,16 +322,14 @@ export function ampTrack(name: string, props: Record<string, unknown> = {}): voi
     page_path: window.location.pathname,
     ...props,
   };
-  if (name === "page_viewed" && hasSentPageView("amplitude", merged.page_path)) return;
   if (!initialized || !amplitudeClient) {
     if (vendorSdksAllowed() && pendingEvents.length < MAX_PENDING_EVENTS) {
-      pendingEvents.push({ name, props: merged });
+      pendingEvents.push({ name, props: merged, visit });
     }
     return;
   }
   try {
-    amplitudeClient.track(name, merged);
-    if (name === "page_viewed") markPageViewSent("amplitude", merged.page_path);
+    sendOncePerVisit("amplitude", visit, () => amplitudeClient?.track(name, merged));
   } catch {
     // Analytics must never break the app.
   }
