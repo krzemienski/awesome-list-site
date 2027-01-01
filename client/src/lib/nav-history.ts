@@ -1,5 +1,29 @@
-import { useEffect, useRef } from "react";
-import { focusElement } from "@/hooks/focus-handoff";
+import { cancelRestore, restoreScroll, saveScroll, savedScroll } from "./scroll-restoration";
+import { captureOutgoingPage, commitClickedLink, dropClickedLink, rememberClickedLink } from "./route-focus";
+import {
+  countPop,
+  currentEntryKey,
+  isTextEntry,
+  keyCurrentEntry,
+  entryHandlers,
+  navigationApi,
+  navigationIsPop,
+  pendingPop,
+  popCount,
+  restoringScroll,
+  setNavigationIsPop,
+  setPendingPop,
+  setQueryPop,
+  withEntryKey,
+} from "./nav-state";
+
+export { useScrollRestoration } from "./scroll-restoration";
+export { useRouteFocus, useScrollToHash } from "./route-focus";
+export { currentEntryKey, currentScrollKey, onEntryChange } from "./nav-state";
+
+// Navigation history, in four files. nav-state.ts holds the shared state,
+// scroll-restoration.ts the saved offsets, route-focus.ts the focus hand-off.
+// This one wraps history and registers every listener, in one order.
 
 // App reports each wouter location here. It records the in-app path the visitor
 // came from, so telemetry can name the page whose link led somewhere (document.referrer
@@ -41,10 +65,6 @@ export function readJourneyStepOrigin(state: unknown): JourneyStepOrigin["journe
     : null;
 }
 
-function navigationApi() {
-  return (window as { navigation?: { canGoBack?: boolean; currentEntry?: { key?: string } | null } }).navigation;
-}
-
 // Without the Navigation API, the pushState/replaceState wrappers below keep
 // this mark on every entry that has a page of this site before it.
 const IN_APP_BEFORE = "inAppBefore";
@@ -68,140 +88,6 @@ export function hasInAppHistory(): boolean {
   return navigationApi()?.canGoBack ?? hasInAppMark();
 }
 
-// Run17 BUG-052: browser-native scroll restoration can't work in this SPA —
-// on Back the route content re-renders (often async) at near-zero height, so
-// the browser's restore attempt clamps to the top. We take over: positions
-// are saved continuously per pathname+search in sessionStorage, and on a
-// popstate navigation we re-apply the saved offset once the page has grown
-// tall enough (retrying each frame, ~4s budget). Forward (pushState)
-// navigations scroll to the top as before.
-const SCROLL_KEY_PREFIX = "scrollpos:";
-
-// Auth pages carry one-time tokens in their query string; a storage key must
-// never hold one, so these paths keep no scroll position at all.
-const NO_SCROLL_KEY_PATHS = /^\/(sign-in|sign-up|forgot-password|reset-password|verify)/;
-
-// LG-051: two history entries can share one URL (/category/x -> /resource/1 ->
-// /category/x), so a URL-only key restores the second visit's offset on Back to
-// the first. The Navigation API gives each history entry a browser-generated
-// key that is kept across reloads and replaceState; nothing is written to
-// history.state. Without the API the key stays the URL alone. Read only in
-// handlers and effects, never during render or at module load.
-function currentEntryKey(): string {
-  if (typeof window === "undefined") return "";
-  const key = navigationApi()?.currentEntry?.key;
-  return key ? key + ":" : "";
-}
-
-function currentScrollKey(): string | null {
-  const { pathname, search } = window.location;
-  if (NO_SCROLL_KEY_PATHS.test(pathname)) return null;
-  return SCROLL_KEY_PREFIX + currentEntryKey() + pathname + search;
-}
-
-// null: nothing saved for this entry (or no key), as distinct from a saved 0.
-function savedScroll(): number | null {
-  try {
-    const key = currentScrollKey();
-    const raw = key ? sessionStorage.getItem(key) : null;
-    if (raw === null) return null;
-    const offset = Number(raw);
-    return Number.isFinite(offset) ? offset : null;
-  } catch {
-    return null;
-  }
-}
-
-function saveScroll(): void {
-  const key = currentScrollKey();
-  if (!key) return;
-  try {
-    sessionStorage.setItem(key, String(window.scrollY));
-  } catch {
-    // Storage full/unavailable — restoration silently degrades to top.
-  }
-}
-
-// Re-applies a saved offset once the page is tall enough for it, holding saves
-// meanwhile. Returns the function that abandons it.
-function restoreScroll(saved: number): () => void {
-  restoringScroll = true;
-  let cancelled = false;
-  const deadline = Date.now() + 4000;
-  const tryRestore = () => {
-    if (cancelled) return;
-    const maxScroll =
-      document.documentElement.scrollHeight - window.innerHeight;
-    if (maxScroll >= saved) {
-      // "instant": under CSS scroll-behavior: smooth a plain scrollTo
-      // animates, and focus would be chosen against the starting offset.
-      window.scrollTo({ top: saved, behavior: "instant" });
-      restoringScroll = false;
-    } else if (Date.now() < deadline) {
-      requestAnimationFrame(tryRestore);
-    } else {
-      // Content never grew that tall (e.g. list shrank) — best effort.
-      window.scrollTo({ top: Math.max(0, maxScroll), behavior: "instant" });
-      restoringScroll = false;
-    }
-  };
-  requestAnimationFrame(tryRestore);
-  return () => {
-    cancelled = true;
-    restoringScroll = false;
-  };
-}
-
-// The restore a same-URL traversal started; the next navigation abandons it.
-let cancelSameUrlRestore: (() => void) | null = null;
-
-function abandonSameUrlRestore(): void {
-  cancelSameUrlRestore?.();
-  cancelSameUrlRestore = null;
-}
-
-// The pop flag MUST be set before React re-renders for the new location.
-// wouter subscribes to popstate during mount, so a listener registered in a
-// useEffect lands AFTER wouter's in the dispatch order — React 18 then
-// flushes the location render (and this hook's effect) synchronously inside
-// wouter's handler, and the effect reads a stale `false`. Registering at
-// module load guarantees this listener runs first.
-let lastPathSearch =
-  typeof window !== "undefined" ? window.location.pathname + window.location.search : "";
-let pendingPop =
-  typeof performance !== "undefined" &&
-  (performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined)
-    ?.type === "back_forward";
-
-if (typeof window !== "undefined") {
-  window.addEventListener("popstate", () => {
-    const pathSearch = window.location.pathname + window.location.search;
-    abandonSameUrlRestore();
-    popCount += 1;
-    if (pathSearch === lastPathSearch) {
-      // Hash-only (or same-URL) traversal: the route does not change, so the
-      // restore effect never runs and must not be left owed to the next
-      // path navigation. Re-apply this entry's offset here (0 included), and
-      // leave the position only when nothing was saved for it. The view can
-      // still change (admin #tabs), so wait for it: scrolling now would stop
-      // at the bottom of the shorter view being left.
-      const saved = savedScroll();
-      if (saved !== null) cancelSameUrlRestore = restoreScroll(saved);
-      return;
-    }
-    lastPathSearch = pathSearch;
-    pendingPop = true;
-  });
-}
-
-// Whether the current navigation is a Back/Forward (or a reload), and whether
-// its saved scroll offset is still being re-applied. useRouteFocus reads both:
-// after a pop the scroll position is the user's, so a #fragment target only
-// gets focus if the restore left it in view.
-let navigationIsPop = pendingPop;
-let restoringScroll = false;
-let popCount = 0;
-
 /** How many times Back or Forward has moved (page, query or #tab) since this document loaded. */
 export function historyMoves(): number {
   return popCount;
@@ -212,98 +98,54 @@ export function arrivedByHistory(): boolean {
   return navigationIsPop;
 }
 
-// `location` is wouter's path; `search` its query. Positions are keyed by
-// both, so a Back/Forward that only changes the query (?page=2 → ?page=3)
-// must re-run the restore too. Forward query-only changes (filters, typing,
-// the paginator's own smooth scroll) keep the current offset; only a path
-// change starts at the top.
-export function useScrollRestoration(location: string, search: string): void {
-  const lastPath = useRef(location);
-  useEffect(() => {
-    if ("scrollRestoration" in window.history) {
-      window.history.scrollRestoration = "manual";
-    }
+const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
-    let rafPending = false;
-    const onScroll = () => {
-      if (rafPending) return;
-      const entry = currentScrollKey();
-      rafPending = true;
-      requestAnimationFrame(() => {
-        rafPending = false;
-        if (!pendingPop && !restoringScroll && currentScrollKey() === entry) saveScroll();
-      });
-    };
-
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-    };
-  }, []);
-
-  useEffect(() => {
-    const pathChanged = lastPath.current !== location;
-    lastPath.current = location;
-    if (!pendingPop) {
-      // "instant": under html scroll-behavior: smooth a plain scrollTo
-      // animates, and saveScroll below would record a mid-animation offset.
-      if (pathChanged) window.scrollTo({ top: 0, behavior: "instant" });
-      // A new entry whose scroll lands where it already was (the paginator
-      // scrolling to a list top that is already at the top) fires no scroll
-      // event, so without this Forward would find nothing saved for it.
-      saveScroll();
-      return;
-    }
-    pendingPop = false;
-
-    const saved = savedScroll();
-    if (!saved || saved < 0) {
-      window.scrollTo({ top: 0, behavior: "instant" });
-      return;
-    }
-
-    return restoreScroll(saved);
-  }, [location, search]);
+function changesUrl(url: string | URL | null | undefined): boolean {
+  return url !== null && url !== undefined && new URL(url, window.location.href).href !== window.location.href;
 }
 
-// A path change moves focus to the new page's <h1>, or to the element a
-// #fragment names, so a screen reader names the page and Tab continues from
-// there, as after a full page load. Query-only changes (filters, paging) keep
-// the page's own focus handling. The hand-off retries each frame while the
-// page renders: a loading heading that is replaced, a fragment target that
-// renders after the heading, or a dialog that restores focus to its opener,
-// gets focus moved to the current target. The budget runs on while <main>
-// shows a loading state, so a slow lazy route still gets its heading; if focus
-// is still outside <main> when it runs out (no h1 rendered), <main> takes it.
-// It ends early when the page focuses something in <main> itself, or on any
-// key or pointer input (so the skip link keeps working).
-const ROUTE_FOCUS_BUDGET_MS = 4000;
-const ROUTE_FOCUS_BUSY_LIMIT_MS = 20000;
-// Marks focus this hook placed, so only that focus drops the ring
-// (app-bridge.css). Keyboard hand-offs to the same heading keep their ring.
-const ROUTE_FOCUS_ATTR = "data-route-focus";
-
-// A suspended route keeps the previous page's h1 in the DOM, hidden
-// (display: none), so only a rendered h1 counts.
-function visibleHeading(): HTMLElement | undefined {
-  const main = document.getElementById("main");
-  return Array.from(main?.querySelectorAll<HTMLElement>("h1") ?? []).find(
-    (h1) => h1.getClientRects().length > 0,
-  );
+function changesRoute(url: string | URL | null | undefined): boolean {
+  if (url === null || url === undefined) return false;
+  const next = new URL(url, window.location.href);
+  return next.pathname + next.search !== window.location.pathname + window.location.search;
 }
 
-// The outgoing page's heading, captured when the path changes and before
-// React renders the next route (registered at module load for the same
-// ordering reason as the pop flag above). While <main> is still loading, a
-// page showing this exact heading, same node and same text, has not rendered
-// the new route yet. Once settled, the heading is the new route's even when
-// it reads the same (one "You're offline" state replacing another).
-type OutgoingHeading = { el: HTMLElement; text: string | null } | null;
-let outgoingHeading: OutgoingHeading = null;
-// The page's own field that had focus when it was left (Enter in the sign-in
-// form). It can still hold focus when the route effect runs.
-let outgoingField: Element | null = null;
-let lastPathname = typeof window !== "undefined" ? window.location.pathname : "";
+// The pop flag MUST be set before React re-renders for the new location.
+// wouter subscribes to popstate during mount, so a listener registered in a
+// useEffect lands AFTER wouter's in the dispatch order — React 18 then
+// flushes the location render (and this hook's effect) synchronously inside
+// wouter's handler, and the effect reads a stale `false`. Registering at
+// module load guarantees this listener runs first.
+let lastPathSearch =
+  typeof window !== "undefined" ? window.location.pathname + window.location.search : "";
+
+if (typeof window !== "undefined") {
+  keyCurrentEntry();
+  window.addEventListener("popstate", () => {
+    // A native #fragment link fires popstate before hashchange: key its entry
+    // before any offset is read.
+    keyCurrentEntry();
+    const pathSearch = window.location.pathname + window.location.search;
+    cancelRestore();
+    dropClickedLink();
+    countPop();
+    setQueryPop(pathSearch !== lastPathSearch && lastPathSearch.split("?")[0] === window.location.pathname);
+    if (pathSearch === lastPathSearch) {
+      // Hash-only (or same-URL) traversal: the route does not change, so the
+      // restore effect never runs and must not be left owed to the next
+      // path navigation. Re-apply this entry's offset here (0 included), and
+      // leave the position only when nothing was saved for it. The view can
+      // still change (admin #tabs), so wait for it: scrolling now would stop
+      // at the bottom of the shorter view being left.
+      const saved = savedScroll();
+      if (saved !== null) restoreScroll(saved);
+      return;
+    }
+    lastPathSearch = pathSearch;
+    setPendingPop(true);
+    entryHandlers.forEach((handler) => handler.arrive());
+  });
+}
 
 // The scroll listener saves one animation frame after a scroll, so a push made
 // in the same task as (or just after) a scroll would otherwise leave the
@@ -313,19 +155,45 @@ let lastPathname = typeof window !== "undefined" ? window.location.pathname : ""
 if (typeof window !== "undefined") {
   const push = window.history.pushState.bind(window.history);
   window.history.pushState = (state: unknown, unused: string, url?: string | URL | null) => {
-    abandonSameUrlRestore();
-    if (!pendingPop && !restoringScroll) saveScroll();
-    return push(withInAppMark(state), unused, url);
+    // Read before cancelling: a page left half-way through its restore must
+    // keep the offset already saved for it.
+    const held = pendingPop || restoringScroll;
+    cancelRestore();
+    if (!held) saveScroll();
+    setQueryPop(false);
+    const pathChanges = url != null && new URL(url, window.location.href).pathname !== window.location.pathname;
+    const entered = Array.from(entryHandlers, (handler) => handler.leave(pathChanges));
+    if (changesUrl(url)) commitClickedLink();
+    push(withEntryKey(withInAppMark(state)), unused, url);
+    entered.forEach((run) => run?.());
   };
   const replace = window.history.replaceState.bind(window.history);
-  window.history.replaceState = (state: unknown, unused: string, url?: string | URL | null) =>
-    replace(hasInAppMark() ? withInAppMark(state) : state, unused, url);
+  window.history.replaceState = (state: unknown, unused: string, url?: string | URL | null) => {
+    // A same-URL replace follows every Back (useAnalytics), so only a new path
+    // or query abandons the restore.
+    if (changesRoute(url)) {
+      cancelRestore();
+      setQueryPop(false);
+    }
+    const marked = hasInAppMark() ? withInAppMark(state) : state;
+    return replace(withEntryKey(marked, currentEntryKey()), unused, url);
+  };
+  // The visitor's own scroll wins over a restore still waiting for content.
+  const passive = { capture: true, passive: true };
+  window.addEventListener("wheel", (event) => {
+    // A sideways swipe (trackpad Back) does not scroll the page.
+    if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) cancelRestore();
+  }, passive);
+  window.addEventListener("touchmove", cancelRestore, passive);
+  window.addEventListener("keydown", (event) => {
+    if (SCROLL_KEYS.has(event.key) && !isTextEntry(document.activeElement)) cancelRestore();
+  }, true);
 }
 
 if (typeof window !== "undefined") {
   for (const type of ["popstate", "pushState", "replaceState"]) {
     window.addEventListener(type, () => {
-      if (type !== "replaceState") navigationIsPop = type === "popstate";
+      if (type !== "replaceState") setNavigationIsPop(type === "popstate");
       if (type !== "popstate") {
         const pathSearch = window.location.pathname + window.location.search;
         // A hash-only push is a new history entry (new storage key) but no
@@ -338,12 +206,7 @@ if (typeof window !== "undefined") {
         if (pathSearch === lastPathSearch && !pendingPop && !restoringScroll) saveScroll();
         lastPathSearch = pathSearch;
       }
-      if (window.location.pathname === lastPathname) return;
-      lastPathname = window.location.pathname;
-      const el = visibleHeading();
-      outgoingHeading = el ? { el, text: el.textContent } : null;
-      const active = document.activeElement;
-      outgoingField = isTextEntry(active) && document.getElementById("main")?.contains(active) ? active : null;
+      captureOutgoingPage();
     });
   }
   // A native #fragment link creates its entry without going through wouter.
@@ -351,333 +214,10 @@ if (typeof window !== "undefined") {
   window.addEventListener("hashchange", () => {
     if (!pendingPop && !restoringScroll) saveScroll();
   });
-}
-
-function fragmentId(): string {
-  try {
-    return decodeURIComponent(window.location.hash.slice(1));
-  } catch {
-    return "";
-  }
-}
-
-function focusForRoute(el: HTMLElement): boolean {
-  // focusElement makes a non-focusable target programmatically focusable; the
-  // tabindex it adds must not outlive the focus, or a fragment section stays
-  // a focus stop for later scripts and a11y tooling.
-  const addedTabindex = !el.hasAttribute("tabindex");
-  el.setAttribute(ROUTE_FOCUS_ATTR, "");
-  if (!focusElement(el, { preventScroll: true })) {
-    el.removeAttribute(ROUTE_FOCUS_ATTR);
-    if (addedTabindex && el.getAttribute("tabindex") === "-1") el.removeAttribute("tabindex");
-    return false;
-  }
-  el.addEventListener("blur", () => {
-    el.removeAttribute(ROUTE_FOCUS_ATTR);
-    if (addedTabindex && el.getAttribute("tabindex") === "-1") el.removeAttribute("tabindex");
-  }, { once: true });
-  return true;
-}
-
-function inViewport(el: HTMLElement): boolean {
-  const { top, bottom } = el.getBoundingClientRect();
-  return bottom > 0 && top < window.innerHeight;
-}
-
-function isTextEntry(element: Element | null): boolean {
-  return (
-    element instanceof HTMLInputElement ||
-    element instanceof HTMLTextAreaElement ||
-    element instanceof HTMLSelectElement ||
-    (element instanceof HTMLElement && element.isContentEditable)
-  );
-}
-
-function isTabInMain(element: Element | null): boolean {
-  return (
-    element instanceof HTMLElement &&
-    element.isConnected &&
-    element.getAttribute("role") === "tab" &&
-    document.getElementById("main")?.contains(element) === true
-  );
-}
-
-// The link in <main> each history entry was left by, so Back returns focus to it
-// and Tab goes on from there, not from the page heading or the top menu. A mouse
-// choice counts too: the ring only shows after a key press.
-const LEFT_BY_KEY_PREFIX = "leftby:";
-
-function linksWithHref(main: HTMLElement | null, href: string): HTMLAnchorElement[] {
-  return Array.from(main?.querySelectorAll("a") ?? []).filter((link) => link.getAttribute("href") === href);
-}
-
-/** The in-app link a click follows: the link itself, or for a click on the body of a card the card's own. */
-function followedLink(target: EventTarget | null): HTMLAnchorElement | null {
-  if (!(target instanceof Element)) return null;
-  const control = target.closest<HTMLElement>("a[href], button, input, select, label, [role=button]");
-  const link = control ?? target.closest(".resource-card")?.querySelector<HTMLElement>('a[href^="/resource/"]');
-  return link instanceof HTMLAnchorElement && link.origin === window.location.origin ? link : null;
-}
-
-if (typeof window !== "undefined") {
-  document.addEventListener("click", (event) => {
-    // A new tab does not leave this page.
-    if (event.metaKey || event.ctrlKey || event.shiftKey) return;
-    const key = currentScrollKey();
-    const main = document.getElementById("main");
-    const link = followedLink(event.target);
-    if (!key || !link || link.target === "_blank") return;
-    try {
-      if (!main?.contains(link)) {
-        sessionStorage.removeItem(LEFT_BY_KEY_PREFIX + key);
-        return;
-      }
-      // A card links to its resource more than once, so the position counts too.
-      const href = link.getAttribute("href") ?? "";
-      sessionStorage.setItem(LEFT_BY_KEY_PREFIX + key, JSON.stringify([href, linksWithHref(main, href).indexOf(link)]));
-    } catch {
-      // Storage full/unavailable: Back falls back to the heading.
-    }
-  }, true);
-}
-
-function linkLeftBy(main: HTMLElement | null): HTMLElement | null {
-  const key = currentScrollKey();
-  if (!key) return null;
-  try {
-    const raw = sessionStorage.getItem(LEFT_BY_KEY_PREFIX + key);
-    if (!raw) return null;
-    const [href, index] = JSON.parse(raw) as [string, number];
-    const link = linksWithHref(main, href)[index];
-    return link && inViewport(link) ? link : null;
-  } catch {
-    return null;
-  }
-}
-
-// After Back or Forward with nothing else to return to: the first control on
-// screen, so the next Tab stays there instead of starting at the top.
-function firstControlOnScreen(main: HTMLElement | null): HTMLElement | null {
-  const header = document.querySelector("header")?.getBoundingClientRect().bottom ?? 0;
-  return Array.from(main?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []).find((el) => {
-    const { top, bottom, height } = el.getBoundingClientRect();
-    return height > 0 && top >= Math.max(0, header) && bottom <= window.innerHeight;
-  }) ?? null;
-}
-
-// Back or Forward that only changes the query (page, filter, tag) stays on the
-// same route, so the hand-off below does not run. The list is replaced a moment
-// later and may move focus itself; focus is given back until it has settled.
-const QUERY_POP_SETTLE_MS = 1200;
-
-function returnFocusAfterQueryPop(): () => void {
-  const startedAt = Date.now();
-  let settledAt = 0;
-  let frame = 0;
-  function stop() {
-    cancelAnimationFrame(frame);
-    window.removeEventListener("keydown", stop, true);
-    window.removeEventListener("pointerdown", stop, true);
-  }
-  function tick() {
-    const main = document.getElementById("main");
-    const active = document.activeElement;
-    // An open filter sheet, a dialog and a search box keep focus.
-    if (active?.closest('[role="dialog"]') || isTextEntry(active)) return stop();
-    const now = Date.now();
-    const busy = restoringScroll || document.querySelector('#main [aria-busy="true"]') !== null;
-    if (busy) settledAt = 0;
-    else {
-      settledAt ||= now;
-      const link = linkLeftBy(main);
-      if (link && link !== active) focusForRoute(link);
-    }
-    if (settledAt ? now - settledAt < QUERY_POP_SETTLE_MS : now - startedAt < ROUTE_FOCUS_BUSY_LIMIT_MS) {
-      frame = requestAnimationFrame(tick);
-      return;
-    }
-    stop();
-    const current = document.activeElement;
-    if (current instanceof HTMLElement && current !== document.body && inViewport(current)) return;
-    const control = firstControlOnScreen(main);
-    if (control) focusForRoute(control);
-  }
-  window.addEventListener("keydown", stop, true);
-  window.addEventListener("pointerdown", stop, true);
-  frame = requestAnimationFrame(tick);
-  return stop;
-}
-
-interface Handoff {
-  outgoing: OutgoingHeading;
-  fragment: string;
-  isPop: boolean;
-}
-
-// Moves focus to the route's target (see the comment above) and returns the
-// function that ends the hand-off.
-function startHandoff({ outgoing, fragment, isPop }: Handoff): () => void {
-  let placed: HTMLElement | null = null;
-  let frame = 0;
-  const startedAt = Date.now();
-  function stop() {
-    cancelAnimationFrame(frame);
-    document.removeEventListener("focusin", onFocusIn);
-    window.removeEventListener("keydown", stop, true);
-    window.removeEventListener("pointerdown", stop, true);
-  }
-  // Focus this hook places carries ROUTE_FOCUS_ATTR; any other focus inside
-  // <main> is the page's own and ends the hand-off.
-  function onFocusIn(event: FocusEvent) {
-    const target = event.target as Element;
-    const main = document.getElementById("main");
-    if (!target.hasAttribute?.(ROUTE_FOCUS_ATTR) && main?.contains(target)) stop();
-  }
-  function routeTarget(main: HTMLElement | null, loading: boolean): HTMLElement | null {
-    const heading = visibleHeading();
-    if (loading && heading && heading === outgoing?.el && heading.textContent === outgoing.text) return null;
-    const section = fragment ? document.getElementById(fragment) : null;
-    // Back/Forward keeps the restored scroll: the fragment target takes
-    // focus only if it is on screen, else the heading does, without scrolling.
-    const fragmentTarget = section && main?.contains(section) && (!isPop || inViewport(section)) ? section : null;
-    if (fragmentTarget) return fragmentTarget;
-    return heading && (!isPop || inViewport(heading)) ? heading : null;
-  }
-  function tick() {
-    // The page that was left is still on screen: wait for it to go.
-    if (outgoingField && document.activeElement === outgoingField && outgoingField.getClientRects().length > 0) {
-      if (Date.now() - startedAt < ROUTE_FOCUS_BUDGET_MS) frame = requestAnimationFrame(tick);
-      else stop();
-      return;
-    }
-    const main = document.getElementById("main");
-    const loading = document.querySelector('#main [aria-busy="true"]') !== null;
-    const busy = loading || restoringScroll;
-    // A pop's saved scroll is still being re-applied: choose the target
-    // against the final scroll position, not the one on the way there.
-    const next = restoringScroll ? null : routeTarget(main, loading);
-    const active = document.activeElement;
-    const leftBy = isPop && !busy ? linkLeftBy(main) : null;
-    if (leftBy) {
-      // Unmarked focus, so its ring shows after a key; onFocusIn ends the hand-off.
-      leftBy.focus({ preventScroll: true });
-      if (document.activeElement === leftBy) return;
-    }
-    if (next && next !== active && (!placed || active === placed || !main?.contains(active)) && focusForRoute(next)) {
-      // A fragment link or first load scrolls to its target, which may only
-      // exist once async data has rendered; scroll and focus must agree.
-      if (!isPop && fragment && next.id === fragment) next.scrollIntoView({ block: "start" });
-      placed = next;
-    }
-    const elapsed = Date.now() - startedAt;
-    if (elapsed < ROUTE_FOCUS_BUDGET_MS || (busy && elapsed < ROUTE_FOCUS_BUSY_LIMIT_MS)) {
-      frame = requestAnimationFrame(tick);
-      return;
-    }
-    stop();
-    if (!main || main.contains(document.activeElement)) return;
-    const fallback = isPop ? firstControlOnScreen(main) ?? (inViewport(main) ? main : null) : main;
-    if (fallback) focusForRoute(fallback);
-  }
-  document.addEventListener("focusin", onFocusIn);
-  window.addEventListener("keydown", stop, true);
-  window.addEventListener("pointerdown", stop, true);
-  frame = requestAnimationFrame(tick);
-  return stop;
-}
-
-export function useRouteFocus(location: string, search: string): void {
-  const lastPath = useRef<string | null>(null);
-  const lastRoute = useRef({ location, search });
-  const stopHandoff = useRef<() => void>(() => {});
-  useEffect(() => {
-    const firstRun = lastPath.current === null;
-    if (lastPath.current === location) return;
-    lastPath.current = location;
-    // A first load without a #fragment moves nothing; with one, focus goes to
-    // its target, or to the h1 when no element has that id.
-    if (firstRun && !fragmentId()) return;
-    // A page that mounted in this same commit may already have focused its
-    // search box (a clicked link is never a text field).
-    if (isTextEntry(document.activeElement) && document.activeElement !== outgoingField) return;
-    // A WAI-ARIA tab that changes the URL keeps focus: the user is still on the
-    // tablist, and moving to the heading would drop them off it.
-    if (isTabInMain(document.activeElement)) return;
-    stopHandoff.current();
-    stopHandoff.current = startHandoff({
-      outgoing: outgoingHeading,
-      fragment: fragmentId(),
-      isPop: navigationIsPop,
-    });
-  }, [location]);
-
-  useEffect(() => {
-    const last = lastRoute.current;
-    lastRoute.current = { location, search };
-    if (last.location !== location || last.search === search || !navigationIsPop) return;
-    stopHandoff.current();
-    stopHandoff.current = returnFocusAfterQueryPop();
-  }, [location, search]);
-
-  // A same-document fragment activation never changes the wouter path, so the
-  // effect above does not run. Native clicks also mark the navigation non-pop:
-  // otherwise a hashchange after Back/Forward inherits its stale pop flag.
-  // Repeating an already-current #fragment emits no hashchange, so that click
-  // starts the hand-off directly. Back/Forward still arrives via popstate and
-  // hashchange alone, retaining the restored-scroll behavior.
-  useEffect(() => {
-    const startFragmentHandoff = (isPop: boolean) => {
-      const target = document.getElementById(fragmentId());
-      if (!target || !document.getElementById("main")?.contains(target)) return;
-      stopHandoff.current();
-      stopHandoff.current = startHandoff({
-        outgoing: null,
-        fragment: target.id,
-        isPop,
-      });
-    };
-    const onHashChange = () => startFragmentHandoff(navigationIsPop);
-    const onFragmentClick = (event: MouseEvent) => {
-      if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-      const anchor = event.target instanceof Element ? event.target.closest<HTMLAnchorElement>("a[href]") : null;
-      if (!anchor || anchor.hasAttribute("download") || (anchor.target && anchor.target !== "_self")) return;
-      if (anchor.origin !== window.location.origin || anchor.pathname !== window.location.pathname || anchor.search !== window.location.search || !anchor.hash) return;
-      navigationIsPop = false;
-      if (anchor.hash === window.location.hash) startFragmentHandoff(false);
-    };
-    document.addEventListener("click", onFragmentClick);
-    window.addEventListener("hashchange", onHashChange);
-    return () => {
-      document.removeEventListener("click", onFragmentClick);
-      window.removeEventListener("hashchange", onHashChange);
-      stopHandoff.current();
-    };
-  }, []);
-}
-
-// In-app links to a page section (/settings#notification-settings) arrive via
-// pushState, which never jumps to a fragment, and the route-change effect above
-// scrolls to the top anyway. Once the caller's content has loaded, bring the
-// fragment's element into view (waiting a few frames for it to render).
-export function useScrollToHash(ready: boolean): void {
-  useEffect(() => {
-    const id = fragmentId();
-    if (!ready || !id) return;
-
-    let cancelled = false;
-    const deadline = Date.now() + 4000;
-    const tryScroll = () => {
-      if (cancelled) return;
-      const section = document.getElementById(id);
-      if (section) {
-        section.scrollIntoView({ block: "start" });
-      } else if (Date.now() < deadline) {
-        requestAnimationFrame(tryScroll);
-      }
-    };
-    requestAnimationFrame(tryScroll);
-    return () => {
-      cancelled = true;
-    };
-  }, [ready]);
+  // The link each entry was left by, read before the click navigates.
+  document.addEventListener("click", rememberClickedLink, true);
+  // A field changed by keyboard is a new action: an earlier click that stayed
+  // on the page is not how it gets left.
+  document.addEventListener("change", dropClickedLink, true);
+  window.addEventListener("pagehide", commitClickedLink);
 }

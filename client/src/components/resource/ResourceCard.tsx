@@ -1,5 +1,4 @@
 import { parseRouteId } from "@shared/route-id";
-import { arrivedByHistory } from "@/lib/nav-history";
 import { useState, useRef, memo, lazy, Suspense } from "react";
 import { useLocation, Link } from "wouter";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
@@ -8,11 +7,12 @@ import { Button } from "@/components/ui/button";
 import { ExternalLink, Edit, ChevronRight, NotebookPen } from "lucide-react";
 import FavoriteButton from "./FavoriteButton";
 import BookmarkButton from "./BookmarkButton";
+import { useTagRow } from "./ResourceCardTags";
 import { cn } from "@/lib/utils";
 import { Blurhash } from "react-blurhash";
 import type { Resource } from "@shared/schema";
 import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
-import { tagDisplayName, tagLandingPath, uniqueTags } from "@shared/tagNormalize";
+import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 import { trackResourceCardOpened, trackResourceClick, trackTagInteraction } from "@/lib/analytics";
 import "@/styles/components/resource-card.css";
 
@@ -63,9 +63,6 @@ import { categoryGlyph as resourceCategoryMark } from "@/lib/category-glyph";
 // shorter; without this, Back would render it tall again and restore the
 // visitor's scroll position against the wrong page height.
 const failedImages = new Set<string>();
-// Cards whose hidden tags were revealed in this visit.
-const openTagRows = new Set<string>();
-
 function ResourceCard({
   resource,
   fullResource,
@@ -82,10 +79,6 @@ function ResourceCard({
   const [loadedImage, setLoadedImage] = useState<string | null>(null);
   const [failedImage, setFailedImage] = useState<string | null>(null);
   const cardRef = useRef<HTMLDivElement>(null);
-  // Run15 BUG-022: expandable tag row ("+N more" reveals the hidden tags)
-  // Back shows the row as it was left, so a revealed tag that was used is there again.
-  const [showAllTags, setShowAllTags] = useState(() => arrivedByHistory() && openTagRows.has(resource.id));
-
   const numericId = parseRouteId(resource.id) ?? 0;
   const isValidDbResource = numericId > 0;
 
@@ -214,27 +207,7 @@ function ResourceCard({
     </Link>
   );
 
-  // Run15 BUG-022: "+N more" is a real control — clicking it reveals the
-  // remaining tags (and can collapse them again).
-  const tags = uniqueTags(resource.tags);
-  const hiddenTagCount = tags.length - 3;
-  const moreTagsButton = hiddenTagCount > 0 && (
-    <button
-      type="button"
-      className="btn ghost resource-card__more-tags relative z-10"
-      onClick={(e) => {
-        e.stopPropagation();
-        if (showAllTags) openTagRows.delete(resource.id);
-        else openTagRows.add(resource.id);
-        setShowAllTags(!showAllTags);
-      }}
-      aria-expanded={showAllTags}
-      data-testid={`button-more-tags-${resource.id}`}
-    >
-      {showAllTags ? "Show fewer" : `+${hiddenTagCount} more`}
-      <span className="sr-only">{showAllTags || hiddenTagCount !== 1 ? " tags" : " tag"}</span>
-    </button>
-  );
+  const { tags, visibleTags, moreTagsButton } = useTagRow(resource.id, resource.tags);
 
   // R5-053 (run24): no-print — the "Open Link" action is an anchor styled as a
   // button; on paper it printed as a dead rectangle.
@@ -433,7 +406,7 @@ function ResourceCard({
               hosting page (onTagClick) or link to the tag-filtered home. */}
           {tags.length > 0 && (
             <>
-              {(showAllTags ? tags : tags.slice(0, 3)).map((tag) => (
+              {visibleTags.map((tag) => (
                 <Link
                   key={tag}
                   href={tagLandingPath(tag)}

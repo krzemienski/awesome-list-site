@@ -1,4 +1,5 @@
 import { listingNavigation } from "@/lib/listing-navigation";
+import { currentScrollKey } from "@/lib/nav-history";
 import StatePanel from "@/components/layout/StatePanel";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useParams, Link, useLocation, useSearch } from "wouter";
@@ -436,14 +437,10 @@ export default function TaxonomyListing({ level }: Props) {
   };
   // Where the visitor was when they chose a page or filter, for Back. Read at
   // the click: the loading state shortens the document before the URL changes,
-  // and the browser then moves the page up. Matches nav-history's entry key.
+  // and the browser then moves the page up.
   const rememberScroll = () => {
-    const browserWindow: Window & { navigation?: { currentEntry?: { key?: string } | null } } = window;
-    const entryKey = browserWindow.navigation?.currentEntry?.key;
-    outgoingScrollRef.current = {
-      scrollKey: `scrollpos:${entryKey ? `${entryKey}:` : ""}${window.location.pathname}${window.location.search}`,
-      offset: window.scrollY,
-    };
+    const scrollKey = currentScrollKey();
+    outgoingScrollRef.current = scrollKey ? { scrollKey, offset: window.scrollY } : null;
   };
 
   // Task #393: GA4 `category_view` / Mixpanel `category_viewed`. Keyed on the
