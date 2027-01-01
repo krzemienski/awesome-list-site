@@ -42,7 +42,7 @@ import { API_ERROR_CACHE_CONTROL, HASHED_ASSET_CACHE_CONTROL, SESSION_CACHE_CONT
 import { mountVersionRoute } from "./version-route";
 import { asyncHandler } from "./middleware/asyncHandler";
 import { createLogger, logHttpRequest } from "./lib/logger";
-import { installProcessHandlers } from "./ops/processHandlers";
+import { drainOnShutdown, installProcessHandlers } from "./ops/processHandlers";
 import { publicApiCors } from "./middleware/publicApiCors";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -772,7 +772,7 @@ void (async () => {
 
   server.listen(listenOptions, () => {
     logger.info(`Serving on port ${port}`, { mode: isProduction ? 'production' : 'development' });
-
+    drainOnShutdown(server);
     // A second deployment sharing the production database sets
     // DISABLE_BACKGROUND_JOBS=1 so only the primary runs the schedulers, the
     // startup watchdog and the takeover of interrupted enrichment runs.

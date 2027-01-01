@@ -120,7 +120,8 @@ export function getAboutCatalogSummary(
   resourceCount?: number,
   categoryCount?: number,
 ): string {
-  if (!resourceCount || !categoryCount) return "";
-  const { beforeResources, betweenCounts, afterDomains } = getAboutCatalogSummaryParts(siteName);
+  const { beforeResources, betweenCounts, afterDomains, withoutCounts } =
+    getAboutCatalogSummaryParts(siteName);
+  if (!resourceCount || !categoryCount) return withoutCounts;
   return `${beforeResources}${formatAboutResourceCount(resourceCount)}${betweenCounts}${categoryCount}${afterDomains}`;
 }
