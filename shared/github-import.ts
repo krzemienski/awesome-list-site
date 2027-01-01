@@ -1,3 +1,11 @@
+/** A resource whose link a GitHub import changes. */
+export interface LinkChange {
+  id: number;
+  title: string;
+  from: string;
+  to: string;
+}
+
 /** Depth of a taxonomy node a GitHub import would create. */
 export type TaxonomyLevel = "category" | "subcategory" | "sub-subcategory";
 
