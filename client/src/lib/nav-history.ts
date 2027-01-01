@@ -98,6 +98,8 @@ export function arrivedByHistory(): boolean {
   return navigationIsPop;
 }
 
+// A finger that moved less than this has not started to scroll.
+const TOUCH_SLOP_PX = 10;
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 function changesUrl(url: string | URL | null | undefined): boolean {
@@ -184,7 +186,22 @@ if (typeof window !== "undefined") {
     // A sideways swipe (trackpad Back) does not scroll the page.
     if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) cancelRestore();
   }, passive);
-  window.addEventListener("touchmove", cancelRestore, passive);
+  // Same rule for touch: a sideways swipe (Back) is not a scroll. Listen on the
+  // touched node, which still gets the moves after a new page removes it.
+  window.addEventListener("touchstart", (event) => {
+    const { target, touches } = event;
+    const { clientX, clientY } = touches[0];
+    const held = new AbortController();
+    const onMove = (move: Event) => {
+      const touch = (move as TouchEvent).touches[0];
+      const down = Math.abs(touch.clientY - clientY);
+      if (down >= TOUCH_SLOP_PX && down > Math.abs(touch.clientX - clientX)) cancelRestore();
+    };
+    target?.addEventListener("touchmove", onMove, { passive: true, signal: held.signal });
+    const release = () => held.abort();
+    target?.addEventListener("touchend", release, { signal: held.signal });
+    target?.addEventListener("touchcancel", release, { signal: held.signal });
+  }, passive);
   window.addEventListener("keydown", (event) => {
     if (SCROLL_KEYS.has(event.key) && !isTextEntry(document.activeElement)) cancelRestore();
   }, true);
