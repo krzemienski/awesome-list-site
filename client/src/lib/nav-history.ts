@@ -191,16 +191,25 @@ if (typeof window !== "undefined") {
   // Same rule for touch: a sideways swipe (Back) is not a scroll. Listen on the
   // touched node, which still gets the moves after a new page removes it.
   window.addEventListener("touchstart", (event) => {
-    const { target, touches } = event;
-    const { clientX, clientY } = touches[0];
+    const { target } = event;
+    // The fingers this event put down, each measured from where it landed, so
+    // a second or third finger that scrolls counts like the first.
+    const starts = new Map(Array.from(event.changedTouches, (touch) => [touch.identifier, touch]));
     const held = new AbortController();
     const onMove = (move: Event) => {
-      const touch = (move as TouchEvent).touches[0];
-      const down = Math.abs(touch.clientY - clientY);
-      if (down >= TOUCH_SLOP_PX && down > Math.abs(touch.clientX - clientX)) cancelRestore();
+      const scrolled = Array.from((move as TouchEvent).changedTouches).some((touch) => {
+        const start = starts.get(touch.identifier);
+        if (!start) return false;
+        const down = Math.abs(touch.clientY - start.clientY);
+        return down >= TOUCH_SLOP_PX && down > Math.abs(touch.clientX - start.clientX);
+      });
+      if (scrolled) cancelRestore();
+    };
+    const release = (end: Event) => {
+      for (const touch of Array.from((end as TouchEvent).changedTouches)) starts.delete(touch.identifier);
+      if (starts.size === 0) held.abort();
     };
     target?.addEventListener("touchmove", onMove, { passive: true, signal: held.signal });
-    const release = () => held.abort();
     target?.addEventListener("touchend", release, { signal: held.signal });
     target?.addEventListener("touchcancel", release, { signal: held.signal });
   }, passive);
