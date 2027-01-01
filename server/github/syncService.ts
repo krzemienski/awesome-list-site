@@ -1547,7 +1547,7 @@ export class GitHubSyncService {
     // normalized URLs over the whole catalog and fall back to a title+domain
     // match.
     const relink = takeRelink(relinks, resource.url ?? '');
-    const existing = catalog.findByUrl(resource.url ?? '') ?? relink?.row;
+    const existing = catalog.findByUrl(resource.url ?? '', resource.title) ?? relink?.row;
 
     if (!existing) {
       // Same normalized title + same root domain = same item behind a

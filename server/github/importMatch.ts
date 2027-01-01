@@ -60,9 +60,20 @@ export class ImportCatalog {
    * normalizes to it. The catalog can hold both forms (`https://ffmpeg.org`
    * and `https://ffmpeg.org/`); matching the other form made the update
    * write this URL onto it, which `resources_url_unique` rejects (AI-18).
+   * With no exact row and several that normalize to it, the one carrying the
+   * entry's title wins over the first.
    */
-  findByUrl(url: string): CatalogRow | undefined {
-    return this.byExactUrl.get(url) ?? this.byUrl.get(normalizeUrlForDedup(url));
+  findByUrl(url: string, title = ''): CatalogRow | undefined {
+    const exact = this.byExactUrl.get(url);
+    if (exact) return exact;
+    const key = normalizeUrlForDedup(url);
+    const first = this.byUrl.get(key);
+    const wanted = normalizeTitleForDedup(title);
+    if (!first || !wanted) return first;
+    const named = (row: CatalogRow) =>
+      [row.title, humanizeTitle(row.title)].some((name) => normalizeTitleForDedup(name) === wanted);
+    if (named(first)) return first;
+    return this.entries.find((e) => e.urlKey === key && named(e.resource))?.resource ?? first;
   }
 
   findByTitleDomain(title: string, url: string): CatalogRow | undefined {
@@ -276,12 +287,12 @@ export function titleHolds(
   catalog: ImportCatalog,
   plan: Map<string, Relink>,
 ): (entry: Partial<Resource>) => string | undefined {
-  const rowFor = (url: string) => catalog.findByUrl(url) ?? plan.get(linkKey(url))?.row;
+  const rowFor = (url: string, title: string) => catalog.findByUrl(url, title) ?? plan.get(linkKey(url))?.row;
   const claimed = new Set<number>();
   const listed = new Map<string, { link: string; row: CatalogRow | undefined }[]>();
   for (const { title = '', url = '' } of entries) {
     const key = entryKey(title, url);
-    const row = rowFor(url);
+    const row = rowFor(url, title);
     listed.set(key, [...(listed.get(key) ?? []), { link: linkKey(url), row }]);
     if (row && rowKeys(row).includes(key)) claimed.add(row.id);
   }
@@ -289,7 +300,7 @@ export function titleHolds(
   const unclaimedTitles = new Set(rows.filter((row) => !claimed.has(row.id)).flatMap(rowKeys));
 
   return ({ title = '', url = '' }) => {
-    const row = rowFor(url);
+    const row = rowFor(url, title);
     if (!row) return undefined;
     const incoming = entryKey(title, url);
     const own = rowKeys(row);
