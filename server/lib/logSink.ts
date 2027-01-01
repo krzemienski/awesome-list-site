@@ -118,6 +118,8 @@ export function createBufferedSink(
     inFlight = sendWithRetry(takeBatch()).finally(() => {
       inFlight = null;
       reportDrops();
+      // A full batch that built up during this upload does not wait for the timer.
+      if (queue.length >= flushAt) void flushOnce();
     });
     return inFlight;
   };
