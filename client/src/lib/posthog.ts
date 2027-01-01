@@ -14,6 +14,7 @@ import type { IdentityUser } from './analytics-sdk-options';
 import { vendorSdksAllowed } from './analytics';
 import { getAcquisition } from './acquisition';
 import { clearStorageMatching, expireCookiesMatching } from './analytics-storage';
+import { hasSentPageView, markPageViewSent } from './page-title';
 
 const getKey = (): string | undefined =>
   import.meta.env.VITE_POSTHOG_KEY as string | undefined;
@@ -152,6 +153,7 @@ export const phCapture = (name: string, props: Record<string, unknown> = {}) => 
     page_path: safePath(),
     ...props,
   };
+  if (name === 'page_viewed' && hasSentPageView('posthog', merged.page_path)) return;
   if (!ph) {
     // Never buffer before consent, after Decline, or while suppressed.
     if (vendorSdksAllowed() && pending.length < MAX_PENDING_EVENTS) {
@@ -161,6 +163,7 @@ export const phCapture = (name: string, props: Record<string, unknown> = {}) => 
   }
   try {
     ph.capture(name, merged);
+    if (name === 'page_viewed') markPageViewSent('posthog', merged.page_path);
   } catch {
     // Analytics must never break the app.
   }

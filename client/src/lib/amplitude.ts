@@ -1,5 +1,6 @@
 import { getAnalyticsConsent, vendorSdksAllowed } from "./analytics";
 import { isAnalyticsSuppressed } from "./analytics-suppression";
+import { hasSentPageView, markPageViewSent } from "./page-title";
 import type { AmplitudeProductSlots, ManagedPlugin } from "./analytics-sdk-options";
 
 let initialized = false;
@@ -113,7 +114,8 @@ async function consentWasRevoked(runVersion: number): Promise<boolean> {
   ) {
     return false;
   }
-  pendingEvents = [];
+  // After a quick re-grant the queue holds only newer events: optOut emptied it.
+  if (disabled || getAnalyticsConsent() !== "granted") pendingEvents = [];
   if (coreInitialized) amplitudeClient?.setOptOut(true);
   await teardownAmplitudePlugins();
   initStarted = false;
@@ -320,6 +322,7 @@ export function ampTrack(name: string, props: Record<string, unknown> = {}): voi
     page_path: window.location.pathname,
     ...props,
   };
+  if (name === "page_viewed" && hasSentPageView("amplitude", merged.page_path)) return;
   if (!initialized || !amplitudeClient) {
     if (vendorSdksAllowed() && pendingEvents.length < MAX_PENDING_EVENTS) {
       pendingEvents.push({ name, props: merged });
@@ -328,6 +331,7 @@ export function ampTrack(name: string, props: Record<string, unknown> = {}): voi
   }
   try {
     amplitudeClient.track(name, merged);
+    if (name === "page_viewed") markPageViewSent("amplitude", merged.page_path);
   } catch {
     // Analytics must never break the app.
   }

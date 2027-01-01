@@ -25,6 +25,7 @@ import type { OverridedMixpanel } from 'mixpanel-browser';
 import type { IdentityUser } from './analytics-sdk-options';
 import { vendorSdksAllowed } from './analytics';
 import { getAcquisition } from './acquisition';
+import { hasSentPageView, markPageViewSent } from './page-title';
 
 const getToken = (): string | undefined =>
   import.meta.env.VITE_MIXPANEL_TOKEN as string | undefined;
@@ -157,6 +158,7 @@ export const mpTrack = (name: string, props: Record<string, unknown> = {}) => {
     ...autoUrlOverrides(),
     ...props,
   };
+  if (name === 'page_viewed' && hasSentPageView('mixpanel', merged.page_path)) return;
   if (!mp) {
     // Never buffer before consent, after Decline, or while suppressed.
     if (vendorSdksAllowed() && pending.length < MAX_PENDING_EVENTS) {
@@ -166,6 +168,7 @@ export const mpTrack = (name: string, props: Record<string, unknown> = {}) => {
   }
   try {
     mp.track(name, merged);
+    if (name === 'page_viewed') markPageViewSent('mixpanel', merged.page_path);
   } catch {
     // Analytics must never break the app.
   }
