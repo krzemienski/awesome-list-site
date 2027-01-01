@@ -30,6 +30,7 @@ import { formatAdminDateTime as formatSyncDate } from "@/lib/utils";
 import { normalizeGithubRepoInput } from "@shared/validation";
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { GitHubSyncJobList, type SyncQueueItem } from "@/components/admin/GitHubSyncJobList";
+import { GitHubImportRunNotes } from "@/components/admin/GitHubImportRunNotes";
 import { describeEarlierFailures, splitSyncFailures, syncFailureCause } from "@/lib/github-sync-failures";
 import { GitHubImportPreview, ImportPreviewConfirmNote, useImportPreview } from "@/components/admin/GitHubImportPreview";
 import "@/styles/pages/admin-ops-github-links.css";
@@ -55,6 +56,10 @@ interface SyncHistory {
   errorMessage?: string;
   /** F13: every per-item error of a partial/failed import. */
   errorMessages?: string[];
+  /** The queue job that holds this run's skip notes, and how many there are. */
+  jobId?: number;
+  notes?: number;
+  linkChanges?: number;
   resourcesAdded: number;
   resourcesUpdated: number;
   resourcesRemoved: number;
@@ -708,6 +713,9 @@ export default function GitHubSyncPanel() {
                   </dd>
                 </div>
               ) : null}
+              {selectedHistory.jobId !== undefined && (
+                <GitHubImportRunNotes key={selectedHistory.jobId} jobId={selectedHistory.jobId} notes={selectedHistory.notes} linkChanges={selectedHistory.linkChanges} />
+              )}
               {selectedHistory.commitUrl && (
                 <a
                   href={selectedHistory.commitUrl}

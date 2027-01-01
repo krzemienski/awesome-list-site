@@ -43,6 +43,7 @@ import { parseAwesomeList, convertToDbResources } from "./parser";
 import { normalizeUrlForDedup, ensureMinDescription, TAXONOMY_PATH_SEPARATOR } from "./importHygiene";
 import { ImportCatalog, leftOutNote, planRelinks, takeRelink, titleHolds, type CatalogRow, type ImportedFields, type Relink } from "./importMatch";
 import type { LinkChange } from "@shared/github-import";
+import { importNotes } from "./importNotes";
 import { AwesomeListFormatter, generateContributingMd } from "./formatter";
 import { CategoryRepository } from "../repositories/CategoryRepository";
 import { ResourceRepository } from "../repositories/ResourceRepository";
@@ -1435,7 +1436,6 @@ export class GitHubSyncService {
     for (const item of queueItems) {
       this.activeQueueIds.add(item.id);
       try {
-        // Update status to processing
         await this.syncRepo.updateGithubSyncStatus(item.id, 'processing');
 
         if (item.action === 'import') {
@@ -1456,7 +1456,7 @@ export class GitHubSyncService {
             skipped: [result.skipped],
             errors: result.errors.length,
             outcome: result.errors.length === 0 ? 'completed' : succeededSome ? 'partial' : 'failed',
-            errorMessages: result.errors,
+            errorMessages: result.errors, ...importNotes(result),
           };
 
           if (result.errors.length === 0) {

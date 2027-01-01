@@ -81,6 +81,7 @@ import { describeTaxonomyPlan } from "@shared/github-import";
 import { db, runInTransaction } from "../../db";
 import { fetchAwesomeLists, searchAwesomeLists } from "../../github-api";
 import { syncService } from "../../github/syncService";
+import { importNotes } from "../../github/importNotes";
 import { AwesomeListFormatter } from "../../github/formatter";
 import { validateAwesomeList, formatValidationReport } from "../../validation/awesomeLint";
 import { seedDatabase, SeedAbortedError } from "../../seed";
@@ -293,6 +294,7 @@ export function registerExportLinkHealthRoutes(
               errors: result.errors.length,
               outcome: result.errors.length > 0 ? (completed ? 'partial' : 'failed') : 'completed',
               errorMessages: result.errors,
+              ...importNotes(result),
             },
             result.branch,
           );
@@ -521,6 +523,8 @@ export function registerExportLinkHealthRoutes(
                 errors: typeof md.errors === 'number' ? md.errors : errorMessages.length,
                 outcome: typeof md.outcome === 'string' ? md.outcome : undefined,
                 errorMessages,
+                notes: count(md.notes),
+                linkChanges: count(md.linkChangeCount),
               }
             : undefined,
           resourceCount: Array.isArray(q.resourceIds) ? q.resourceIds.length : 0,
@@ -569,6 +573,11 @@ export function registerExportLinkHealthRoutes(
       ]);
 
       const unwrap = (v: any): number => Array.isArray(v) ? (Number(v[0]) || 0) : (Number(v) || 0);
+      // The notes stay on the queue row; the panel reads them from /sync-status/:id.
+      const noteCounts = (q?: { id: number; metadata: unknown }) => {
+        const md = (q?.metadata ?? {}) as Record<string, unknown>;
+        return { jobId: q?.id, notes: unwrap(md.notes), linkChanges: unwrap(md.linkChangeCount) };
+      };
       const fromQueue = queueItems
         .filter(q => q.status === 'completed' || q.status === 'failed')
         .filter(q => !history.some(h => historyBelongsToRun(h, q, queueItems)))
@@ -605,6 +614,7 @@ export function registerExportLinkHealthRoutes(
                 : null,
             errorMessages: Array.isArray(md.errorMessages) ? md.errorMessages.map(String) : [],
             commitUrl: null,
+            ...noteCounts(q),
             resourcesAdded: added,
             resourcesUpdated: updated,
             resourcesRemoved: removed,
@@ -643,6 +653,7 @@ export function registerExportLinkHealthRoutes(
           errorMessage: status === 'failed' ? snapshotError(h.snapshot) : status === 'partial' ? ((h.metadata as any)?.errorMessages ?? []).join('; ') : null,
           errorMessages: Array.isArray((h.metadata as any)?.errorMessages) ? (h.metadata as any).errorMessages.map(String) : [],
           commitUrl: h.commitUrl,
+          ...noteCounts(job),
           resourcesAdded: h.resourcesAdded,
           resourcesUpdated: h.resourcesUpdated,
           resourcesRemoved: h.resourcesRemoved,
