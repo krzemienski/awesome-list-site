@@ -682,7 +682,7 @@ export class GitHubSyncService {
         const listedUnder = firstListing.get(urlKey);
         if (listedUnder !== undefined) {
           const again = this.checkConflict(resource, catalog, relinks);
-          const note = (again.action === 'skip' && again.note) || `"${resource.title}" is listed again under "${taxonomyPath(resource)}"; kept its first listing under "${listedUnder}"`;
+          const note = (again.action === 'skip' ? again.note : undefined) ?? `"${resource.title}" is listed again under "${taxonomyPath(resource)}"; kept its first listing under "${listedUnder}"`;
           logger.info(`- Skipped: ${note}`);
           result.warnings.push(note);
           result.skipped++;
