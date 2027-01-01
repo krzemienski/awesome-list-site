@@ -105,8 +105,57 @@ const linkKey = (url: string) => normalizeUrlForDedup(url.replace(/%28/gi, '(').
 
 export const sameListedLink = (a: string, b: string) => linkKey(a) === linkKey(b);
 
-/** Every address anywhere in the README, including lines the parser cannot read. */
-const ANY_LINK = /https?:\/\/(?:[^\s()<>[\]"`]|\([^\s()<>]*\))+/g;
+/**
+ * Folds the ways one address can be written in Markdown, for both the README
+ * and a stored link: entities, percent and backslash escapes, letter case,
+ * "www." and tracking parameters. Every step is one pass over the text.
+ */
+function foldLinks(text: string): string {
+  return text
+    .replace(/&(?:(?:amp|#0{0,6}38|#x0{0,6}26);)+/gi, '&')
+    .replace(/&#(x[0-9a-f]{1,6}|[0-9]{1,7});/gi, (entity, code: string) => {
+      const point = Number(/^x/i.test(code) ? `0${code}` : code);
+      return point <= 0x10ffff ? String.fromCodePoint(point) : entity;
+    })
+    .replace(/(?:%[0-9a-f]{2})+/gi, (run) => {
+      try {
+        return decodeURIComponent(run);
+      } catch {
+        return run;
+      }
+    })
+    .replace(/\\(?=[!-/:-@[-`{-~])/g, '')
+    .toLowerCase()
+    .replace(/www\./g, '')
+    .replace(/link\.medium\.com/g, 'medium.com')
+    .replace(/:(?:443|80)(?=[/?#])/g, '')
+    .replace(/(?<!\/)\/+(?=[?#])/g, '')
+    .replace(/(?<=[?&])(?:utm_(?:source|medium|campaign|term|content)|gclid|fbclid|mc_cid|mc_eid|ref|source)=[^&#\s()<>"'\]]*&?/g, '');
+}
+
+/**
+ * The address goes on past this point, so it is another, longer one. Doubled
+ * `**`, `__` and `~~` are Markdown emphasis and end it.
+ */
+const GOES_ON = /(?!\*\*|__|~~)[/_\-.=&%+?:@~]*[a-z0-9]/y;
+
+/**
+ * Whether the folded README still shows this stored link, however it is
+ * written. Scheme is ignored. In doubt the answer is yes: the row then stays.
+ */
+function mentions(folded: string, url: string): boolean {
+  // As stored and as normalized: they differ in trailing slash, fragment and encoding.
+  const forms = [url.replace(/^[a-z]+:\/\//i, ''), normalizeUrlForDedup(url)];
+  return forms.some((form) => {
+    const needle = foldLinks(form);
+    for (let at = folded.indexOf(needle); needle && at >= 0; at = folded.indexOf(needle, at + 1)) {
+      GOES_ON.lastIndex = at + needle.length;
+      // A letter, digit, dot or hyphen in front makes it another host.
+      if (!/[a-z0-9.-]/.test(folded.charAt(at - 1)) && !GOES_ON.test(folded)) return true;
+    }
+    return false;
+  });
+}
 
 const repoName = (value: unknown) =>
   typeof value === 'string' ? normalizeGithubRepoInput(value)?.toLowerCase() : undefined;
@@ -142,10 +191,9 @@ export function planRelinks(
   readme: string,
   { repo, ownRepo }: { repo: string; ownRepo: string },
 ): Map<string, Relink> {
-  const listed = new Set([
-    ...entries.map((e) => linkKey(e.url ?? '')),
-    ...Array.from(readme.matchAll(ANY_LINK), (m) => linkKey(m[0].replace(/[.,;:!?']+$/, ''))),
-  ]);
+  const listed = new Set(entries.map((e) => linkKey(e.url ?? '')));
+  // Also anywhere else in the README, including lines the parser cannot read.
+  const folded = foldLinks(readme);
   const held = new Set<string>();
   const rowsByTitle = new Map<string, typeof rows>();
   for (const row of rows) {
@@ -169,7 +217,7 @@ export function planRelinks(
     // moves nor makes an approved row's edit ambiguous.
     const sharing = rowsByTitle.get(key)!;
     const approved = sharing.filter((row) => row.status === 'approved');
-    const gone = approved.filter((row) => !listed.has(linkKey(row.url)));
+    const gone = approved.filter((row) => !listed.has(linkKey(row.url)) && !mentions(folded, row.url));
     let decision: Relink;
     if (!approved.length) decision = { kept: `that resource is ${sharing[0].status}` };
     else if (!gone.length) decision = { kept: 'the stored link is still in the list' };
