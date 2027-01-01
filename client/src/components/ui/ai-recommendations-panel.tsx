@@ -126,6 +126,7 @@ export default function AIRecommendationsPanel({
   });
 
   const generatedKeyRef = useRef<string | null>(null);
+  const [reusedKey, setReusedKey] = useState<string | null>(null);
 
   useEffect(() => {
     if (
@@ -148,7 +149,7 @@ export default function AIRecommendationsPanel({
       && typeof cacheOwner === "string"
       && hasFreshRecommendationsCache(cacheOwner, generationKey);
     generatedKeyRef.current = generationKey;
-    if (reuseFreshCache) return;
+    if (reuseFreshCache) return setReusedKey(generationKey);
     generateRecommendations(isAuthenticated ? effectiveProfile : undefined);
   }, [
     authLoading,
@@ -169,9 +170,7 @@ export default function AIRecommendationsPanel({
     () => new Map(LEARNING_FORMAT_OPTIONS.map((option) => [option.value, option.label])),
     [],
   );
-  const timeLabel = TIME_COMMITMENT_OPTIONS.find(
-    (option) => option.value === effectiveProfile.timeCommitment,
-  )?.label;
+  const timeLabel = TIME_COMMITMENT_OPTIONS.find((option) => option.value === effectiveProfile.timeCommitment)?.label;
 
   const authoritativeExcludedIds = new Set(
     feedbackStates
@@ -196,13 +195,14 @@ export default function AIRecommendationsPanel({
 
   // One view per panel load: a fresh device cache reused without a request,
   // a finished request (including an empty result), or saved results kept
-  // after a failed refresh. A stale cache waits for its background refresh.
+  // after a failed refresh. A stale cache, or an empty one about to be asked
+  // again, waits for that request.
   const viewTrackedRef = useRef(false);
   const resultsSettled =
     !authLoading
     && !isLoading
     && canRenderRecommendations
-    && (isFromCache ? !isStale || isError : isSuccess);
+    && (isFromCache ? isError || (!isStale && (recommendations.length > 0 || reusedKey === generationKey)) : isSuccess);
   useEffect(() => {
     if (!resultsSettled || viewTrackedRef.current) return;
     viewTrackedRef.current = true;
