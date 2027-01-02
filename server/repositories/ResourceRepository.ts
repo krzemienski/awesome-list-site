@@ -42,7 +42,7 @@ import { searchTermGroups } from "@shared/video-search-terms";
 import { decodeResourceTextFields } from "../github/importHygiene";
 import { invalidatePublicCache } from "../cache/publicCache";
 import { findTaggedResourceIds, findTagSpellings, loadPublicTagVocabulary } from "./TagRepository";
-import { transitionResourceInTransaction, withResourcePublication, type ExpectedRow } from "./resourcePublication";
+import { transitionResourceInTransaction, withResourcePublication, type ExpectedRow, type ExpectedValues } from "./resourcePublication";
 import { resolveCategoryPath } from "./categoryPath";
 import { LearningJourneyRepository } from "./LearningJourneyRepository";
 import { ConflictError } from "../middleware/errors";
@@ -1234,7 +1234,7 @@ export class ResourceRepository {
     id: number,
     resource: Partial<InsertResource>,
     audit: { performedBy?: string; notes?: string; rejectionReason?: string; automaticKind?: boolean } | false = {},
-    options: { mergeMetadata?: Record<string, unknown>; expectedRow?: ExpectedRow } = {},
+    options: { mergeMetadata?: Record<string, unknown>; expectedRow?: ExpectedRow; expectedValues?: ExpectedValues } = {},
   ): Promise<Resource> {
     // Task #248: same universal decode boundary as createResource.
     resource = this.normalizeResourceFacets(decodeResourceTextFields({ ...resource }), false);

@@ -45,6 +45,9 @@ export const RESOURCE_PROVIDER_VALUES = [
   "other",
 ] as const;
 
+/** Provider values that name no organisation, for places that publish one. */
+export const NON_ORGANIZATION_PROVIDERS: readonly string[] = ["unknown", "self-hosted", "other"];
+
 export const RESOURCE_SKILL_LEVEL_VALUES = [
   "unknown",
   "beginner",
