@@ -172,6 +172,14 @@ export interface AwesomeListListing {
   generalCount: number;
   scopeIntro: string;
   scopeIntroTagged: string;
+  /** Hand-written guide, only for the topics that have one (server/topicGuides.ts). */
+  guide?: {
+    title: string;
+    description: string;
+    heading: string;
+    body: string;
+    picks: { id: number; title: string; why: string }[];
+  };
   scope: {
     ignoredSubcategory: boolean;
     ignoredSubSubcategory: boolean;

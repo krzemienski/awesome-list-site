@@ -28,7 +28,7 @@ import { AUTH_METHODS } from "@shared/schema";
 import { RESOURCE_FORMAT_VALUES, RESOURCE_PROVIDER_VALUES, RESOURCE_SKILL_LEVEL_VALUES, RESOURCE_SEARCH_SORT_VALUES } from "@shared/resourceFacets-core";
 import { RECOMMENDATION_FEEDBACK_VALUES, RECOMMENDATION_SIGNAL_CODES } from "@shared/recommendations";
 import { setRouteQuerySchema, setRouteResponseSchema } from "./install";
-import { genericQuerySchema, MAX_PARAM_LENGTH } from "./inference";
+import { genericQuerySchema, MAX_PARAM_LENGTH, singleValueQuerySchema } from "./inference";
 
 // ---------------------------------------------------------------------------
 // Shared primitives
@@ -418,6 +418,13 @@ const awesomeListListingResponseSchema = z.object({
   generalCount: z.number().int().nonnegative(),
   scopeIntro: z.string(),
   scopeIntroTagged: z.string(),
+  guide: z.object({
+    title: z.string(),
+    description: z.string(),
+    heading: z.string(),
+    body: z.string(),
+    picks: z.array(z.object({ id: z.number(), title: z.string(), why: z.string() })),
+  }).optional(),
   scope: z.object({
     ignoredSubcategory: z.boolean(),
     ignoredSubSubcategory: z.boolean(),
@@ -628,7 +635,7 @@ export function registerCoreEndpointSchemas(): void {
       subcategory: z.string().max(MAX_PARAM_LENGTH).optional().describe("Subcategory display name"),
       search: z.string().max(MAX_PARAM_LENGTH).optional().describe("Full-text search"),
     }),
-    guard: genericQuerySchema,
+    guard: singleValueQuerySchema("category", "subcategory", "search"),
   });
   const noQuerySchema = z.object({});
   for (const path of ["/api/public/categories", "/api/public/tags", "/api/tags"]) {
@@ -772,6 +779,7 @@ export function registerCoreEndpointSchemas(): void {
   setRouteQuerySchema("get", "/api/resources/kinds/counts", {
     name: "ResourceKindCountsQuery",
     schema: resourceKindCountsQuerySchema,
+    guard: singleValueQuerySchema("category"),
   });
 
   setRouteResponseSchema("get", "/api/public/collections/:shareId", {
@@ -886,7 +894,13 @@ function registerDocumentedHandlerQueries(): void {
       jobId: digits("Discoveries of this research job (default: all pending)"),
     }],
   ];
+  /** Public reads whose handlers take these as one string each. */
+  const singleValued: Record<string, string[]> = {
+    "/api/awesome-list": ["category", "subcategory", "subSubcategory"],
+    "/api/journeys": ["category"],
+  };
   for (const [method, path, name, shape] of documented) {
-    setRouteQuerySchema(method, path, { name, schema: z.object(shape), guard: genericQuerySchema });
+    const guard = singleValued[path] ? singleValueQuerySchema(...singleValued[path]) : genericQuerySchema;
+    setRouteQuerySchema(method, path, { name, schema: z.object(shape), guard });
   }
 }
