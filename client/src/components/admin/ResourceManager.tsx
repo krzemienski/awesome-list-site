@@ -974,7 +974,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
       url.searchParams.delete("resourceId");
       window.history.replaceState({}, "", url.pathname + url.search + url.hash);
     };
-    apiFetch(`/api/resources/${rid}`, { credentials: "include" })
+    apiFetch(`/api/admin/resources/${rid}`, { credentials: "include" })
       .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
       .then((resource: AdminResourceWire) => openEditDialog(normalizeAdminResource(resource)))
       .catch(() => {

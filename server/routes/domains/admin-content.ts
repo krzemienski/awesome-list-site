@@ -1119,6 +1119,15 @@ export function registerAdminContentRoutes(
     }
   }));
 
+  // GET /api/admin/resources/:id - One stored row, for the editor. The public
+  // read works some values out (provider), and an editor must show what is stored.
+  app.get('/api/admin/resources/:id', isAuthenticated, isAdmin, asyncHandler(async (req, res) => {
+    const id = parseBoundedInt(req.params.id);
+    const resource = id === null ? undefined : await resourceRepo.getResource(id);
+    if (!resource) return res.status(404).json({ message: 'Resource not found' });
+    res.json(resource);
+  }));
+
   // POST /api/admin/resources - Create a new resource (admin only)
   app.post('/api/admin/resources', isAuthenticated, isAdmin, asyncHandler(async (req: any, res) => {
     try {
