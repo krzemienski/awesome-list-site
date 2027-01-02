@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { requestClerk } from "@/lib/clerk-bridge";
 import { useLocation, useSearch } from "wouter";
+import { requestClerk } from "@/lib/clerk-bridge";
 import { retryingImport } from "@/lib/lazy-optional";
 import AccountPill from "./AccountPill";
 import type AccountMenuComponent from "./AccountMenu";
@@ -22,6 +22,12 @@ function loadMenu() {
   return pending;
 }
 
+/**
+ * The account button, with its menu fetched after the first paint. Until the
+ * chunk arrives this is the same button: a press on it is remembered and
+ * replayed on the real menu, and if the chunk cannot be fetched the press goes
+ * to the page that offers the same actions.
+ */
 export default function AccountMenuSlot(props: AccountMenuProps) {
   const [loaded, setLoaded] = useState<{ takeFocus: boolean; intent: MenuIntent | null } | null>(
     null,
