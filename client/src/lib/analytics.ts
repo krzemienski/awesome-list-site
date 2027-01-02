@@ -326,7 +326,8 @@ export const trackSignUp = (method: string) => {
 export const trackSelectContent = (
   contentType: string,
   contentId: string | number,
-  extra: Record<string, unknown> = {}
+  extra: Record<string, unknown> = {},
+  replit?: boolean,
 ) => {
   const gaParams = {
     content_type: contentType,
@@ -337,7 +338,7 @@ export const trackSelectContent = (
     track(
       'resource_viewed',
       { resource_id: String(contentId), ...extra },
-      { ga: { name: 'select_content', params: gaParams } },
+      { ga: { name: 'select_content', params: gaParams }, replit },
     );
   } else {
     track('select_content', gaParams, { product: false });

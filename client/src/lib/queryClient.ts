@@ -136,9 +136,10 @@ const getQueryFn: <T>(options: {
   async ({ queryKey }) => {
     const url = queryKey[0] as string;
     const startTime = performance.now();
+    let res: Response | undefined;
     
     try {
-      const res = await apiFetch(url, {
+      res = await apiFetch(url, {
         credentials: "include",
         cache: catalogRequestCache(),
       });
@@ -156,11 +157,8 @@ const getQueryFn: <T>(options: {
       await throwIfResNotOk(res);
       return await res.json();
     } catch (error) {
-      const endTime = performance.now();
-      const responseTime = endTime - startTime;
-      
-      // Track API errors
-      trackApiPerformance(url, responseTime, 0);
+      // Status 0 means no response arrived; one that did is recorded above.
+      if (!res) trackApiPerformance(url, performance.now() - startTime, 0);
       // BUG-038 (run24): a 401 is an expected signed-out/expired-session
       // outcome, not an application error — don't report it to analytics.
       const is401 = error instanceof ApiError && error.status === 401;
