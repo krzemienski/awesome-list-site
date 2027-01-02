@@ -186,7 +186,7 @@ function ClerkQueryClientCacheInvalidator() {
       prevUserIdRef.current = userId;
     });
     return unsubscribe;
-  }, [addListener, qc]);
+  }, [addListener, clerk, qc]);
 
   return null;
 }
