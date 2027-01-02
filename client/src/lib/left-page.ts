@@ -9,19 +9,23 @@
 /** How long a leave signal counts; a cancelled leave must not silence the page. */
 const LEAVING_MS = 10_000;
 let leftAt = -Infinity;
+/** Back-forward restores; a report scheduled before one was frozen mid-leave. */
+let restores = 0;
 
 const leaving = () => {
   leftAt = performance.now();
 };
 window.addEventListener("beforeunload", leaving);
 window.addEventListener("pagehide", leaving);
-window.addEventListener("pageshow", () => {
+window.addEventListener("pageshow", (event) => {
   leftAt = -Infinity;
+  if (event.persisted) restores++;
 });
 
 /** Runs `report` after one task, unless the page is being left. */
 export function unlessLeaving(report: () => void) {
+  const scheduledRestores = restores;
   setTimeout(() => {
-    if (performance.now() - leftAt >= LEAVING_MS) report();
+    if (restores === scheduledRestores && performance.now() - leftAt >= LEAVING_MS) report();
   }, 0);
 }
