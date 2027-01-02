@@ -1820,7 +1820,7 @@ function homeShellChrome(): string {
           };
           const taxonomyCrumbs = crumbs.slice(1, -1);
           const deepestTaxonomy = taxonomyCrumbs.at(-1);
-          const provider = (resource as any).provider;
+          const provider = resource.provider;
           const image = resourcePreviewImage(resource.metadata?.ogImage, resource.url);
           const resourceEntity: Record<string, unknown> = {
             "@type": entityTypeByFormat[format] ?? "CreativeWork",
