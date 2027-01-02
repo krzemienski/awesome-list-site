@@ -68,7 +68,7 @@ Standard shadcn/ui primitives present in the repo. Import from
   `radio-group`, `select`, `slider`, `input-otp`, `form` (react-hook-form wrapper),
   `toggle`, `toggle-group`.
 - **Overlays:** `dialog`, `alert-dialog`, `sheet`, `drawer`, `popover`, `hover-card`,
-  `tooltip`, `dropdown-menu`, `context-menu`, `menubar`, `command`.
+  `dropdown-menu`, `context-menu`, `menubar`, `command`.
 - **Layout & navigation:** `card`, `separator`, `tabs`, `accordion`, `collapsible`,
   `scroll-area`, `resizable`, `sidebar`, `navigation-menu`, `breadcrumb`, `carousel`,
   `aspect-ratio`, `paginator`.

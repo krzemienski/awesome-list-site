@@ -520,17 +520,16 @@ export default function Profile({ user }: ProfileProps) {
             </AlertDialogContent>
           </AlertDialog>
         </div>
-        {logoutError ? (
-          <Alert
-            variant="destructive"
-            className="sm:basis-full"
-            data-testid="profile-logout-error"
-          >
-            <AlertTitle>Sign out failed</AlertTitle>
-            <AlertDescription>{logoutError}</AlertDescription>
-          </Alert>
-        ) : null}
       </div>
+
+      {/* Below the header row, not in it: on wide screens that row does not
+          wrap, and the alert squeezed the name to one letter a line. */}
+      {logoutError ? (
+        <Alert variant="destructive" className="mb-8" data-testid="profile-logout-error">
+          <AlertTitle>Sign out failed</AlertTitle>
+          <AlertDescription>{logoutError}</AlertDescription>
+        </Alert>
+      ) : null}
 
       {/* Stats */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
