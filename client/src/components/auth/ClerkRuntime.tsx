@@ -15,6 +15,7 @@ import { setSessionTokenRefresher } from "@/lib/queryClient";
 import { authPageHeadings } from "@shared/seo-templates";
 import { useClerkAppearance } from "@/lib/clerk-appearance";
 import { hasClerkSessionHint, publishClerkState, useClerkSlots, type BridgedClerk } from "@/lib/clerk-bridge";
+import { settleEndedSession } from "@/hooks/useAuth";
 import AuthConversionTracker from "./AuthConversionTracker";
 import GuestBookmarkMerge from "./GuestBookmarkMerge";
 
@@ -65,6 +66,12 @@ const clerkLocalization = {
 };
 
 const SIGN_OUT_TIMEOUT_MS = 10_000;
+
+/** A client Clerk really fetched, not one it stood in while it could not. */
+function isClerkAnswer(clerk: { status: string; client?: { id?: string } }): boolean {
+  const id = clerk.client?.id;
+  return !!id && id !== "client_init" && clerk.status !== "degraded";
+}
 
 /** Publishes Clerk's load/session state and actions to the eager app. */
 function ClerkBridgePublisher() {
@@ -146,12 +153,14 @@ function ClerkBridgePublisher() {
 // switch (sign-in, sign-out, account change) clears the query cache so no
 // user-scoped data leaks across identities.
 function ClerkQueryClientCacheInvalidator() {
-  const { addListener } = useClerk();
+  const clerk = useClerk();
+  const { addListener } = clerk;
   const qc = useQueryClient();
   const prevUserIdRef = useRef<string | null | undefined>(undefined);
 
   useEffect(() => {
     const unsubscribe = addListener(({ user, client }) => {
+      if (client && !client.signedInSessions.length && isClerkAnswer(clerk)) settleEndedSession();
       // Clerk drops the user before its sign-out request is answered, and keeps
       // it dropped if that request is lost. While its client still lists a
       // session, nobody has signed out.

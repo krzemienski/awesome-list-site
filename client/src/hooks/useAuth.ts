@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { ClerkLoadError, hasClerkSessionHint, whenClerkLoaded } from '@/lib/clerk-bridge';
+import { ClerkLoadError, SIGN_OUT_ASKED_KEY, hasClerkSessionHint, whenClerkLoaded } from '@/lib/clerk-bridge';
 import { queryClient, ApiError, renewSessionToken } from '@/lib/queryClient';
 import { notifyCrossTabSync } from '@/lib/crossTabSync';
-import { safeRemoveItem } from '@/lib/safeStorage';
+import { safeGetItem, safeRemoveItem, safeSetItem } from '@/lib/safeStorage';
 import { forgetPrivateSearches, settlePrivateSearches } from '@/lib/private-search';
 import { mpIdentify, mpReset, optOutMixpanel } from '@/lib/mixpanel';
 import { phIdentify, phReset, optOutPosthog } from '@/lib/posthog';
@@ -15,12 +15,33 @@ import { useToast } from '@/hooks/use-toast';
 import type { AuthMethod } from '@shared/schema';
 import { apiFetch } from "@/lib/api-fetch";
 
+// Set while signOutAndVerify runs: its caller clears, after its own event.
+let signingOut = false;
+
+/** Another member signing in must not inherit the drafts of one who asked to leave. */
+function settleAskedSignOutFor(userId: string | undefined): void {
+  const asked = safeGetItem(SIGN_OUT_ASKED_KEY);
+  if (!asked || !userId) return;
+  if (userId !== asked) clearSignedInClientState();
+  else safeRemoveItem(SIGN_OUT_ASKED_KEY);
+}
+
+/**
+ * The answer to a sign-out request can be lost after the session has ended.
+ * Clerk says so later, and then this device clears as a sign-out does. Only
+ * after a press of Sign out, and it never ends or touches a session.
+ */
+export function settleEndedSession(): void {
+  if (!signingOut && safeGetItem(SIGN_OUT_ASKED_KEY)) clearSignedInClientState();
+}
+
 /**
  * Per-device state that belongs to the person who just signed out: the
  * private submit drafts, analytics identities, and other tabs' auth view.
  * Every sign-out path (account menu and the /logout route) runs this.
  */
 export function clearSignedInClientState(): void {
+  safeRemoveItem(SIGN_OUT_ASKED_KEY);
   safeRemoveItem('submit-resource-draft');
   safeRemoveItem('submit-link-draft');
   forgetPrivateSearches();
@@ -92,6 +113,20 @@ function logoutRequestSignal(): AbortSignal {
  * Every sign-out path (account menu and the /logout route) runs this.
  */
 export async function signOutAndVerify(): Promise<void> {
+  // A direct /logout load presses before it knows who is signed in.
+  const asking = await queryClient
+    .ensureQueryData<AuthResponse>({ queryKey: ['/api/auth/user'], queryFn: fetchAuthUser })
+    .catch(() => null);
+  if (asking?.user?.authMethod === 'clerk') safeSetItem(SIGN_OUT_ASKED_KEY, asking.user.id);
+  signingOut = true;
+  try {
+    await endSessions();
+  } finally {
+    signingOut = false;
+  }
+}
+
+async function endSessions(): Promise<void> {
   // End the owner password session too (no-op for Clerk-only sessions), or
   // the server would still see the admin after Clerk signs out.
   await apiFetch('/api/auth/admin-logout', {
@@ -106,6 +141,7 @@ export async function signOutAndVerify(): Promise<void> {
   const clerk = await whenClerkLoaded();
   await clerk.signOut(() => {
     // Clerk's answer came after the failure was shown: the session is over.
+    trackLoggedOut('this_device');
     clearSignedInClientState();
     window.location.assign('/');
   });
@@ -185,6 +221,7 @@ const SIGNED_OUT: AuthResponse = { user: null, isAuthenticated: false };
 async function fetchAuthUser(): Promise<AuthResponse> {
   const auth = await readAuthUser();
   settlePrivateSearches(auth.user?.id);
+  settleAskedSignOutFor(auth.user?.id);
   return auth;
 }
 

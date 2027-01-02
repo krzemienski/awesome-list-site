@@ -24,8 +24,8 @@ import { useAnalytics } from "./hooks/use-analytics";
 import { trackSiteError } from "./lib/analytics";
 import { afterPaint } from "./lib/after-paint";
 import { useCrossTabSync } from "./lib/crossTabSync";
-import { canUseSiteStorage } from "./lib/safeStorage";
-import { hasClerkSessionHint, requestClerk, routeNeedsClerk, useClerkBridge } from "./lib/clerk-bridge";
+import { canUseSiteStorage, safeGetItem } from "./lib/safeStorage";
+import { SIGN_OUT_ASKED_KEY, hasClerkSessionHint, requestClerk, routeNeedsClerk, useClerkBridge } from "./lib/clerk-bridge";
 import {
   applyProductProfile,
   resolveProductProfile,
@@ -814,7 +814,8 @@ function ClerkHost() {
   const { requested } = useClerkBridge();
   const [location] = useLocation();
   useEffect(() => {
-    if (routeNeedsClerk(location) || hasClerkSessionHint()) requestClerk();
+    // An unconfirmed sign-out also needs Clerk: only it can say how it ended.
+    if (routeNeedsClerk(location) || hasClerkSessionHint() || safeGetItem(SIGN_OUT_ASKED_KEY)) requestClerk();
   }, [location]);
   // clerk-js cannot start without site storage and would only log an error;
   // the auth surfaces show their storage-blocked state instead.

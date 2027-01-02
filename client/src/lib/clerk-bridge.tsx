@@ -163,6 +163,9 @@ export function hasClerkSessionHint(): boolean {
   return /[?&]__clerk_/.test(window.location.search);
 }
 
+/** localStorage: the member who pressed Sign out, until the session's end is known. */
+export const SIGN_OUT_ASKED_KEY = "signout-asked";
+
 // ---------------------------------------------------------------------------
 // Clerk UI slots
 // ---------------------------------------------------------------------------
