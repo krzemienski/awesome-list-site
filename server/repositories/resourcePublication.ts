@@ -9,7 +9,11 @@ import { resolveCategoryPath } from "./categoryPath";
 type ResourceTransaction = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** The row no longer has the values the caller planned its write from. */
-export class StaleResourceError extends Error {}
+export class StaleResourceError extends Error {
+  constructor(readonly fields: readonly string[] = []) {
+    super();
+  }
+}
 
 /**
  * Every field a planned write may overwrite, directly or (the taxonomy ids in
@@ -17,6 +21,12 @@ export class StaleResourceError extends Error {}
  */
 const EXPECTED_FIELDS = ["url", "status", "title", "description", "category", "subcategory", "subSubcategory"] as const;
 export type ExpectedRow = Pick<Resource, (typeof EXPECTED_FIELDS)[number]>;
+
+/** The values an editor was opened with. Only the keys present are compared. */
+export type ExpectedValues = Partial<Record<
+  (typeof EXPECTED_FIELDS)[number] | "resourceFormat" | "provider" | "skillLevel",
+  string | null
+>>;
 
 /**
  * Commit boundary for publication and its dependent writes. Research approvals
@@ -80,6 +90,8 @@ export async function transitionResourceInTransaction(
     expectedStatus?: string; notes?: string;
     /** Write only while the row still has these, checked under the row lock. */
     expectedRow?: ExpectedRow; audit?: boolean; rejectionReason?: string;
+    /** Same check for an editor: the error names the fields that moved. */
+    expectedValues?: ExpectedValues;
     /** The patch's kind came from the classifier, so the audit entry is not an admin choice. */
     automaticKind?: boolean;
     /**
@@ -95,6 +107,10 @@ export async function transitionResourceInTransaction(
   if (expectedRow && EXPECTED_FIELDS.some((field) => before[field] !== expectedRow[field])) {
     throw new StaleResourceError();
   }
+  const stale = Object.entries(options.expectedValues ?? {})
+    .filter(([field, value]) => before[field as keyof ExpectedValues] !== value)
+    .map(([field]) => field);
+  if (stale.length > 0) throw new StaleResourceError(stale);
   if (options.expectedStatus && before.status !== options.expectedStatus) {
     throw new Error(options.expectedStatus === 'pending' ? 'Resource is not pending approval' : 'Resource is not approved');
   }

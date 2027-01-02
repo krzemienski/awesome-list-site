@@ -72,6 +72,8 @@ import {
 import { sanitizeUser, parseBoundedInt, PG_INT_MAX, validateBody } from "../../validation/inputs";
 import { decodeResourceTextFields } from "../../github/importHygiene";
 import { sendCategoryPathError } from "../../repositories/categoryPath";
+import { StaleResourceError } from "../../repositories/resourcePublication";
+import { takeExpectedResource, staleEditorMessage } from "../../validation/expectedResource";
 import { isDatabaseUnavailableError } from "../../db/errors";
 import { runInTransaction } from "../../db";
 import { isUniqueViolation } from "../../errors/pgErrors";
@@ -694,6 +696,11 @@ export function registerAdminContentRoutes(
       // status transition).
       const rawRejectionReason = bodyForValidation.rejectionReason;
       delete bodyForValidation.rejectionReason;
+      // Nor is what the editor opened on. Scripted writes may leave it out.
+      const expected = takeExpectedResource(bodyForValidation);
+      if (!expected.success) {
+        return res.status(400).json(buildValidationEnvelope(expected.error));
+      }
       let editorRejectionReason: string | undefined;
       if (bodyForValidation.status === 'rejected' && resource.status !== 'rejected') {
         const rejection = resourceRejectionSchema.safeParse({ reason: rawRejectionReason });
@@ -797,7 +804,7 @@ export function registerAdminContentRoutes(
         notes: editorRejectionReason ? 'Resource rejected by admin from the resource editor' : 'Resource updated by admin',
         rejectionReason: editorRejectionReason,
         automaticKind: validatedData.kind === null,
-      });
+      }, { expectedValues: expected.data });
       
       res.json(updatedResource);
     } catch (error: any) {
@@ -807,6 +814,9 @@ export function registerAdminContentRoutes(
         const url = httpsUrlSchema.safeParse(req.body?.url);
         const owner = url.success ? await resourceRepo.getResourceByUrl(url.data) : undefined;
         return res.status(409).json(duplicateUrlResponse(owner?.id ?? null));
+      }
+      if (error instanceof StaleResourceError) {
+        return res.status(409).json({ message: staleEditorMessage(error.fields) });
       }
       if (sendCategoryPathError(res, error)) return;
       logger.error('Error updating resource:', error);

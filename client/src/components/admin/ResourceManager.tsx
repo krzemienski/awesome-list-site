@@ -67,6 +67,7 @@ import { queryUnavailableReason } from "@/lib/query-availability";
 import { ChipButton } from "@/components/ui/chip-button";
 import "@/styles/pages/admin-catalog-resources.css";
 import { apiFetch } from "@/lib/api-fetch";
+import { editSnapshot, type EditSnapshot } from "@/components/admin/editSnapshot";
 
 const resourceKindLabel = (kind: ResourceKind) => RESOURCE_KIND_LABELS[kind];
 type ResourceMetadata = Record<string, unknown> & { featured?: boolean };
@@ -526,7 +527,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
   };
 
   const updateMutation = useMutation({
-    mutationFn: async ({ id, data }: { id: number, data: Partial<AdminResource> & { rejectionReason?: string } }) => {
+    mutationFn: async ({ id, data }: { id: number, data: Partial<AdminResource> & { rejectionReason?: string; expected?: EditSnapshot } }) => {
       return await apiRequest(`/api/admin/resources/${id}`, {
         method: 'PUT',
         body: JSON.stringify(data)
@@ -552,6 +553,9 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
       // BUG-049: keep the dialog open and surface the server's message inline
       // so the operator can correct the field, not just see a vanishing toast.
       showServerFormError("edit", error, "Failed to update resource");
+      // A refused save means the table row is behind: refetch so reopening
+      // the editor starts from the current values.
+      void queryClient.invalidateQueries({ queryKey: ['/api/admin/resources'] });
     }
   });
 
@@ -898,7 +902,12 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
   const deleteTriggerRef = useRef<HTMLElement | null>(null);
   const createTriggerRef = useRef<HTMLElement | null>(null);
 
+  // Kept apart from selectedResource, which a Kind or Featured change replaces
+  // with the latest row while the form still holds the opening values.
+  const openedValuesRef = useRef<EditSnapshot>({});
+
   const openEditDialog = (resource: AdminResource) => {
+    openedValuesRef.current = editSnapshot(resource);
     // Capture the triggering row button (falls back to null for the
     // deep-link path, where there is no in-page trigger to restore to).
     const active = document.activeElement;
@@ -1063,6 +1072,7 @@ export default function ResourceManager({ createRequest = 0 }: { createRequest?:
       id: selectedResource.id,
       data: {
         ...(fields as Partial<AdminResource>),
+        expected: openedValuesRef.current,
         ...(needsRejectionReason ? { rejectionReason: rejectionReason.trim() } : {}),
       },
     });
