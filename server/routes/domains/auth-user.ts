@@ -25,7 +25,6 @@
 
 import type { Express, RequestHandler } from "express";
 import rateLimit from "express-rate-limit";
-import { clerkClient } from "@clerk/express";
 import type { User } from "@shared/schema";
 import { UserRepository } from "../../repositories";
 import {
@@ -39,6 +38,7 @@ import { negotiated429Handler } from "../../middleware/rateLimit";
 import { PgRateLimitStore } from "../../middleware/pgRateLimitStore";
 import { asyncHandler } from "../../middleware/asyncHandler";
 import { createLogger } from "../../lib/logger";
+import { revokeClerkSessions } from "../../lib/revokeClerkSessions";
 
 const logger = createLogger("auth");
 
@@ -137,17 +137,9 @@ export function registerAuthUserRoutes(
         clearAdminSessionCookies(res);
         return res.json({ message: "Signed out everywhere" });
       }
-      const sessions = await clerkClient.sessions.getSessionList({
-        userId: clerkUserId,
-        status: "active",
-      });
-      const list = Array.isArray((sessions as any)?.data)
-        ? (sessions as any).data
-        : (sessions as any);
-      let revoked = 0;
-      for (const session of list ?? []) {
-        await clerkClient.sessions.revokeSession(session.id);
-        revoked += 1;
+      const { revoked, stillActive } = await revokeClerkSessions(clerkUserId, req.clerkIdentity?.sessionId);
+      if (stillActive > 0) {
+        return res.status(502).json({ message: "Some devices could not be signed out", sessionsRevoked: revoked, sessionsActive: stillActive });
       }
       res.json({ message: "Signed out everywhere", sessionsRevoked: revoked });
     } catch (error) {
