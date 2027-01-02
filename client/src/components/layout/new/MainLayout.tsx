@@ -181,13 +181,15 @@ interface MainLayoutProps {
   user?: AuthUser;
   onLogout?: () => void;
   logoutError?: string | null;
+  onRetryLogout?: () => void;
+  isLoggingOut?: boolean;
   renderSearchDialog?: (controls: {
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
   }) => React.ReactNode;
 }
 
-export default function MainLayout({ productProfile, nav, isLoading, navError, onRetryNav, children, user, onLogout, logoutError, renderSearchDialog }: MainLayoutProps) {
+export default function MainLayout({ productProfile, nav, isLoading, navError, onRetryNav, children, user, onLogout, logoutError, onRetryLogout, isLoggingOut, renderSearchDialog }: MainLayoutProps) {
   const homeBoot = useHomeBoot();
   const [location] = useLocation();
   // wouter's location hook tracks pathname only; query-only history changes
@@ -344,6 +346,8 @@ export default function MainLayout({ productProfile, nav, isLoading, navError, o
           user={user}
           onLogout={onLogout}
           logoutError={logoutError}
+          onRetryLogout={onRetryLogout}
+          isLoggingOut={isLoggingOut}
           categories={nav?.categories ?? []}
         />
         <div className="app-shell-row" data-browse-sidebar={hasBrowseSidebar}>

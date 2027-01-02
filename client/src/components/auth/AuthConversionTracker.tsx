@@ -128,7 +128,9 @@ export default function AuthConversionTracker() {
         }
 
         if (!session) {
-          if (clerk.loaded) sawSignedOut = true;
+          // Not while the client still lists a session: a sign-out that is
+          // waiting, or whose request was lost, has signed nobody out.
+          if (clerk.loaded && !client?.signedInSessions.length) sawSignedOut = true;
           return;
         }
         // A session with neither a signed-out moment nor an attempt before it

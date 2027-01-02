@@ -24,8 +24,8 @@ import { useAnalytics } from "./hooks/use-analytics";
 import { trackSiteError } from "./lib/analytics";
 import { afterPaint } from "./lib/after-paint";
 import { useCrossTabSync } from "./lib/crossTabSync";
-import { canUseSiteStorage } from "./lib/safeStorage";
-import { hasClerkSessionHint, requestClerk, routeNeedsClerk, useClerkBridge } from "./lib/clerk-bridge";
+import { canUseSiteStorage, safeGetItem } from "./lib/safeStorage";
+import { SIGN_OUT_ASKED_KEY, hasClerkSessionHint, requestClerk, routeNeedsClerk, useClerkBridge } from "./lib/clerk-bridge";
 import {
   applyProductProfile,
   resolveProductProfile,
@@ -820,7 +820,8 @@ function ClerkHost() {
   const { requested } = useClerkBridge();
   const [location] = useLocation();
   useEffect(() => {
-    if (routeNeedsClerk(location) || hasClerkSessionHint()) requestClerk();
+    // An unconfirmed sign-out also needs Clerk: only it can say how it ended.
+    if (routeNeedsClerk(location) || hasClerkSessionHint() || safeGetItem(SIGN_OUT_ASKED_KEY)) requestClerk();
   }, [location]);
   // clerk-js cannot start without site storage and would only log an error;
   // the auth surfaces show their storage-blocked state instead.
@@ -855,6 +856,8 @@ function Router({
     refetchAuth,
     logout,
     logoutError,
+    retryLogout,
+    isLoggingOut,
   } = useAuth();
   // Refetching an errored query with no data resets its error to null, which
   // would unmount the banner (and its focused Retry) until the retry fails.
@@ -979,7 +982,7 @@ function Router({
   // of hitting a dead end.
   if (!isKnownRoute) {
     return (
-      <MainLayout productProfile={productProfile} nav={nav} isLoading={navLoading} navError={navError} onRetryNav={() => void refetchNav()} user={user ?? undefined} onLogout={logout} logoutError={logoutError} renderSearchDialog={renderSearchDialog}>
+      <MainLayout productProfile={productProfile} nav={nav} isLoading={navLoading} navError={navError} onRetryNav={() => void refetchNav()} user={user ?? undefined} onLogout={logout} logoutError={logoutError} onRetryLogout={retryLogout} isLoggingOut={isLoggingOut} renderSearchDialog={renderSearchDialog}>
         <RouteErrorBoundary location={location}>
         <Suspense fallback={<RouteFallback />}>
           <NotFound suggestFrom={{ nav, search }} />
@@ -990,7 +993,7 @@ function Router({
   }
 
   return (
-    <MainLayout productProfile={productProfile} nav={nav} isLoading={navLoading} navError={navError} onRetryNav={() => void refetchNav()} user={user ?? undefined} onLogout={logout} logoutError={logoutError} renderSearchDialog={renderSearchDialog}>
+    <MainLayout productProfile={productProfile} nav={nav} isLoading={navLoading} navError={navError} onRetryNav={() => void refetchNav()} user={user ?? undefined} onLogout={logout} logoutError={logoutError} onRetryLogout={retryLogout} isLoggingOut={isLoggingOut} renderSearchDialog={renderSearchDialog}>
       {/* NB-028 (run18): when the auth check itself fails (429/500/network),
           the app keeps working logged-out — surface it once with a manual
           retry instead of silently looping refetches behind a skeleton. */}
