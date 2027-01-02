@@ -62,15 +62,17 @@ export function retryingImport<M>(importer: () => Promise<M>): () => Promise<M> 
  * page is reloaded, without asking the server. So in a reloaded document, and
  * only there, a failed file is asked for once more under an address the browser
  * has not seen. Its own imports keep their addresses: if one of those failed
- * too, the first error stands.
+ * too, the first error stands. Once per document: resource links ask for their
+ * page on every hover, and each new address would be another download.
  */
 export function retryAfterReload<M>(importer: () => Promise<M>): () => Promise<M> {
+  let again: Promise<M> | undefined;
   return () =>
     importer().catch((error: unknown) => {
       const entry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
       const url = entry?.type === "reload" && navigator.onLine ? failedChunkUrl(error, importer) : undefined;
       if (!url) throw error;
-      const again = import(/* @vite-ignore */ `${url}?retry=${Date.now()}`) as Promise<M>;
+      again ??= import(/* @vite-ignore */ `${url}?retry=${Date.now()}`) as Promise<M>;
       return again.catch(() => {
         throw error;
       });
