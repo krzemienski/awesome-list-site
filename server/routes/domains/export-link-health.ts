@@ -75,6 +75,7 @@ import {
   type ResourceKind,
 } from "@shared/resourceKinds-core";
 import { taxonomyScopeIntro, type TaxonomyIntroInput } from "@shared/seo-content-templates";
+import { topicGuide, type GuideResource } from "../../topicGuides";
 import { normalizeGithubRepoInput } from "@shared/validation";
 import { RESEED_CONFIRMATION } from "@shared/reseed-confirmation";
 import { describeTaxonomyPlan } from "@shared/github-import";
@@ -1803,6 +1804,7 @@ export function registerAwesomeListDiscoveryRoutes(
         generalCount: directResources.size,
         scopeIntro,
         scopeIntroTagged,
+        guide: topicGuide(level, slug, unfilteredResources as GuideResource[]),
         scope: { ignoredSubcategory, ignoredSubSubcategory, generalIgnored },
         children,
         tags,

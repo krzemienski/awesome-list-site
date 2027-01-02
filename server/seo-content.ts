@@ -6,6 +6,7 @@ import type { PreferredContactDestination } from "@shared/contact-destination";
 // Server-side prerendered content for indexable public routes (Task #80).
 import { resourceFactsSummary } from "@shared/seo-content-templates";
 import { resourceDecision } from "@shared/resourceDecision";
+import type { TopicGuide } from "./topicGuides";
 import { searchPageSeo } from "@shared/seo-templates";
 import { tagDisplayName, tagLandingPath } from "@shared/tagNormalize";
 import { corpusTotalCount } from "@shared/catalog-counts";
@@ -375,6 +376,7 @@ export function renderTaxonomyContent(opts: {
   description: string;
   intro: string;
   introKind?: "taxonomy-intro" | "tag-intro";
+  guide?: TopicGuide;
   crumbs: Crumb[];
   childKind?: "subcategory" | "sub-subcategory";
   children?: { name: string; slug: string; count: number }[];
@@ -433,11 +435,17 @@ export function renderTaxonomyContent(opts: {
         )}–${count(startIdx + pageRes.length)} of ${count(total)})</span>`
       : "Resources";
   const pager = pagination(opts.basePath, page, totalPages);
+  const guideHtml = opts.guide
+    ? `<section data-seo-section="topic-guide"><h2>${escapeHtml(opts.guide.heading)}</h2><p>${escapeHtml(opts.guide.body)}</p>${linkList(
+        opts.guide.picks.map((pick) => ({ href: internalHref(`/resource/${pick.id}`), label: pick.title, desc: pick.why })),
+      )}</section>`
+    : "";
   return shell(
     crumbsHtml(opts.crumbs) +
       `<h1>${escapeHtml(opts.heading)}</h1>` +
       `<p class="ssr-lead">${escapeHtml(opts.description)}</p>` +
       `<section data-seo-section="${opts.introKind ?? "taxonomy-intro"}"><h2>About this collection</h2><p>${escapeHtml(opts.intro)}</p></section>` +
+      guideHtml +
       (childLinks.length ? `<h2>${childHeading}</h2>${linkList(childLinks)}` : "") +
       (resLinks.length ? `<section data-seo-section="listing-resources"><h2>${resHeading}</h2>${linkList(resLinks)}${pager}</section>` : "") +
       // Task #379 (uxv2-13): related topics follow the resource list here for

@@ -293,7 +293,7 @@ const genericQueryValue = z.union([boundedQueryString, z.array(boundedQueryStrin
  * validated with their bounded rules; every OTHER key is allowed but bounded.
  * Nothing is transformed — the handler still reads the original string values.
  */
-export function buildGenericQuerySchema(): ZodTypeAny {
+function genericQueryObject() {
   return z
     .object({
       page: boundedPositiveIntString.optional(),
@@ -310,6 +310,20 @@ export function buildGenericQuerySchema(): ZodTypeAny {
       cursor: boundedCursorString.optional(),
     })
     .catchall(genericQueryValue);
+}
+
+export function buildGenericQuerySchema(): ZodTypeAny {
+  return genericQueryObject();
+}
+
+/**
+ * The generic guard for a route whose handler reads `keys` as one string. A
+ * repeated key arrives as an array, which such a handler cannot use: 400.
+ */
+export function singleValueQuerySchema(...keys: string[]): ZodTypeAny {
+  return genericQueryObject().extend(
+    Object.fromEntries(keys.map((key) => [key, boundedQueryString.optional()])),
+  );
 }
 
 /** Shared instance (query schemas are stateless). */

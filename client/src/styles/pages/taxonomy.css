@@ -137,6 +137,29 @@
   margin-bottom: 16px;
 }
 
+.taxonomy-guide { margin-top: 32px; }
+.taxonomy-guide h2 { margin-bottom: 8px; font-size: 18px; font-weight: 600; }
+.taxonomy-guide p { max-width: 700px; color: var(--text-2); font-size: 15px; line-height: 1.6; }
+.taxonomy-guide ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+  gap: 4px 24px;
+  margin-top: 12px;
+}
+.taxonomy-guide li { min-width: 0; }
+.taxonomy-guide a {
+  display: grid;
+  min-height: 44px;
+  align-content: center;
+  padding-block: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+.taxonomy-guide a strong { color: var(--accent-ink); font-weight: 500; }
+.taxonomy-guide a span { color: var(--text-2); }
+.taxonomy-guide a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+
 .taxonomy-children h2 {
   margin-bottom: 16px;
   color: var(--text-2);

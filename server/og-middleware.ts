@@ -63,10 +63,12 @@ import {
 } from "@shared/seo-templates";
 import {
   RESOURCE_FORMAT_LABELS,
+  NON_ORGANIZATION_PROVIDERS,
   RESOURCE_PROVIDER_LABELS,
   RESOURCE_SKILL_LEVEL_LABELS,
 } from "@shared/resourceFacets-core";
 import { tagScopeIntro, taxonomyScopeIntro } from "@shared/seo-content-templates";
+import { topicGuide, type GuideResource } from "./topicGuides";
 import {
   normalizeTagFilter,
   normalizeTagPathSegment,
@@ -1556,11 +1558,12 @@ function homeShellChrome(): string {
         // LOCKSTEP: client/src/pages/Subcategory.tsx staticResources.
         const listing = await resolveTaxonomyPage(found, "subcategory", url.split("?")[1] || "", parsePage(url));
         const flat = listing.allResources;
+        const guide = topicGuide("subcategory", slug, flat as GuideResource[]);
         const { totalPages, page, total } = listing;
         markEmptyTaxonomyNoindex(m, listing.totalAll);
-        m.title = `${pagedSeoTitleCore(titleCore, page)} — ${SITE_NAME}`;
+        m.title = `${pagedSeoTitleCore(guide?.title ?? titleCore, page)} — ${SITE_NAME}`;
         m.description = pagedSeoDescription(
-          subcategorySeoDescription(found.name, categoryName, total),
+          guide?.description ?? subcategorySeoDescription(found.name, categoryName, total),
           page,
           totalPages,
         );
@@ -1597,6 +1600,7 @@ function homeShellChrome(): string {
             formats: flat.map((resource: any) => resource.resourceFormat),
             tagFiltered: activeTagFilters(url).length > 0,
           }),
+          guide: page === 1 && !listing.filtered ? guide : undefined,
           crumbs: found.crumbs,
           childKind: "sub-subcategory",
           children: (found.node?.subSubcategories ?? []).map((s: CorpusNode) => ({
@@ -1647,11 +1651,12 @@ function homeShellChrome(): string {
         // LOCKSTEP: client/src/pages/SubSubcategory.tsx staticResources.
         const listing = await resolveTaxonomyPage(found, "sub-subcategory", url.split("?")[1] || "", parsePage(url));
         const flat = listing.allResources;
+        const guide = topicGuide("sub-subcategory", slug, flat as GuideResource[]);
         const { totalPages, page, total } = listing;
         markEmptyTaxonomyNoindex(m, listing.totalAll);
-        m.title = `${pagedSeoTitleCore(titleCore, page)} — ${SITE_NAME}`;
+        m.title = `${pagedSeoTitleCore(guide?.title ?? titleCore, page)} — ${SITE_NAME}`;
         m.description = pagedSeoDescription(
-          subSubcategorySeoDescription(
+          guide?.description ?? subSubcategorySeoDescription(
             found.name,
             parentSubName ?? "video development",
             total,
@@ -1689,6 +1694,7 @@ function homeShellChrome(): string {
             formats: flat.map((resource: any) => resource.resourceFormat),
             tagFiltered: activeTagFilters(url).length > 0,
           }),
+          guide: page === 1 && !listing.filtered ? guide : undefined,
           crumbs: found.crumbs,
           resources: pageResources.map((r: any) => ({
             id: r.id,
@@ -1814,7 +1820,7 @@ function homeShellChrome(): string {
           };
           const taxonomyCrumbs = crumbs.slice(1, -1);
           const deepestTaxonomy = taxonomyCrumbs.at(-1);
-          const provider = (resource as any).provider;
+          const provider = resource.provider;
           const image = resourcePreviewImage(resource.metadata?.ogImage, resource.url);
           const resourceEntity: Record<string, unknown> = {
             "@type": entityTypeByFormat[format] ?? "CreativeWork",
@@ -1823,7 +1829,7 @@ function homeShellChrome(): string {
               ? { description: String(resource.description).slice(0, 500) }
               : {}),
             url: resource.url,
-            ...(provider && provider !== "unknown"
+            ...(provider && !NON_ORGANIZATION_PROVIDERS.includes(provider)
               ? {
                   provider: {
                     "@type": "Organization",

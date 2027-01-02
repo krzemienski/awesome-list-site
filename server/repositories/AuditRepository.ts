@@ -19,7 +19,7 @@
  *
  * DESIGN NOTES:
  * - Audit logs preserve originalResourceId for deleted resources
- * - Resource edits support conflict detection via timestamp comparison
+ * - A suggestion conflicts when a field it changes, or the status, moved since
  * - Security: Only whitelisted fields can be modified via edits
  * - Uses Drizzle ORM for type-safe database operations
  * ============================================================================
@@ -38,6 +38,7 @@ import {
 } from "@shared/schema";
 import { auditActionsMatching } from "@shared/auditActions";
 import { resolveCategoryPath } from "./categoryPath";
+import { staleEditFields } from "./resourceEditStaleness";
 import { db } from "../db";
 import {
   resourceFormatSchema,
@@ -377,6 +378,7 @@ export class AuditRepository {
           resourceTitle: resources.title,
           currentResourceStatus: resources.status,
           currentResourceUpdatedAt: resources.updatedAt,
+          currentResource: resources,
         })
         .from(resourceEdits)
         .innerJoin(resources, eq(resourceEdits.resourceId, resources.id))
@@ -514,13 +516,9 @@ export class AuditRepository {
 
     const editItems: ContributorItem[] = editRows.map((edit) => {
       const submittedAt = edit.createdAt;
-      const resourceChangedAfterSubmission =
-        !!edit.currentResourceUpdatedAt &&
-        edit.currentResourceUpdatedAt.getTime() >
-          edit.originalResourceUpdatedAt.getTime();
       const storedStatus = asLifecycleStatus(edit.status);
       const status: ContributorLifecycleStatus =
-        storedStatus === "pending" && resourceChangedAfterSubmission
+        storedStatus === "pending" && staleEditFields(edit, edit.currentResource).length > 0
           ? "superseded"
           : storedStatus;
       const changedAt =
@@ -597,6 +595,26 @@ export class AuditRepository {
     userId: string,
   ): Promise<ResourceEdit | undefined> {
     return db.transaction(async (tx) => {
+      const [edit] = await tx
+        .select()
+        .from(resourceEdits)
+        .where(
+          and(
+            eq(resourceEdits.id, editId),
+            eq(resourceEdits.submittedBy, userId),
+            eq(resourceEdits.status, "pending"),
+          ),
+        )
+        .for("update");
+      if (!edit) return undefined;
+
+      // A suggestion that can no longer be merged reads as superseded.
+      const [resource] = await tx
+        .select()
+        .from(resources)
+        .where(eq(resources.id, edit.resourceId));
+      if (!resource || staleEditFields(edit, resource).length > 0) return undefined;
+
       const [withdrawn] = await tx
         .update(resourceEdits)
         .set({
@@ -604,23 +622,7 @@ export class AuditRepository {
           withdrawnAt: new Date(),
           updatedAt: new Date(),
         })
-        .where(
-          and(
-            eq(resourceEdits.id, editId),
-            eq(resourceEdits.submittedBy, userId),
-            eq(resourceEdits.status, "pending"),
-            sql`EXISTS (
-              SELECT 1
-              FROM ${resources} current_resource
-              WHERE current_resource.id = ${resourceEdits.resourceId}
-                -- The snapshot was written from a JS Date (millisecond
-                -- precision) while updated_at keeps microseconds, so compare
-                -- at the snapshot's precision like the JS supersede checks do.
-                AND date_trunc('milliseconds', current_resource.updated_at)
-                  <= ${resourceEdits.originalResourceUpdatedAt}
-            )`,
-          ),
-        )
+        .where(eq(resourceEdits.id, editId))
         .returning();
 
       if (!withdrawn) return undefined;
@@ -730,10 +732,8 @@ export class AuditRepository {
         return { kind: 'missing_resource' as const };
       }
 
-      const editTimestamp = edit.originalResourceUpdatedAt.getTime();
-      const currentTimestamp = (currentResource.updatedAt ?? new Date()).getTime();
       const now = new Date();
-      if (editTimestamp < currentTimestamp) {
+      if (staleEditFields(edit, currentResource).length > 0) {
         await tx
           .update(resourceEdits)
           .set({
@@ -749,7 +749,7 @@ export class AuditRepository {
           action: 'edit_superseded',
           performedBy: adminId,
           changes: { editId },
-          notes: `Edit #${editId} superseded by a newer resource version`,
+          notes: `Edit #${editId} superseded by a newer value of what it changes`,
         });
         return { kind: 'superseded' as const };
       }
