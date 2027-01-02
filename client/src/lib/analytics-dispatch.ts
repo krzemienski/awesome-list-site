@@ -35,6 +35,7 @@ import { replitTrack } from './replit-analytics';
 import { isAdminAnalyticsSession } from './analytics-suppression';
 import { safeSessionGetItem, safeSessionSetItem } from "./safeStorage";
 import { siteErrorDetail, type SiteErrorSource } from './site-error-detail';
+import { failedRead } from './failed-read';
 
 type EventProps = Record<string, unknown>;
 
@@ -106,21 +107,31 @@ export const dispatchAnalyticsEvent = (request: AnalyticsDispatchRequest) => {
     console.warn(`[analytics] event "${request.name}" is not snake_case — see docs/ANALYTICS.md`);
   }
 
+  // A failed read arrives as the query saw it; most of the decision is here so
+  // the entry bundle does not carry it.
+  let { siteErrorSource: source, ga } = request;
+  if (source?.kind === 'read') {
+    const read = failedRead(source);
+    if (!read) return;
+    source = { kind: 'api', url: read.url, status: read.status };
+    if (ga) ga = { name: ga.name, params: { ...ga.params, error_message: read.message } };
+  }
+
   const path = new URL(request.pageUrl).pathname;
   const dimensions = { page_type: documentTemplate(path), audience: likelyAudience(navigator.userAgent, window.screen) };
 
   const props = sanitizeEventProps({
     ...dimensions, ...request.props,
-    ...(request.siteErrorSource ? { detail: siteErrorDetail(request.siteErrorSource) } : {}),
+    ...(source ? { detail: siteErrorDetail(source) } : {}),
   });
   if (request.name === "site_error" && repeatedReport(request, props.detail)) return;
   if (request.replit) safely(() => replitTrack(request.name, props, request.pageUrl));
   if (!granted) return;
 
-  if (request.ga) {
+  if (ga) {
     const gaParams =
-      request.ga.params === request.props ? props : sanitizeEventProps({ ...dimensions, ...request.ga.params });
-    const gaName = request.ga.name;
+      ga.params === request.props ? props : sanitizeEventProps({ ...dimensions, ...ga.params });
+    const gaName = ga.name;
     const context = gaPageContext({
       href: request.pageUrl,
       referrer: document.referrer,
