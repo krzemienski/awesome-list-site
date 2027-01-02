@@ -7,6 +7,7 @@ import {
   type BookmarkCollection,
 } from "@shared/schema";
 import {
+  PERSONAL_TAG_LIMIT,
   personalTagsSchema,
   type BookmarkQueueStatus,
 } from "@shared/bookmarkCollections";
@@ -39,7 +40,7 @@ export type BookmarkBulkAction =
 
 export interface BookmarkBulkFailure {
   resourceId: number;
-  code: "not_bookmarked" | "not_in_source";
+  code: "not_bookmarked" | "not_in_source" | "tag_limit";
   message: string;
 }
 
@@ -400,6 +401,23 @@ export class CollectionRepository {
         succeeded = succeeded.filter((resourceId) => inSource.has(resourceId));
       }
 
+      // A full tag list refuses that bookmark only, not the whole selection.
+      if (action.type === "tag" && action.mode === "add") {
+        const wanted = action.tag.toLocaleLowerCase();
+        succeeded = succeeded.filter((resourceId) => {
+          const current = bookmarkById.get(resourceId)?.personalTags ?? [];
+          if (current.length < PERSONAL_TAG_LIMIT || current.some((tag) => tag.toLocaleLowerCase() === wanted)) {
+            return true;
+          }
+          failed.push({
+            resourceId,
+            code: "tag_limit",
+            message: `A bookmark can have at most ${PERSONAL_TAG_LIMIT} personal tags`,
+          });
+          return false;
+        });
+      }
+
       if (!succeeded.length) return { succeeded: [], failed };
 
       if (action.type === "status") {
@@ -434,7 +452,9 @@ export class CollectionRepository {
               : current.filter((tag) => tag.toLocaleLowerCase() !== wanted);
           await tx
             .update(userBookmarks)
-            .set({ personalTags: personalTagsSchema.parse(next) })
+            // Removing must work on a list that is already over the limit
+            // (two combined duplicates can leave one), so only adding is parsed.
+            .set({ personalTags: action.mode === "add" ? personalTagsSchema.parse(next) : next })
             .where(
               and(
                 eq(userBookmarks.userId, userId),
