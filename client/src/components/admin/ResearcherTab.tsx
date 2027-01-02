@@ -300,6 +300,7 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
   } = useQuery<ResearchDiscovery[]>({
     queryKey: ['/api/researcher/discoveries'],
     refetchInterval: isPolling ? 10000 : false,
+    staleTime: 0,
   });
 
   const {
@@ -374,6 +375,13 @@ export default function ResearcherTab({ initialTab = "review" }: ResearcherTabPr
       setIsPolling(hasActive);
     }
   }, [activeJobs.length, isPolling]);
+
+  // A run saves its last finds as it ends, and polling stops once no job is
+  // active, so a change in which jobs are running refetches the lists.
+  const activeJobIds = activeJobs.map((job) => job.id).join(',');
+  useEffect(() => {
+    void queryClient.invalidateQueries({ queryKey: ['/api/researcher/discoveries'] });
+  }, [activeJobIds, queryClient]);
 
   const activeJob = jobs?.find((j) => isActiveJobStatus(j.status)) ?? null;
 
