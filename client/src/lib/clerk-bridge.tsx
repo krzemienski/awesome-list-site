@@ -112,6 +112,16 @@ export class ClerkLoadError extends Error {
 }
 
 /**
+ * Clerk could not fetch its client and stood one in. Nothing on this page
+ * fetches it again, so only a full page load can end the session.
+ */
+export class ClerkStandInError extends Error {
+  constructor() {
+    super("The sign-in service didn't answer");
+  }
+}
+
+/**
  * Request Clerk and resolve once clerk-js has loaded. Rejects after
  * `timeoutMs` so callers surface an explicit "sign-in service didn't load"
  * failure instead of hanging.
