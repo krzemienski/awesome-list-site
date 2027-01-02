@@ -4,7 +4,7 @@ import { hasClerkSessionHint, whenClerkLoaded } from '@/lib/clerk-bridge';
 import { queryClient, ApiError, renewSessionToken } from '@/lib/queryClient';
 import { notifyCrossTabSync } from '@/lib/crossTabSync';
 import { safeRemoveItem } from '@/lib/safeStorage';
-import { forgetPrivateSearches } from '@/lib/private-search';
+import { forgetPrivateSearches, settlePrivateSearches } from '@/lib/private-search';
 import { mpIdentify, mpReset, optOutMixpanel } from '@/lib/mixpanel';
 import { phIdentify, phReset, optOutPosthog } from '@/lib/posthog';
 import { optOutAmplitude } from '@/lib/amplitude';
@@ -150,6 +150,12 @@ async function requestAuthUser(): Promise<AuthResponse> {
 const SIGNED_OUT: AuthResponse = { user: null, isAuthenticated: false };
 
 async function fetchAuthUser(): Promise<AuthResponse> {
+  const auth = await readAuthUser();
+  settlePrivateSearches(auth.user?.id);
+  return auth;
+}
+
+async function readAuthUser(): Promise<AuthResponse> {
   const onAdminRoute = /^\/admin(\/|$)/.test(window.location.pathname);
   if (!onAdminRoute && !hasClerkSessionHint() && !hasOwnerSessionHint() && !isAdminAnalyticsSession()) {
     return SIGNED_OUT;
