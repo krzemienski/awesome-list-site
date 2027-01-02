@@ -12,6 +12,16 @@ const SPELLINGS: Record<string, string> = {
   "≤": "<=",
   "、": ", ",
   "。": ". ",
+  // Latin letters that do not decompose into a base letter and a mark.
+  "ł": "l",
+  "Ł": "L",
+  "đ": "d",
+  "Đ": "D",
+  "ħ": "h",
+  "Ħ": "H",
+  "ı": "i",
+  "ŧ": "t",
+  "Ŧ": "T",
 };
 
 // A private-use character stands for "unsupported" until runs are collapsed.
@@ -24,7 +34,11 @@ export function pdfSafeText(text: string): string {
     if (DRAWABLE.test(char)) return char;
     if (SPELLINGS[char]) return SPELLINGS[char];
     // Full-width punctuation, ligatures and the various spaces have plain forms.
-    const plain = char.normalize("NFKC");
+    // An accented Latin letter keeps its base letter; other scripts and signs
+    // such as ≠ would change meaning without their marks.
+    const plain = /\p{Script=Latin}/u.test(char)
+      ? char.normalize("NFKD").replace(/\p{Mn}/gu, "")
+      : char.normalize("NFKC");
     if (Array.from(plain).every((c) => DRAWABLE.test(c))) return plain;
     return INVISIBLE.test(char) ? "" : UNSUPPORTED;
   }).join("");
