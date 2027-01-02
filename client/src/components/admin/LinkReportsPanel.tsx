@@ -14,7 +14,7 @@ import {
 import { AdminLoadError } from "@/components/admin/AdminLoadError";
 import { handoffFocusOnUnmount } from "@/hooks/focus-handoff";
 import { useToast } from "@/hooks/use-toast";
-import { apiRequest } from "@/lib/queryClient";
+import { apiRequest, ApiError } from "@/lib/queryClient";
 import { formatAdminDateTime, maskEmail } from "@/lib/utils";
 import { queryUnavailableReason } from "@/lib/query-availability";
 import { describeWriteError, NOTHING_CHANGED_OUTCOME } from "@/lib/apiError";
@@ -64,6 +64,16 @@ export default function LinkReportsPanel() {
   // A fetch started offline is paused, not failed: without this it read as "no reports".
   const unavailable = queryUnavailableReason(reportsQuery);
 
+  // The handled row leaves the list with the focused button in it: go on to
+  // the report that took its place, or to the status filter when none is left.
+  const moveFocusFrom = (report: AdminLinkReport) => {
+    const index = reports.findIndex((r) => r.resourceId === report.resourceId && r.userId === report.userId);
+    handoffFocusOnUnmount(listRef.current?.children.item(index) as HTMLElement | null, () => {
+      const rows = Array.from(listRef.current?.children ?? []);
+      return rows[Math.min(index, rows.length - 1)]?.querySelector<HTMLElement>("a") ?? statusRef.current;
+    });
+  };
+
   const handle = useMutation({
     mutationFn: (args: { report: AdminLinkReport; status: "resolved" | "dismissed" }) =>
       apiRequest(
@@ -72,22 +82,22 @@ export default function LinkReportsPanel() {
       ),
     onMutate: () => setActionError(null),
     onSuccess: (_data, vars) => {
-      const index = reports.findIndex((r) => r.resourceId === vars.report.resourceId && r.userId === vars.report.userId);
       toast({
         title: vars.status === "resolved" ? "Link report resolved" : "Link report dismissed",
         description: `"${vars.report.resourceTitle}" was marked ${vars.status}.`,
       });
-      // The handled row leaves the list with the focused button in it: go on to
-      // the report that took its place, or to the status filter when none is left.
-      handoffFocusOnUnmount(listRef.current?.children.item(index) as HTMLElement | null, () => {
-        const rows = Array.from(listRef.current?.children ?? []);
-        return rows[Math.min(index, rows.length - 1)]?.querySelector<HTMLElement>("a") ?? statusRef.current;
-      });
+      moveFocusFrom(vars.report);
       // Not awaited: the next report can be handled while the list refreshes.
       void queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] });
     },
-    onError: (error) =>
-      setActionError(describeWriteError(error, { fallback: "The report could not be updated.", outcome: NOTHING_CHANGED_OUTCOME })),
+    onError: (error, vars) => {
+      setActionError(describeWriteError(error, { fallback: "The report could not be updated.", outcome: NOTHING_CHANGED_OUTCOME }));
+      // Handled elsewhere: refetch so the row stops offering buttons.
+      if (error instanceof ApiError && error.status === 409) {
+        moveFocusFrom(vars.report);
+        void queryClient.invalidateQueries({ queryKey: ["/api/admin/link-reports"] });
+      }
+    },
   });
 
   return (
