@@ -42,7 +42,7 @@ import { focusPageHeading } from "@/hooks/focus-handoff";
 // without fetching another chunk.
 import ErrorPage from "@/pages/ErrorPage";
 import { useHeldError } from "@/hooks/useHeldError";
-import { isChunkLoadError } from "@/lib/chunk-load-error";
+import { CHUNK_RELOAD_FLAG, isChunkLoadError } from "@/lib/chunk-load-error";
 import { reloadFailedStylesheets } from "@/lib/reload-failed-stylesheets";
 import { retryAfterReload } from "@/lib/lazy-optional";
 import {
@@ -319,7 +319,6 @@ function SearchPalette({ setIsOpen }: { setIsOpen: (open: boolean) => void }) {
 // chunk manifest); if that still fails, the visitor gets an in-app retry
 // card. Vite caches the rejected import promise, so recovery must be a full
 // reload — a soft re-render would replay the same rejection.
-const CHUNK_RELOAD_FLAG = "route-chunk-reload-attempted";
 
 /** This build: the hashed name of the entry file that holds this module. */
 const currentBuild = () => new URL(import.meta.url).pathname.split("/").pop() ?? "";

@@ -1,4 +1,6 @@
 import { Component, lazy, Suspense, type ComponentProps, type ComponentType } from "react";
+import { CHUNK_RELOAD_FLAG } from "@/lib/chunk-load-error";
+import { safeSessionGetItem } from "@/lib/safeStorage";
 
 /**
  * Lazy component for chrome that is optional to the page (a breadcrumb
@@ -59,18 +61,20 @@ export function retryingImport<M>(importer: () => Promise<M>): () => Promise<M> 
 
 /**
  * `importer` for a page. WebKit still refuses a file that failed once after the
- * page is reloaded, without asking the server. So in a reloaded document, and
- * only there, a failed file is asked for once more under an address the browser
- * has not seen. Its own imports keep their addresses: if one of those failed
- * too, the first error stands. Once per document: resource links ask for their
- * page on every hover, and each new address would be another download.
+ * page is reloaded, without asking the server. So in a reloaded document, or a
+ * tab that has reloaded itself for such a failure, a failed file is asked for
+ * once more under an address the browser has not seen. Its own imports keep
+ * their addresses: if one of those failed too, the first error stands. Once per
+ * document: resource links ask for their page on every hover, and each new
+ * address would be another download.
  */
 export function retryAfterReload<M>(importer: () => Promise<M>): () => Promise<M> {
   let again: Promise<M> | undefined;
   return () =>
     importer().catch((error: unknown) => {
       const entry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
-      const url = entry?.type === "reload" && navigator.onLine ? failedChunkUrl(error, importer) : undefined;
+      const reloaded = entry?.type === "reload" || safeSessionGetItem(CHUNK_RELOAD_FLAG) !== null;
+      const url = reloaded && navigator.onLine ? failedChunkUrl(error, importer) : undefined;
       if (!url) throw error;
       again ??= import(/* @vite-ignore */ `${url}?retry=${Date.now()}`) as Promise<M>;
       return again.catch(() => {
