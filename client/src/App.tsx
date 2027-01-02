@@ -44,6 +44,7 @@ import ErrorPage from "@/pages/ErrorPage";
 import { useHeldError } from "@/hooks/useHeldError";
 import { isChunkLoadError } from "@/lib/chunk-load-error";
 import { reloadFailedStylesheets } from "@/lib/reload-failed-stylesheets";
+import { retryAfterReload } from "@/lib/lazy-optional";
 import {
   clearPendingPalette,
   focusPaletteOpener,
@@ -71,15 +72,21 @@ function retryFailedRouteImports(): void {
   routeImportResets.forEach((reset) => reset());
 }
 
-function lazyRoute<T extends ComponentType<any>>(factory: () => Promise<{ default: T }>) {
+function lazyRoute<T extends ComponentType<any>>(
+  factory: () => Promise<{ default: T }>,
+  // Off where the import picks a named part, which the file itself does not export as
+  // its default, and for Clerk's runtime, which must never exist twice.
+  retry = true,
+) {
   let rejected = false;
   // React.lazy suspends on the first render of a route even when its chunk is
   // already in memory, which can paint the generic route skeleton for a frame.
   // A mount that finds the page loaded (by an earlier visit or by preload)
   // renders it directly.
   let loaded: T | null = null;
+  const request = retry ? retryAfterReload(factory) : factory;
   const load = () =>
-    factory().then(
+    request().then(
       (module) => {
         loaded = module.default;
         return module;
@@ -114,10 +121,10 @@ const NotFound = lazyRoute(() => import("@/pages/not-found"));
 const LazyHomeRoute = lazyRoute(() => import("@/pages/Home"));
 // Backlog X-03: the Clerk SDK is not part of the anonymous entry. Auth pages
 // are route chunks, and the Clerk runtime mounts only once requested.
-const SignInPage = lazyRoute(() => import("@/pages/AuthPages").then((m) => ({ default: m.SignInPage })));
-const SignUpPage = lazyRoute(() => import("@/pages/AuthPages").then((m) => ({ default: m.SignUpPage })));
-const Logout = lazyRoute(() => import("@/pages/AuthPages").then((m) => ({ default: m.Logout })));
-const ClerkRuntime = lazyRoute(() => import("@/components/auth/ClerkRuntime"));
+const SignInPage = lazyRoute(() => import("@/pages/AuthPages").then((m) => ({ default: m.SignInPage })), false);
+const SignUpPage = lazyRoute(() => import("@/pages/AuthPages").then((m) => ({ default: m.SignUpPage })), false);
+const Logout = lazyRoute(() => import("@/pages/AuthPages").then((m) => ({ default: m.Logout })), false);
+const ClerkRuntime = lazyRoute(() => import("@/components/auth/ClerkRuntime"), false);
 
 // Admin dashboard is the only heavy, role-gated surface. Lazy-load it so the
 // entire admin tree (and its /api/admin/* fetch strings) lands in a separate

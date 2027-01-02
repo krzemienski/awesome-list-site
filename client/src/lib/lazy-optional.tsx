@@ -57,6 +57,26 @@ export function retryingImport<M>(importer: () => Promise<M>): () => Promise<M> 
   };
 }
 
+/**
+ * `importer` for a page. WebKit still refuses a file that failed once after the
+ * page is reloaded, without asking the server. So in a reloaded document, and
+ * only there, a failed file is asked for once more under an address the browser
+ * has not seen. Its own imports keep their addresses: if one of those failed
+ * too, the first error stands.
+ */
+export function retryAfterReload<M>(importer: () => Promise<M>): () => Promise<M> {
+  return () =>
+    importer().catch((error: unknown) => {
+      const entry = performance.getEntriesByType("navigation")[0] as PerformanceNavigationTiming | undefined;
+      const url = entry?.type === "reload" && navigator.onLine ? failedChunkUrl(error, importer) : undefined;
+      if (!url) throw error;
+      const again = import(/* @vite-ignore */ `${url}?retry=${Date.now()}`) as Promise<M>;
+      return again.catch(() => {
+        throw error;
+      });
+    });
+}
+
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- props are contravariant; any accepts every component's own props
 export function lazyOptional<M, T extends ComponentType<any>>(
   importer: () => Promise<M>,
