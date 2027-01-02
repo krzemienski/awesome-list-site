@@ -19,6 +19,7 @@ import {
   CheckCircle
 } from "lucide-react";
 import { AwesomeList, Resource, Category } from "@/types/awesome-list";
+import { pdfSafeText } from "@/lib/pdf-text";
 
 interface ExportToolsProps {
   awesomeList: AwesomeList;
@@ -605,7 +606,7 @@ export default function ExportTools({
             doc.setFontSize(size);
             doc.setFont(font, style);
             doc.setTextColor(rgb[0], rgb[1], rgb[2]);
-            const lines = doc.splitTextToSize(String(text ?? ""), maxWidth) as string[];
+            const lines = doc.splitTextToSize(pdfSafeText(String(text ?? "")), maxWidth) as string[];
             const lineHeight = size * 1.35;
             for (const line of lines) {
               ensureRoom(lineHeight);
@@ -650,7 +651,7 @@ export default function ExportTools({
             doc.setFont("times", "bold");
             const dash = "\u2014 ";
             const dashWidth = doc.getTextWidth(dash);
-            const lines = doc.splitTextToSize(String(category ?? ""), maxWidth - dashWidth) as string[];
+            const lines = doc.splitTextToSize(pdfSafeText(String(category ?? "")), maxWidth - dashWidth) as string[];
             ensureRoom(lineHeight);
             doc.setTextColor(CRIMSON[0], CRIMSON[1], CRIMSON[2]);
             doc.text(dash, margin, y);
