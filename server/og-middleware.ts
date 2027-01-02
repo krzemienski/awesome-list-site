@@ -63,9 +63,11 @@ import {
 } from "@shared/seo-templates";
 import {
   RESOURCE_FORMAT_LABELS,
+  NON_ORGANIZATION_PROVIDERS,
   RESOURCE_PROVIDER_LABELS,
   RESOURCE_SKILL_LEVEL_LABELS,
 } from "@shared/resourceFacets-core";
+import { resolveProvider } from "./lib/resourceProvider";
 import { tagScopeIntro, taxonomyScopeIntro } from "@shared/seo-content-templates";
 import { topicGuide, type GuideResource } from "./topicGuides";
 import {
@@ -1819,7 +1821,7 @@ function homeShellChrome(): string {
           };
           const taxonomyCrumbs = crumbs.slice(1, -1);
           const deepestTaxonomy = taxonomyCrumbs.at(-1);
-          const provider = (resource as any).provider;
+          const provider = resolveProvider(resource.provider ?? "unknown", resource.url);
           const image = resourcePreviewImage(resource.metadata?.ogImage, resource.url);
           const resourceEntity: Record<string, unknown> = {
             "@type": entityTypeByFormat[format] ?? "CreativeWork",
@@ -1828,7 +1830,7 @@ function homeShellChrome(): string {
               ? { description: String(resource.description).slice(0, 500) }
               : {}),
             url: resource.url,
-            ...(provider && provider !== "unknown"
+            ...(provider && !NON_ORGANIZATION_PROVIDERS.includes(provider)
               ? {
                   provider: {
                     "@type": "Organization",
@@ -1895,7 +1897,7 @@ function homeShellChrome(): string {
             url: resource.url,
             provider:
               RESOURCE_PROVIDER_LABELS[
-                (resource as any).provider as keyof typeof RESOURCE_PROVIDER_LABELS
+                resolveProvider((resource as any).provider ?? "unknown", resource.url) as keyof typeof RESOURCE_PROVIDER_LABELS
               ] ?? "Not yet classified",
             format:
               RESOURCE_FORMAT_LABELS[

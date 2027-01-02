@@ -1276,34 +1276,14 @@ export function registerCatalogContributionsRoutes(
         }
       }
       
-      // Use sanitized versions in createResourceEdit call
-      // BUG-041 (run25): re-submitting the exact same suggestion must not pile
-      // identical rows into the review queue — compare the proposed change set
-      // against every edit still pending for this resource and 409 on a match.
-      // NOTE: jsonb round-trips reorder object keys ({old,new} comes back as
-      // {new,old}), so the fingerprint must sort keys RECURSIVELY.
-      const stableStringify = (v: any): string => {
-        if (v === null || typeof v !== 'object') return JSON.stringify(v);
-        if (Array.isArray(v)) return `[${v.map(stableStringify).join(',')}]`;
-        return `{${Object.keys(v).sort().map((k) => `${JSON.stringify(k)}:${stableStringify(v[k])}`).join(',')}}`;
-      };
-      const existingEdits = await auditRepo.getResourceEditsByResource(resourceId);
-      const changesFingerprint = stableStringify(sanitizedChanges);
-      const duplicatePending = existingEdits.find(
-        (e) => e.status === 'pending' && stableStringify(e.proposedChanges || {}) === changesFingerprint
-      );
-      if (duplicatePending) {
-        return res.status(409).json({
-          message: 'An identical edit suggestion is already pending review for this resource.',
-          existingEditId: duplicatePending.id,
-        });
-      }
-
       if (await refuseUnconfirmedEmail(req as Request, res)) return;
 
       const contributor = (req as Request).dbUser;
       const outcome = await editWithinLimit(
         { email: contributor?.email ?? "", isAdmin: contributor?.role === 'admin' },
+        // BUG-041 (run25): re-submitting the exact same suggestion must not
+        // pile identical rows into the review queue.
+        { resourceId, proposedChanges: sanitizedChanges },
         () => auditRepo.createResourceEdit({
           resourceId,
           submittedBy: userId,
@@ -1313,6 +1293,12 @@ export function registerCatalogContributionsRoutes(
           proposedData: sanitizedProposedData,
         }),
       );
+      if ('duplicateId' in outcome) {
+        return res.status(409).json({
+          message: 'An identical edit suggestion is already pending review for this resource.',
+          existingEditId: outcome.duplicateId,
+        });
+      }
       if ('retryAt' in outcome) {
         return res.status(429).json({
           error: 'edit_limit',

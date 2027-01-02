@@ -310,15 +310,13 @@ export const trackLogin = (method: string) => {
 };
 
 // User created an account. Carries first-touch acquisition.
-export const trackSignUp = (method: string) => {
-  // Mixpanel's sign_up_completed is emitted SERVER-side from Clerk JIT
-  // provisioning so ad blockers can't undercount it — `product` stays off or
-  // that conversion double-counts. Replit Analytics has no server feed, so it
-  // gets the same catalog name from here (GA4 keeps its `sign_up` name).
+export const trackSignUp = (method: string, replit?: boolean) => {
+  // Every tool gets the catalog name from here (GA4 keeps `sign_up`): the
+  // server cannot tell whether the visitor consented.
   track(
     'sign_up_completed',
     { signup_method: method, ...getAcquisition() },
-    { ga: { name: 'sign_up', params: { method, ...getAcquisition() } }, product: false, replit: true },
+    { ga: { name: 'sign_up', params: { method, ...getAcquisition() } }, replit },
   );
 };
 
@@ -326,7 +324,8 @@ export const trackSignUp = (method: string) => {
 export const trackSelectContent = (
   contentType: string,
   contentId: string | number,
-  extra: Record<string, unknown> = {}
+  extra: Record<string, unknown> = {},
+  replit?: boolean,
 ) => {
   const gaParams = {
     content_type: contentType,
@@ -337,7 +336,7 @@ export const trackSelectContent = (
     track(
       'resource_viewed',
       { resource_id: String(contentId), ...extra },
-      { ga: { name: 'select_content', params: gaParams } },
+      { ga: { name: 'select_content', params: gaParams }, replit },
     );
   } else {
     track('select_content', gaParams, { product: false });
@@ -819,8 +818,8 @@ interface TrackOptions {
    * Mixpanel + PostHog + Amplitude. Default true; `false` only for the legacy
    * GA4-only events (page_view, page_engaged, performance, api_performance,
    * error, theme_change, resource_favorite, outbound_link) and the client
-   * halves of server-emitted conversions (sign_up_completed,
-   * resource_submitted) so their vendor coverage is unchanged.
+   * half of the server-emitted resource_submitted, so their vendor coverage
+   * is unchanged.
    */
   product?: boolean;
   posthog?: boolean;
@@ -831,7 +830,7 @@ interface TrackOptions {
    * Replit Analytics. Default: same as `product`. `false` for page_viewed
    * (the platform records page views); `true` for non-product events that
    * should still reach Replit Analytics (performance, page_not_found,
-   * site_error, sign_up_completed, resource_submitted).
+   * site_error, resource_submitted).
    */
   replit?: boolean;
   /** site_error only: raw context the dispatch chunk turns into `detail`. */
