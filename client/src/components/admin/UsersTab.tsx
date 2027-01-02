@@ -139,6 +139,14 @@ export default function UsersTab() {
     }
   }, [page, isPlaceholderData]);
 
+  // Deleting the only row of the last page leaves a page that no longer
+  // exists: an empty table with the pager hidden. Go to the new last page.
+  useEffect(() => {
+    if (!data || isPlaceholderData) return;
+    const lastPage = Math.max(1, Math.ceil(data.total / limit));
+    if (page > lastPage) setPage(lastPage);
+  }, [data, isPlaceholderData, page]);
+
   const resultsChanging = searchInput.trim() !== searchQuery || isPlaceholderData;
   const retryUsers = (event: MouseEvent<HTMLButtonElement>) => {
     handoffFocusOnUnmount(event.currentTarget, () => searchInputRef.current);
