@@ -7,8 +7,10 @@ The current initial-JavaScript limits and latest checked-in measurement are:
 | Initial JavaScript | Raw | Gzip | Brotli |
 | --- | ---: | ---: | ---: |
 | Earlier baseline | 930,462 B | 275,991 B | 228,296 B |
-| Latest measured result (2026-12-04) | 584,453 B | 190,592 B | 160,697 B |
+| Production, release 29 (2027-01-02) | 603,860 B | 197,729 B | 167,129 B |
 | Budget ceiling | 650,000 B | 200,000 B | 168,000 B |
+
+`web-vitals` is fetched after the first load, so it is not part of these sizes.
 
 Keep admin, AI recommendation, PDF/export, html2canvas, and chart modules out of
 the static initial closure, and keep `zod` out too: a shared module that the

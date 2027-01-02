@@ -55,6 +55,10 @@ descending, then tag ascending. Use a returned tag with
 | `subcategory` | string | – | Filter by subcategory name |
 | `search` | string | – | Search title/description |
 
+A repeated `category`, `subcategory` or `search` here, a repeated `category`,
+`subcategory` or `subSubcategory` on `/api/awesome-list`, or a repeated
+`category` on `/api/journeys` answers `400 validation_failed`.
+
 Response envelope:
 
 ```json
@@ -189,7 +193,7 @@ The exact parameter list, enums and bounds are in `/api/openapi.json`
 | `subSubcategory` | ✓ | – | Display name |
 | `generalScope` | ✓ | – | `category` \| `subcategory` |
 | `tags` / `tag` | ✓ | – | 1–10 comma-separated or repeated values |
-| `provider`, `format`, `skillLevel`, `kind` | ✓ | – | Controlled values, case-insensitive; unknown → `400 invalid_<param>` with `allowed` |
+| `provider`, `format`, `skillLevel`, `kind` | ✓ | – | Controlled values, case-insensitive; unknown → `400 invalid_<param>` with `allowed`. A stored provider of `unknown` is read from the resource's address |
 | `sort` | ✓ | – | `relevance`, `name-asc`, `name-desc`, `newest`, `oldest`; unknown → `400 invalid_sort` |
 | `facets` | ✓ | – | `true` adds all facet counts; `categories` adds the category facet only |
 | `page`, `limit` (1–100), `offset`, `cursor` | ✓ | – | `cursor` aliases `offset`; out-of-range → `400` |
@@ -232,7 +236,7 @@ per-resource work) and is cached for 60 s like the other catalog aggregates:
 `total` always equals `SELECT count(*) FROM resources WHERE status = 'approved'`
 (scoped by `?category=<slug or exact name>` when given). An unknown category
 returns all zeros with `Cache-Control: max-age=0`; an empty, repeated or
-over-long `category` is rejected with `400` (`validation_failed` from the query
+over-long `category`, or one with a control character, is rejected with `400` (`validation_failed` from the query
 contract, `invalid_category` for a blank or >200-character value).
 
 `GET /api/resources?kind=events` applies the same resolver server-side (stored
@@ -278,6 +282,10 @@ unknown kind is `400 invalid_kind` with the allowed values.
 - Admins can inspect bounded aggregate pool/query/endpoint/cache/heavy-work
   telemetry at `GET /api/admin/operations/health`. SQL text, parameters,
   request bodies, row values, IDs, and connection details are not retained.
+- Heavy work (exports, validation, backups, link checks, seeds, GitHub sync)
+  runs alone, except that GitHub sync may run beside one export, validation,
+  backup or link check. A job gets `503` when two already wait or no slot frees
+  within 2 s.
 
 ---
 
@@ -285,15 +293,15 @@ unknown kind is `400 invalid_kind` with the allowed values.
 
 | Method | Path | Description |
 |--------|------|-------------|
-| POST | `/api/resources` | Submit a resource (created as `pending`) |
-| POST | `/api/resources/:id/edits` | Suggest an edit to a resource |
+| POST | `/api/resources` | Submit a resource (created as `pending`). Non-admins: 3 a week, counted under the saved and the Clerk primary address (`429` with `retryAt`); `403 email_outdated` when only the primary is confirmed and nothing was sent since 2026-12-28 |
+| POST | `/api/resources/:id/edits` | Suggest an edit to a resource. Same address rules and weekly `429` as a submission; an identical pending suggestion answers `409`, after the address check (`403`) |
 | GET/POST/DELETE | `/api/favorites`, `/api/favorites/:resourceId` | Manage favorites |
 | GET/POST/DELETE | `/api/bookmarks`, `/api/bookmarks/:resourceId` | Manage bookmarks |
 | GET/POST/PATCH/DELETE | `/api/collections`, `/api/collections/:collectionId` | Manage bookmark collections |
 | PUT | `/api/collections/reorder` | Reorder collections |
 | POST/DELETE | `/api/collections/:collectionId/items/:resourceId` | Manage collection membership |
 | POST/DELETE | `/api/collections/:collectionId/publish` | Publish or unpublish a collection |
-| PATCH/POST | `/api/bookmarks/:resourceId/state`, `/api/bookmarks/bulk` | Bookmark queue/bulk actions |
+| PATCH/POST | `/api/bookmarks/:resourceId/state`, `/api/bookmarks/bulk` | Bookmark queue/bulk actions. Adding a tag to a bookmark that already has 20 fails that item with `tag_limit`; when no item succeeds the answer is `400` with `message` |
 | GET/PUT/PATCH | `/api/notification-preferences` | Reminder/digest preferences (PUT saves the whole form; PATCH changes only the fields sent) |
 | GET/PATCH/POST | `/api/notifications`, `/api/notifications/:id/read`, `/api/notifications/read-all` | Notification inbox |
 | GET | `/api/digests/preview` | Preview the caller's next digest |
@@ -337,7 +345,7 @@ and `server/routes/domains/` for the complete set):
 |--------|------|
 | GET | `/api/admin/resources`, `/api/admin/pending-resources` |
 | POST | `/api/admin/resources` |
-| GET/PUT/DELETE | `/api/admin/resources/:id` — GET returns the stored row, for the editor |
+| GET/PUT/DELETE | `/api/admin/resources/:id` — GET returns the stored row, for the editor. PUT takes optional `expected` (url, status, title, description, category, subcategory, subSubcategory, resourceFormat, provider, skillLevel as the editor opened them) and answers `409` naming what changed since, `400` when malformed |
 | PATCH | `/api/admin/resources/:id/kind` — body `{ "kind": ResourceKind \| null }`, sets or clears the stored kind (audit-logged) |
 | PATCH | `/api/admin/resources/:id/featured` — body `{ "featured": boolean }`, toggles `metadata.featured` (audit-logged) |
 | POST | `/api/admin/resources/:id/approve` \| `/reject` \| `/unapprove` |
@@ -349,7 +357,7 @@ and `server/routes/domains/` for the complete set):
 
 | Method | Path |
 |--------|------|
-| GET | `/api/admin/categories` (with resource counts) |
+| GET | `/api/admin/categories` (with resource counts; `blockingCount` counts every status and blocks deletion) |
 | POST | `/api/admin/categories` |
 | PATCH | `/api/admin/categories/:id` |
 | DELETE | `/api/admin/categories/:id` (must be empty) |
@@ -357,13 +365,20 @@ and `server/routes/domains/` for the complete set):
 The same GET/POST/PATCH/DELETE pattern applies to
 `/api/admin/subcategories/*` and `/api/admin/sub-subcategories/*`.
 
+**Link reports and journey steps**
+
+| Method | Path |
+|--------|------|
+| PATCH | `/api/admin/link-reports/:resourceId/:reporter` (`409` when already resolved or dismissed, `404` when there is no report) |
+| PATCH | `/api/admin/journeys/:journeyId/steps/:stepId` (`400` when the body changes nothing) |
+
 **Import / export / validation**
 
 | Method | Path |
 |--------|------|
 | POST | `/api/admin/export` (markdown) |
 | GET | `/api/admin/export-json` (full backup) |
-| POST | `/api/admin/import-github`, `/api/admin/seed-database` |
+| POST | `/api/admin/import-github`, `/api/admin/seed-database` — import answers `200` with `outcome` `completed` or `partial`, `422` when `failed`, including when writing its queue row fails |
 | POST | `/api/admin/validate` (awesome-lint), `/api/admin/check-links` |
 | GET | `/api/admin/validation-status`, `/api/admin/link-health/*` |
 
