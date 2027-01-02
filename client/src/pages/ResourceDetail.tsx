@@ -390,6 +390,8 @@ export default function ResourceDetail() {
       setTempNotes("");
     },
     onErrorRevert: () => {
+      // The note and its Edit button are still there, so focus returns to it.
+      emptiedNoteRef.current = false;
       void queryClient.invalidateQueries({ queryKey: ['/api/bookmarks'] });
     },
   });
