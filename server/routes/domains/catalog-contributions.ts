@@ -2,7 +2,7 @@ import { publicRead } from "../../db/publicRead";
 import { loadHomeNav } from "../../home-ssr-data";
 import { getSessionIdentity } from "../../clerkAuth";
 import { contributorAddresses } from "../../lib/clerkAccountLink";
-import { editWithinLimit, submitWithinLimit } from "../../lib/submissionGroups";
+import { editWithinLimit, sentSinceEmailCheck, submitWithinLimit } from "../../lib/submissionGroups";
 /**
  * ----------------------------------------------------------------------------
  * DOMAIN ROUTER: catalog-contributions
@@ -785,7 +785,16 @@ export function registerCatalogContributionsRoutes(
     const saved = req.dbUser?.email;
     try {
       const addresses = identity && saved ? await contributorAddresses(identity.clerkUserId, saved) : null;
-      if (addresses) return addresses;
+      if (addresses) {
+        // Two addresses: the saved one is not confirmed now. Only an account
+        // that has sent something since the check existed proved it once was.
+        if (addresses.length === 1 || await sentSinceEmailCheck(req.dbUser!.id)) return addresses;
+        res.status(403).json({
+          error: 'email_outdated',
+          message: 'Your account still uses the address it was opened with, which is not confirmed. Add and confirm that address in your account settings, or write to us through the contact form. Nothing was sent.',
+        });
+        return null;
+      }
     } catch (error) {
       logger.error('Could not check a contributor email with Clerk:', error);
       res.status(503).json({ message: 'We could not check your email. Please try again later.' });

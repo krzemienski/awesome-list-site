@@ -50,6 +50,22 @@ function submissions() {
     .from(resources).innerJoin(users, eq(resources.submittedBy, users.id));
 }
 
+/** Every contribution a member has sent since this time passed the check on their
+ *  saved address. Production published that check on December 27; before it, an
+ *  address nobody had confirmed could send. */
+const EMAIL_CHECK_SINCE = new Date('2026-12-28T00:00:00Z');
+
+/** Whether the saved address of this account was confirmed at least once. Any
+ *  status counts: a declined or withdrawn row was checked when it was sent. */
+export async function sentSinceEmailCheck(userId: string): Promise<boolean> {
+  const [resource] = await db.select({ id: resources.id }).from(resources)
+    .where(and(eq(resources.submittedBy, userId), gte(resources.createdAt, EMAIL_CHECK_SINCE))).limit(1);
+  if (resource) return true;
+  const [edit] = await db.select({ id: resourceEdits.id }).from(resourceEdits)
+    .where(and(eq(resourceEdits.submittedBy, userId), gte(resourceEdits.createdAt, EMAIL_CHECK_SINCE))).limit(1);
+  return Boolean(edit);
+}
+
 const WEEKLY_LIMIT = 3;
 const WEEK_MS = 7 * 24 * 60 * 60_000;
 
