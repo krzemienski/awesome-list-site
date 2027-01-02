@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
-import { onCLS, onFCP, onINP, onLCP, onTTFB } from 'web-vitals';
 import {
   getAnalyticsConsent,
   trackError,
@@ -123,11 +122,19 @@ export const useAnalytics = () => {
 
       if (!vitalsStartedRef.current) {
         vitalsStartedRef.current = true;
-        onLCP((metric) => trackPerformance('lcp', metric.value, pageTypeOf(metric)));
-        onCLS((metric) => trackPerformance('cls', metric.value, pageTypeOf(metric)));
-        onINP((metric) => trackPerformance('inp', metric.value, pageTypeOf(metric)));
-        onFCP((metric) => trackPerformance('fcp', metric.value, pageTypeOf(metric)));
-        onTTFB((metric) => trackPerformance('ttfb', metric.value, pageTypeOf(metric)));
+        // Fetched now, outside the first load: the observers are buffered, so
+        // entries from before the library arrives still count. Without the
+        // file this visit sends no vitals and nothing else changes.
+        void import('web-vitals').then(
+          ({ onCLS, onFCP, onINP, onLCP, onTTFB }) => {
+            onLCP((metric) => trackPerformance('lcp', metric.value, pageTypeOf(metric)));
+            onCLS((metric) => trackPerformance('cls', metric.value, pageTypeOf(metric)));
+            onINP((metric) => trackPerformance('inp', metric.value, pageTypeOf(metric)));
+            onFCP((metric) => trackPerformance('fcp', metric.value, pageTypeOf(metric)));
+            onTTFB((metric) => trackPerformance('ttfb', metric.value, pageTypeOf(metric)));
+          },
+          () => {},
+        );
       }
 
       if (!errorsAttached) {

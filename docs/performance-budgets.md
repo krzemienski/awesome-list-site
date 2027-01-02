@@ -31,6 +31,11 @@ and brotli sizes with the ceilings above. The manifest does not list modules;
 lists the source modules in each chunk, so use it to confirm the excluded
 modules above are absent from the entry chunk.
 
+A build without the `VITE_*` values reads about 9 KB raw (3 KB gzip) too low:
+the analytics code is dropped. Give each name in `.replit` and
+`import.meta.env.VITE_*` a dummy value of the same shape (never the real one);
+production still reads about 1 KB raw above that.
+
 ## Mobile profile
 
 Profile the production build (`npm run build && npm run start`, not
