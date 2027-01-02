@@ -130,10 +130,9 @@ Users can suggest edits to existing resources.
 3. This helps users understand what improvements are needed
 
 ### Conflict Detection
-If resource was modified after edit submission:
-- System detects conflict
-- Shows warning before approval
-- Admin can force merge or reject
+A suggestion is out of date when a field it changes no longer holds the value the contributor saw, or when the resource changed status since. Then:
+- The queue marks it as a conflict
+- It cannot be approved: reject it with a reason, or ask the contributor to suggest it again against the current version
 
 ## Category Management
 
