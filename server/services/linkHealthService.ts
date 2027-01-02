@@ -354,18 +354,21 @@ export const linkHealthService = {
       }
 
       // How many completed scans in a row each address has now failed.
-      const [lastCompleted] = await db
-        .select({ id: linkHealthJobs.id })
-        .from(linkHealthJobs)
-        .where(eq(linkHealthJobs.status, 'completed'))
-        .orderBy(desc(linkHealthJobs.id))
-        .limit(1);
-      const failedBefore = new Map((lastCompleted
-        ? await db
-          .select({ resourceId: linkHealthChecks.resourceId, url: linkHealthChecks.url, failures: linkHealthChecks.consecutiveFailures })
-          .from(linkHealthChecks)
-          .where(and(eq(linkHealthChecks.jobId, lastCompleted.id), ne(linkHealthChecks.status, 'healthy')))
-        : []).map((c) => [`${c.resourceId} ${comparableUrl(c.url)}`, c.failures]));
+      const previous = await retryOnDatabaseDrop(logger, 'Link scan streak read', async () => {
+        const [lastCompleted] = await db
+          .select({ id: linkHealthJobs.id })
+          .from(linkHealthJobs)
+          .where(eq(linkHealthJobs.status, 'completed'))
+          .orderBy(desc(linkHealthJobs.id))
+          .limit(1);
+        return lastCompleted
+          ? db
+            .select({ resourceId: linkHealthChecks.resourceId, url: linkHealthChecks.url, failures: linkHealthChecks.consecutiveFailures })
+            .from(linkHealthChecks)
+            .where(and(eq(linkHealthChecks.jobId, lastCompleted.id), ne(linkHealthChecks.status, 'healthy')))
+          : [];
+      });
+      const failedBefore = new Map(previous.map((c) => [`${c.resourceId} ${comparableUrl(c.url)}`, c.failures]));
 
       const checkRows = report.results.map(result => {
         const status = statuses.get(result)!;
