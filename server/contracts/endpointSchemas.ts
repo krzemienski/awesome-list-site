@@ -418,6 +418,13 @@ const awesomeListListingResponseSchema = z.object({
   generalCount: z.number().int().nonnegative(),
   scopeIntro: z.string(),
   scopeIntroTagged: z.string(),
+  guide: z.object({
+    title: z.string(),
+    description: z.string(),
+    heading: z.string(),
+    body: z.string(),
+    picks: z.array(z.object({ id: z.number(), title: z.string(), why: z.string() })),
+  }).optional(),
   scope: z.object({
     ignoredSubcategory: z.boolean(),
     ignoredSubSubcategory: z.boolean(),

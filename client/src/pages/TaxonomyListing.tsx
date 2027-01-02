@@ -792,12 +792,13 @@ export default function TaxonomyListing({ level }: Props) {
     return `${routeFor(level, slug)}${next.size ? `?${next}` : ""}`;
   };
 
-  const seoCore = level === "category"
+  const guide = listingData.guide;
+  const seoCore = guide ? guide.title : level === "category"
     ? categorySeoTitleCore(name, slug)
     : level === "subcategory"
       ? subcategorySeoTitleCore(name)
       : subSubcategorySeoTitleCore(name, parentSubcategory?.name);
-  const seoDescription = level === "category"
+  const seoDescription = guide ? guide.description : level === "category"
     ? categorySeoDescription(name, slug, total)
     : level === "subcategory"
       ? subcategorySeoDescription(name, parentCategory?.name ?? "", total)
@@ -883,6 +884,12 @@ export default function TaxonomyListing({ level }: Props) {
          />
        </div>
     </div>
+    {/* LOCKSTEP: og-middleware prints the guide on the same page, the unfiltered first one. */}
+    {guide && currentPage === 1 && !narrowed && <section className="taxonomy-guide" data-nav-area="guide" data-seo-section="topic-guide" aria-labelledby="taxonomy-guide-heading" data-testid="taxonomy-guide">
+      <h2 id="taxonomy-guide-heading">{guide.heading}</h2>
+      <p>{guide.body}</p>
+      {guide.picks.length > 0 && <ul>{guide.picks.map((pick) => <li key={pick.id}><Link href={`/resource/${pick.id}`}><strong>{pick.title}</strong><span>{pick.why}</span></Link></li>)}</ul>}
+    </section>}
     {level !== "sub-subcategory" && childTiles.length > 0 && <section className="taxonomy-children" data-nav-area="topics" aria-labelledby="taxonomy-children-heading"><h2 id="taxonomy-children-heading">{level === "category" ? "Subcategories" : "Topics"}</h2>{tileCountsIgnore && !countsPending && <p className="taxonomy-tile-note text-sm text-muted-foreground" data-testid="text-tile-totals-note">{kind ? `Tile counts follow the kind filter but ignore ${tileCountsIgnore}.` : `Tile counts are totals for the whole ${tileScopeNoun} and ignore ${tileCountsIgnore}.`}</p>}<div className="taxonomy-child-grid">{childTiles.map((child, index) => <Link key={child.slug} className="taxonomy-child card hoverable" style={{ animationDelay: `${index * 30}ms` }} href={withFilters(routeFor(level === "category" ? "subcategory" : "sub-subcategory", child.slug))} aria-label={tileLabel(child.name, child.count, tileScope)}><span>{child.name}</span>{" "}<span className="chip mono">{formatTileCount(child.count)}</span></Link>)}{/* Resources filed directly under this collection have no child page;
         without this tile the grid summed short of the category total. */}{listingData.generalCount > 0 && <a className="taxonomy-child card hoverable" style={{ animationDelay: `${childTiles.length * 30}ms` }} href={`${routeFor(level, slug)}?${general ? "" : "filter=general"}${kind ? `${general ? "" : "&"}kind=${kind}` : ""}`.replace(/\?$/, "")} aria-current={general ? "true" : undefined} onClick={(event) => { if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey || event.button !== 0) return; event.preventDefault(); applySelection(general ? "all" : "__general__"); }} data-testid="taxonomy-child-uncategorized" aria-label={tileLabel("Uncategorized", listingData.generalCount, tileScope)}><span>Uncategorized</span>{" "}<span className={`chip mono${general ? " accent" : ""}`}>{formatTileCount(listingData.generalCount)}</span></a>}</div></section>}
     {/* C9-V1-02: active filters stay visible while the tools panel is closed. */}
