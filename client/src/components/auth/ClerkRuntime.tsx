@@ -14,7 +14,7 @@ import { useLocation } from "wouter";
 import { setSessionTokenRefresher } from "@/lib/queryClient";
 import { authPageHeadings } from "@shared/seo-templates";
 import { useClerkAppearance } from "@/lib/clerk-appearance";
-import { hasClerkSessionHint, publishClerkState, useClerkSlots, type BridgedClerk } from "@/lib/clerk-bridge";
+import { ClerkStandInError, hasClerkSessionHint, publishClerkState, useClerkSlots, type BridgedClerk } from "@/lib/clerk-bridge";
 import { settleEndedSession } from "@/hooks/useAuth";
 import AuthConversionTracker from "./AuthConversionTracker";
 import GuestBookmarkMerge from "./GuestBookmarkMerge";
@@ -95,7 +95,7 @@ function ClerkBridgePublisher() {
         // When Clerk could not fetch its client it stands one in, which may
         // list no session: signOut() then sends nothing and still resolves.
         if (!client || (client.signedInSessions.length === 0 && hasClerkSessionHint())) {
-          throw new Error("The sign-in service didn't answer");
+          throw new ClerkStandInError();
         }
         let timer: number | undefined;
         // The no-op callback stops Clerk routing to its after-sign-out URL;

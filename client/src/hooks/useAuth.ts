@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { ClerkLoadError, SIGN_OUT_ASKED_KEY, hasClerkSessionHint, whenClerkLoaded } from '@/lib/clerk-bridge';
+import { ClerkLoadError, ClerkStandInError, SIGN_OUT_ASKED_KEY, hasClerkSessionHint, whenClerkLoaded } from '@/lib/clerk-bridge';
 import { queryClient, ApiError, renewSessionToken } from '@/lib/queryClient';
 import { notifyCrossTabSync } from '@/lib/crossTabSync';
 import { safeGetItem, safeRemoveItem, safeSetItem } from '@/lib/safeStorage';
@@ -244,7 +244,7 @@ async function readAuthUser(): Promise<AuthResponse> {
 export function useAuth() {
   const { toast } = useToast();
   const [logoutError, setLogoutError] = useState<string | null>(null);
-  const [logoutRetryable, setLogoutRetryable] = useState(false);
+  const [logoutRetry, setLogoutRetry] = useState<'none' | 'here' | 'reload'>('none');
   const { data, isLoading, isFetching, error, refetch } = useQuery<AuthResponse>({
     queryKey: ['/api/auth/user'],
     queryFn: fetchAuthUser,
@@ -294,8 +294,9 @@ export function useAuth() {
   const handleLogoutError = (error: Error) => {
     const message = signOutFailureMessage(error);
     setLogoutError(message);
-    // Nothing in this tab can fetch the sign-in code again.
-    setLogoutRetryable(!(error instanceof ClerkLoadError));
+    // Nothing in this tab can fetch the sign-in code again, and only a full
+    // page load replaces a stood-in client.
+    setLogoutRetry(error instanceof ClerkLoadError ? 'none' : error instanceof ClerkStandInError ? 'reload' : 'here');
     toast({
       title: 'Sign out failed',
       description: message,
@@ -352,7 +353,8 @@ export function useAuth() {
     logout: logoutMutation.mutate,
     logoutAll: logoutAllMutation.mutate,
     logoutError,
-    retryLogout: logoutRetryable ? logoutMutation.mutate : undefined,
+    retryLogout: logoutRetry === 'here' ? logoutMutation.mutate
+      : logoutRetry === 'reload' ? () => window.location.assign('/logout') : undefined,
     isLoggingOut: logoutMutation.isPending || logoutAllMutation.isPending,
   };
 }
