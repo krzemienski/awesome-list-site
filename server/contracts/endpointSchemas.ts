@@ -779,6 +779,7 @@ export function registerCoreEndpointSchemas(): void {
   setRouteQuerySchema("get", "/api/resources/kinds/counts", {
     name: "ResourceKindCountsQuery",
     schema: resourceKindCountsQuerySchema,
+    guard: singleValueQuerySchema("category"),
   });
 
   setRouteResponseSchema("get", "/api/public/collections/:shareId", {
