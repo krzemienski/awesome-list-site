@@ -1,16 +1,15 @@
 // Server-side Mixpanel tracking for critical conversion events (Task #233).
 //
 // Why: ad blockers block api-js.mixpanel.com for a large share of technical
-// audiences, so client-only tracking undercounts key conversions. The two
-// conversion events that matter (sign_up_completed, resource_submitted) are
-// emitted HERE, from the Express handlers that already confirm them, via
-// Mixpanel's HTTP ingestion API — a first-party server→Mixpanel call that ad
-// blockers can't see.
+// audiences, so client-only tracking undercounts key conversions.
+// resource_submitted is emitted HERE, from the Express handler that already
+// confirms it, via Mixpanel's HTTP ingestion API — a first-party server→Mixpanel
+// call that ad blockers can't see.
 //
-// Dedup strategy (per Mixpanel guidance): the client NO LONGER sends these two
-// events itself (client/src/lib/analytics.ts trackSignUp/trackGenerateLead now
-// only fire the GA4 halves). One producer per event = no dedup problem, and
-// event names/props stay exactly as documented in docs/MIXPANEL.md.
+// Dedup strategy (per Mixpanel guidance): the client does not send that event
+// itself (trackGenerateLead only fires the GA4 half). One producer per event =
+// no dedup problem. sign_up_completed is a client event: the requests that
+// provision a new account carry no consent signal.
 //
 // Consent: tracking is gated on the client explicitly signalling consent via
 // the `x-analytics-consent: granted` request header (set from the same
