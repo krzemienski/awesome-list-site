@@ -202,11 +202,21 @@ export default function NotificationPreferencesCard() {
   // vouches for pending edits.
   const saveQuickAction = (action: Exclude<SaveAction, "save">, patch: NotificationPreferencesPatch, done: string) => {
     if (saveMutation.isPending) return; // aria-disabled buttons stay clickable
+    // The form shows the change at once. A failure puts back only the fields
+    // this action touched, so unsaved edits elsewhere in the form stay.
+    const before = Object.fromEntries(
+      Object.keys(patch).map((key) => [key, values[key as keyof NotificationPreferencesPatch]]),
+    );
     setValues((current) => ({ ...current, ...patch }));
     setRequestError(null);
     const message = dirty ? `${done} Your other changes aren't saved yet — use Save choices.` : done;
     saveMutation.mutate({ action, body: patch, previous: savedValues }, {
       onSuccess: () => setSavedMessage(message),
+      onError: () => {
+        setValues((current) => ({ ...current, ...before }));
+        // The write may have landed although its reply was lost.
+        void queryClient.invalidateQueries({ queryKey: ["/api/notification-preferences"] });
+      },
     });
   };
   const pause = () => saveQuickAction("pause", { pausedUntil: new Date(Date.now() + PAUSE_DAYS * 86400000).toISOString() }, "Notifications paused.");
