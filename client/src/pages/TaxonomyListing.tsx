@@ -342,6 +342,7 @@ export default function TaxonomyListing({ level }: Props) {
     queryKey: [taxonomySearchUrl, level, slug],
     queryFn: () => apiRequest(taxonomySearchUrl, { method: "GET" }),
     enabled: taxonomySearchEnabled,
+    meta: { errorPage: true },
     staleTime: 60_000,
     placeholderData: holdWithinNode(level, slug),
   });

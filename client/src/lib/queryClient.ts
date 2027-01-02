@@ -1,7 +1,6 @@
 import { QueryClient, QueryCache, MutationCache, QueryFunction } from "@tanstack/react-query";
 import { trackApiPerformance, trackError } from "./analytics";
 import { humanizeStatusBody } from "./apiError";
-import { isCancelledRequestError } from "./analytics-suppression";
 import { isClerkRequested, whenClerkLoaded } from "./clerk-bridge";
 import { apiFetch } from "./api-fetch";
 
@@ -159,17 +158,6 @@ const getQueryFn: <T>(options: {
     } catch (error) {
       // Status 0 means no response arrived; one that did is recorded above.
       if (!res) trackApiPerformance(url, performance.now() - startTime, 0);
-      // BUG-038 (run24): a 401 is an expected signed-out/expired-session
-      // outcome, not an application error — don't report it to analytics.
-      const is401 = error instanceof ApiError && error.status === 401;
-      if (!is401 && !isCancelledRequestError(error)) {
-        trackError(
-          'api_error',
-          `${url}: ${error instanceof Error ? error.message : 'Unknown error'}`,
-          { kind: 'api', url, status: error instanceof ApiError ? error.status : undefined },
-        );
-      }
-
       throw error;
     }
   };
@@ -302,10 +290,11 @@ function handleUnauthorized(sourceKey: unknown) {
 
 export const queryClient = new QueryClient({
   queryCache: new QueryCache({
-    onError: (error, query) => {
-      if (error instanceof ApiError && error.status === 401) {
-        handleUnauthorized(query.queryKey);
-      }
+    // Every read ends here when it fails for good, whatever its queryFn. The
+    // dispatch chunk decides which failures are site errors (failed-read.ts).
+    onError: (error, { queryKey, meta }) => {
+      if (error instanceof ApiError && error.status === 401) handleUnauthorized(queryKey);
+      trackError("api_error", "", { kind: "read", error, queryKey, meta });
     },
   }),
   mutationCache: new MutationCache({
