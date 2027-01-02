@@ -60,6 +60,7 @@ import {
 } from "@shared/bookmarkCollections";
 import { PG_INT_MAX } from "../../validation/inputs";
 import { stripInternalResourceFields } from "../../lib/publicResource";
+import { activityStreakDays } from "../../lib/activityStreak";
 import { resolveDuplicateTarget } from "../../lib/duplicateTarget";
 import { asyncHandler } from "../../middleware/asyncHandler";
 import { createLogger } from "../../lib/logger";
@@ -820,21 +821,7 @@ export function registerUserFeatureRoutes(
         if (b.bookmarkedAt) activityDates.push(new Date(b.bookmarkedAt));
       });
 
-      // Days in a row with something saved, ending today or yesterday: a streak
-      // is not over until a whole day has passed without a save.
-      const dayOf = (date: Date) => {
-        const day = new Date(date);
-        day.setHours(0, 0, 0, 0);
-        return day;
-      };
-      const savedDays = new Set(activityDates.map((date) => dayOf(date).getTime()));
-      const cursor = dayOf(new Date());
-      if (!savedDays.has(cursor.getTime())) cursor.setDate(cursor.getDate() - 1);
-      let streakDays = 0;
-      while (savedDays.has(cursor.getTime())) {
-        streakDays++;
-        cursor.setDate(cursor.getDate() - 1);
-      }
+      const streakDays = activityStreakDays(activityDates, (req as { query: Record<string, unknown> }).query.timeZone);
 
       // Get skill level from user preferences
       let skillLevel = 'beginner';
