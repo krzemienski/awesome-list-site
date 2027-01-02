@@ -64,10 +64,10 @@ const routeImportResets = new Set<() => void>();
 
 // A chunk that failed offline was never stale, whichever boundary meets the
 // cached rejection later, so it is retried in place rather than by a reload.
-let routeImportFailedOffline = false;
+// Kept per error: a later failure of another chunk must not inherit it.
+const offlineImportErrors = new WeakSet<object>();
 
 function retryFailedRouteImports(): void {
-  routeImportFailedOffline = false;
   routeImportResets.forEach((reset) => reset());
 }
 
@@ -86,7 +86,7 @@ function lazyRoute<T extends ComponentType<any>>(factory: () => Promise<{ defaul
       },
       (error: unknown) => {
         rejected = true;
-        if (navigator.onLine === false) routeImportFailedOffline = true;
+        if (navigator.onLine === false && error instanceof Error) offlineImportErrors.add(error);
         throw error;
       },
     );
@@ -457,7 +457,7 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
   componentDidCatch(error: Error) {
     // Failed offline, met once the connection is back (ErrorPage held the
     // screen meanwhile): retry now instead of reloading the document.
-    if (routeImportFailedOffline && navigator.onLine !== false && isChunkLoadError(error)) {
+    if (offlineImportErrors.has(error) && navigator.onLine !== false && isChunkLoadError(error)) {
       this.setState({ failedOffline: true });
       this.handleRetry();
       return;
