@@ -544,6 +544,8 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
     // Navigating away clears the error so the next route renders normally.
     if (this.state.error && prevProps.location !== this.props.location) {
       window.clearTimeout(this.probeTimer);
+      // As when the card is closed by hand: the next open asks for the file again.
+      retryFailedRouteImports();
       this.setState({ error: null, retryBlocked: null, failedOffline: false });
     }
   }
