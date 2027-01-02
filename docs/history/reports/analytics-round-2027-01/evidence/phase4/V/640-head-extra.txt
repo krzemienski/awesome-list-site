@@ -1,0 +1,7 @@
+first read 500: "{\"perf\":[\"/api/journeys 500\"],\"hits\":\"1\",\"path\":\"/journeys\"}"
+  - button "Retry" [ref=e20]
+✗ Element not found. Verify the selector is correct and the element exists in the DOM.
+after Retry: "{\"perf\":[\"/api/journeys 500\"],\"hits\":\"1\",\"path\":\"/journeys\"}"
+✓ Done
+moved away: "{\"perf\":[],\"hits\":\"1\",\"path\":\"/about\"}"
+after the slow answer: "{\"perf\":[\"/api/journeys 200\"],\"hits\":\"1\",\"path\":\"/about\"}"

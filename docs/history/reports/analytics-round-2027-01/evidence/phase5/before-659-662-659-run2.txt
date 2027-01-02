@@ -1,0 +1,7 @@
+#659 before, run 2 (run 1 file: the pager click did not land). 2027-01-02T07:43:29Z. /api/version: {"revision":"841a4baf368db6ec8f2751c51b4c8237573177f1"}
+Signed out, system Chrome headless 1280x7400 (tall so the pager takes a real click), UA contains awesome-audit, every other host behind a dead proxy. Blocked in the browser: */assets/search-dialog-OohE9u7o.js. sessionStorage cleared at start (re-arms the one-time reload).
+fetch of the blocked file: "blocked"
+1 pager to page 2 (in app): "{\"url\":\"/category/media-tools?page=2\",\"reloaded\":false,\"card\":false,\"dialog\":[]}"
+2 Cmd+K (reloads once): "{\"url\":\"/category/media-tools?page=2\",\"reloaded\":true,\"card\":false,\"dialog\":[]}"
+3 Cmd+K again: "{\"url\":\"/category/media-tools?page=2\",\"reloaded\":false,\"card\":true,\"dialog\":[\"Search failed to load The site was likely updated while you were browsing, so your browser\"]}"
+4 Back (only the query changes): "{\"url\":\"/category/media-tools\",\"reloaded\":false,\"card\":true,\"dialog\":[\"Search failed to load The site was likely updated while you were browsing, so your browser\"]}"

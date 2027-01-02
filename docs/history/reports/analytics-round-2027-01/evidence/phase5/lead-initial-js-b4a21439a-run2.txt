@@ -1,0 +1,9 @@
+2027-01-02T09:52:58.432Z /api/version {"revision":"b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98"}
+index-Bm2WcAoQ.js 593663 193276 163182
+jsx-runtime-D7j2mC9N.js 1164 691 642
+index-CMCJ-qQ8.js 7740 3023 2701
+index-C7-6WTLg.js 1293 734 634
+entry index-Bm2WcAoQ.js files 4 TOTAL raw/gzip/br 603860 197724 167159
+modulepreload links in the HTML that are not in this set: ["/assets/Home-DXLa7ofz.js","/assets/card-BEBr1po4.js","/assets/seo-templates-BbuG9YfZ.js","/assets/seo-content-templates-BMeNYgn9.js","/assets/tags-CDzdnLSo.js","/assets/url-filter-state-hUMXr8Zj.js","/assets/use-home-layout-DvEOSkwh.js","/assets/page-headings-C-ugWSU6.js","/assets/badge-D1N6eLBR.js","/assets/chip-button-lCU6BmnX.js"]
+end 2027-01-02T09:53:00.990Z /api/version {"revision":"b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98"}
+files containing tooltip.open: []

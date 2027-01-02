@@ -1,0 +1,23 @@
+m1 direct, signed in
+  direct                             "replit:91 x1, mixpanel:91 x1, posthog:91 x1, POST-interaction x1, amplitude:91 x1 | at /resource/91 | h1 MediaMTX"
+    db view rows: 91 
+m2 to 1698, Back
+  to-1698                            "POST-interaction x2, replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+    db view rows: 1698 
+  back                               "replit:91 x1, POST-interaction x1, mixpanel:91 x1, posthog:91 x1, amplitude:91 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+    db view rows: 91 
+m3 failed read, then Retry
+  failed                             "POST-interaction x2, replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, ga:1698 x1 | at /resource/1698 | h1 Resource temporarily unavailable"
+    db view rows: 1698 
+  retry                              "replit:1698 x1, POST-interaction x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+    db view rows: 1698 
+m4 account answer arrives 8 s after the page
+  before-account                     "replit:91 x1, mixpanel:91 x1, posthog:91 x1, amplitude:91 x1 | at /resource/91 | h1 MediaMTX"
+  after-account                      "replit:91 x1, mixpanel:91 x1, posthog:91 x1, amplitude:91 x1, POST-interaction x1 | at /resource/91 | h1 MediaMTX"
+    db view rows: 91 
+m5 combined duplicate
+  duplicate                          "POST-interaction x3, replit:1400 x1, mixpanel:1400 x1, posthog:1400 x1, replit:1925 x1, mixpanel:1925 x1, posthog:1925 x1, amplitude:1400 x1, amplitude:1925 x1, ga:1400 x1, ga:1925 x1 | at /resource/1925 | h1 ZLMediaKit"
+    db view rows: 1925 
+m6 favorite on and off on a loaded page
+  button "Favorite"
+  favorite                           "no view | at /resource/91 | h1 MediaMTX"

@@ -1,0 +1,20 @@
+## system WebKit 22626.2.3.11.1, macOS Version 27.4 (Build 26D5036l)
+/ctl-plain.html   control, real header                    same page true  persisted [false,true]  dispatch loaded false  at /ctl-plain.html
+/ctl-unload.html  control, real header                    same page true  persisted [false,true]  dispatch loaded false  at /ctl-unload.html
+/ctl-plain.html   control, header removed                 same page true  persisted [false,true]  dispatch loaded false  at /ctl-plain.html
+/ctl-unload.html  control, header removed                 same page true  persisted [false,true]  dispatch loaded false  at /ctl-unload.html
+/about            base, real header                       same page true  persisted [false,true]  dispatch loaded true  at /about
+/about            head, real header                       same page true  persisted [false,true]  dispatch loaded true  at /about
+/about            base, header removed                    same page true  persisted [false,true]  dispatch loaded true  at /about
+/about            head, header removed                    same page true  persisted [false,true]  dispatch loaded true  at /about
+/about            head without listener, header removed   same page true  persisted [false,true]  dispatch loaded true  at /about
+/                 base, real header                       same page true  persisted [false,true]  dispatch loaded true  at /
+/                 head, real header                       same page true  persisted [false,true]  dispatch loaded true  at /
+/                 base, header removed                    same page true  persisted [false,true]  dispatch loaded true  at /
+/                 head, header removed                    same page true  persisted [false,true]  dispatch loaded true  at /
+/                 head without listener, header removed   same page true  persisted [false,true]  dispatch loaded true  at /
+/resource/1       base, real header                       same page true  persisted [false,true]  dispatch loaded true  at /resource/1
+/resource/1       head, real header                       same page true  persisted [false,true]  dispatch loaded true  at /resource/1
+/resource/1       base, header removed                    same page true  persisted [false,true]  dispatch loaded true  at /resource/1
+/resource/1       head, header removed                    same page true  persisted [false,true]  dispatch loaded true  at /resource/1
+/resource/1       head without listener, header removed   same page true  persisted [false,true]  dispatch loaded true  at /resource/1

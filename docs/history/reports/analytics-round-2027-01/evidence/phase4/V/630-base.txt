@@ -1,0 +1,35 @@
+seed: Alpha = 1 active + 1 archived + 1 unapproved; Beta = the same active one + 1 other; Empty = none; Gone = 1 unapproved. 2 active saves, 1 archived, 2 unapproved
+  all saved                      "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: - || cards: 2"
+  Alpha                          "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 3 saved resources || cards: 1"
+  Beta                           "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 2 saved resources || cards: 2"
+  Empty                          "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 0 saved resources || cards: 0 || This collection is empty"
+  Gone                           "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 1 saved resource || cards: 0 || Nothing matches this view"
+  archived, all                  "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: - || cards: 1"
+  archived, Alpha                "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 3 saved resources || cards: 1"
+  archived, Beta                 "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 2 saved resources || cards: 0 || Nothing matches this view"
+  status Done, Alpha             "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 3 saved resources || cards: 0 || Nothing matches this view"
+actions, no reload
+  Alpha: archive its one         "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 3 saved resources || cards: 0 || Nothing matches this view"
+  archived Alpha: restore one    "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 3 saved resources || cards: 1"
+  Alpha after restore            "All saved 3 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 3 saved resources || cards: 1"
+2
+  moved all shown to Empty       "All saved 3 | Alpha 3 | Beta 2 | Empty 2 | Gone 1 || header: - || cards: 2"
+  moved Empty to Beta            "All saved 3 | Alpha 3 | Beta 3 | Empty 0 | Gone 1 || header: 0 saved resources || cards: 0 || This collection is empty"
+  Beta before remove             "All saved 3 | Alpha 3 | Beta 3 | Empty 0 | Gone 1 || header: 3 saved resources || cards: 2"
+  Beta after remove              "All saved 2 | Alpha 3 | Beta 2 | Empty 0 | Gone 1 || header: 2 saved resources || cards: 1"
+"Undo shown"
+  Beta after Undo                "All saved 3 | Alpha 3 | Beta 3 | Empty 0 | Gone 1 || header: 3 saved resources || cards: 2"
+add from a resource page, then back
+"Bookmark"
+- heading "Add Bookmark" [level=2, ref=e1]
+  - checkbox "Add bookmark to Alpha" [checked=false, ref=e11]
+  - checkbox "Add bookmark to Beta" [checked=false, ref=e12]
+  - checkbox "Add bookmark to Empty" [checked=false, ref=e13]
+  - checkbox "Add bookmark to Gone" [checked=false, ref=e14]
+"Save without notes"
+"/resource/59"
+  after add                      "no list || header: - || cards: 0"
+public page
+  Alpha in the library           "All saved 4 | Alpha 3 | Beta 3 | Empty 0 | Gone 1 || header: 3 saved resources || cards: 1"
+  public API cards: 0
+" || cards: 0"

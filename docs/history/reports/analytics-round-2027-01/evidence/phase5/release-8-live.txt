@@ -1,0 +1,6 @@
+Production 4b984e394, 2027-01-02, /api/health/ready 200.
+#647 signed out, every host except awesome.video behind a dead proxy, failures answered 500 inside the page.
+  /resource/185059 read fails: one site_error api_error "/api/resources/:id 500"; Google error_message "/api/resources/:id: Service problem".
+  search for "zebra private words" in the palette fails: one more, "/api/resources 500"; Google "/api/resources: Service problem". The typed words and the id appear in neither. Before: neither failure was recorded.
+#639 audit member, two temporary bookmarks, one with 20 tags: add "qa-extra" to both: 207, 192131 tagged, 192170 refused with tag_limit "A bookmark can have at most 20 personal tags". Add a tag the full one already has (other letter case): 200, both. Before: the whole request failed.
+  Both bookmarks removed; the member has its own 2 again.

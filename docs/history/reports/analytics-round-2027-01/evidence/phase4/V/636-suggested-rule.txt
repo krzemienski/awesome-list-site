@@ -1,0 +1,79 @@
+== server 636try, version {'revision': '2c90096f073c21a47d90da1a9b1f6375c9061db0'}
+== #636 build with the suggested rule patched in
+-- preview runs, export arrives   at 0.8s active 1 queued 0
+   preview  asked  0.0s, answered  3.1s (3.09s) HTTP 200 
+   export   asked  0.5s, answered  0.5s (0.05s) HTTP 200 
+   after: active 0 queued 0
+-- export runs, preview arrives   at 0.7s active 2 queued 0
+   export   asked  0.0s, answered  2.5s (2.53s) HTTP 200 
+   preview  asked  0.5s, answered  0.9s (0.37s) HTTP 200 
+   after: active 0 queued 0
+-- two exports, first 1 s   at 0.6s active 1 queued 1
+   export   asked  0.0s, answered  1.0s (1.04s) HTTP 200 
+   csv      asked  0.3s, answered  1.1s (0.76s) HTTP 200 
+   after: active 0 queued 0
+-- two exports, first 3.5 s
+   export   asked  0.0s, answered  3.6s (3.58s) HTTP 200 
+   csv      asked  0.3s, answered  2.3s (2.01s) HTTP 503 Service is temporarily unavailable
+   after: active 0 queued 0
+-- two previews, first 1 s
+   preview  asked  0.0s, answered  1.1s (1.06s) HTTP 200 
+   preview  asked  0.3s, answered  1.1s (0.80s) HTTP 200 
+   after: active 0 queued 0
+-- two previews, first 3.5 s
+   preview  asked  0.0s, answered  3.5s (3.55s) HTTP 200 
+   preview  asked  0.3s, answered  2.3s (2.01s) HTTP 503 Service is temporarily unavailable
+   after: active 0 queued 0
+-- preview runs 3.5 s, seed arrives
+   preview  asked  0.0s, answered  3.6s (3.55s) HTTP 200 
+   seed     asked  0.3s, answered  2.3s (2.01s) HTTP 503 Service is temporarily unavailable
+   after: active 0 queued 0
+-- seed runs 1 s, preview arrives   at 0.6s active 1 queued 1
+   seed     asked  0.0s, answered  1.2s (1.20s) HTTP 200 
+   preview  asked  0.3s, answered  1.3s (0.94s) HTTP 200 
+   after: active 0 queued 0
+-- seed runs 3.5 s, preview arrives
+   seed     asked  0.0s, answered  3.7s (3.68s) HTTP 200 
+   preview  asked  0.3s, answered  2.3s (2.01s) HTTP 503 Service is temporarily unavailable
+   after: active 0 queued 0
+-- export runs 3.5 s, seed arrives
+   export   asked  0.0s, answered  3.5s (3.54s) HTTP 200 
+   seed     asked  0.3s, answered  2.3s (2.01s) HTTP 503 Service is temporarily unavailable
+   after: active 0 queued 0
+-- seed runs 3.5 s, export arrives
+   seed     asked  0.0s, answered  3.7s (3.67s) HTTP 200 
+   csv      asked  0.3s, answered  2.3s (2.01s) HTTP 503 Service is temporarily unavailable
+   after: active 0 queued 0
+-- LATE EXPORT: preview runs 1 s, seed waits, 3 s export arrives   at 0.8s active 1 queued 2
+   preview  asked  0.0s, answered  1.1s (1.07s) HTTP 200 
+   seed     asked  0.2s, answered  1.2s (1.03s) HTTP 200 
+   export   asked  0.5s, answered  4.3s (3.76s) HTTP 200 
+   after: active 0 queued 0
+-- LATE PREVIEW: export runs 1 s, seed waits, 3 s preview arrives   at 0.8s active 1 queued 2
+   export   asked  0.0s, answered  1.0s (1.04s) HTTP 200 
+   seed     asked  0.2s, answered  1.2s (1.01s) HTTP 200 
+   preview  asked  0.5s, answered  4.3s (3.77s) HTTP 200 
+   after: active 0 queued 0
+-- late export with two waiting: preview 1.5 s, seed and preview wait, export arrives
+   preview  asked  0.0s, answered  1.6s (1.56s) HTTP 200 
+   seed     asked  0.2s, answered  1.7s (1.51s) HTTP 200 
+   preview  asked  0.4s, answered  1.8s (1.36s) HTTP 200 
+   csv      asked  0.6s, answered  0.6s (0.00s) HTTP 503 Service is temporarily unavailable
+   after: active 0 queued 0
+-- queue full: export 1.5 s, three more exports
+   export   asked  0.0s, answered  1.5s (1.54s) HTTP 200 
+   csv      asked  0.2s, answered  1.6s (1.36s) HTTP 200 
+   csv      asked  0.4s, answered  1.6s (1.17s) HTTP 200 
+   csv      asked  0.6s, answered  0.6s (0.00s) HTTP 503 Service is temporarily unavailable
+   after: active 0 queued 0
+-- failed preview frees its place
+   missing  asked  0.0s, answered  0.0s (0.01s) HTTP 422 Dry run of https://github.com/local/nosuch stopped before pl
+   preview  asked  0.1s, answered  0.1s (0.05s) HTTP 200 
+   after: active 0 queued 0
+-- export whose database connection drops: HTTP 503 then active 0
+-- export abandoned by the browser: TimeoutError active 1 then 0
+-- preview abandoned by the browser: TimeoutError active 1 then 0
+-- health: {"policy": {"maxActive": 2, "maxQueued": 2, "queueTimeoutMs": 2000}, "active": 0, "queued": 0, "peakQueued": 2}
+    github-sync {'started': 14, 'completed': 14, 'failed': 0, 'rejected': 2, 'totalMs': 19539}
+    database-export {'started': 13, 'completed': 12, 'failed': 1, 'rejected': 4, 'totalMs': 18353}
+    manual-seed {'started': 6, 'completed': 6, 'failed': 0, 'rejected': 2, 'totalMs': 9052}

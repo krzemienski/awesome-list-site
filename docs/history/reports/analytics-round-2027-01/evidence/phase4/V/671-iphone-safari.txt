@@ -1,0 +1,50 @@
+base porj fast /resource/1 90 ua Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1
+base porj fast /resource/1 259 pageshow persisted=false
+base porj fast /resource/316 7599 leaving fast
+base porj fast /resource/316 7606 rejected /api/resources/316
+base porj fast /resource/316 7607 REPORT api_error /api/resources/:id network
+base porj fast /resource/316 7608 rejected /api/resources/316/related
+base porj fast /resource/316 7608 REPORT api_error /api/resources/:id/related network
+base porj fast /resource/316 7924 pagehide
+head 9cun fast /resource/1 68 ua Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1
+head 9cun fast /resource/1 168 pageshow persisted=false
+head 9cun fast /resource/316 7574 leaving fast
+head 9cun fast /resource/316 7581 rejected /api/resources/316
+head 9cun fast /resource/316 7582 rejected /api/resources/316/related
+head 9cun fast /resource/316 7586 REPORT api_error /api/resources/:id network
+head 9cun fast /resource/316 7586 REPORT api_error /api/resources/:id/related network
+head 9cun fast /resource/316 7896 pagehide
+base pbn0 slow /resource/1 75 ua Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1
+base pbn0 slow /resource/1 213 pageshow persisted=false
+base pbn0 slow /resource/316 7581 leaving slow
+base pbn0 slow /resource/316 7590 rejected /api/resources/316/related
+base pbn0 slow /resource/316 7591 REPORT api_error /api/resources/:id/related network
+base pbn0 slow /resource/316 7591 rejected /api/resources/316
+base pbn0 slow /resource/316 7591 REPORT api_error /api/resources/:id network
+base pbn0 slow /resource/316 10630 pagehide
+head y30w slow /resource/1 72 ua Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1
+head y30w slow /resource/1 164 pageshow persisted=false
+head y30w slow /resource/316 7579 leaving slow
+head y30w slow /resource/316 7587 rejected /api/resources/316
+head y30w slow /resource/316 7588 rejected /api/resources/316/related
+head y30w slow /resource/316 7592 REPORT api_error /api/resources/:id network
+head y30w slow /resource/316 7592 REPORT api_error /api/resources/:id/related network
+head y30w slow /resource/316 10621 pagehide
+base 7sdc reload /resource/1 67 ua Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1
+base 7sdc reload /resource/1 117 pageshow persisted=false
+base 7sdc reload /resource/316 7573 leaving reload
+base 7sdc reload /resource/316 7583 rejected /api/resources/316/related
+base 7sdc reload /resource/316 7585 rejected /api/resources/316
+base 7sdc reload /resource/316 7584 REPORT api_error /api/resources/:id/related network
+base 7sdc reload /resource/316 7585 REPORT api_error /api/resources/:id network
+base 7sdc reload /resource/316 7598 pagehide
+base 7sdc reload /resource/316 51 pageshow persisted=false
+head cnif reload /resource/1 67 ua Mozilla/5.0 (iPhone; CPU iPhone OS 18_6 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Mobile/15E148 Safari/604.1
+head cnif reload /resource/1 120 pageshow persisted=false
+head cnif reload /resource/316 7574 leaving reload
+head cnif reload /resource/316 7586 rejected /api/resources/316/related
+head cnif reload /resource/316 7587 rejected /api/resources/316
+head cnif reload /resource/316 7590 REPORT api_error /api/resources/:id/related network
+head cnif reload /resource/316 7591 REPORT api_error /api/resources/:id network
+head cnif reload /resource/316 7596 pagehide
+head cnif reload /resource/316 43 pageshow persisted=false

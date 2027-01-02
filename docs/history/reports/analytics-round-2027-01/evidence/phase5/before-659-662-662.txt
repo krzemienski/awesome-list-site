@@ -1,0 +1,9 @@
+#662 before. 2027-01-02T07:44:08Z. /api/version: {"revision":"841a4baf368db6ec8f2751c51b4c8237573177f1"}
+Signed out, system Chrome headless 1280x7400, UA contains awesome-audit, every other host behind a dead proxy. Blocked in the browser for the whole run: /assets/About-DIdmQePk.js and About-DZG-5K0i.css (the About page's files).
+fetch of the blocked file: "blocked"
+(Terms link e142)
+1 offline, open Terms: "{\"url\":\"/\",\"online\":false,\"reloaded\":false,\"h1\":\"~/awesome.videoAwesome Video Resources\"}"
+2 still offline, go Home: "{\"url\":\"/\",\"online\":false,\"reloaded\":false,\"h1\":\"~/awesome.videoAwesome Video Resources\"}"
+3 back online: "{\"url\":\"/\",\"online\":true,\"reloaded\":false,\"h1\":\"~/awesome.videoAwesome Video Resources\"}"
+4 open About, 3 s: "{\"url\":\"/about\",\"online\":true,\"reloaded\":true,\"h1\":\"This page failed to load\"}"
+5 About, 13 s: "{\"url\":\"/about\",\"online\":true,\"reloaded\":true,\"h1\":\"This page failed to load\"}"

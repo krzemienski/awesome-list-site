@@ -1,0 +1,10 @@
+== server 636, version {'revision': '2c90096f073c21a47d90da1a9b1f6375c9061db0'}
+queued import (UI route): 200 | slot while it runs: active 1 {'github-sync': {'started': 1, 'completed': 0, 'failed': 0, 'rejected': 0, 'totalMs': 0}}
+   csv export meanwhile 200 0.05s
+   then active 0 | queue row completed
+-- seed kept out by exports that keep arriving (one each second, 1.2 s each)
+   preview  asked  0.0s, answered  1.1s (1.10s) HTTP 200 
+   seed     asked  0.2s, answered  2.2s (2.01s) HTTP 503 Service is temporarily unavailable
+   export   asked  0.5s, answered  1.7s (1.23s) HTTP 200 
+   preview  asked  1.6s, answered  2.9s (1.28s) HTTP 200 
+   after: active 0 queued 0

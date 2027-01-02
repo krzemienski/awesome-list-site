@@ -1,0 +1,43 @@
+# Row 13 (#633, merge e31e8d9a7): read only, server log of the 06:34Z dry run on production. No preview or import was started.
+version before (at this reading): 2027-01-02T09:48:34Z {"revision":"d953c5070f5ede86867a71faf9b4fde3e5c7cd78"}
+At 06:34Z production was 80abd8262 (release-7-live.txt); the log records carry no revision.
+
+## Raw log lines (GET /api/admin/logs)
+["2027-01-02T06:34:43.865Z", "info", "github-sync", "Import finished"]
+["2027-01-02T06:34:43.865Z", "info", "admin-ops", "GitHub import dry run completed: 915 imported, 0 updated, 4 skipped"]
+["2027-01-02T06:34:43.755Z", "info", "github-sync", "- Skipped: Hardware-Assisted Video Transcoding at Dailymotion - Duplicate of #188029 (same title + domain, different URL form)"]
+["2027-01-02T06:34:43.654Z", "info", "github-sync", "Imported: Sharding"]
+["2027-01-02T06:34:43.523Z", "info", "github-sync", "Imported: Data Access for Highly-Scalable Solutions: Using SQL, NoSQL, and Polyglot Persistence"]
+["2027-01-02T06:34:42.776Z", "info", "github-sync", "Category hierarchy setup complete"]
+["2027-01-02T06:34:41.855Z", "info", "github-sync", "Found 10 unique category hierarchies"]
+["2027-01-02T06:34:41.854Z", "info", "github-sync", "Ensuring category hierarchy exists in database..."]
+["2027-01-02T06:34:41.853Z", "info", "github-sync", "Found 919 resources in the awesome list"]
+["2027-01-02T06:34:41.807Z", "info", "github-sync", "Validation: \u2717 FAILED"]
+["2027-01-02T06:34:41.807Z", "info", "github-sync", "- Lines: 977"]
+["2027-01-02T06:34:41.807Z", "info", "github-sync", "- Resources detected: 919"]
+["2027-01-02T06:34:41.807Z", "info", "github-sync", "- Categories detected: 12"]
+["2027-01-02T06:34:41.807Z", "info", "github-sync", "- Errors: 252"]
+["2027-01-02T06:34:41.807Z", "info", "github-sync", "- Warnings: 1028"]
+["2027-01-02T06:34:41.807Z", "info", "github-sync", "Validation found 252 formatting issues - proceeding with import anyway"]
+["2027-01-02T06:34:41.807Z", "info", "github-sync", "(Validation is enforced on export, not import)"]
+["2027-01-02T06:34:41.807Z", "info", "github-sync", "Proceeding with 1028 warnings"]
+["2027-01-02T06:34:41.807Z", "info", "github-sync", "Parsing awesome list content..."]
+["2027-01-02T06:34:41.771Z", "info", "github-sync", "Validating awesome list with awesome-lint..."]
+["2027-01-02T06:34:41.770Z", "info", "github", "Successfully fetched README.md from master branch"]
+["2027-01-02T06:34:41.636Z", "info", "github", "Fetching from: https://raw.githubusercontent.com/binhnguyennus/awesome-scalability/refs/heads/master/README.md"]
+["2027-01-02T06:34:41.342Z", "info", "github", "Fetching from: https://raw.githubusercontent.com/binhnguyennus/awesome-scalability/refs/heads/main/README.md"]
+["2027-01-02T06:34:41.341Z", "info", "github-sync", "Import started"]
+["2027-01-02T06:34:41.341Z", "info", "github-sync", "Fetching README from https://github.com/binhnguyennus/awesome-scalability..."]
+["2027-01-02T06:34:41.339Z", "info", "admin-ops", "Starting GitHub import from: https://github.com/binhnguyennus/awesome-scalability"]
+
+Imported: lines in the log: 915
+
+## Local supplement, not production
+Parser of e31e8d9a7 and of its first parent f63ad8934 run locally on the upstream README (last upstream commit 2026-01-04, so the same text): 919 and 917 entries.
+Only in the new parser (both are among the production Imported: lines):
+- Data Access for Highly-Scalable Solutions: Using SQL, NoSQL, and Polyglot Persistence | before the fix: not parsed | production log: Imported
+- Sharding | before the fix: not parsed | production log: Imported
+New parser unread lines on this list: none, so the 'not understood' warning does not fire here.
+The 4 warnings production returned on 06:34Z were in the API answer only; no warn-level record exists, so their text cannot be quoted.
+
+version after (at this reading): 2027-01-02T09:48:37Z {"revision":"d953c5070f5ede86867a71faf9b4fde3e5c7cd78"}

@@ -1,0 +1,20 @@
+1 sheet closed by the visitor
+  closed                         "no share event | sheet calls 1, copies [] | toast:  | focus: Share"
+2 sheet completed
+  completed                      "replit:web_share x1, mixpanel:web_share x1, posthog:web_share x1, amplitude:web_share x1, ga:web_share:91 x1 | sheet calls 1, copies [] | toast:  | focus: Share"
+3 no navigator.share
+  copied                         "replit:clipboard x1, mixpanel:clipboard x1, posthog:clipboard x1, amplitude:clipboard x1, ga:clipboard:91 x1 | sheet calls 0, copies [\"http://localhost:5083/resource/91\"] | toast: Link copied Resource link copied to clipboard | focus: Share"
+4 share fails, falls back to copy
+  fallback                       "replit:clipboard x1, mixpanel:clipboard x1, posthog:clipboard x1, amplitude:clipboard x1, ga:clipboard:91 x1 | sheet calls 1, copies [\"http://localhost:5083/resource/91\"] | toast: Link copied Resource link copied to clipboard | focus: Share"
+5 share fails and the clipboard refuses
+  both-refused                   "no share event | sheet calls 1, copies [] | toast: Unable to share Please copy the URL manually | focus: Share"
+6 no navigator.share and the clipboard refuses
+  refused                        "no share event | sheet calls 0, copies [] | toast: Unable to copy Please copy the URL manually from the address bar | focus: Share"
+7 two quick presses, copy
+  two-copies                     "replit:clipboard x2, mixpanel:clipboard x2, posthog:clipboard x2, amplitude:clipboard x2, ga:clipboard:91 x2 | sheet calls 0, copies [\"http://localhost:5083/resource/91\",\"http://localhost:5083/resource/91\"] | toast: Link copied Resource link copied to clipboard | focus: Share"
+8 two quick presses while the sheet is open
+  two-sheets                     "replit:clipboard x1, mixpanel:clipboard x1, posthog:clipboard x1, amplitude:clipboard x1, replit:web_share x1, mixpanel:web_share x1, posthog:web_share x1, amplitude:web_share x1, ga:clipboard:91 x1, ga:web_share:91 x1 | sheet calls 2, copies [\"http://localhost:5083/resource/91\"] | toast: Link copied Resource link copied to clipboard | focus: Share"
+9 close, then complete
+  second-try                     "replit:web_share x1, mixpanel:web_share x1, posthog:web_share x1, amplitude:web_share x1, ga:web_share:91 x1 | sheet calls 2, copies [] | toast:  | focus: Share"
+10 consent declined
+  declined                       "no share event | sheet calls 1, copies [] | toast:  | focus: Share"

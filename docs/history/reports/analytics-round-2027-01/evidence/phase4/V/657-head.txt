@@ -1,0 +1,38 @@
+width 1440
+1 tag view opened directly
+  direct                     "52ms server-html > 259ms list+counts | shift 0 (after 7 s: 0) | /?tag=ffmpeg | h1 ~/awesome.video Awesome Video Resources"
+2 tag view from another page, Back, Forward
+  from-about                 "29ms list+counts | shift 0 (after 7 s: 0) | /?tag=ffmpeg | h1 ~/awesome.video Awesome Video Resources"
+  back-then-forward          "13ms list+counts | shift 0 (after 7 s: 0) | /?tag=ffmpeg | h1 ~/awesome.video Awesome Video Resources"
+3 tag cleared while counts load
+"cleared with: Remove FFmpeg filter"
+  cleared                    "30ms list+counts > 3688ms list > 8017ms list+counts | shift 0.2889 (after 7 s: 0.1134) | / | h1 ~/awesome.video Awesome Video Resources"
+4 home request fails, then Retry
+  failed                     "7ms other > 23ms error-card | shift 0 (after 7 s: 0) | / | h1 We couldn't load the catalog"
+"Retry pressed"
+  retry                      "24ms list > 2505ms list+counts | shift 0.1134 (after 7 s: 0) | / | h1 ~/awesome.video Awesome Video Resources"
+"  focus: ~/awesome.video\nAwesome Video Resources"
+5 plain home from another page
+  plain-slow                 "20ms skeleton > 2019ms list > 8022ms list+counts | shift 0.1134 (after 7 s: 0.1134) | / | h1 ~/awesome.video Awesome Video Resources"
+  plain-fast                 "23ms list+counts | shift 0 (after 7 s: 0) | / | h1 ~/awesome.video Awesome Video Resources"
+6 plain home opened directly
+  plain-direct               "28ms list+counts | shift 0 (after 7 s: 0) | / | h1 ~/awesome.video Awesome Video Resources"
+width 390
+1 tag view opened directly
+  direct                     "13ms server-html > 78ms list+counts | shift 0 (after 7 s: 0) | /?tag=ffmpeg | h1 ~/awesome.video Awesome Video Resources"
+2 tag view from another page, Back, Forward
+  from-about                 "28ms list+counts | shift 0 (after 7 s: 0) | /?tag=ffmpeg | h1 ~/awesome.video Awesome Video Resources"
+  back-then-forward          "16ms list+counts | shift 0 (after 7 s: 0) | /?tag=ffmpeg | h1 ~/awesome.video Awesome Video Resources"
+3 tag cleared while counts load
+"cleared with: Remove FFmpeg filter"
+  cleared                    "20ms skeleton > 33ms list+counts > 3683ms list > 8019ms list+counts | shift 0.1426 (after 7 s: 0.0011) | / | h1 ~/awesome.video Awesome Video Resources"
+4 home request fails, then Retry
+  failed                     "20ms error-card | shift 0 (after 7 s: 0) | / | h1 We couldn't load the catalog"
+"Retry pressed"
+  retry                      "17ms list > 2502ms list+counts | shift 0.0011 (after 7 s: 0) | / | h1 ~/awesome.video Awesome Video Resources"
+"  focus: ~/awesome.video\nAwesome Video Resources"
+5 plain home from another page
+  plain-slow                 "9ms skeleton > 2027ms list > 8027ms list+counts | shift 0.0011 (after 7 s: 0.0011) | / | h1 ~/awesome.video Awesome Video Resources"
+  plain-fast                 "13ms list+counts | shift 0 (after 7 s: 0) | / | h1 ~/awesome.video Awesome Video Resources"
+6 plain home opened directly
+  plain-direct               "28ms list+counts | shift 0 (after 7 s: 0) | / | h1 ~/awesome.video Awesome Video Resources"

@@ -1,0 +1,4 @@
+before-668-export.pdf text strings 20566 with a double space 1
+    An S3-triggered Amazon Web Services Lambda function that runs your choice of FFmpeg  commands on a file  and uploads
+after-668-export.pdf text strings 20566 with a double space 0
+after-668-681-export.pdf text strings 20566 with a double space 0

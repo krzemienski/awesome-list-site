@@ -1,0 +1,20 @@
+✓ Done
+== 20 tags + empty, add new tag, keyboard (width 1440)
+null
+   tags: 2:0 3:20
+✓ Done
+== 20 tags + empty, add new tag, phone (width 390)
+null
+   tags: 2:0 3:20
+✓ Done
+== 21 tags + empty, add t5, which the 21 already hold (width 1440)
+null
+   tags: 2:0 3:21
+✓ Done
+== 21 tags + empty, add new tag (width 1440)
+null
+   tags: 2:0 3:21
+== reach over 20 the real way: archive resource 4 as a duplicate of 1, with 12 tags saved on each
+"200 {\"id\":4,\"title\":\"Advanced Video Coding (AVC) Standard\",\"url\":\"https://www.itu.int/rec/T-REC-H.264\",\"description\":\"Also k"
+   tags after combining: 1:24 2:0
+"add a1 to both: 500 {\"message\":\"Internal Server Error\"}"

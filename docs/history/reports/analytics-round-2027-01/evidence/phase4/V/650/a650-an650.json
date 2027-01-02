@@ -1,0 +1,204 @@
+{
+ "variant": "an650",
+ "proof": {
+  "answers": {
+   "api2.amplitude.com": 200,
+   "api-js.mixpanel.com": 200,
+   "us.i.posthog.com": 200,
+   "www.google-analytics.com": 200,
+   "diagnostics.prod.us-west-2.amplitude.com": 200,
+   "api-sr.amplitude.com": 200,
+   "sr-client-cfg.amplitude.com": 200
+  },
+  "seen": [
+   "api2.amplitude.com",
+   "api-js.mixpanel.com",
+   "us.i.posthog.com",
+   "www.google-analytics.com",
+   "diagnostics.prod.us-west-2.amplitude.com",
+   "api-sr.amplitude.com",
+   "sr-client-cfg.amplitude.com"
+  ]
+ },
+ "closed": [
+  "proof",
+  "consent",
+  "decline",
+  "regrant",
+  "regrantfast",
+  "offr",
+  "offd",
+  "close",
+  "tab2"
+ ],
+ "consent": {
+  "uploads": [
+   [
+    "0.1",
+    "sr-client-cfg",
+    "ok"
+   ],
+   [
+    "0.1",
+    "api2",
+    "ok",
+    "page_viewed#f1c1723b"
+   ],
+   [
+    "3.1",
+    "cdn",
+    "ok"
+   ],
+   [
+    "5.1",
+    "api2",
+    "ok",
+    "page_viewed#75198423"
+   ]
+  ],
+  "other": [
+   "us-assets.i.posthog.com/static/1.438.21/web-vitals-wi",
+   "us-assets.i.posthog.com/array/phc_<REDACTED>",
+   "api-js.mixpanel.com/track/?ip=1&_=1798873880578",
+   "api-js.mixpanel.com/track/?ip=1&_=1798873880578",
+   "us-assets.i.posthog.com/array/phc_<REDACTED>",
+   "us.i.posthog.com/flags/?v=2&compression=base64",
+   "api-js.mixpanel.com/track/?ip=1&_=1798873885602"
+  ],
+  "unsent": {
+   "AMP_SR_START_r27vdummya_1798873880604": "1798873880611",
+   "AMP_remote_config_r27vdummya": "{\"remoteConfig\":{\"code\":200,\"e",
+   "AMP_unsent_r27vdummya": 0
+  }
+ },
+ "consentBodies": [
+  [
+   "page_viewed",
+   "device_id,event_id,event_properties,event_type,insert_id,ip,language,library,platform,session_id,time,user_agent",
+   "{\"platform\":\"web\",\"page_path\":\"/about\",\"page_type\":\"other\",\"audience\":\"likely_automation\",\"page_title\":\"About — Awesome Video\",\"internal_traffic\":true}"
+  ],
+  [
+   "page_viewed",
+   "device_id,event_id,event_properties,event_type,insert_id,ip,language,library,platform,session_id,time,user_agent",
+   "{\"platform\":\"web\",\"page_path\":\"/categories\",\"page_type\":\"other\",\"audience\":\"likely_automation\",\"page_title\":\"All Categories — Awesome Video\",\"internal_traffic\":true}"
+  ]
+ ],
+ "declineBefore": {
+  "failedUploads": 2,
+  "unsent": {
+   "AMP_remote_config_r27vdummya": "{\"remoteConfig\":{\"code\":200,\"e",
+   "AMP_SR_START_r27vdummya_1798873891468": "1798873891474",
+   "AMP_unsent_r27vdummya": 1
+  }
+ },
+ "decline": {
+  "uploadsAfter": [],
+  "unsent": {}
+ },
+ "declineReload": {
+  "uploads": [],
+  "unsent": {}
+ },
+ "regrantSlow": {
+  "uploads": [
+   [
+    "0.2",
+    "sr-client-cfg",
+    "ok"
+   ],
+   [
+    "3.2",
+    "cdn",
+    "ok"
+   ],
+   [
+    "4.2",
+    "api2",
+    "ok",
+    "page_viewed#a22708d7"
+   ]
+  ],
+  "oldSent": [],
+  "dup": []
+ },
+ "regrantFast": {
+  "gapMs": 138,
+  "uploads": [
+   [
+    "0.1",
+    "sr-client-cfg",
+    "ok"
+   ],
+   [
+    "0.8",
+    "api2",
+    "ok",
+    "page_viewed#c2d3a2e4"
+   ],
+   [
+    "3.2",
+    "cdn",
+    "ok"
+   ]
+  ],
+  "oldSent": [
+   "page_viewed#c2d3a2e4"
+  ],
+  "dup": []
+ },
+ "offlineRegrant": {
+  "queued": {
+   "AMP_SR_START_r27vdummya_1798873990331": "1798873990338",
+   "AMP_remote_config_r27vdummya": "{\"remoteConfig\":{\"code\":200,\"e",
+   "AMP_unsent_r27vdummya": 1
+  },
+  "old": [
+   "page_viewed#af64c8fe"
+  ],
+  "uploads": [
+   [
+    "0.0",
+    "api2",
+    "ok",
+    "page_viewed#af64c8fe"
+   ]
+  ],
+  "oldSent": [
+   "page_viewed#af64c8fe"
+  ]
+ },
+ "offlineDecline": {
+  "queued": {
+   "AMP_SR_START_r27vdummya_1798874015043": "1798874015049",
+   "AMP_remote_config_r27vdummya": "{\"remoteConfig\":{\"code\":200,\"e",
+   "AMP_unsent_r27vdummya": 1
+  },
+  "uploads": [],
+  "unsent": {
+   "AMP_unsent_r27vdummya": 0
+  }
+ },
+ "close": {
+  "uploads": [],
+  "unsent": {}
+ },
+ "closeReopen": {
+  "uploads": [],
+  "unsent": {}
+ },
+ "tab2": {
+  "uploads": [],
+  "unsent": {}
+ },
+ "hosts": [
+  "replit.com",
+  "www.googletagmanager.com",
+  "us-assets.i.posthog.com",
+  "api-js.mixpanel.com",
+  "us.i.posthog.com",
+  "sr-client-cfg.amplitude.com",
+  "api2.amplitude.com",
+  "accounts.google.com",
+  "cdn.amplitude.com"
+ ]
+}

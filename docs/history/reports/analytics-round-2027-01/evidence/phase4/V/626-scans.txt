@@ -1,0 +1,198 @@
+== server base, version {'revision': '75c17f9ad86ebe075ee2c0ef928983007ab35272'}
+-- base scan 1
+job 19 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 27|22|5|9|0|0 | 
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/browser-redirect|healthy|403|/browser-redirect|0|alive: 200 under browser UA (bot-block false positive)
+/browser-slash|healthy|403|/browser-slash|0|alive: 200 under browser UA (bot-block false positive)
+/browser-login|healthy|403|/browser-login|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+/browser-dead|broken|403|/browser-dead|1|dead: 404 confirmed under browser UA
+/browser-5xx|healthy|403|/browser-5xx|0|likely bot-block/auth wall (503 under browser UA)
+/browser-offsite|healthy|403|/browser-offsite|0|alive: 200 under browser UA (bot-block false positive)
+/browser-root|healthy|403|/browser-root|0|alive: 200 under browser UA (bot-block false positive)
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-loop|healthy|403|/browser-loop|0|likely bot-block (ERR:FetchError under browser UA)
+/browser-en|healthy|403|/browser-en|0|alive: 200 under browser UA (bot-block false positive)
+http://LOCALHOST:5086/plain|healthy|200|/plain|0|
+http://LOCALHOST:5086/all-redirect|healthy|200|/new|0|
+?q=1|healthy|200|/?q=1|0|
+|healthy|200|/|0|
+/café|healthy|200|/caf%C3%A9|0|
+/a b|healthy|200|/a%20b|0|
+/a/../plain|healthy|200|/plain|0|
+/plain#part|healthy|200|/plain#part|0|
+/dead1|broken|404|/dead1|1|dead: 404 confirmed under browser UA
+http://LOCALHOST:5086/dead2|broken|404|/dead2|1|dead: 404 confirmed under browser UA
+/gone/é|broken|404|/gone/%C3%A9|1|dead: 404 confirmed under browser UA
+x/bad|healthy|0||0|likely bot-block (ERR:ERR_INVALID_URL under browser UA) | In
+/page/|healthy|200|/page/|0|
+/x%2fy|broken|404|/x%2fy|1|dead: 404 confirmed under browser UA
+   listed redirect: 9 ['/all-redirect', 'http://LOCALHOST:5086/plain', 'http://LOCALHOST:5086/all-redirect', '?q=1', '/café', '/a b', '/a/../plain', 'http://LOCALHOST:5086/dead2', '/gone/é']
+   listed all: 12 
+-- base scan 2
+job 20 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 27|22|5|9|0|0 | 
+   plan: rewrite-url ?q=1 -> /?q=1 | Redirects to the same page in 2 consecutive scans
+   plan: rewrite-url /café -> /caf%C3%A9 | Redirects to the same page in 2 consecutive scans
+   plan: rewrite-url /a b -> /a%20b | Redirects to the same page in 2 consecutive scans
+   plan: duplicate http://LOCALHOST:5086/plain -> /plain | Moved page is already resource 900001 (approved); duplicate listing, merge or ar
+   plan: duplicate /a/../plain -> /plain | Moved page is already resource 900001 (approved); duplicate listing, merge or ar
+   plan: review /all-redirect -> /new | Redirects to another site or page, or looks parked
+   plan: review http://LOCALHOST:5086/all-redirect -> /new | Redirects to another site or page, or looks parked
+   plan: watch /browser-dead ->  | Dead in 2 scans (HTTP 403); hidden once it stays dead across 20 h
+   plan: watch /dead1 ->  | Dead in 2 scans (HTTP 404); hidden once it stays dead across 20 h
+   plan: watch http://LOCALHOST:5086/dead2 ->  | Dead in 2 scans (HTTP 404); hidden once it stays dead across 20 h
+   plan: watch /gone/é ->  | Dead in 2 scans (HTTP 404); hidden once it stays dead across 20 h
+   plan: watch /x%2fy ->  | Dead in 2 scans (HTTP 404); hidden once it stays dead across 20 h
+== server 626, version {'revision': '2b4f91069796e933c8df7e704d7507be580e30c7'}
+-- first scan on head, streaks stored by base
+job 21 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 27|22|5|7|0|0 | 
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/browser-redirect|healthy|403|/new|0|alive: 200 under browser UA (bot-block false positive)
+/browser-slash|healthy|403|/browser-slash/|0|alive: 200 under browser UA (bot-block false positive)
+/browser-login|healthy|403|/login|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+/browser-dead|broken|403|/browser-dead|3|dead: 404 confirmed under browser UA
+/browser-5xx|healthy|403|/browser-5xx|0|likely bot-block/auth wall (503 under browser UA)
+/browser-offsite|healthy|403|http://127.0.0.1:5086/new|0|alive: 200 under browser UA (bot-block false positive)
+/browser-root|healthy|403|/|0|alive: 200 under browser UA (bot-block false positive)
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-loop|healthy|403|/browser-loop|0|likely bot-block (ERR:FetchError under browser UA)
+/browser-en|healthy|403|/en/browser-en|0|alive: 200 under browser UA (bot-block false positive)
+http://LOCALHOST:5086/plain|healthy|200|/plain|0|
+http://LOCALHOST:5086/all-redirect|healthy|200|/new|0|
+?q=1|healthy|200|/?q=1|0|
+|healthy|200|/|0|
+/café|healthy|200|/caf%C3%A9|0|
+/a b|healthy|200|/a%20b|0|
+/a/../plain|healthy|200|/plain|0|
+/plain#part|healthy|200|/plain#part|0|
+/dead1|broken|404|/dead1|3|dead: 404 confirmed under browser UA
+http://LOCALHOST:5086/dead2|broken|404|/dead2|3|dead: 404 confirmed under browser UA
+/gone/é|broken|404|/gone/%C3%A9|3|dead: 404 confirmed under browser UA
+x/bad|healthy|0||0|likely bot-block (ERR:ERR_INVALID_URL under browser UA) | In
+/page/|healthy|200|/page/|0|
+/x%2fy|broken|404|/x%2fy|3|dead: 404 confirmed under browser UA
+   listed redirect: 7 ['/all-redirect', '/browser-redirect', '/browser-login', '/browser-offsite', '/browser-root', '/browser-en', 'http://LOCALHOST:5086/all-redirect']
+   listed all: 12 
+-- second scan, after an edit that only changes host case of dead2
+job 22 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 27|22|5|7|0|0 | 
+http://localhost:5086/browser-dead|4
+http://localhost:5086/dead1|4
+http://localhost:5086/dead2|4
+http://localhost:5086/gone/é|4
+http://localhost:5086/x%2fy|4
+   plan: rewrite-url /browser-en -> /en/browser-en | Redirects to the same page in 2 consecutive scans
+   plan: review /all-redirect -> /new | Redirects to another site or page, or looks parked
+   plan: review /browser-redirect -> /new | alive: 200 under browser UA (bot-block false positive)
+   plan: review /browser-offsite -> http://127.0.0.1:5086/new | alive: 200 under browser UA (bot-block false positive)
+   plan: review /browser-root -> / | alive: 200 under browser UA (bot-block false positive)
+   plan: review http://LOCALHOST:5086/all-redirect -> /new | Redirects to another site or page, or looks parked
+   plan: watch /browser-dead ->  | Dead in 3 scans (HTTP 403); hidden once it stays dead across 20 h
+   plan: watch /dead1 ->  | Dead in 3 scans (HTTP 404); hidden once it stays dead across 20 h
+   plan: watch /dead2 ->  | Dead in 3 scans (HTTP 404); hidden once it stays dead across 20 h
+   plan: watch /gone/é ->  | Dead in 3 scans (HTTP 404); hidden once it stays dead across 20 h
+   plan: watch /x%2fy ->  | Dead in 3 scans (HTTP 404); hidden once it stays dead across 20 h
+== server both, version {'revision': '2b4f91069796e933c8df7e704d7507be580e30c7'}
+-- first scan on head, streaks stored by base
+job 23 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 27|22|5|7|0|0 | 
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/browser-redirect|healthy|403|/new|0|alive: 200 under browser UA (bot-block false positive)
+/browser-slash|healthy|403|/browser-slash/|0|alive: 200 under browser UA (bot-block false positive)
+/browser-login|healthy|403|/login|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+/browser-dead|broken|403|/browser-dead|5|dead: 404 confirmed under browser UA
+/browser-5xx|healthy|403|/browser-5xx|0|likely bot-block/auth wall (503 under browser UA)
+/browser-offsite|healthy|403|http://127.0.0.1:5086/new|0|alive: 200 under browser UA (bot-block false positive)
+/browser-root|healthy|403|/|0|alive: 200 under browser UA (bot-block false positive)
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-loop|healthy|403|/browser-loop|0|likely bot-block (ERR:FetchError under browser UA)
+/browser-en|healthy|403|/en/browser-en|0|alive: 200 under browser UA (bot-block false positive)
+http://LOCALHOST:5086/plain|healthy|200|/plain|0|
+http://LOCALHOST:5086/all-redirect|healthy|200|/new|0|
+?q=1|healthy|200|/?q=1|0|
+|healthy|200|/|0|
+/café|healthy|200|/caf%C3%A9|0|
+/a b|healthy|200|/a%20b|0|
+/a/../plain|healthy|200|/plain|0|
+/plain#part|healthy|200|/plain#part|0|
+/dead1|broken|404|/dead1|5|dead: 404 confirmed under browser UA
+http://LOCALHOST:5086/dead2|broken|404|/dead2|5|dead: 404 confirmed under browser UA
+/gone/é|broken|404|/gone/%C3%A9|5|dead: 404 confirmed under browser UA
+x/bad|healthy|0||0|likely bot-block (ERR:ERR_INVALID_URL under browser UA) | In
+/page/|healthy|200|/page/|0|
+/x%2fy|broken|404|/x%2fy|5|dead: 404 confirmed under browser UA
+   listed redirect: 7 ['/all-redirect', '/browser-redirect', '/browser-login', '/browser-offsite', '/browser-root', '/browser-en', 'http://LOCALHOST:5086/all-redirect']
+   listed all: 12 
+-- second scan, after an edit that only changes host case of dead2
+job 24 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 27|22|5|7|0|0 | 
+http://localhost:5086/browser-dead|6
+http://localhost:5086/dead1|6
+http://localhost:5086/dead2|6
+http://localhost:5086/gone/é|6
+http://localhost:5086/x%2fy|6
+   plan: rewrite-url /browser-en -> /en/browser-en | Redirects to the same page in 2 consecutive scans
+   plan: review /all-redirect -> /new | Redirects to another site or page, or looks parked
+   plan: review /browser-redirect -> /new | alive: 200 under browser UA (bot-block false positive)
+   plan: review /browser-offsite -> http://127.0.0.1:5086/new | alive: 200 under browser UA (bot-block false positive)
+   plan: review /browser-root -> / | alive: 200 under browser UA (bot-block false positive)
+   plan: review http://LOCALHOST:5086/all-redirect -> /new | Redirects to another site or page, or looks parked
+   plan: watch /browser-dead ->  | Dead in 3 scans (HTTP 403); hidden once it stays dead across 20 h
+   plan: watch /dead1 ->  | Dead in 3 scans (HTTP 404); hidden once it stays dead across 20 h
+   plan: watch /dead2 ->  | Dead in 3 scans (HTTP 404); hidden once it stays dead across 20 h
+   plan: watch /gone/é ->  | Dead in 3 scans (HTTP 404); hidden once it stays dead across 20 h
+   plan: watch /x%2fy ->  | Dead in 3 scans (HTTP 404); hidden once it stays dead across 20 h
+== server both, version {'revision': '2b4f91069796e933c8df7e704d7507be580e30c7'}
+-- both PRs, connection dropped on the streak read
+job 25 completed after 3.2s | checked,healthy,broken,redirect,timeout,suspect = 27|22|5|7|0|0 | 
+   db proxy: 768.1s drop on match 1; 771.1s pass match 2
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/browser-redirect|healthy|403|/new|0|alive: 200 under browser UA (bot-block false positive)
+/browser-slash|healthy|403|/browser-slash/|0|alive: 200 under browser UA (bot-block false positive)
+/browser-login|healthy|403|/login|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+/browser-dead|broken|403|/browser-dead|7|dead: 404 confirmed under browser UA
+/browser-5xx|healthy|403|/browser-5xx|0|likely bot-block/auth wall (503 under browser UA)
+/browser-offsite|healthy|403|http://127.0.0.1:5086/new|0|alive: 200 under browser UA (bot-block false positive)
+/browser-root|healthy|403|/|0|alive: 200 under browser UA (bot-block false positive)
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-loop|healthy|403|/browser-loop|0|likely bot-block (ERR:FetchError under browser UA)
+/browser-en|healthy|403|/en/browser-en|0|alive: 200 under browser UA (bot-block false positive)
+http://LOCALHOST:5086/plain|healthy|200|/plain|0|
+http://LOCALHOST:5086/all-redirect|healthy|200|/new|0|
+?q=1|healthy|200|/?q=1|0|
+|healthy|200|/|0|
+/café|healthy|200|/caf%C3%A9|0|
+/a b|healthy|200|/a%20b|0|
+/a/../plain|healthy|200|/plain|0|
+/plain#part|healthy|200|/plain#part|0|
+/dead1|broken|404|/dead1|7|dead: 404 confirmed under browser UA
+http://LOCALHOST:5086/dead2|broken|404|/dead2|7|dead: 404 confirmed under browser UA
+/gone/é|broken|404|/gone/%C3%A9|7|dead: 404 confirmed under browser UA
+x/bad|healthy|0||0|likely bot-block (ERR:ERR_INVALID_URL under browser UA) | In
+/page/|healthy|200|/page/|0|
+/x%2fy|broken|404|/x%2fy|7|dead: 404 confirmed under browser UA
+-- both, cancelled during the retry wait
+200
+26|cancelled|Cancelled by administrator | checks stored: 0
+-- apply the plan (only local rows exist)
+job 27 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 27|22|5|7|0|0 | 
+200 {"jobId": 27, "results": [{"resourceId": 900013, "title": "x12", "url": "http://localhost:5086/browser-en", "jobId": 27, "kind": "rewrite-url", "to": "http://localhost:5086/en/browser-en", "reason": "Redirects to the same page in 2 consecutive scans", "outcome": "applied"}], "duplicates": 0}
+900003|http://localhost:5086/browser-redirect|approved
+900004|http://localhost:5086/browser-slash|approved
+900005|http://localhost:5086/browser-login|approved
+900006|http://localhost:5086/browser-wall|approved
+900007|http://localhost:5086/browser-dead|approved
+900008|http://localhost:5086/browser-5xx|approved
+900009|http://localhost:5086/browser-offsite|approved
+900010|http://localhost:5086/browser-root|approved
+900011|http://localhost:5086/browser-plain|approved
+900012|http://localhost:5086/browser-loop|approved
+900013|http://localhost:5086/en/browser-en|approved
+-- database gone for 20 s
+job 28 processing after 40.3s | checked,healthy,broken,redirect,timeout,suspect = 10|0|0|0|0|0 | 
+   db proxy: 778.3s outage on match 1; 781.3s refused connection; 781.3s refused connection; 784.3s refused connection; 798.3s database back
+   log: 2027-01-02T05:51:22.777Z ERROR [link-health] Failed to mark job failed err="Failed query: update \"link_health_jobs\" set \"status\" = $1, \"error_message\" = $2, \"completed_at\" = $3 where (\"link_health_jobs\".\"id\" = $4 and \

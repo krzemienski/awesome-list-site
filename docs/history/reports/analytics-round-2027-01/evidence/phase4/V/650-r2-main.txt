@@ -1,0 +1,4 @@
+#650 main 2027-01-02T08:28:13.353Z scenes old-queue,old-declined,allow-steady
+[old-queue] main build leaves queue [{"id":"page_viewed#783cb3d1","w":null}], consent granted
+[old-declined] main build, after Decline leaves queue []
+[allow-steady] ids tried 5, accepted 5, never accepted 0, accepted twice 0, page_viewed accepted 5; queue left []; count field reached Amplitude false

@@ -1,0 +1,9 @@
+2027-01-02T09:33:34.781Z /api/version {"revision":"7a2431cb3155bc0c54a538054867667580ff961c"}
+index-ByJnftjn.js 610992 199030 167670
+jsx-runtime-D7j2mC9N.js 1164 691 642
+index-CMCJ-qQ8.js 7740 3023 2701
+index-C7-6WTLg.js 1293 734 634
+entry index-ByJnftjn.js files 4 TOTAL raw/gzip/br 621189 203478 171647
+modulepreload links in the HTML that are not in this set: ["/assets/Home-CrOKmGjd.js","/assets/card-D8_tk3rP.js","/assets/seo-templates-CPr43J-O.js","/assets/seo-content-templates-wDw4F8KF.js","/assets/tags-DRrvJ_Py.js","/assets/url-filter-state-hUMXr8Zj.js","/assets/use-home-layout-CHua8vyx.js","/assets/page-headings-C-ugWSU6.js","/assets/badge-CJOZ0Q2F.js","/assets/chip-button-B-D95jLo.js"]
+end 2027-01-02T09:33:37.285Z /api/version {"revision":"7a2431cb3155bc0c54a538054867667580ff961c"}
+files containing tooltip.open: ["index-ByJnftjn.js"]

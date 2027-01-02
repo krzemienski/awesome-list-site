@@ -1,0 +1,16 @@
+warm (201, 2066, 0.19) (403, 'email_unconfirmed', 0.09)
+1 member 5 identical at once: [(201, 2067, 0.13), (409, 2067, 0.13), (409, 2067, 0.13), (409, 2067, 0.13), (409, 2067, 0.14)] rows pending|1
+1b admin 5 identical at once: [(201, 2068, 0.01), (409, 2068, 0.01), (409, 2068, 0.01), (409, 2068, 0.01), (409, 2068, 0.01)] rows pending|1
+2 member 2 different at once: [(201, 2069, 0.1), (201, 2070, 0.1)] rows pending|2
+3 at 2 pending, 3 different at once: [(201, 2071, 0.1), (429, 'edit_limit', 0.1), (429, 'edit_limit', 0.11)] rows pending|3
+4 at limit, a repeat: (409, 2070, 0.09)  a new one: (429, 'edit_limit', 0.1)
+5 admin repeats a member edit: (409, 2070, 0.0)  unverified repeats: (403, 'email_unconfirmed', 0.09)  unverified new: (403, 'email_unconfirmed', 0.09)
+6 repeat of a rejected edit (member at limit): (429, 'edit_limit', 0.1)  admin: (201, 2072, 0.01) rows rejected|1 pending|3
+7 same change on two resources at once: [(201, 2073, 0.09), (201, 2074, 0.1)] rows pending|2
+8 tags+title, keys reordered, at once: [(201, 2075, 0.13), (409, 2075, 0.14)] rows pending|1
+9 admin 40 different at once: codes {201: 40} slowest 0.07 rows pending|40
+10 lock held 1s elsewhere: admin+member [(201, 2116, 0.72), (201, 2117, 0.72)] rows pending|2
+10 lock held 3s elsewhere: admin+member [(503, 'Service is temporarily unavailable', 2.15), (503, 'Service is temporarily unavailable', 2.25)] rows 
+11 with 2000 pending 5KB edits on the row: (201, 4118, 0.03) (201, 4119, 0.12)
+12 bad input: empty, missing, signed out (400, 'validation_failed', 0.0) (404, 'Resource not found', 0.0) (401, 'Unauthorized', 0.0)
+edit audit rows 115

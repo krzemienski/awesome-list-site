@@ -1,0 +1,12 @@
+Release 27 (#684), d953c5070. Result class: live, limited proof (no sign-out was performed).
+2027-01-02T09:45:27Z version before: {"revision":"d953c5070f5ede86867a71faf9b4fde3e5c7cd78"} ready=200
+== width 1440
+layout: "{\"at\":\"/profile\",\"scrollW\":1434,\"boxes\":[[\"h1\",301,172,516,44],[\"[data-testid=button-logout-all]\",1075,190,178,44],[\"[role=tablist]\",181,447,1072,45]]}"
+dialog: "[\"Sign out on every device?\",[\"Cancel\",\"Sign out all devices\"]]"
+after Cancel: "{\"dialog\":false,\"at\":\"/profile\",\"error\":false,\"stillSignedIn\":true}"
+== width 390
+layout: "{\"at\":\"/profile\",\"scrollW\":384,\"boxes\":[[\"h1\",20,288,344,66],[\"[data-testid=button-logout-all]\",103,499,178,44],[\"[role=tablist]\",20,835,344,89]]}"
+dialog: "[\"Sign out on every device?\",[\"Cancel\",\"Sign out all devices\"]]"
+after Cancel: "{\"dialog\":false,\"at\":\"/profile\",\"error\":false,\"stillSignedIn\":true}"
+logout requests seen: 0
+2027-01-02T09:45:45Z version after: {"revision":"d953c5070f5ede86867a71faf9b4fde3e5c7cd78"}

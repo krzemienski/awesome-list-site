@@ -1,0 +1,196 @@
+{
+ "ownerless": {
+  "id": 6,
+  "first": 200,
+  "job": "cancelled",
+  "rowsAfterFirst": [
+   {
+    "status": "cancelled",
+    "turns": "0",
+    "cost": "0.00",
+    "found": "0",
+    "at": "03:27:53.883",
+    "completedAt": "2027-01-02T08:27:53.881Z"
+   }
+  ],
+  "second": 200,
+  "rowsAfterSecond": 1
+ },
+ "running": {
+  "id": 7,
+  "cancel": 200,
+  "workerFinished": true,
+  "job": "cancelled",
+  "rows": [
+   {
+    "status": "cancelled",
+    "turns": "0",
+    "cost": "0.0000",
+    "found": "0",
+    "at": "03:28:00.094",
+    "completedAt": "2027-01-02T08:27:58.080Z"
+   }
+  ],
+  "log": [
+   "2027-01-02T08:28:00.092Z INFO  [research] Research job finished jobId=7 status=\"reclaimed or cancelled elsewhere\" discoveries=0 duplicates=0 turns=0 costUsd=0 costBasis=unknown rid=c3412d req=\"POST /api/researcher/start\"",
+   "2027-01-02T08:28:00.092Z WARN  [research] research job reclaimed or cancelled; worker result discarded jobId=7 attemptedStatus=cancelled rid=c3412d req=\"POST /api/researcher/start\" inst=17add310"
+  ]
+ },
+ "twoAtOnce": {
+  "ownerless, same server": {
+   "runs": 20,
+   "codes": {
+    "200+200": 20
+   },
+   "rowsPerRun": {
+    "1": 20
+   }
+  },
+  "ownerless, two servers": {
+   "runs": 20,
+   "codes": {
+    "200+200": 20
+   },
+   "rowsPerRun": {
+    "1": 20
+   }
+  },
+  "running, same server": {
+   "runs": 5,
+   "codes": {
+    "200+200": 5
+   },
+   "rowsPerRun": {
+    "1": 5
+   }
+  },
+  "running, holder and another server": {
+   "runs": 5,
+   "codes": {
+    "200+200": 5
+   },
+   "rowsPerRun": {
+    "1": 5
+   }
+  }
+ },
+ "cancelOnOtherServer": {
+  "id": 58,
+  "cancelOnB": 200,
+  "rowsRightAfter": [
+   {
+    "status": "cancelled",
+    "turns": "0",
+    "cost": "0.0000",
+    "found": "0",
+    "at": "03:29:20.496",
+    "completedAt": "2027-01-02T08:29:20.495Z"
+   }
+  ],
+  "holderFinished": true,
+  "rowsAtEnd": [
+   {
+    "status": "cancelled",
+    "turns": "0",
+    "cost": "0.0000",
+    "found": "0",
+    "at": "03:29:20.496",
+    "completedAt": "2027-01-02T08:29:20.495Z"
+   }
+  ],
+  "holderLog": [
+   "2027-01-02T08:29:28.498Z INFO  [research] Research job finished jobId=58 status=\"reclaimed or cancelled elsewhere\" discoveries=0 duplicates=0 turns=0 costUsd=0 costBasis=unknown rid=e26fd1 req=\"POST /api/researcher/start",
+   "2027-01-02T08:29:28.498Z WARN  [research] research job reclaimed or cancelled; worker result discarded jobId=58 attemptedStatus=cancelled rid=e26fd1 req=\"POST /api/researcher/start\" inst=17add310"
+  ]
+ },
+ "reclaimResume": {
+  "id": 59,
+  "second": 60,
+  "rowsWhileFrozen": [
+   {
+    "status": "failed",
+    "turns": "0",
+    "cost": "0.0000",
+    "found": "0",
+    "at": "03:30:29.699",
+    "completedAt": "2027-01-02T08:30:29.683Z"
+   }
+  ],
+  "holderFinishedAfterResume": true,
+  "rowsAfterResume": [
+   {
+    "status": "failed",
+    "turns": "0",
+    "cost": "0.0000",
+    "found": "0",
+    "at": "03:30:29.699",
+    "completedAt": "2027-01-02T08:30:29.683Z"
+   }
+  ],
+  "job": "failed",
+  "logB": [
+   "2027-01-02T08:30:29.687Z INFO  [research] Research admission reclaimed orphaned job #59 (worker gone) rid=5a870d req=\"POST /api/researcher/start\" inst=ea01422d"
+  ],
+  "logA": [
+   "2027-01-02T08:30:33.796Z INFO  [research] Research job finished jobId=59 status=\"reclaimed or cancelled elsewhere\" discoveries=0 duplicates=0 turns=0 costUsd=0 costBasis=unknown rid=f4c2c4 req=\"POST /api/researcher/start",
+   "2027-01-02T08:30:33.796Z WARN  [research] research job reclaimed or cancelled; worker result discarded jobId=59 attemptedStatus=stalled rid=f4c2c4 req=\"POST /api/researcher/start\" inst=17add310"
+  ]
+ },
+ "auditFails": {
+  "ownerless": {
+   "id": 61,
+   "cancel": 200,
+   "body": {
+    "success": true,
+    "message": "Job cancelled"
+   },
+   "ms": 16,
+   "job": "cancelled",
+   "rows": 0,
+   "log": [
+    "2027-01-02T08:30:48.505Z ERROR [research] failed to record research_finished audit for a cancelled run jobId=61 err=\"Failed query: insert into \\\"resource_audit_log\\\" (\\\"id\\\", \\\"resource_id\\\", \\\"original_resource_id\\\", \\\""
+   ]
+  },
+  "running": {
+   "id": 62,
+   "cancel": 200,
+   "ms": 5,
+   "workerFinished": true,
+   "job": "cancelled",
+   "rows": 0,
+   "log": [
+    "2027-01-02T08:30:53.591Z INFO  [research] Research job finished jobId=62 status=\"reclaimed or cancelled elsewhere\" discoveries=0 duplicates=0 turns=0 costUsd=0 costBasis=unknown rid=e31048 req=\"POST /api/researcher/start",
+    "2027-01-02T08:30:53.591Z WARN  [research] research job reclaimed or cancelled; worker result discarded jobId=62 attemptedStatus=cancelled rid=e31048 req=\"POST /api/researcher/start\" inst=17add310"
+   ]
+  },
+  "rowsAfterAuditRepairedAndCancelAgain": 0
+ },
+ "auditSlow": {
+  "id": 63,
+  "lockHeldSeconds": 20,
+  "cancel": 200,
+  "answeredAfterMs": 2155,
+  "jobAtAnswer": "cancelled",
+  "rows": 0
+ },
+ "normalEnd": {
+  "id": 64,
+  "workerFinished": true,
+  "job": "failed",
+  "error": "fetch failed",
+  "turns": "1",
+  "rows": [
+   {
+    "status": "failed",
+    "turns": "1",
+    "cost": "0.0110",
+    "found": "0",
+    "at": "03:31:27.555",
+    "completedAt": "2027-01-02T08:31:27.554Z"
+   }
+  ],
+  "log": [
+   "2027-01-02T08:31:27.554Z INFO  [research] Research job finished jobId=64 status=failed discoveries=0 duplicates=0 turns=1 costUsd=0.011 costBasis=reported rid=f4b9b4 req=\"POST /api/researcher/start\" inst=0164aa51"
+  ]
+ }
+}

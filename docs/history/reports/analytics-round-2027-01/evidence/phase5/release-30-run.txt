@@ -1,0 +1,20 @@
+2027-01-02T10:41:40Z live {"revision":"e8eb835f56b0d30e35a418cbf7bb3adbbd4853b6"} ready 200
+start 2027-01-02T10:41:40.470Z {"revision":"e8eb835f56b0d30e35a418cbf7bb3adbbd4853b6"} webkit 27.2
+685-1 About blocked: {"at":"/about","errorCard":1,"h1":["This page failed to load"],"aboutJsRequests":["About-D4SoORQ6.js","About-D4SoORQ6.js?retry=1798886506041"]}
+685-2 after Reload page: {"at":"/about","errorCard":0,"h1":["A field journal for video engineers"],"aboutJsRequests":["About-D4SoORQ6.js","About-D4SoORQ6.js?retry=1798886506041","About-D4SoORQ6.js?retry=1798886513970"]}
+685-3 after manual reload: {"at":"/about","errorCard":0,"h1":["A field journal for video engineers"],"aboutJsRequests":["About-D4SoORQ6.js","About-D4SoORQ6.js?retry=1798886506041","About-D4SoORQ6.js?retry=1798886513970","About-D4SoORQ6.js"]}
+685-4 hovered 5 resource links; asset requests while hovering: []
+page errors ["ResizeObserver loop completed with undelivered notifications."]
+685-5 navigation=navigate hovered=12 fileRequests=0 retryRequests=0 at=/ []
+page errors []
+685-5 navigation=reload hovered=12 fileRequests=0 retryRequests=0 at=/ []
+page errors []
+end 2027-01-02T10:42:54.370Z {"revision":"e8eb835f56b0d30e35a418cbf7bb3adbbd4853b6"} webkit 27.2
+2027-01-02T10:42:54.643Z /api/version {"revision":"e8eb835f56b0d30e35a418cbf7bb3adbbd4853b6"}
+index-DaXJHyOg.js 593954 193404 163079
+jsx-runtime-D7j2mC9N.js 1164 691 642
+index-CMCJ-qQ8.js 7740 3023 2701
+index-C7-6WTLg.js 1293 734 634
+entry index-DaXJHyOg.js files 4 TOTAL raw/gzip/br 604151 197852 167056
+modulepreload links in the HTML that are not in this set: ["/assets/Home-Bgvgsl6H.js","/assets/card-BAKR40yU.js","/assets/seo-templates-D-r7Bkdv.js","/assets/seo-content-templates-DcLprg_p.js","/assets/tags-PeWZAfzE.js","/assets/url-filter-state-hUMXr8Zj.js","/assets/use-home-layout-D9c16GL-.js","/assets/page-headings-C-ugWSU6.js","/assets/badge-Bljoa21p.js","/assets/chip-button-CWnLFTE0.js"]
+end 2027-01-02T10:42:56.631Z /api/version {"revision":"e8eb835f56b0d30e35a418cbf7bb3adbbd4853b6"}

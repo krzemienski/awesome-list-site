@@ -1,0 +1,149 @@
+{
+ "main": {
+  "ends": {
+   "before": {
+    "listed": [],
+    "approveAll": "none"
+   },
+   "after25s": {
+    "listed": [],
+    "approveAll": "none"
+   },
+   "listRequestsAfterFinish": 0
+  },
+  "fails": {
+   "after25s": {
+    "listed": [],
+    "approveAll": "none"
+   },
+   "listRequestsAfterFinish": 0
+  },
+  "two": {
+   "6s after A ends": {
+    "listed": [],
+    "approveAll": "none"
+   },
+   "requestsIn6s": 0,
+   "25s after B ends": {
+    "listed": [
+     "q649 find A",
+     "q649 find A",
+     "q649 find A"
+    ],
+    "approveAll": "Approve All (1)"
+   },
+   "requestsAfterB": 0
+  },
+  "leave": {
+   "12s after coming back (ended while away)": {
+    "listed": [],
+    "approveAll": "none"
+   }
+  },
+  "idleReturn": {
+   "back to admin tab": {
+    "listed": [],
+    "approveAll": "none"
+   },
+   "back to browser tab": {
+    "listed": [],
+    "approveAll": "none"
+   }
+  },
+  "idleCount": {
+   "listRequestsOnLoad": 1,
+   "listRequestsInNext60s": 0,
+   "allResearcherRequestsInNext60s": 0
+  },
+  "runningCount": {
+   "listRequestsIn60sWhileRunning": 6
+  }
+ },
+ "pr": {
+  "ends": {
+   "before": {
+    "listed": [],
+    "approveAll": "none"
+   },
+   "after25s": {
+    "listed": [
+     "q649 find ends",
+     "q649 find ends",
+     "q649 find ends"
+    ],
+    "approveAll": "Approve All (1)"
+   },
+   "listRequestsAfterFinish": 1
+  },
+  "fails": {
+   "after25s": {
+    "listed": [
+     "q649 find fails",
+     "q649 find fails",
+     "q649 find fails"
+    ],
+    "approveAll": "Approve All (1)"
+   },
+   "listRequestsAfterFinish": 1
+  },
+  "two": {
+   "6s after A ends": {
+    "listed": [
+     "q649 find A",
+     "q649 find A",
+     "q649 find A"
+    ],
+    "approveAll": "Approve All (1)"
+   },
+   "requestsIn6s": 1,
+   "25s after B ends": {
+    "listed": [
+     "q649 find B",
+     "q649 find B",
+     "q649 find B",
+     "q649 find A",
+     "q649 find A",
+     "q649 find A"
+    ],
+    "approveAll": "Approve All (2)"
+   },
+   "requestsAfterB": 1
+  },
+  "leave": {
+   "12s after coming back (ended while away)": {
+    "listed": [
+     "q649 find leave",
+     "q649 find leave",
+     "q649 find leave"
+    ],
+    "approveAll": "Approve All (1)"
+   }
+  },
+  "idleReturn": {
+   "back to admin tab": {
+    "listed": [
+     "q649 find adminTab",
+     "q649 find adminTab",
+     "q649 find adminTab"
+    ],
+    "approveAll": "Approve All (1)"
+   },
+   "back to browser tab": {
+    "listed": [
+     "q649 find adminTab",
+     "q649 find adminTab",
+     "q649 find adminTab"
+    ],
+    "approveAll": "Approve All (1)"
+   }
+  },
+  "idleCount": {
+   "listRequestsOnLoad": 1,
+   "listRequestsInNext60s": 0,
+   "allResearcherRequestsInNext60s": 0
+  },
+  "runningCount": {
+   "listRequestsIn60sWhileRunning": 6
+  }
+ }
+}

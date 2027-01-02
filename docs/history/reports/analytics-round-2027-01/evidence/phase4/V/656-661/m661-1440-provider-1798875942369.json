@@ -1,0 +1,65 @@
+{
+ "variant": "m661",
+ "width": 1440,
+ "trail": [
+  [
+   303,
+   "accounts.google.com",
+   "GET"
+  ]
+ ],
+ "provider": {
+  "a": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 28,
+   "alert": null,
+   "held": "true,true,true",
+   "google": "Redirecting to Google…",
+   "focus": "button-oauth-oauth_google"
+  },
+  "first": [
+   "sign_ins"
+  ],
+  "during": [],
+  "focus": {
+   "signIn": "button-sign-in-submit",
+   "code": "button-sign-in-email-code",
+   "forgot": "button-sign-in-forgot-password"
+  },
+  "mid": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 28,
+   "alert": null,
+   "held": "true,true,true",
+   "google": "Redirecting to Google…",
+   "focus": "input-sign-in-password"
+  },
+  "midAtMs": 6293,
+  "navs": [
+   [
+    303,
+    "accounts.google.com",
+    "GET"
+   ]
+  ],
+  "afterTimeout": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 28,
+   "alert": "That sign-in page did not open. Try again, or use “Try another method” below.",
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-password"
+  }
+ },
+ "providerERR": "locator.fill: Timeout 30000ms exceeded.\nCall log:\n\u001b[2m  - waiting for getByTestId('input-sign-in-password')\u001b[22m\n\u001b[2m    - waiting for \"https://accounts.google.com/o/oauth2/auth?access_type=offline&claims=%7B%22id_token%22%3A%7B%22auth_time%22%3A%7B%22essential%22%3Atrue%7D%2C%22amr%22%3A%7B%22essential%22%3Atrue%7D%7D%7D&client_id=7…\" navigation to finish...\u001b[22m\n",
+ "left": 0
+}

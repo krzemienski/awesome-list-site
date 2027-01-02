@@ -1,0 +1,54 @@
+## revision e78e42d6c login 200
+-- reopen
+finished 13:10:25.603 | page done=true list 2/2 continue 100% done=true profile {}
+required step added: 13:10:25.603 | page done=true list 2/3 continue 100% done=true profile {}
+it is finished too: 13:10:25.794 | page done=true list 3/3 continue 100% done=true profile {}
+then deleted: 13:10:25.794 | page done=true list 2/2 continue 100% done=true profile {}
+optional row in a step: finished 13:10:25.916 -> made required 13:10:25.916 -> optional again 13:10:25.916
+-- first date stays
+{"first":"13:10:25.941","title":"13:10:25.941","groupMadeRequired":"13:10:25.941","backToOptional":"13:10:25.941","reorder":"13:10:25.941","journeyEdit":"13:10:25.941"}
+optional ticked 13:10:25.990
+same request again 13:10:26.016
+optional unticked 13:10:26.022
+required unticked null
+finished again 13:10:26.055
+four writes at once: before 13:10:26.078 after 13:10:26.128 200,200,200,200
+finished 13:10:26.141 admin adds required 13:10:26.141 member finishes it 13:10:26.179 journeyBecameComplete again is expected
+-- nobody finished by accident
+no steps done |  | optional added null | made required null | optional null | deleted null
+part way |  | optional added null | made required null | optional null | deleted null
+journey without steps |  | optional added null | made required null | optional null | deleted null
+only optional steps |  | optional added null | made required null | optional null | deleted null
+only optional, one of two done |  | optional added null | made required null | optional null | deleted null
+finished journey loses its only step: null
+unfinished step removed, the rest is done: 13:10:26.485
+-- reorder that splits a step (API only)
+reorder 200 finished date 13:10:26.495 should be finished false | page done=true list 1/2 continue 100% done=true profile {}
+-- empty and bad step updates
+{}                             500 Internal Server Error | rows unchanged | audit +0
+{} group                       500 Internal Server Error | rows unchanged | audit +1
+unknown only                   500 Internal Server Error | rows unchanged | audit +1
+unknown only, group            500 Internal Server Error | rows unchanged | audit +1
+title null                     400 Invalid input: expected string, received null | rows unchanged | audit +1
+isOptional null                400 Invalid input: expected boolean, received null | rows unchanged | audit +1
+array                          400 Invalid request body | rows unchanged | audit +1
+stepNumber only                500 Internal Server Error | rows unchanged | audit +1
+{} missing step                404 Step not found for this journey | rows unchanged | audit +1
+resourceId null alone, group   400 Edit individual resource links separately from group content | rows unchanged | audit +1
+signed out 401 true
+as a plain member 403 403 true
+real edit: description null 200 ["S1",null,false],["S1",null,true]
+real edit: resourceId null 200 ["S1",null,false],["S1",null,true]
+real edit: title + unknown 200 ["Real edit",null,false],["S1",null,true]
+real edit: isOptional false 200 ["Real edit",null,false],["S1",null,false]
+-- races
+42 rounds, statuses {"200":140,"201":28} | lost steps 0 | wrong finished state 25
+20 rounds with a reorder {"reorder 200":18,"add 201":20,"member 200":20,"edit 200":20,"reorder 503":2} | wrong finished state 20
+20 rounds start + add {"200":40,"201":40}
+-- 1,000 members
+before {"done":"500","orig":"500","n":"1001"}
+title edit           200 3 ms | a member's write at the same time 4 ms (200) | {"done":"500","orig":"500","n":"1001"}
+make required        200 4 ms | a member's write at the same time 5 ms (200) | {"done":"500","orig":"500","n":"1001"}
+make optional        200 6 ms | a member's write at the same time 5 ms (200) | {"done":"500","orig":"500","n":"1001"}
+add required step    201 5 ms | a member's write at the same time 3 ms (200) | {"done":"500","orig":"500","n":"1001"}
+delete it            200 116 ms | a member's write at the same time 86 ms (200) | {"done":"500","orig":"500","n":"1001"}

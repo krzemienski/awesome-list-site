@@ -1,0 +1,146 @@
+== server base, version {'revision': '75c17f9ad86ebe075ee2c0ef928983007ab35272'}
+-- normal success
+   HTTP 200 success=True outcome=completed imported=3 errors=[] message=Imported 3 and updated 0 resources from https://github.com/local/ok
+   queue: completed / main / outcome=completed / no end time
+   history: completed / added 3 | resources 3
+-- partial
+   HTTP 200 success=False outcome=partial imported=1 errors=['Error processing Tool REFUSE: database error P0001: local forced write failure'] message=Partial import from https://github.com/local/mixed: 1 imported, 0 updated, 1 failed
+   queue: completed / main / outcome=partial / no end time
+   history: partial / added 1 | resources 1
+-- normal failure: every item refused
+   HTTP 422 success=False outcome=failed imported=0 errors=['Error processing Tool REFUSE1: database error P0001: local forced write failure', 'Error processing Tool REFUSE2: database error P0001: local forced write failure'] message=Import failed from https://github.com/local/bad: 0 imported, 0 updated, 2 failed
+   queue: failed / main / outcome=failed / err=Error processing Tool REFUSE1: database error P0001: local forced write failure; Error processing Tool REFUSE2
+   history: failed / added 0 | resources 0
+-- normal failure: repository missing
+   HTTP 422 success=False outcome=failed imported=0 errors=['Import failed: Repository not found (or not public): local/nosuch'] message=Import failed from https://github.com/local/nosuch: 0 imported, 0 updated, 1 failed
+   queue: failed / no branch / err=Repository not found (or not public): local/nosuch
+   history: failed / added 0 / Repository not found (or not public): local/nosuch | resources 0
+-- items refused, queue updates refused (the reported bug)
+   HTTP 500 success=False outcome=None imported=None errors=None message=Internal Server Error
+   queue: failed / main / outcome=failed / no end time ;; failed / main / no end time
+   history: none | resources 0
+-- repository missing, queue updates refused
+   HTTP 500 success=False outcome=None imported=None errors=None message=Internal Server Error
+   queue: failed / no branch / no end time
+   history: none | resources 0
+-- success, queue inserts refused
+   HTTP 500 success=False outcome=None imported=None errors=None message=Internal Server Error
+   queue: none
+   history: none | resources 3
+-- items refused, queue inserts refused
+   HTTP 500 success=False outcome=None imported=None errors=None message=Internal Server Error
+   queue: none
+   history: none | resources 0
+-- everything refused
+   HTTP 500 success=False outcome=None imported=None errors=None message=Internal Server Error
+   queue: failed / main / outcome=failed / no end time ;; failed / main / no end time
+   history: none | resources 0
+-- success, history refused
+   HTTP 200 success=True outcome=completed imported=3 errors=[] message=Imported 3 and updated 0 resources from https://github.com/local/ok
+   queue: completed / main / outcome=completed / no end time
+   history: none | resources 3
+-- success, queue updates refused
+   HTTP 200 success=True outcome=completed imported=3 errors=[] message=Imported 3 and updated 0 resources from https://github.com/local/ok
+   queue: completed / main / outcome=completed / no end time
+   history: completed / added 3 | resources 3
+-- empty README
+   HTTP 200 success=True outcome=completed imported=0 errors=[] message=Imported 0 and updated 0 resources from https://github.com/local/empty
+   queue: completed / main / outcome=completed / no end time
+   history: completed / added 0 | resources 0
+-- dry run
+   HTTP 200 success=True outcome=completed imported=3 errors=[] message=Dry run of https://github.com/local/ok: an import would add 3 and update 0 resources. Nothing was written.
+   queue: none
+   history: none | resources 0
+-- dry run, missing
+   HTTP 422 success=False outcome=failed imported=0 errors=['Import failed: Repository not found (or not public): local/nosuch'] message=Dry run of https://github.com/local/nosuch stopped before planning: Repository not found (or not public): local/nosuch. Nothing was written.
+   queue: none
+   history: none | resources 0
+-- queued route, success
+   HTTP 200 success=None outcome=None imported=None errors=None message=Import started
+   queue: completed / main / outcome=completed
+   history: completed / added 2 | resources 2
+-- queued route, failure
+   HTTP 200 success=None outcome=None imported=None errors=None message=Import started
+   queue: failed / main / outcome=failed / err=Error processing Tool REFUSE1: database error P0001: local forced write failure; Error processing Tool REFUSE2
+   history: failed / added 0 | resources 0
+-- queued route, missing
+   HTTP 200 success=None outcome=None imported=None errors=None message=Import started
+   queue: failed / no branch / outcome=failed / err=Import failed: Repository not found (or not public): local/nosuch
+   history: failed / added 0 / Repository not found (or not public): local/nosuch | resources 0
+   log: 2027-01-02T05:53:26.765Z ERROR [github-sync] Failed to write github_sync_history row (non-fatal) err="Failed query: insert into \"github_sync_history\" (\"id\", \"repository_url\", \"direction\", \"commit_sha\", \"commit_message\"
+== server 629, version {'revision': '3bca2ff21003f97c64bfc25a222b182ec3a37240'}
+-- normal success
+   HTTP 200 success=True outcome=completed imported=3 errors=[] message=Imported 3 and updated 0 resources from https://github.com/local/ok
+   queue: completed / main / outcome=completed / no end time
+   history: completed / added 3 | resources 3
+-- partial
+   HTTP 200 success=False outcome=partial imported=1 errors=['Error processing Tool REFUSE: database error P0001: local forced write failure'] message=Partial import from https://github.com/local/mixed: 1 imported, 0 updated, 1 failed
+   queue: completed / main / outcome=partial / no end time
+   history: partial / added 1 | resources 1
+-- normal failure: every item refused
+   HTTP 422 success=False outcome=failed imported=0 errors=['Error processing Tool REFUSE1: database error P0001: local forced write failure', 'Error processing Tool REFUSE2: database error P0001: local forced write failure'] message=Import failed from https://github.com/local/bad: 0 imported, 0 updated, 2 failed
+   queue: failed / main / outcome=failed / err=Error processing Tool REFUSE1: database error P0001: local forced write failure; Error processing Tool REFUSE2
+   history: failed / added 0 | resources 0
+-- normal failure: repository missing
+   HTTP 422 success=False outcome=failed imported=0 errors=['Import failed: Repository not found (or not public): local/nosuch'] message=Import failed from https://github.com/local/nosuch: 0 imported, 0 updated, 1 failed
+   queue: failed / no branch / err=Repository not found (or not public): local/nosuch
+   history: failed / added 0 / Repository not found (or not public): local/nosuch | resources 0
+-- items refused, queue updates refused (the reported bug)
+   HTTP 422 success=False outcome=failed imported=0 errors=['Error processing Tool REFUSE1: database error P0001: local forced write failure', 'Error processing Tool REFUSE2: database error P0001: local forced write failure', 'Import failed: database error P0001: local forced write failure'] message=Import failed from https://github.com/local/bad: 0 imported, 0 updated, 3 failed
+   queue: failed / main / outcome=failed / no end time
+   history: failed / added 0 / database error P0001: local forced write failure | resources 0
+-- repository missing, queue updates refused
+   HTTP 422 success=False outcome=failed imported=0 errors=['Import failed: Repository not found (or not public): local/nosuch'] message=Import failed from https://github.com/local/nosuch: 0 imported, 0 updated, 1 failed
+   queue: failed / no branch / no end time
+   history: failed / added 0 / Repository not found (or not public): local/nosuch | resources 0
+-- success, queue inserts refused
+   HTTP 200 success=False outcome=partial imported=3 errors=['Import failed: database error P0001: local forced write failure'] message=Partial import from https://github.com/local/ok: 3 imported, 0 updated, 1 failed
+   queue: none
+   history: failed / added 0 / database error P0001: local forced write failure | resources 3
+-- items refused, queue inserts refused
+   HTTP 422 success=False outcome=failed imported=0 errors=['Error processing Tool REFUSE1: database error P0001: local forced write failure', 'Error processing Tool REFUSE2: database error P0001: local forced write failure', 'Import failed: database error P0001: local forced write failure'] message=Import failed from https://github.com/local/bad: 0 imported, 0 updated, 3 failed
+   queue: none
+   history: failed / added 0 / database error P0001: local forced write failure | resources 0
+-- everything refused
+   HTTP 422 success=False outcome=failed imported=0 errors=['Error processing Tool REFUSE1: database error P0001: local forced write failure', 'Error processing Tool REFUSE2: database error P0001: local forced write failure', 'Import failed: database error P0001: local forced write failure'] message=Import failed from https://github.com/local/bad: 0 imported, 0 updated, 3 failed
+   queue: failed / main / outcome=failed / no end time
+   history: none | resources 0
+-- success, history refused
+   HTTP 200 success=True outcome=completed imported=3 errors=[] message=Imported 3 and updated 0 resources from https://github.com/local/ok
+   queue: completed / main / outcome=completed / no end time
+   history: none | resources 3
+-- success, queue updates refused
+   HTTP 200 success=True outcome=completed imported=3 errors=[] message=Imported 3 and updated 0 resources from https://github.com/local/ok
+   queue: completed / main / outcome=completed / no end time
+   history: completed / added 3 | resources 3
+-- empty README
+   HTTP 200 success=True outcome=completed imported=0 errors=[] message=Imported 0 and updated 0 resources from https://github.com/local/empty
+   queue: completed / main / outcome=completed / no end time
+   history: completed / added 0 | resources 0
+-- dry run
+   HTTP 200 success=True outcome=completed imported=3 errors=[] message=Dry run of https://github.com/local/ok: an import would add 3 and update 0 resources. Nothing was written.
+   queue: none
+   history: none | resources 0
+-- dry run, missing
+   HTTP 422 success=False outcome=failed imported=0 errors=['Import failed: Repository not found (or not public): local/nosuch'] message=Dry run of https://github.com/local/nosuch stopped before planning: Repository not found (or not public): local/nosuch. Nothing was written.
+   queue: none
+   history: none | resources 0
+-- queued route, success
+   HTTP 200 success=None outcome=None imported=None errors=None message=Import started
+   queue: completed / main / outcome=completed
+   history: completed / added 2 | resources 2
+-- queued route, failure
+   HTTP 200 success=None outcome=None imported=None errors=None message=Import started
+   queue: failed / main / outcome=failed / err=Error processing Tool REFUSE1: database error P0001: local forced write failure; Error processing Tool REFUSE2
+   history: failed / added 0 | resources 0
+-- queued route, missing
+   HTTP 200 success=None outcome=None imported=None errors=None message=Import started
+   queue: failed / no branch / outcome=failed / err=Import failed: Repository not found (or not public): local/nosuch
+   history: failed / added 0 / Repository not found (or not public): local/nosuch | resources 0
+   log: 2027-01-02T05:53:45.075Z ERROR [github-sync] Failed to record the failed import in the queue (non-fatal) err="Failed query: update \"github_sync_queue\" set \"status\" = $1, \"error_message\" = $2, \"processed_at\" = $3 where \"gi
+   log: 2027-01-02T05:53:45.316Z ERROR [github-sync] Failed to record the failed import in the queue (non-fatal) err="Failed query: update \"github_sync_queue\" set \"status\" = $1, \"error_message\" = $2, \"processed_at\" = $3 where \"gi
+   log: 2027-01-02T05:53:45.603Z ERROR [github-sync] Failed to record the failed import in the queue (non-fatal) err="Failed query: insert into \"github_sync_queue\" (\"id\", \"repository_url\", \"branch\", \"resource_ids\", \"action\", \
+   log: 2027-01-02T05:53:45.921Z ERROR [github-sync] Failed to record the failed import in the queue (non-fatal) err="Failed query: insert into \"github_sync_queue\" (\"id\", \"repository_url\", \"branch\", \"resource_ids\", \"action\", \
+   log: 2027-01-02T05:53:46.261Z ERROR [github-sync] Failed to record the failed import in the queue (non-fatal) err="Failed query: update \"github_sync_queue\" set \"status\" = $1, \"error_message\" = $2, \"processed_at\" = $3 where \"gi
+   log: 2027-01-02T05:53:46.269Z ERROR [github-sync] Failed to write github_sync_history failed row (non-fatal) err="Failed query: insert into \"github_sync_history\" (\"id\", \"repository_url\", \"direction\", \"commit_sha\", \"commit_me
+   log: 2027-01-02T05:53:46.561Z ERROR [github-sync] Failed to write github_sync_history row (non-fatal) err="Failed query: insert into \"github_sync_history\" (\"id\", \"repository_url\", \"direction\", \"commit_sha\", \"commit_message\"

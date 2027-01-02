@@ -1,0 +1,39 @@
+== server b643, version {'revision': '1f363481e65b3d017ebd65ebe0b0ceb72ae14186'}
+unknown       provider=null blocks=2 crawler==browser:True
+self-hosted   provider={"@type": "Organization", "name": "Self-hosted"} blocks=2 crawler==browser:True
+github        provider={"@type": "Organization", "name": "GitHub"} blocks=2 crawler==browser:True
+youtube       provider={"@type": "Organization", "name": "YouTube"} blocks=2 crawler==browser:True
+vimeo         provider={"@type": "Organization", "name": "Vimeo"} blocks=2 crawler==browser:True
+aws           provider={"@type": "Organization", "name": "AWS"} blocks=2 crawler==browser:True
+google-cloud  provider={"@type": "Organization", "name": "Google Cloud"} blocks=2 crawler==browser:True
+azure         provider={"@type": "Organization", "name": "Azure"} blocks=2 crawler==browser:True
+cloudflare    provider={"@type": "Organization", "name": "Cloudflare"} blocks=2 crawler==browser:True
+mux           provider={"@type": "Organization", "name": "Mux"} blocks=2 crawler==browser:True
+akamai        provider={"@type": "Organization", "name": "Akamai"} blocks=2 crawler==browser:True
+wowza         provider={"@type": "Organization", "name": "Wowza"} blocks=2 crawler==browser:True
+brightcove    provider={"@type": "Organization", "name": "Brightcove"} blocks=2 crawler==browser:True
+bitmovin      provider={"@type": "Organization", "name": "Bitmovin"} blocks=2 crawler==browser:True
+other         provider={"@type": "Organization", "name": "Other"} blocks=2 crawler==browser:True
+(null)        provider=null blocks=2 crawler==browser:True
+== server 643, version {'revision': '4f0584b5b1707e28dd167d6c9d854e5ecfa7ce53'}
+unknown       provider=null blocks=2 crawler==browser:True
+self-hosted   provider=null blocks=2 crawler==browser:True
+github        provider={"@type": "Organization", "name": "GitHub"} blocks=2 crawler==browser:True
+youtube       provider={"@type": "Organization", "name": "YouTube"} blocks=2 crawler==browser:True
+vimeo         provider={"@type": "Organization", "name": "Vimeo"} blocks=2 crawler==browser:True
+aws           provider={"@type": "Organization", "name": "AWS"} blocks=2 crawler==browser:True
+google-cloud  provider={"@type": "Organization", "name": "Google Cloud"} blocks=2 crawler==browser:True
+azure         provider={"@type": "Organization", "name": "Azure"} blocks=2 crawler==browser:True
+cloudflare    provider={"@type": "Organization", "name": "Cloudflare"} blocks=2 crawler==browser:True
+mux           provider={"@type": "Organization", "name": "Mux"} blocks=2 crawler==browser:True
+akamai        provider={"@type": "Organization", "name": "Akamai"} blocks=2 crawler==browser:True
+wowza         provider={"@type": "Organization", "name": "Wowza"} blocks=2 crawler==browser:True
+brightcove    provider={"@type": "Organization", "name": "Brightcove"} blocks=2 crawler==browser:True
+bitmovin      provider={"@type": "Organization", "name": "Bitmovin"} blocks=2 crawler==browser:True
+other         provider=null blocks=2 crawler==browser:True
+(null)        provider=null blocks=2 crawler==browser:True
+everything but provider equal to base: True | visible text equal: True
+missing resource 404
+hydrated other "{\"hydrated\":true,\"h1\":\"SF Video Technology Meetup\",\"ld\":[[\"WebPage\",null],[\"BreadcrumbList\",null]],\"visible\":[\"Provider\",\"Other\",\"SF Video Technology Meetup is cataloged in Community & Events. Provider: Other. Format: Not yet classified. Skill level: Not yet classified. Its topics include Video Technology, Streaming, Transcoding, Codec, and Engineering.\"]}"
+hydrated self-hosted "{\"hydrated\":true,\"h1\":\"Versatile Video Coding (VVC) Standard\",\"ld\":[[\"WebPage\",null],[\"BreadcrumbList\",null]],\"visible\":[\"Provider\",\"Self-hosted\",\"Versatile Video Coding (VVC) Standard is cataloged in Standards & Industry. Provider: Self-hosted. Format: Not yet classified. Skill level: Not yet classified. Its topics include VVC, Video Compression, MPEG I, and High Efficiency.\"]}"
+hydrated github "{\"hydrated\":true,\"h1\":\"Publicly Available MPEG Standards\",\"ld\":[[\"WebPage\",{\"@type\":\"Organization\",\"name\":\"GitHub\"}],[\"BreadcrumbList\",null]],\"visible\":[\"Provider\",\"GitHub\",\"Publicly Available MPEG Standards is cataloged in Standards & Industry. Provider: GitHub. Format: Not yet classified. Skill level: Not yet classified. Its topics include MPEG Standard, Free Resource, and Video Technology.\"]}"

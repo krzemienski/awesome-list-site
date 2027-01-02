@@ -1,0 +1,303 @@
+[
+ {
+  "case": "normal: nothing else changed",
+  "change": null,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "description": [
+    "Wirecast is a professional live video streaming production software that enables users to create high-quality live-streamed events. It supports multiple cameras, graphics, and media sources, making it suitable for broadcasting and live event production.",
+    "A longer description written for the local check, number 1"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "Featured toggled",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "description": [
+    "Ateme TITAN is a software suite designed for video origination, acquisition, and compression. It offers high-quality encoding solutions suitable for various applications, including broadcasting and OTT services.",
+    "A longer description written for the local check, number 2"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "Kind changed",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "description": [
+    "DivX Converter is a video encoding software that allows users to compress and convert video files into the DivX digital format, known for its high-quality output and efficient compression.",
+    "A longer description written for the local check, number 3"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "admin changed another field (title)",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "description": [
+    "libVLC is the core engine and interface of the VLC media player, providing a modular framework for multimedia applications. It supports a wide range of media formats and streaming protocols, enabling developers to integrate powerful video playback and streaming capabilities into their applications.",
+    "A longer description written for the local check, number 4"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "admin changed the same field",
+  "change": 200,
+  "adminList": [
+   "description"
+  ],
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "admin saved the same values again",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "description": [
+    "Transcoder is a hardware-accelerated video transcoding library for Android, utilizing the MediaCodec APIs. It supports features such as cropping, concatenation, clipping, audio processing, and video speed adjustments. Designed for fast and efficient video processing on Android devices, Transcoder offers a fluent API and is suitable for applications requiring on-device video manipulation.",
+    "A longer description written for the local check, number 6"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "hand-made row: data holds an extra old description",
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: changes hold an extra field",
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: data differs from the reviewed value",
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: field outside the list (status)",
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: old value missing",
+  "adminList": [
+   "title"
+  ],
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: wrong old value",
+  "adminList": [
+   "title"
+  ],
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: changes is a list",
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: change entry is null",
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made POST: changes name a field data does not",
+  "answer": [
+   400,
+   "proposedChanges does not match proposedData (field \"description\"). Send proposedData only; the reviewed diff is derived from it."
+  ]
+ },
+ {
+  "case": "hand-made POST: false old value",
+  "answer": 201,
+  "storedOld": "VVenC and VVdeC",
+  "real": "VVenC and VVdeC"
+ },
+ {
+  "case": "tags suggested, unrelated write",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "tags": [
+    [
+     "b",
+     "a"
+    ],
+    [
+     "b",
+     "a",
+     "c"
+    ]
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "tags suggested, then reordered by an admin",
+  "change": 200,
+  "adminList": [
+   "tags"
+  ],
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "tags absent when suggested, unrelated write",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "tags": [
+    null,
+    [
+     "fresh"
+    ]
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "old recorded as '' where the column is null (older rows)",
+  "adminList": [
+   "subSubcategory"
+  ],
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {}
+ },
+ {
+  "case": "stored title has odd spaces and an entity, title suggested",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "title": [
+    "  Spaced   title &amp; more ",
+    "Clean title and more"
+   ]
+  },
+  "memberAfter": "approved"
+ }
+]

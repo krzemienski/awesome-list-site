@@ -1,0 +1,31 @@
+{
+ "variant": "m661",
+ "width": 1440,
+ "peek": {
+  "r": [
+   [
+    200,
+    "/v1/client/sign_ins",
+    ""
+   ],
+   [
+    200,
+    "/v1/client/sign_ins/ID/prepare_first_factor",
+    ""
+   ]
+  ],
+  "s": {
+   "path": "/sign-in",
+   "code": true,
+   "form": false,
+   "email": false,
+   "alert": null,
+   "held": ",,",
+   "focus": "input-auth-code"
+  },
+  "frames": [
+   "localhost"
+  ]
+ },
+ "left": 0
+}

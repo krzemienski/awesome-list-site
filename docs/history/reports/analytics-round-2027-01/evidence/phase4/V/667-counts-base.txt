@@ -1,0 +1,9 @@
+== base f63ad8934
+249 email members: RESULT ended in 252 ms: 249 | jobs 249|249
+   again: RESULT ended in 144 ms: 0
+250 email members: RESULT still running after 20 s, stopped | jobs 250|250
+   again: RESULT still running after 20 s, stopped
+251 email members: RESULT still running after 20 s, stopped | jobs 250|250
+   again: RESULT still running after 20 s, stopped
+501 email members: RESULT still running after 20 s, stopped | jobs 250|250
+   again: RESULT still running after 20 s, stopped

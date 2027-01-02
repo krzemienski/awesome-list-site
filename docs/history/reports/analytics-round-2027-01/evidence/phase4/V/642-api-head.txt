@@ -1,0 +1,43 @@
+== server 642, version {'revision': '558505a2cc4036e63afc69c7dbb3c5c8f923eb20'}
+now UTC 2027-01-02 07:56:03
+-- other figures
+   {'totalResources': 1951, 'completedResources': 0, 'currentPath': 'Video Streaming Fundamentals', 'totalTimeSpent': '0h 0m', 'skillLevel': 'beginner'}
+-- the fault: saves at 23:00 two days ago.. and 10:00 next day, New York
+   New York 2 (2 expected)
+-- 330 days in a row, crossing both clock changes of 2026 (330 expected), and with one day missing
+   America/New_York     00:01 330/330 02:30 330/330 12:00 329/329 23:59 329/329 | clock change and neighbors missing: 299ago->298 300ago->299 301ago->300 61ago->60 62ago->61 63ago->62
+   Europe/London        00:01 330/330 02:30 330/330 12:00 329/329 23:59 329/329 | clock change and neighbors missing: 278ago->277 279ago->278 280ago->279 68ago->67 69ago->68 70ago->69
+   Australia/Sydney     00:01 330/330 02:30 330/330 12:00 330/330 23:59 329/329 | clock change and neighbors missing: 271ago->270 272ago->271 273ago->272 89ago->88 90ago->89 91ago->90
+   Australia/Lord_Howe  00:01 330/330 02:30 330/330 12:00 330/330 23:59 329/329 | clock change and neighbors missing: 271ago->270 272ago->271 273ago->272 89ago->88 90ago->89 91ago->90
+   America/Santiago     00:01 330/330 02:30 330/330 12:00 329/329 23:59 329/329 | clock change and neighbors missing: 272ago->271 273ago->272 274ago->273 117ago->116 118ago->117 119ago->118
+   Africa/Cairo         00:01 330/330 02:30 330/330 12:00 329/329 23:59 329/329 | clock change and neighbors missing: 252ago->251 253ago->252 254ago->253 64ago->63 65ago->64 66ago->65
+   Asia/Kolkata         00:01 330/330 02:30 330/330 12:00 330/330 23:59 329/329 | clock change and neighbors missing: no change
+   Pacific/Kiritimati   00:01 330/330 02:30 330/330 12:00 330/330 23:59 329/329 | clock change and neighbors missing: no change
+   Pacific/Pago_Pago    00:01 330/330 02:30 330/330 12:00 330/330 23:59 329/329 | clock change and neighbors missing: no change
+   Pacific/Chatham      00:01 330/330 02:30 330/330 12:00 330/330 23:59 329/329 | clock change and neighbors missing: 271ago->270 272ago->271 273ago->272 96ago->95 97ago->96 98ago->97
+   UTC                  00:01 330/330 02:30 330/330 12:00 329/329 23:59 329/329 | clock change and neighbors missing: no change
+-- few saves, seen from both sides of the date line
+   no saves (200, 0)
+   today only, in UTC                           {'Pacific/Kiritimati': 1, 'Asia/Tokyo': 1, 'UTC': 1, 'America/New_York': 1, 'Pacific/Pago_Pago': 1}
+   yesterday only, in UTC                       {'Pacific/Kiritimati': 1, 'Asia/Tokyo': 1, 'UTC': 1, 'America/New_York': 1, 'Pacific/Pago_Pago': 1}
+   two days ago only, in UTC                    {'Pacific/Kiritimati': 1, 'Asia/Tokyo': 0, 'UTC': 0, 'America/New_York': 0, 'Pacific/Pago_Pago': 1}
+   today only, Kiritimati (00:05 there)         {'Pacific/Kiritimati': 1, 'Asia/Tokyo': 1, 'UTC': 1, 'America/New_York': 1, 'Pacific/Pago_Pago': 1}
+   yesterday only, Pago Pago (23:50 there)      {'Pacific/Kiritimati': 1, 'Asia/Tokyo': 1, 'UTC': 1, 'America/New_York': 1, 'Pacific/Pago_Pago': 1}
+   one favorite today 1
+-- odd values (3-day streak in UTC)
+   none               HTTP 200 streak 3 11 ms
+   empty              HTTP 200 streak 3 11 ms
+   unknown            HTTP 200 streak 3 11 ms
+   repeated           HTTP 200 streak 3 11 ms
+   object             HTTP 400 streak None 2 ms
+   array              HTTP 200 streak 3 11 ms
+   lower case         HTTP 200 streak 3 11 ms
+   offset             HTTP 200 streak 3 10 ms
+   spaces             HTTP 200 streak 3 10 ms
+   NUL                HTTP 400 streak None 2 ms
+   script             HTTP 200 streak 3 11 ms
+   emoji              HTTP 200 streak 3 11 ms
+   "undefined"        HTTP 200 streak 3 15 ms
+   8,000 characters   HTTP 400 streak None 4 ms
+   20,000 characters  HTTP 431 streak  1 ms
+   signed out 401

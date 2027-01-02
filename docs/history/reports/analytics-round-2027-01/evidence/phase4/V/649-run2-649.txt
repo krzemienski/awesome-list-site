@@ -1,0 +1,20 @@
+chrome 159.0.8154.113
+649 a research run ends
+  admin sign-in 200
+  run going                                    {"shown":true,"buttons":"","empty":true,"rows":0,"tabs":""} pending list 4 run view 8
+  run ended just after a list request          {"shown":true,"buttons":"Approve All (1)","empty":false,"rows":1,"tabs":""} pending list 6 run view 16
+  list requests in the next 15 s with no run: 0
+  two runs going                               {"shown":true,"buttons":"Approve All (1)","empty":false,"rows":1,"tabs":""} pending list 8 run view 23
+  one failed with a find, one still going      {"shown":true,"buttons":"Approve All (2)","empty":false,"rows":2,"tabs":""} pending list 11 run view 32
+  the other cancelled with a find              {"shown":true,"buttons":"Approve All (3)","empty":false,"rows":3,"tabs":""} pending list 13 run view 41
+  list requests in the next 15 s with no run: 0 | research writes sent: none
+webkit 27.2
+649 a research run ends
+  admin sign-in 200
+  run going                                    {"shown":true,"buttons":"","empty":true,"rows":0,"tabs":""} pending list 4 run view 8
+  run ended just after a list request          {"shown":true,"buttons":"Approve All (1)","empty":false,"rows":1,"tabs":""} pending list 6 run view 16
+  list requests in the next 15 s with no run: 0
+  two runs going                               {"shown":true,"buttons":"Approve All (1)","empty":false,"rows":1,"tabs":""} pending list 8 run view 23
+  one failed with a find, one still going      {"shown":true,"buttons":"Approve All (2)","empty":false,"rows":2,"tabs":""} pending list 11 run view 32
+  the other cancelled with a find              {"shown":true,"buttons":"Approve All (3)","empty":false,"rows":3,"tabs":""} pending list 13 run view 41
+  list requests in the next 15 s with no run: 0 | research writes sent: none

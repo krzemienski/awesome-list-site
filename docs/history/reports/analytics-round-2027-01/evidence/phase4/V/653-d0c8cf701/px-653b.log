@@ -1,0 +1,27 @@
+chromium | held file, 90 ms click, then nothing -> /about open=true focus=z-50 max-h-[
+chromium | held file, 90 ms click, then Escape -> /about open=false focus=user-pill
+chromium | held file, 90 ms click, then Tab -> /about open=false focus=about-inline
+chromium | held file, 90 ms click, then Back -> /about open=false focus=page-title a
+chromium | held file, 90 ms click, then page change -> /categories open=false focus=page-title d
+chromium | file fails, click held 0 ms -> /sign-in?redirect_url=%2Fabout open=false focus=page-title t navigations ["/sign-in?redirect_url=%2Fabout"] | connection back, next press -> /sign-in?redirect_url=%2Fabout open=true focus=z-50 max-h-[ requests 2
+chromium | file fails, click held 90 ms -> /sign-in?redirect_url=%2Fabout open=false focus=page-title t navigations ["/sign-in?redirect_url=%2Fabout"] | connection back, next press -> /sign-in?redirect_url=%2Fabout open=true focus=z-50 max-h-[ requests 2
+chromium | file fails, click held 200 ms -> /sign-in?redirect_url=%2Fabout open=false focus=page-title t navigations ["/sign-in?redirect_url=%2Fabout"] | connection back, next press -> /sign-in?redirect_url=%2Fabout open=true focus=z-50 max-h-[ requests 2
+chromium import error text: TypeError: Failed to fetch dynamically imported module: http://localhost:5082/assets/AccountMenu-DuTI1IUh.js
+webkit | held file, 90 ms click, then nothing -> /about open=true focus=z-50 max-h-[
+webkit | held file, 90 ms click, then Escape -> /about open=false focus=BODY
+webkit | held file, 90 ms click, then Tab -> /about open=false focus=btn ghost ab
+webkit | held file, 90 ms click, then Back -> /about open=false focus=page-title a
+webkit | held file, 90 ms click, then page change -> /categories open=false focus=page-title d
+webkit | file fails, click held 0 ms -> /sign-in?redirect_url=%2Fabout open=false focus=page-title t navigations ["/sign-in?redirect_url=%2Fabout"] | connection back, next press -> /sign-in open=false focus=BODY requests 1
+webkit | file fails, click held 90 ms -> /sign-in?redirect_url=%2Fabout open=false focus=page-title t navigations ["/sign-in?redirect_url=%2Fabout"] | connection back, next press -> /sign-in open=false focus=BODY requests 1
+webkit | file fails, click held 200 ms -> /sign-in?redirect_url=%2Fabout open=false focus=page-title t navigations ["/sign-in?redirect_url=%2Fabout"] | connection back, next press -> /sign-in open=false focus=BODY requests 1
+webkit import error text: TypeError: Importing a module script failed.
+firefox | held file, 90 ms click, then nothing -> /about open=true focus=z-50 max-h-[
+firefox | held file, 90 ms click, then Escape -> /about open=false focus=user-pill
+firefox | held file, 90 ms click, then Tab -> /about open=false focus=about-inline
+firefox | held file, 90 ms click, then Back -> /about open=false focus=page-title a
+firefox | held file, 90 ms click, then page change -> /categories open=false focus=page-title d
+firefox | file fails, click held 0 ms -> /sign-in?redirect_url=%2Fabout open=false focus=page-title t navigations ["/sign-in?redirect_url=%2Fabout"] | connection back, next press -> /sign-in open=false focus=user-pill requests 1
+firefox | file fails, click held 90 ms -> /sign-in?redirect_url=%2Fabout open=false focus=page-title t navigations ["/sign-in?redirect_url=%2Fabout"] | connection back, next press -> /sign-in open=false focus=user-pill requests 1
+firefox | file fails, click held 200 ms -> /sign-in?redirect_url=%2Fabout open=false focus=page-title t navigations ["/sign-in?redirect_url=%2Fabout"] | connection back, next press -> /sign-in open=false focus=user-pill requests 1
+firefox import error text: TypeError: error loading dynamically imported module: http://localhost:5082/assets/AccountMenu-DuTI1IUh.js

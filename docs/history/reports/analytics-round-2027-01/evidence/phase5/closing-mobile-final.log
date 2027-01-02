@@ -1,0 +1,20 @@
+ 6:59  up 1 day, 18:44, 4 users, load averages: 3.12 3.99 4.40
+{"revision":"3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb"}
+1 / lcp 1612 fcp 1612 ready 3455 ttfb 391 390 null 
+1 /category/players-clients lcp 1344 fcp 1344 ready 3210 ttfb 235 390 null 
+1 /subcategory/adaptive-streaming lcp 1572 fcp 1560 ready 3186 ttfb 244 390 null 
+1 /tag/streaming lcp 1480 fcp 1480 ready 3591 ttfb 363 390 null 
+1 /resource/190152 lcp 2728 fcp 1376 ready 2723 ttfb 282 390 null 
+2 / lcp 1604 fcp 1604 ready 3485 ttfb 422 390 null 
+2 /category/players-clients lcp 1596 fcp 1580 ready 3194 ttfb 209 390 null 
+2 /subcategory/adaptive-streaming lcp 1624 fcp 1624 ready 3282 ttfb 345 390 null 
+2 /tag/streaming lcp 1352 fcp 1352 ready 3530 ttfb 345 390 null 
+2 /resource/190152 lcp 1200 fcp 1200 ready 2657 ttfb 191 390 null 
+3 / lcp 1204 fcp 1156 ready 3254 ttfb 194 390 null 
+3 /category/players-clients lcp 1828 fcp 1812 ready 3187 ttfb 195 390 null 
+3 /subcategory/adaptive-streaming lcp 1704 fcp 1704 ready 3142 ttfb 197 390 null 
+3 /tag/streaming lcp 1192 fcp 1192 ready 3348 ttfb 228 390 null 
+3 /resource/190152 lcp 1256 fcp 1256 ready 2668 ttfb 193 390 null 
+cpu 3.95 4.03
+{"revision":"3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb"}
+ 7:02  up 1 day, 18:47, 4 users, load averages: 3.96 3.76 4.21

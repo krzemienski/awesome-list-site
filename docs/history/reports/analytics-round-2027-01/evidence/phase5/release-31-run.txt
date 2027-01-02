@@ -1,0 +1,53 @@
+2027-01-02T11:55:35Z live {"revision":"3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb"} ready 200
+2027-01-02T11:56:02.329Z {"revision":"3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb"} files 166
+doubt text ["index-CKBCOGYN.js"]
+signout-asked key ["index-CKBCOGYN.js"]
+web-vitals chunk ["/assets/web-vitals-hVzxNkul.js"]
+start 2027-01-02T11:56:02.757Z 3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb 159.0.8154.113
+1440 innerWidth 1440 requests 65 clerk [] signout-asked false
+1440 console errors ["Failed to load resource: net::ERR_FAILED i.replit.com"]
+390 innerWidth 390 requests 65 clerk [] signout-asked false
+390 console errors ["Failed to load resource: net::ERR_FAILED i.replit.com"]
+end 2027-01-02T11:56:23.856Z 3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb
+member start 2027-01-02T11:56:24.631Z 3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb
+home {"at":"/","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+after reload {"at":"/","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/categories {"at":"/categories","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/about {"at":"/about","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/journeys {"at":"/journeys","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/bookmarks {"at":"/bookmarks","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/advanced {"at":"/advanced","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/submit after reload {"at":"/submit","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+draft {"savedKeys":["submit-resource-draft"],"keptAfterReload":true,"removedKeyByHand":false,"keysLeft":[],"fieldHasText":false}
+1440 menu {"innerWidth":1440,"signOutItems":1,"visible":true,"disabled":null}
+390 menu {"innerWidth":390,"signOutItems":1,"visible":true,"disabled":null}
+end state {"at":"/","w":390,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+console errors []
+responses >= 400 []
+writes aborted []
+member end 2027-01-02T11:57:47.507Z 3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb
+admin start 2027-01-02T11:57:48.010Z 3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb
+home {"at":"/","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+after reload {"at":"/","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/categories {"at":"/categories","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/about {"at":"/about","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/journeys {"at":"/journeys","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/bookmarks {"at":"/bookmarks","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/advanced {"at":"/advanced","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+/submit after reload {"at":"/submit","w":1440,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+draft {"savedKeys":["submit-resource-draft"],"keptAfterReload":true,"removedKeyByHand":false,"keysLeft":[],"fieldHasText":false}
+1440 menu {"innerWidth":1440,"signOutItems":1,"visible":true,"disabled":null}
+390 menu {"innerWidth":390,"signOutItems":1,"visible":true,"disabled":null}
+end state {"at":"/","w":390,"signedInHeader":true,"signoutAsked":false,"alerts":0}
+console errors []
+responses >= 400 []
+writes aborted []
+admin end 2027-01-02T11:59:11.216Z 3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb
+2027-01-02T11:59:11.413Z /api/version {"revision":"3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb"}
+index-CKBCOGYN.js 595692 193985 163635
+jsx-runtime-D7j2mC9N.js 1164 691 642
+index-CMCJ-qQ8.js 7740 3023 2701
+index-C7-6WTLg.js 1293 734 634
+entry index-CKBCOGYN.js files 4 TOTAL raw/gzip/br 605889 198433 167612
+modulepreload links in the HTML that are not in this set: ["/assets/Home-CNFyFsQe.js","/assets/card-rV3R3gXR.js","/assets/seo-templates-Dt8CD-4H.js","/assets/seo-content-templates-C6VroFNo.js","/assets/tags-DeSLAPkt.js","/assets/url-filter-state-hUMXr8Zj.js","/assets/use-home-layout-BeCs8ryW.js","/assets/page-headings-C-ugWSU6.js","/assets/badge-q8sNxTLG.js","/assets/chip-button-CQZ63mZF.js"]
+end 2027-01-02T11:59:12.784Z /api/version {"revision":"3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb"}

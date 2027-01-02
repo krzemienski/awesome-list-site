@@ -1,0 +1,63 @@
+{"revision":"15c9a49991ba680831f0c24e121ab75255a188c3"}
+"signed in true"
+== 21 has it, alone
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[3],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+== 21 has it, other case, alone
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[3],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+== 24 has it, alone
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[1],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+== 24 has it, other case, alone
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[1],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+== 21 has it + empty
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[3,2],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:1/dbd42c has t5  3:21/d556aa has t5  5:3/881437
+== 21 has it, other case + empty
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[3,2],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:1/030646 has T5  3:21/d556aa has t5  5:3/881437
+== 24 has it + empty
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[1,2],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:1/dbd42c has t5  3:21/d556aa has t5  5:3/881437
+== 24 has it, other case + empty
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[1,2],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:1/030646 has T5  3:21/d556aa has t5  5:3/881437
+== 21 without it, alone
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"400 {\"succeeded\":[],\"failed\":[{\"resourceId\":3,\"code\":\"tag_limit\",\"message\":\"A bookmark can have at most 20 personal tags\"}],\"message\":\"A bookmark can have at most 20 personal tags\",\"error\":\"validation_failed\",\"fieldErrors\":{},\"errors\":[]}"
+   after  1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+== 21 without it + empty
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"207 {\"succeeded\":[2],\"failed\":[{\"resourceId\":3,\"code\":\"tag_limit\",\"message\":\"A bookmark can have at most 20 personal tags\"}]}"
+   after  1:24/a51914 has t5  2:1/643bc7 has new  3:21/d556aa has t5  5:3/881437
+== 21 has it, 24 has it, 3 has it, empty
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[3,1,5,2],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:1/dbd42c has t5  3:21/d556aa has t5  5:4/f524fe has t5
+== plain add
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[5],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:4/cb5866 has new
+== plain remove
+   before 1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:3/881437
+"200 {\"succeeded\":[5],\"failed\":[]}"
+   after  1:24/a51914 has t5  2:0/d75171  3:21/d556aa has t5  5:2/7474bc
+== combined duplicates through the admin route: 10 (12 tags a*) archived into 11 (12 tags b*)
+"archive 200"
+   before 2:0/d75171  11:24/986b70 has a5
+"200 {\"succeeded\":[11,2],\"failed\":[]}"
+   after  2:1/2564d2 has a5  11:24/986b70 has a5
+"200 {\"succeeded\":[11,2],\"failed\":[]}"
+   again, other case 2:1/2564d2 has a5  11:24/986b70 has a5
+"200 {\"succeeded\":[11],\"failed\":[]}"
+   alone 2:1/2564d2 has a5  11:24/986b70 has a5

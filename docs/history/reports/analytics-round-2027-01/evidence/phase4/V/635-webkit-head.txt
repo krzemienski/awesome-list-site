@@ -1,0 +1,6 @@
+webkit 27.2
+635 undo
+  keyboard Undo, no scroll     {"scrolledTo":0,"endsAt":0,"cardBack":true,"focusOnCard":true}
+  keyboard Undo, then wheel    {"scrolledTo":900,"endsAt":900,"cardBack":true,"focusOnCard":false}
+  mouse Undo, no scroll        {"scrolledTo":0,"endsAt":0,"cardBack":true,"focusOnCard":true}
+  mouse Undo, then wheel       {"scrolledTo":900,"endsAt":900,"cardBack":true,"focusOnCard":false}

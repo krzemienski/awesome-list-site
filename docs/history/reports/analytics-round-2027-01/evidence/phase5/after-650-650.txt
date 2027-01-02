@@ -1,0 +1,9 @@
+#650 after-650, mixed-batch. 2027-01-02T08:57:47.388Z. /api/version: {"revision":"cc6b61f8130f3b61f8f27ad75040fc7fc5fde4f2"}
+Production, signed out, Chrome 159.0.8154.113 headless (Playwright), consent granted in this browser only. Only reads of awesome.video leave the browser; Amplitude uploads are recorded and answered 200 by the browser; every other write or outside request is aborted.
+outside host reachable: no
+old (queued before Decline) ["page_viewed#6faf4a3e"]; Decline 15.6s, Allow 17.7s, online 22.3s; queue then [{"id":"page_viewed#6faf4a3e","w":0},{"id":"page_viewed#e8e26c9a","w":1},{"id":"page_viewed#2195a78e","w":1}]
+uploads after reconnect [["22.3","ok",["page_viewed#e8e26c9a","page_viewed#2195a78e"]]]
+events {"page_viewed#e8e26c9a":"recorded 19.3s /about","page_viewed#2195a78e":"recorded 20.8s /categories"}
+OLD SENT 0; new events 2, accepted once 2; queue left []
+requests kept inside the browser: {"GET i.replit.com/script.js":2,"POST awesome.video/api/telemetry/consent":2,"GET www.googletagmanager.com/gtag/js":1,"POST api-js.mixpanel.com/track/":8,"GET us-assets.i.posthog.com/static/1.438.21/web-vitals-with-attribu":1,"GET us-assets.i.posthog.com/array/phc_<REDACTED>":2,"POST us.i.posthog.com/e/":49,"GET us-assets.i.posthog.com/static/web-vitals-with-attribution.js":1,"POST us.i.posthog.com/flags/":1,"GET sr-client-cfg.amplitude.com/config/<REDACTED>":6,"POST api2.amplitude.com/2/httpapi":4,"GET cdn.amplitude.com/engagement-browser/prod/index.min.js.gz":1}; awesome.video writes that got a response: 0
+end 2027-01-02T08:58:24.555Z. /api/version: {"revision":"cc6b61f8130f3b61f8f27ad75040fc7fc5fde4f2"}

@@ -1,0 +1,28 @@
+== server main, version {'revision': '558505a2cc4036e63afc69c7dbb3c5c8f923eb20'}
+browser zone America/New_York | at /profile | rites 1 Bookmarks 1d Learning Streak Days in a row you saved somet
+requests ['/user/progress']
+now at /resource/6 ISO/IEC TR 23008-14:2018
+buttons ['button-favorite::Favorite', 'button-bookmark::Bookmark']
+bookmarks stored 1
+dialog button Save without notes
+bookmarks stored after saving 2
+back at /profile | rites 2 Bookmarks 2d Learning Streak Days in a row you saved somet | no reload True
+requests ['/user/progress', '/user/progress']
+favorites stored 1
+after a favorite: rites 2 Bookmarks 2d Learning Streak Days in a row you saved somet
+requests ['/user/progress', '/user/progress', '/user/progress']
+390 rites 2 Bookmarks 2d Learning Streak Days in a row you saved somet [390, 384]
+== server 642, version {'revision': '558505a2cc4036e63afc69c7dbb3c5c8f923eb20'}
+browser zone America/New_York | at /profile | rites 1 Bookmarks 1d Learning Streak Days in a row you saved somet
+requests ['/user/progress?timeZone=America%2FNew_York']
+now at /resource/6 ISO/IEC TR 23008-14:2018
+buttons ['button-favorite::Favorite', 'button-bookmark::Bookmark']
+bookmarks stored 1
+dialog button Save without notes
+bookmarks stored after saving 2
+back at /profile | rites 2 Bookmarks 2d Learning Streak Days in a row you saved somet | no reload True
+requests ['/user/progress?timeZone=America%2FNew_York', '/user/progress?timeZone=America%2FNew_York']
+favorites stored 1
+after a favorite: rites 2 Bookmarks 2d Learning Streak Days in a row you saved somet
+requests ['/user/progress?timeZone=America%2FNew_York', '/user/progress?timeZone=America%2FNew_York', '/user/progress?timeZone=America%2FNew_York']
+390 rites 2 Bookmarks 2d Learning Streak Days in a row you saved somet [390, 384]

@@ -1,0 +1,7 @@
+#659 before. 2027-01-02T07:42:51Z. /api/version: {"revision":"841a4baf368db6ec8f2751c51b4c8237573177f1"}
+Signed out, system Chrome headless 1280x800, UA contains awesome-audit, every other host behind a dead proxy. Blocked in the browser: */assets/search-dialog-OohE9u7o.js
+fetch of the blocked file: "blocked"
+1 pager to page 2 (in app): "{\"url\":\"/category/media-tools\",\"h1\":\"Media Tools\",\"reloaded\":false,\"card\":false,\"dialog\":[]}"
+2 Cmd+K: "{\"url\":\"/category/media-tools\",\"h1\":\"Media Tools\",\"reloaded\":false,\"card\":true,\"dialog\":[\"Search failed to load The site was likely updated while you were browsing, so your browser asked for files that no longe\"]}"
+3 Cmd+K again: "{\"url\":\"/category/media-tools\",\"h1\":\"Media Tools\",\"reloaded\":false,\"card\":true,\"dialog\":[\"Search failed to load The site was likely updated while you were browsing, so your browser asked for files that no longe\"]}"
+4 Back (only the query changes): "{\"url\":\"blank\",\"reloaded\":true,\"card\":false,\"dialog\":[]}"

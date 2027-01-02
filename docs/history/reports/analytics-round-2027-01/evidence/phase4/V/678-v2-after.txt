@@ -1,0 +1,21 @@
+== x-main r27_w_678a
+-- 1 a running run, server killed, server started again, admin cancels
+    local endpoint asked 2 times
+    after the restart                                    | job processing | closing rows: NONE 
+    cancelled (200)                                      | job cancelled | closing rows: cancelled by starter 
+    cancelled again (200)                                | job cancelled | closing rows: cancelled by starter 
+    audit log request 200 Cancelled research run #24. ; Cancelled research run #24.
+-- 2 ordinary cancel of a running run
+    cancelled (200)                                      | job cancelled | closing rows: cancelled by starter 
+-- 3 server A frozen, server B starts a run and takes the old one over, A wakes up
+    after B took over                                    | job failed | closing rows: failed by starter 
+    after A woke up                                      | job failed | closing rows: failed by starter 
+    B's run cancelled through A (200)                    | job cancelled | closing rows: cancelled by starter 
+    ... 8 s later                                        | job cancelled | closing rows: cancelled by starter 
+-- 4 the next run started after a kill closes the old one
+    old run                                              | job failed | closing rows: failed by starter 
+    cancel after that (409)                              | job failed | closing rows: failed by starter 
+    new run cancelled                                    | job cancelled | closing rows: cancelled by starter 
+-- 5 the run ends by itself (local stand-in answers 'done'; no AI)
+    ended                                                | job failed | closing rows: failed by starter | Research planner returned an invalid search plan.
+-- all runs of this database: 7 runs started here, 7 with exactly one closing row, 0 with none, 0 with more

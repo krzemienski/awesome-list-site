@@ -1,0 +1,17 @@
+== chrome 159.0.8154.113 before
+   admin 200
+-- 1 run completes with a find saved right after a list request
+    running                                            {"rows":0,"button":"no button","empty":true,"runs":"Discoveries so far"} | in db pending: 0
+    saw a list request: true
+    16 s after the end                                 {"rows":0,"button":"no button","empty":true,"runs":"Review discoveries · 1 pending"} | in db pending: 1
+    list requests in the next 15 s, nothing running: 0
+-- 2 neighbour: approve what the list offers
+    nothing to approve on screen
+-- 3 admin cancels the run in the page, a find was saved just before
+    job: cancelled
+    8 s after the cancel                               {"rows":0,"button":"no button","empty":true,"runs":"Review discoveries · 1 pending"} | in db pending: 1
+-- 4 run ends while another admin section is open, then back
+    back in Researcher                                 {"rows":0,"button":"no button","empty":true,"runs":"Review discoveries · 1 pending"} | in db pending: 1
+-- 5 one run ends as the next one starts, between two polls
+    7 s later, next run active                         {"rows":0,"button":"no button","empty":true,"runs":"Review discoveries · 1 pending"} | in db pending: 1
+    15 s later                                         {"rows":1,"button":"Approve All (1)","empty":false,"runs":"Review discoveries · 1 pending"} | in db pending: 1

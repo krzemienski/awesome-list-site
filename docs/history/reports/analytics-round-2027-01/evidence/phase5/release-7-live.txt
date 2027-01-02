@@ -1,0 +1,4 @@
+Production 80abd8262, 2027-01-02, /api/health/ready 200.
+#633 audit admin, dry run of https://github.com/binhnguyennus/awesome-scalability: 200 in 2.9 s, 919 entries read, "would add 915 and update 0", 4 warnings. Base on the same list: 917 read, 913 to add. Newest history row and queue total the same before and after (7, 49): nothing written.
+#667 "Digest cycle finished" logged at 06:32:55Z on the new release: 0 queued, 0 processed, 4.3 s. The fault needs 250 members with the email digest and cannot be created here; proof is local (phase4/V/667.md).
+#646 needs a link scan that finishes while the page is open; proof is local (phase4/V/646.md).

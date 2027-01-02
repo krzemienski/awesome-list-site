@@ -1,0 +1,7 @@
+#659 after. 2027-01-02T07:52:09Z. /api/version: {"revision":"558505a2cc4036e63afc69c7dbb3c5c8f923eb20"}
+Same steps as before-659-662-659-run2.txt: signed out, system Chrome headless 1280x7400, UA contains awesome-audit, every other host behind a dead proxy. Blocked in the browser: */assets/search-dialog-D-xU_nlu.js. sessionStorage cleared at start.
+fetch of the blocked file: "blocked"
+1 pager to page 2 (in app): "{\"url\":\"/category/media-tools?page=2\",\"reloaded\":false,\"card\":false,\"dialog\":[]}"
+2 Cmd+K (reloads once): "{\"url\":\"/category/media-tools?page=2\",\"reloaded\":true,\"card\":false,\"dialog\":[]}"
+3 Cmd+K again: "{\"url\":\"/category/media-tools?page=2\",\"reloaded\":false,\"card\":true,\"dialog\":[\"Search failed to load The site was likely updated while you were browsing, so your browser\"]}"
+4 Back (only the query changes): "{\"url\":\"/category/media-tools\",\"reloaded\":false,\"card\":false,\"dialog\":[]}"

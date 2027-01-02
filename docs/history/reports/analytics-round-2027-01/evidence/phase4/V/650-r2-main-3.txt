@@ -1,0 +1,10 @@
+#650 main 2027-01-02T08:47:28.247Z scenes mixed-batch,mixed-batch-503,allow-offline-back-503
+[mixed-batch] old ["page_viewed#a1126267"]; Decline 11.0s, Allow 13.2s, online 17.7s (first answer ok); queue then [{"id":"page_viewed#a1126267","w":null},{"id":"page_viewed#66400c76","w":null},{"id":"page_viewed#d0b41196","w":null}]
+[mixed-batch] uploads [["17.7","ok",["page_viewed#a1126267","page_viewed#66400c76","page_viewed#d0b41196"]]]
+[mixed-batch] events {"page_viewed#a1126267":"recorded 9.4s /categories","page_viewed#66400c76":"recorded 14.7s /about","page_viewed#d0b41196":"recorded 16.3s /categories"}
+[mixed-batch] OLD SENT 1; new events 2, accepted once 2, never 0; queue left []
+[mixed-batch-503] old ["page_viewed#80ff57cd"]; Decline 11.0s, Allow 13.2s, online 17.7s (first answer 503); queue then [{"id":"page_viewed#80ff57cd","w":null},{"id":"page_viewed#1eb094e0","w":null},{"id":"page_viewed#e5a5f5ff","w":null}]
+[mixed-batch-503] uploads [["17.7","503",["page_viewed#80ff57cd","page_viewed#1eb094e0","page_viewed#e5a5f5ff"]]]
+[mixed-batch-503] events {"page_viewed#80ff57cd":"recorded 9.4s /categories","page_viewed#1eb094e0":"recorded 14.7s /about","page_viewed#e5a5f5ff":"recorded 16.2s /categories"}
+[mixed-batch-503] OLD SENT 1; new events 2, accepted once 0, never 2; queue left []
+[allow-offline-back-503] queued offline 2; uploads after reconnect [["12.3","503",["page_viewed#d7fe5898","page_viewed#d5159fb4"]]]; accepted later 0 of 2; queue left []

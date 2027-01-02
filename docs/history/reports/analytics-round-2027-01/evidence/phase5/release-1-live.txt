@@ -1,0 +1,35 @@
+Sat Jan  2 05:31:41 UTC 2027
+--- GET /api/version
+{"revision":"9c7f5949154e9d093b9d9d2d668a2b6bf4d6d4b8"}
+200
+--- GET /api/health/ready
+{"status":"ready"}
+200
+--- GET /api/public/resources?search=a&search=b
+{"error":"validation_failed","message":"Invalid query parameters","fieldErrors":{"search":"Invalid input: expected string, received array"},"errors":[{"expected":"string","code":"invalid_type","path":["search"],"message":"Invalid 
+400
+--- GET /api/public/resources?category=x&category=x
+{"error":"validation_failed","message":"Invalid query parameters","fieldErrors":{"category":"Invalid input: expected string, received array"},"errors":[{"expected":"string","code":"invalid_type","path":["category"],"message":"Inva
+400
+--- GET /api/journeys?category=x&category=x
+{"error":"validation_failed","message":"Invalid query parameters","fieldErrors":{"category":"Invalid input: expected string, received array"},"errors":[{"expected":"string","code":"invalid_type","path":["category"],"message":"Inva
+400
+--- GET /api/awesome-list?category=media-tools&category=media-tools
+{"error":"validation_failed","message":"Invalid query parameters","fieldErrors":{"category":"Invalid input: expected string, received array"},"errors":[{"expected":"string","code":"invalid_type","path":["category"],"message":"Inva
+400
+--- GET /api/resources/kinds/counts?category=%00
+{"error":"validation_failed","message":"Invalid query parameters","fieldErrors":{"category":"must not contain control characters"},"errors":[{"code":"custom","path":["category"],"message":"must not contain control characters"}]}
+400
+=== neighbors
+--- GET /api/public/resources?search=hls&limit=1
+{"resources":[{"id":185294,"title":"HTTP Live Streaming (HLS)","url":"https://en.wikipedia.org/wiki/HTTP_Live_Streaming","description":"HTTP Live Streaming (HLS) is an HTTP-based adaptive bitrate streaming protocol developed by Ap
+200
+--- GET /api/resources/kinds/counts?category=encoding-codecs
+{"tools":375,"libraries":163,"standards":8,"events":0,"protocols":0,"guides":127,"other":1,"total":674}
+200
+--- GET /api/journeys
+[{"id":10,"title":"DRM & Content Protection","description":"Protect premium content end to end: how Widevine, FairPlay, and PlayReady actually work, CENC packaging, license servers, key rotation, and forensic watermarking, plus th
+200
+--- GET /api/resources?search=hls&search=dash&limit=1
+{"resources":[{"id":185294,"title":"HTTP Live Streaming (HLS)","url":"https://en.wikipedia.org/wiki/HTTP_Live_Streaming","description":"HTTP Live Streaming (HLS) is an HTTP-based adaptive bitrate streaming protocol developed by Ap
+200

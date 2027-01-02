@@ -1,0 +1,3 @@
+release 28, monitor: LIVE b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98 ready=200 09:52:38Z
+read again 2027-01-02T09:52:48Z
+{"revision":"b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98"} ready=200

@@ -1,0 +1,2 @@
+{"revision":"b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98"}
+"{\"expanded\":\"true\",\"items\":[\"Encoding & Codecs\",\"Next-Generation Codecs AV1 VVC\"]}"

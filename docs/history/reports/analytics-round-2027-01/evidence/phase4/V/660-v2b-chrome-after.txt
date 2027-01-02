@@ -1,0 +1,27 @@
+== chrome 159.0.8154.113 After
+-- categories
+    pending   {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"}  | press: no dialog | still in db: true
+    rejected  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    archived  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    approved  {"shown":"1","del":"LOCKED","why":"Delete locked: 1 resource still assigned"} 
+    empty     {"shown":"0","del":"offered","why":""} 
+-- subcategories
+    pending   {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"}  | press: no dialog | still in db: true
+    rejected  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    archived  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    approved  {"shown":"1","del":"LOCKED","why":"Delete locked: 1 resource still assigned"} 
+    empty     {"shown":"0","del":"offered","why":""} 
+-- subsubcategories
+    pending   {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"}  | press: no dialog | still in db: true
+    rejected  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    archived  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    approved  {"shown":"1","del":"LOCKED","why":"Delete locked: 1 resource still assigned"} 
+    empty     {"shown":"0","del":"offered","why":""} 
+-- follow the lock's advice inside the app: delete the last unpublished resource in Resources, come back (subcategories)
+    before: {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"}
+    resource delete: DELETE 200 | left in db: 0
+    back in Subcategories: {"shown":"0","del":"offered","why":""}
+    15 s later: {"shown":"0","del":"offered","why":""}
+    after a page reload: {"shown":"0","del":"offered","why":""}
+-- rename a topic that only a pending resource uses
+    {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} | resources follow the new name: 1

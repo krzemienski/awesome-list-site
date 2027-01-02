@@ -1,0 +1,113 @@
+== server 676, version {'revision': 'b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98'}
+
+== 1. an account that signed up at a domain it never confirmed (production allows this)
+ [new] before any confirmed address: (403, 'email_unconfirmed') | saved example.net
+ [new] with its own confirmed primary at example.org: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | saved still example.net | pending none
+ [new] a real, confirmed member at example.net: (201, 'accepted')
+ [edit] before any confirmed address: (403, 'email_unconfirmed') | saved example.net
+ [edit] with its own confirmed primary at example.org: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | saved still example.net | pending none
+ [edit] a real, confirmed member at example.net: (201, 'accepted')
+
+== 2. one confirmed address, a new account with a made-up domain each round
+ [new] account 1: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [new] account 2: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [new] account 3: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [new] account 4: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+    none
+ [edit] account 1: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [edit] account 2: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [edit] account 3: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [edit] account 4: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+    none
+== server 676, version {'revision': 'b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98'}
+
+== 1. an account that signed up at a domain it never confirmed (production allows this)
+ [new] before any confirmed address: (403, 'email_unconfirmed') | saved example.net
+ [new] with its own confirmed primary at example.org: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | saved still example.net | pending none
+ [new] a real, confirmed member at example.net: (201, 'accepted')
+ [edit] before any confirmed address: (403, 'email_unconfirmed') | saved example.net
+ [edit] with its own confirmed primary at example.org: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | saved still example.net | pending none
+ [edit] a real, confirmed member at example.net: (201, 'accepted')
+
+== 2. one confirmed address, a new account with a made-up domain each round
+ [new] account 1: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [new] account 2: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [new] account 3: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [new] account 4: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+    none
+ [edit] account 1: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [edit] account 2: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [edit] account 3: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+ [edit] account 4: ['email_outdated', 'email_outdated', 'email_outdated', 'email_outdated'] | pending in all 0
+    none
+
+== C. earning "already contributed" while the saved address is unconfirmed
+   /api/submit alias: (403, 'email_outdated') | withdraw of a row that is not theirs: 404 | admin create: 403 | invalid edit: 400
+   six at once, then again: (403, 'email_outdated') (403, 'email_outdated') | rows 0
+   first address confirmed again: (201, 'accepted') | saved example.net
+   and given up after that: (201, 'accepted')
+
+== D. only rejected, withdrawn or approved rows; rows before the cutoff
+   only one rejected row in resources: 201 then 201 201 | saved example.org
+   only one withdrawn row in resources: 201 then 201 201 | saved example.org
+   only one approved row in resources: 201 then 201 201 | saved example.org
+   only one rejected row in resource_edits: 201 then 201 201 | saved example.org
+   only one withdrawn row in resource_edits: 201 then 201 201 | saved example.org
+   rows dated 2026-12-20 12:00 : (403, 'email_outdated') (403, 'email_outdated') | new rows 0
+   rows dated 2026-12-27 23:59:59 : (403, 'email_outdated') (403, 'email_outdated') | new rows 0
+   rows dated 2026-12-28 00:00:00 : (201, 'accepted') (201, 'accepted') | new rows 2
+   database clock zone America/New_York
+
+== E. an admin made an ordinary member again
+   as admin: (201, 'accepted')
+   as a member, never confirmed: (201, 'accepted')
+
+== F. original fault
+   (201, 'accepted') (201, 'accepted')
+   new primary, old one removed: [201, 201, 429] [201, 201, 429] | saved example.org example.org=3 example.org=3
+
+== 3. reset in rounds, confirmed addresses
+ [new] account 1: ['accepted', 'accepted', 'accepted', 'submission'] | after the move 429 saved example.org | total 3
+ [new] account 2: ['submission', 'submission', 'submission', 'submission'] | after the move 403 saved example.org | total 3
+ [new] account 3: ['submission', 'submission', 'submission', 'submission'] | after the move 403 saved example.org | total 3
+ [new] account 4: ['submission', 'submission', 'submission', 'submission'] | after the move 403 saved example.org | total 3
+ [edit] account 1: ['accepted', 'accepted', 'accepted', 'edit_limit'] | after the move 429 saved example.org | total 3
+ [edit] account 2: ['edit_limit', 'edit_limit', 'edit_limit', 'edit_limit'] | after the move 403 saved example.org | total 3
+ [edit] account 3: ['edit_limit', 'edit_limit', 'edit_limit', 'edit_limit'] | after the move 403 saved example.org | total 3
+ [edit] account 4: ['edit_limit', 'edit_limit', 'edit_limit', 'edit_limit'] | after the move 403 saved example.org | total 3
+
+== 4. switching back and forth, one account, then two
+   [201, 201]
+   primary example.net 201 201 saved example.org
+   primary example.org 429 201 saved example.org
+   primary example.com 429 201 saved example.org
+   primary example.org 429 429 saved example.org
+   primary example.net 429 429 saved example.org
+   b at example.net 201
+   b at example.org 429
+   b at example.net 201
+   b at example.org 429
+   pending example.net=2, example.org=3 | edits example.org=3 | address audits 0 0
+
+== 5. held request (read before the switch, waits 7 s before the limit lock)
+   fill: [201, 201]
+   [new] after the switch [201, 429] held (429, 'submission_limit') | pending example.org=3 (limit 3)
+   db proxy: 83.6s delay on match 1; 85.3s pass match 2; 85.4s pass match 3
+   fill: [201, 201]
+   [edit] after the switch [201, 429] held (429, 'edit_limit') | pending example.org=3 (limit 3)
+   db proxy: 91.9s delay on match 1; 93.6s pass match 2; 93.8s pass match 3
+
+== 6. eight at once after a change
+   [new] [201, 201, 429, 429, 429, 429, 429, 429] example.org=3
+   [edit] [201, 201, 429, 429, 429, 429, 429, 429] example.org=3
+
+== 7. Clerk cannot be reached
+   503 We could not check your email. Please try again later. | 503 We could not check your email. Please try again later. | 0.0s | rows written 0
+   back: (403, 'email_outdated') (403, 'email_outdated')
+
+== 8. refusals
+   unverified primary, other address verified: (403, 'email_unconfirmed') (403, 'email_unconfirmed') rows 0 [('example.com', None, True), ('example.net', 'verified', False)]
+   no saved address: (403, 'email_unconfirmed') (403, 'email_unconfirmed')
+   primary equals an old moderator row: (403, 'email_outdated') role user own id True saved unchanged True
+
+== 9. addresses in the log 0 | in answers, own account aside 0 | email audit rows 0

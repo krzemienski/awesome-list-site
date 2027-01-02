@@ -1,0 +1,78 @@
+chrome 159.0.8154.113
+662a offline on About, back online, then Terms files gone until a reload
+  About, offline                           {"at":"/about","h1":"Couldn't load this page — you appear to be offline","card":"Couldn't load this page — you appear to be offline\n\nCheck yo","palette":"closed"} reloads 0
+  back online                              {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 0
+  Terms 1.5 s                              {"at":"/terms","h1":"Terms of Use","card":"","palette":"closed"} reloads 1
+  Terms 7.5 s                              {"at":"/terms","h1":"Terms of Use","card":"","palette":"closed"} reloads 1
+662b offline on About, leave, online, About again
+  home, online                             {"at":"/","h1":"~/awesome.video Awesome Video Resources","card":"","palette":"closed"} reloads 0
+  About again                              {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 0
+662c About and Terms both fail offline
+  Terms, offline                           {"at":"/terms","h1":"Couldn't load this page — you appear to be offline","card":"Couldn't load this page — you appear to be offline\n\nCheck yo","palette":"closed"} reloads 0
+  online                                   {"at":"/terms","h1":"Terms of Use","card":"","palette":"closed"} reloads 0
+  About                                    {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 0
+662d offline once, then Terms files gone for good
+  5 s                                      {"at":"/terms","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  17 s, no loop                            {"at":"/terms","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+662e files gone, never offline
+  Terms                                    {"at":"/terms","h1":"Terms of Use","card":"","palette":"closed"} reloads 0
+659a search file gone, query-only Back and Forward
+  first open                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"open"} reloads 0
+  second open                              {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"closed"} reloads 0
+  Back                                     {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 0
+  Forward                                  {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"closed"} reloads 0
+  file is back, open again                 {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"open"} reloads 0
+659b working palette while the query changes
+  after typing                             {"open":true,"same":true,"text":"hls","focused":true}
+  query replaced                           {"open":false,"same":false,"focused":false}
+  query pushed                             {"open":false,"same":false,"focused":false}
+  query-only Back                          {"open":false,"same":false,"focused":false}
+634 share
+  sheet closed             {"calls":["sheet"],"toast":""}
+  completed                {"calls":["sheet"],"toast":""}
+  fails, copies            {"calls":["sheet","copy"],"toast":"Link copied Resource link copied to clipboard"}
+  fails, copy refused      {"calls":["sheet"],"toast":"Unable to share Please copy the URL manually"}
+635 undo
+  keyboard Undo, no scroll     {"scrolledTo":0,"endsAt":0,"cardBack":true,"focusOnCard":true}
+  keyboard Undo, then wheel    {"scrolledTo":900,"endsAt":236,"cardBack":true,"focusOnCard":true}
+  mouse Undo, no scroll        {"scrolledTo":0,"endsAt":0,"cardBack":true,"focusOnCard":true}
+  mouse Undo, then wheel       {"scrolledTo":900,"endsAt":236,"cardBack":true,"focusOnCard":true}
+webkit 27.2
+662a offline on About, back online, then Terms files gone until a reload
+  About, offline                           {"at":"/about","h1":"Couldn't load this page — you appear to be offline","card":"Couldn't load this page — you appear to be offline\n\nCheck yo","palette":"closed"} reloads 0
+  back online                              {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  Terms 1.5 s                              {"at":"/terms","h1":"This page failed to load","card":"","palette":"closed"} reloads 2
+  Terms 7.5 s                              {"at":"/terms","h1":"This page failed to load","card":"","palette":"closed"} reloads 2
+662b offline on About, leave, online, About again
+  home, online                             {"at":"/","h1":"~/awesome.videoAwesome Video Resources","card":"","palette":"closed"} reloads 0
+  About again                              {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+662c About and Terms both fail offline
+  Terms, offline                           {"at":"/terms","h1":"Couldn't load this page — you appear to be offline","card":"Couldn't load this page — you appear to be offline\n\nCheck yo","palette":"closed"} reloads 0
+  online                                   {"at":"/terms","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  About                                    {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 2
+662d offline once, then Terms files gone for good
+  5 s                                      {"at":"/terms","h1":"This page failed to load","card":"","palette":"closed"} reloads 2
+  17 s, no loop                            {"at":"/terms","h1":"This page failed to load","card":"","palette":"closed"} reloads 2
+662e files gone, never offline
+  Terms                                    {"at":"/terms","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+659a search file gone, query-only Back and Forward
+  first open                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"open"} reloads 0
+  second open                              {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"closed"} reloads 0
+  Back                                     {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 0
+  Forward                                  {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"closed"} reloads 0
+  file is back, open again                 {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"open"} reloads 0
+659b working palette while the query changes
+  after typing                             {"open":true,"same":true,"text":"hls","focused":true}
+  query replaced                           {"open":false,"same":false,"focused":false}
+  query pushed                             {"open":false,"same":false,"focused":false}
+  query-only Back                          {"open":false,"same":false,"focused":false}
+634 share
+  sheet closed             {"calls":["sheet"],"toast":""}
+  completed                {"calls":["sheet"],"toast":""}
+  fails, copies            {"calls":["sheet","copy"],"toast":"Link copied Resource link copied to clipboard"}
+  fails, copy refused      {"calls":["sheet"],"toast":"Unable to share Please copy the URL manually"}
+635 undo
+  keyboard Undo, no scroll     {"scrolledTo":0,"endsAt":0,"cardBack":true,"focusOnCard":true}
+  keyboard Undo, then wheel    {"scrolledTo":900,"endsAt":236,"cardBack":true,"focusOnCard":true}
+  mouse Undo, no scroll        {"scrolledTo":0,"endsAt":0,"cardBack":true,"focusOnCard":true}
+  mouse Undo, then wheel       {"scrolledTo":900,"endsAt":236,"cardBack":true,"focusOnCard":true}

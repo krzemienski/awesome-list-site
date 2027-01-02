@@ -1,0 +1,54 @@
+{
+ "390": {
+  "pill": "M Menu, account menu",
+  "items": [
+   "Profile",
+   "Continue Learning",
+   "Bookmarks",
+   "Notifications, 3 unread",
+   "Settings",
+   "Theme Settings",
+   "Sign out"
+  ],
+  "badge": [
+   "3"
+  ],
+  "label": [
+   "Menu Tester",
+   ""
+  ]
+ },
+ "1440": {
+  "pill": "M Menu Menu, account menu",
+  "items": [
+   "Profile",
+   "Continue Learning",
+   "Bookmarks",
+   "Notifications, 3 unread",
+   "Settings",
+   "Theme Settings",
+   "Sign out"
+  ],
+  "badge": [
+   "3"
+  ],
+  "label": [
+   "Menu Tester",
+   ""
+  ]
+ },
+ "label": "m5",
+ "toNotifications": "/notifications",
+ "signOut": {
+  "path": "/",
+  "api": "200 false",
+  "pill": "Sign in, account menu"
+ },
+ "afterItems": [
+  "Sign in",
+  "Sign up",
+  "Theme Settings"
+ ],
+ "errs": [],
+ "leftInClerk": 0
+}

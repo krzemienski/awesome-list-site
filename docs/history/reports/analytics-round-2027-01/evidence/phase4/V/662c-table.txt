@@ -1,0 +1,57 @@
+chrome 159.0.8154.113
+662a offline on Terms, leave, online, then About's files gone until a reload
+  Terms, offline                           {"at":"/terms","h1":"Couldn't load this page — you appear to be offline","card":"Couldn't load this page — you appear to be offline\n\nCheck yo","palette":"closed"} reloads 0
+  About 2.5 s                              {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 1
+  About 12.5 s                             {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 1
+662a2 offline on Terms, recovers there, then About's files gone until a reload
+  Terms, online                            {"at":"/terms","h1":"Terms of Use","card":"","palette":"closed"} reloads 0
+  About                                    {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 1
+662b offline on About, leave, online, About again
+  About again                              {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 0
+662c About and Terms both fail offline
+  Terms, offline                           {"at":"/terms","h1":"Couldn't load this page — you appear to be offline","card":"Couldn't load this page — you appear to be offline\n\nCheck yo","palette":"closed"} reloads 0
+  online                                   {"at":"/terms","h1":"Terms of Use","card":"","palette":"closed"} reloads 0
+  About                                    {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 0
+662d offline on Terms, leave, online, then About's files gone for good
+  5 s                                      {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  20 s, no loop                            {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+662e About's files gone until a reload, never offline
+  About                                    {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 1
+control: no failure, in-app About and Terms
+  About                                    {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 0
+  Terms                                    {"at":"/terms","h1":"Terms of Use","card":"","palette":"closed"} reloads 0
+    failed: https://replit.com/public/js/replit-dev-banner.js net::ERR_BLOCKED_BY_ORB
+  reload                                   {"at":"/terms","h1":"Terms of Use","card":"","palette":"closed"} reloads 1
+659b working palette while the query changes
+  after typing                             {"open":true,"same":true,"text":"hls","focused":true}
+  query replaced                           {"open":false,"same":false,"focused":false}
+  query pushed                             {"open":false,"same":false,"focused":false}
+  query-only Back                          {"open":false,"same":false,"focused":false}
+webkit 27.2
+662a offline on Terms, leave, online, then About's files gone until a reload
+  Terms, offline                           {"at":"/terms","h1":"Couldn't load this page — you appear to be offline","card":"Couldn't load this page — you appear to be offline\n\nCheck yo","palette":"closed"} reloads 0
+  About 2.5 s                              {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  About 12.5 s                             {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+662a2 offline on Terms, recovers there, then About's files gone until a reload
+  Terms, online                            {"at":"/terms","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  About                                    {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 2
+662b offline on About, leave, online, About again
+  About again                              {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+662c About and Terms both fail offline
+  Terms, offline                           {"at":"/terms","h1":"Couldn't load this page — you appear to be offline","card":"Couldn't load this page — you appear to be offline\n\nCheck yo","palette":"closed"} reloads 0
+  online                                   {"at":"/terms","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  About                                    {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 2
+662d offline on Terms, leave, online, then About's files gone for good
+  5 s                                      {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  20 s, no loop                            {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+662e About's files gone until a reload, never offline
+  About                                    {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+control: no failure, in-app About and Terms
+  About                                    {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 0
+  Terms                                    {"at":"/terms","h1":"Terms of Use","card":"","palette":"closed"} reloads 0
+  reload                                   {"at":"/terms","h1":"Terms of Use","card":"","palette":"closed"} reloads 1
+659b working palette while the query changes
+  after typing                             {"open":true,"same":true,"text":"hls","focused":true}
+  query replaced                           {"open":false,"same":false,"focused":false}
+  query pushed                             {"open":false,"same":false,"focused":false}
+  query-only Back                          {"open":false,"same":false,"focused":false}

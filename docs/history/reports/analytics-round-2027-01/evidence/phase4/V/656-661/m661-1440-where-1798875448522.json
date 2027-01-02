@@ -1,0 +1,18 @@
+{
+ "variant": "m661",
+ "width": 1440,
+ "where": [
+  [
+   441808,
+   "req",
+   "accounts.google.com",
+   "/o/oauth2/auth"
+  ],
+  [
+   447639,
+   "net::ERR_ABORTED",
+   "accounts.google.com"
+  ]
+ ],
+ "left": 0
+}

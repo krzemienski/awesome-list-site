@@ -1,0 +1,11 @@
+2027-01-02T09:38:46Z version before: {"revision":"7a2431cb3155bc0c54a538054867667580ff961c"}
+== / webdriver=false
+performance events: "[[\"fcp\",\"home\"],[\"ttfb\",\"home\"],[\"lcp\",\"home\"],[\"inp\",\"home\"],[\"cls\",\"home\"]]"
+web-vitals file requests: "[\"web-vitals-with-attribution.js\",\"web-vitals-with-attribution.js?v=1.438.21\"]"
+== /category/encoding-codecs webdriver=false
+performance events: "[[\"fcp\",\"category\"],[\"ttfb\",\"category\"],[\"lcp\",\"category\"],[\"inp\",\"category\"],[\"cls\",\"category\"]]"
+web-vitals file requests: "[\"web-vitals-with-attribution.js\",\"web-vitals-with-attribution.js?v=1.438.21\"]"
+== /resource/190152 webdriver=false
+performance events: "[[\"fcp\",\"resource\"],[\"ttfb\",\"resource\"],[\"lcp\",\"resource\"],[\"inp\",\"resource\"],[\"cls\",\"resource\"]]"
+web-vitals file requests: "[\"web-vitals-with-attribution.js\",\"web-vitals-with-attribution.js?v=1.438.21\"]"
+2027-01-02T09:39:13Z version after: {"revision":"7a2431cb3155bc0c54a538054867667580ff961c"}

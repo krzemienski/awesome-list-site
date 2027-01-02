@@ -1,0 +1,18 @@
+chromium | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+chromium | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+chromium | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+chromium | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+chromium | presses after the connection returns: /sign-in?redirect_url=%2Fabout open=true focus=z-50 max-h-[ req 2
+chromium | after a reload: /sign-in?redirect_url=%2Fabout open=true focus=z-50 max-h-[
+webkit | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+webkit | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+webkit | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+webkit | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+webkit | presses after the connection returns: /sign-in open=false focus=BODY req 0 || /sign-in open=false focus=BODY req 0 || /sign-in open=false focus=BODY req 0 || /sign-in open=false focus=BODY req 0
+webkit | after a reload: /sign-in open=false focus=BODY
+firefox | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+firefox | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+firefox | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+firefox | file arrives while the button is held down: before release /about open=true focus=z-50 max-h-[ | after /about open=true focus=z-50 max-h-[
+firefox | presses after the connection returns: /sign-in open=false focus=user-pill req 0 || /sign-in open=false focus=user-pill req 0 || /sign-in open=false focus=user-pill req 0 || /sign-in open=false focus=user-pill req 0
+firefox | after a reload: /sign-in open=true focus=z-50 max-h-[

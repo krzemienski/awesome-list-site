@@ -1,0 +1,9 @@
+webkit 27.2
+sheet closed                 {"calls":["content_shared:web_share","sheet"],"toast":"","focus":"MAIN"} real navigator.share: function
+sheet completed              {"calls":["content_shared:web_share","sheet"],"toast":"","focus":"MAIN"} real navigator.share: function
+no navigator.share           {"calls":["content_shared:web_share"],"toast":"","focus":"MAIN"} real navigator.share: function
+share fails, copies          {"calls":["content_shared:web_share","sheet","copy"],"toast":"Link copied Resource link copied to clipboard","focus":"MAIN"} real navigator.share: function
+share fails, copy refused    {"calls":["content_shared:web_share","sheet"],"toast":"Unable to share Please copy the URL manually","focus":"MAIN"} real navigator.share: function
+no share, copy refused       {"calls":["content_shared:web_share"],"toast":"","focus":"MAIN"} real navigator.share: function
+sheet closed, keyboard       {"calls":["content_shared:web_share","sheet"],"toast":"","focus":"BUTTON"} real navigator.share: function
+two quick clicks, copy       {"calls":["content_shared:web_share","content_shared:web_share"],"toast":"","focus":"MAIN"} real navigator.share: function

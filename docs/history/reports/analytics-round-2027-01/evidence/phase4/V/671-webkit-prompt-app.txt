@@ -1,0 +1,7 @@
+## system WebKit 22626.2.3.11.1, macOS Version 27.4 (Build 26D5036l)
+script sets location | base | real click false activated true | ["beforeunload@7625","reject /api/resources/316@7626","REPORT /api/resources/:id network@7626","reject /api/resources/316/related@7626","REPORT /api/resources/:id/related network@7626","pagehide@7706","vis hidden@7706","pageshow@81"]
+script sets location | head | real click false activated true | ["beforeunload@7693","reject /api/resources/316/related@7694","reject /api/resources/316@7694","pagehide@7742","vis hidden@7742","pageshow@49"]
+new address from the app | base | real click false activated true | ["beforeunload@7696","reject /api/resources/316/related@7698","REPORT /api/resources/:id/related network@7698","reject /api/resources/316@7698","REPORT /api/resources/:id network@7699","pagehide@7748","vis hidden@7749","pageshow@51"]
+new address from the app | head | real click false activated true | ["beforeunload@7695","reject /api/resources/316/related@7696","reject /api/resources/316@7697","pagehide@7743","vis hidden@7743","pageshow@47"]
+reload | base | real click false activated true | ["beforeunload@7679","reject /api/resources/316/related@7681","REPORT /api/resources/:id/related network@7681","reject /api/resources/316@7681","REPORT /api/resources/:id network@7681","pagehide@7686","vis hidden@7686","pageshow@41"]
+reload | head | real click false activated true | ["beforeunload@7697","reject /api/resources/316/related@7698","reject /api/resources/316@7698","pagehide@7703","vis hidden@7704","pageshow@40"]

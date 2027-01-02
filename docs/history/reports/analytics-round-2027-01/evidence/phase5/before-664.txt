@@ -1,0 +1,4 @@
+#664 before. 2027-01-02T07:55:07.198Z. /api/version: {"revision":"558505a2cc4036e63afc69c7dbb3c5c8f923eb20"}
+Signed out, system Chrome 159.0.8154.113 headless (driven by Playwright), UA contains awesome-audit, every other host behind a dead proxy, consent granted in the browser only, Replit tracker replaced by a recorder.
+390x844, fine pointer: true, drawer open: true
+row kinds reached by Tab: none

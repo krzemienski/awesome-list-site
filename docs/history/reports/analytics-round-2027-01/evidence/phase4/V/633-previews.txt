@@ -1,0 +1,21 @@
+== server b633, version {'revision': '75c17f9ad86ebe075ee2c0ef928983007ab35272'}
+krzemienski/awesome-video                  200 add 2613 update 1378 skip 276 errors 0 warnings 6 0.7s []
+rust-unofficial/awesome-rust               200 add 1486 update 2 skip 22 errors 0 warnings 22 0.2s []
+awesome-selfhosted/awesome-selfhosted      200 add 1188 update 12 skip 5 errors 0 warnings 5 0.2s []
+vuejs/awesome-vue                          200 add 933 update 0 skip 3 errors 0 warnings 3 0.2s []
+vinta/awesome-python                       200 add 589 update 6 skip 6 errors 0 warnings 6 0.1s []
+local/unread                               200 add 1 update 0 skip 0 errors 0 warnings 0 0.0s []
+local/one                                  200 add 1 update 0 skip 0 errors 0 warnings 0 0.0s []
+   a visitor request meanwhile took 5.37s
+   slow list preview 200
+== server 633, version {'revision': 'fd5b78abda9a6ea1c161369ce4f7b842f09cc698'}
+krzemienski/awesome-video                  200 add 2613 update 1378 skip 276 errors 0 warnings 6 0.6s []
+rust-unofficial/awesome-rust               200 add 2152 update 2 skip 30 errors 0 warnings 31 0.3s ['1 list line has a link that was not understood and not imported (README line 1958)']
+awesome-selfhosted/awesome-selfhosted      200 add 1256 update 14 skip 5 errors 0 warnings 5 0.2s []
+vuejs/awesome-vue                          200 add 1057 update 0 skip 4 errors 0 warnings 5 0.2s ['22 list lines have a link that was not understood and not imported (README line 179, 209, 212, 213, 214, …)']
+vinta/awesome-python                       200 add 589 update 6 skip 6 errors 0 warnings 6 0.2s []
+local/unread                               200 add 1 update 0 skip 0 errors 0 warnings 1 0.1s ['600 list lines have a link that was not understood and not imported (README line 5, 6, 7, 8, 9, …)']
+local/one                                  200 add 1 update 0 skip 0 errors 0 warnings 1 0.0s ['1 list line has a link that was not understood and not imported (README line 5)']
+   a visitor request meanwhile took 7.97s
+   slow list preview 200
+catalog untouched: True

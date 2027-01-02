@@ -1,0 +1,19 @@
+#650 pr 2027-01-02T08:35:31.692Z scenes upgrade-kept,upgrade-declined,fail-offline-regrant,fail-503-regrant-fast,fail-503-regrant-15s,decline-online-reload,decline-offline-reload,allow-steady,allow-retry,allow-offline-back,two-tabs-decline,two-tabs-decline-allow,storage-blocked
+[upgrade-kept] update, consent still granted: [["0.3","ok",["page_viewed#783cb3d1"]],["0.8","ok",["page_viewed#755bc340"]]]; queue left []; refusal count null
+[upgrade-declined] update, still declined: uploads 0; queue []
+[upgrade-declined] then Allow: [["10.2","ok",["page_viewed#d89098f3"]]]; OLD SENT 0 of 0
+[fail-offline-regrant] queued before Decline ["page_viewed#b05c9dd3"]; uploaded after Allow+online [["22.0","ok",["page_viewed#084f076c"]]]; OLD SENT 0; new sent twice 0; queue left []
+[fail-503-regrant-fast] old ["page_viewed#eb444100"]; Decline→Allow 151 ms; after [["16.7","ok",["page_viewed#6a35f9bd"]]]; OLD SENT 0; queue left []
+[fail-503-regrant-15s] old ["page_viewed#f400d06a"]; uploads between Decline and Allow or after [["25.5","ok",["page_viewed#1fe32eed"]]]; OLD SENT 0
+[decline-online-reload] queued 2; uploads in 45 s after Decline: 0 []; queue []
+[decline-online-reload] after reload: uploads 0; queue []; refusal count 1
+[decline-offline-reload] queued offline 1; uploads after Decline then online: 0 []
+[decline-offline-reload] after reload: uploads 0; queue []
+[allow-steady] ids tried 5, accepted 5, never accepted 0, accepted twice 0, page_viewed accepted 5; queue left []; count field reached Amplitude false
+[allow-retry] 503 uploads 4; ids tried 3, accepted 3, never accepted 0, accepted twice 0, page_viewed accepted 3; queue left []; field false
+[allow-offline-back] queued offline 1, of them accepted once 1; ids tried 3, accepted 3, never accepted 0, accepted twice 0, page_viewed accepted 3; queue left []
+[two-tabs-decline] other tab declines: uploads in 35 s 0 []; queue []
+[two-tabs-decline-allow] other tab declines and allows: old 3; after [["42.8","ok",["page_viewed#47f745d5"]]]; OLD SENT 0
+[storage-blocked] localStorage read: SecurityError
+[storage-blocked] after Allow: uploads 0 []
+[storage-blocked] after Decline: uploads 0

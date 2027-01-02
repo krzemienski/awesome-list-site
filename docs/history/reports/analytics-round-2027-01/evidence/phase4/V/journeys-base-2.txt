@@ -1,0 +1,26 @@
+## revision e78e42d6c login 200
+-- reopen
+finished 13:12:26.561 | page done=true list 2/2 continue 100% done=true profile {"totalResources":1956,"completedResources":1,"streakDays":1} milestone rows done 1
+required step added: 13:12:26.561 | page done=true list 2/3 continue 100% done=true profile {"totalResources":1956,"completedResources":1,"streakDays":1} milestone rows done 1
+it is finished too: 13:12:26.656 | page done=true list 3/3 continue 100% done=true profile {"totalResources":1956,"completedResources":1,"streakDays":1} milestone rows done 1
+then deleted: 13:12:26.656 | page done=true list 2/2 continue 100% done=true profile {"totalResources":1956,"completedResources":1,"streakDays":1} milestone rows done 1
+optional row in a step: finished 13:12:26.730 -> made required 13:12:26.730 -> optional again 13:12:26.730
+-- first date stays
+{"first":"13:12:26.748","title":"13:12:26.748","groupMadeRequired":"13:12:26.748","backToOptional":"13:12:26.748","reorder":"13:12:26.748","journeyEdit":"13:12:26.748"}
+optional ticked 13:12:26.801
+same request again 13:12:26.826
+optional unticked 13:12:26.830
+required unticked null
+finished again 13:12:26.859
+four writes at once: before 13:12:26.867 after 13:12:26.900 200,200,200,200
+finished 13:12:26.907 admin adds required 13:12:26.907 member finishes it 13:12:26.938 journeyBecameComplete again is expected
+-- nobody finished by accident
+no steps done |  | optional added null | made required null | optional null | deleted null
+part way |  | optional added null | made required null | optional null | deleted null
+journey without steps |  | optional added null | made required null | optional null | deleted null
+only optional steps |  | optional added null | made required null | optional null | deleted null
+only optional, one of two done |  | optional added null | made required null | optional null | deleted null
+finished journey loses its only step: null
+unfinished step removed, the rest is done: 13:12:27.084
+-- reorder that splits a step (API only)
+reorder 200 finished date 13:12:27.092 should be finished false | page done=true list 1/2 continue 100% done=true profile {"totalResources":1956,"completedResources":7,"streakDays":1} milestone rows done 1

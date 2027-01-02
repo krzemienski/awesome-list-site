@@ -1,0 +1,115 @@
+{
+ "variant": "m4",
+ "width": 1440,
+ "ticketOffline": {
+  "offline": {
+   "calls": [],
+   "s": {
+    "path": "/sign-in",
+    "code": false,
+    "form": true,
+    "email": false,
+    "pass": 0,
+    "alert": null,
+    "held": "false,false,false",
+    "google": "Continue with Google",
+    "focus": "button-oauth-oauth_google"
+   }
+  },
+  "afterTwoDrops": [],
+  "midState": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": false,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "button-oauth-oauth_google"
+  },
+  "online": [],
+  "s": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": false,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "button-oauth-oauth_google"
+  }
+ },
+ "ticketOnce": {
+  "off": [],
+  "online": [],
+  "s": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": false,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "button-oauth-oauth_google"
+  }
+ },
+ "trail": [
+  [
+   282,
+   "accounts.google.com",
+   "GET"
+  ]
+ ],
+ "providerERR": "page.evaluate: TypeError: Cannot read properties of null (reading 'scrollIntoView')\n    at eval (eval at evaluate (:370:30), <anonymous>:1:70)\n    at UtilityScript.evaluate (<anonymous>:372:16)\n    at UtilityScript.<anonymous> (<anonymous>:1:44)",
+ "password": {
+  "bad": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 34,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-password"
+  },
+  "trust": 1,
+  "url": "/submit?from=r27v#x",
+  "as": "right account",
+  "calls": [
+   "sign_ins",
+   "sign_ins",
+   "sign_ins/ID/prepare_second_factor",
+   "sign_ins/ID/attempt_second_factor"
+  ]
+ },
+ "emailCode": {
+  "url": "/about",
+  "as": "right account",
+  "calls": [
+   "sign_ins",
+   "sign_ins/ID/prepare_first_factor",
+   "sign_ins/ID/attempt_first_factor"
+  ]
+ },
+ "back": {
+  "at": "accounts.google.com",
+  "persisted": null,
+  "s": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": false,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "BODY"
+  },
+  "then": "right account"
+ },
+ "left": 0
+}

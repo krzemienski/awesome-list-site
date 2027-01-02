@@ -1,0 +1,22 @@
+chrome 159.0.8154.113
+X1 typing in the email field when the provider never opens
+  typing                             {"focus":"username","text":"someone@exam","top":266,"fieldOnScreen":true,"scrollY":226,"notice":"","noticeOnScreen":null}
+  after the 15 s notice              {"focus":"username","text":"someone@exam","top":561,"fieldOnScreen":false,"scrollY":58,"notice":"That sign-in page did not open. Try agai","noticeOnScreen":true}
+  live region text: That sign-in page did not open. Try agai
+  before an ordinary error           {"focus":"password","text":"wrong","top":266,"fieldOnScreen":true,"scrollY":438,"notice":"That sign-in page did not open. Try agai","noticeOnScreen":false}
+  ordinary error                     {"focus":"password","text":"wrong","top":595,"fieldOnScreen":false,"scrollY":58,"notice":"x","noticeOnScreen":true}
+  the same error again               {"focus":"password","text":"wrong","top":595,"fieldOnScreen":false,"scrollY":58,"notice":"x","noticeOnScreen":true}
+X2 provider button focused when it never opens
+  button focused, page at the end    {"focus":"button","text":"","top":40,"fieldOnScreen":true,"scrollY":178,"notice":"","noticeOnScreen":null}
+  after the 15 s notice              {"focus":"button","text":"","top":287,"fieldOnScreen":true,"scrollY":58,"notice":"That sign-in page did not open. Try agai","noticeOnScreen":true}
+webkit 27.2
+X1 typing in the email field when the provider never opens
+  typing                             {"focus":"username","text":"someone@exam","top":266,"fieldOnScreen":true,"scrollY":226,"notice":"","noticeOnScreen":null}
+  after the 15 s notice              {"focus":"username","text":"someone@exam","top":561,"fieldOnScreen":false,"scrollY":58,"notice":"That sign-in page did not open. Try agai","noticeOnScreen":true}
+  live region text: That sign-in page did not open. Try agai
+  before an ordinary error           {"focus":"password","text":"wrong","top":266,"fieldOnScreen":true,"scrollY":438,"notice":"That sign-in page did not open. Try agai","noticeOnScreen":false}
+  ordinary error                     {"focus":"password","text":"wrong","top":595,"fieldOnScreen":false,"scrollY":58,"notice":"x","noticeOnScreen":true}
+  the same error again               {"focus":"password","text":"wrong","top":595,"fieldOnScreen":false,"scrollY":58,"notice":"x","noticeOnScreen":true}
+X2 provider button focused when it never opens
+  button focused, page at the end    {"focus":"button","text":"","top":40,"fieldOnScreen":true,"scrollY":178,"notice":"","noticeOnScreen":null}
+  after the 15 s notice              {"focus":"button","text":"","top":287,"fieldOnScreen":true,"scrollY":58,"notice":"That sign-in page did not open. Try agai","noticeOnScreen":true}

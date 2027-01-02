@@ -1,0 +1,38 @@
+Release 26 (#680), 7a2431cb3. Copy of the three captures of one run: 680-1 before the release, the other rows after, then the restore.
+2027-01-02T09:26:58Z
+version before: {"revision":"9313812b6268c22e958953977e7b2902b00b3f56"}
+opened: "{\"at\":\"/contributions\",\"find\":false,\"field\":\"\",\"stored\":false,\"owner\":false}"
+✓ Done
+typed: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-pre\",\"stored\":true,\"owner\":false}"
+version after: {"revision":"9313812b6268c22e958953977e7b2902b00b3f56"}
+2027-01-02T09:31:39Z version before: {"revision":"7a2431cb3155bc0c54a538054867667580ff961c"} ready=200
+== 680-2
+before reload (old code still in tab): "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-pre\",\"stored\":true,\"owner\":false,\"ownerIsFake\":false}"
+after reload: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"\",\"stored\":false,\"owner\":true,\"ownerIsFake\":false}"
+  requests carrying zz-r27-pre: 0
+== 680-3
+typed: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-post\",\"stored\":true,\"owner\":true,\"ownerIsFake\":false}"
+reload 1: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-post\",\"stored\":true,\"owner\":true,\"ownerIsFake\":false}"
+reload 2: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-post\",\"stored\":true,\"owner\":true,\"ownerIsFake\":false}"
+== 680-4
+auth aborted: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-post\",\"stored\":true,\"owner\":true,\"ownerIsFake\":false}"
+auth back: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-post\",\"stored\":true,\"owner\":true,\"ownerIsFake\":false}"
+== 680-5
+owner replaced: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-post\",\"stored\":true,\"owner\":true,\"ownerIsFake\":true}"
+after reload: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"\",\"stored\":false,\"owner\":true,\"ownerIsFake\":false}"
+  requests carrying zz-r27-post: 0
+== restore
+restored: "{\"at\":\"/\",\"find\":false,\"field\":null,\"stored\":false,\"owner\":true,\"ownerIsFake\":false}"
+== 680-7
+opened: "{\"at\":\"/contributions\",\"find\":false,\"field\":\"\",\"stored\":false,\"owner\":true,\"ownerIsFake\":false}"
+typed: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-lead\",\"stored\":true,\"owner\":true,\"ownerIsFake\":false}"
+reload 1: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-lead\",\"stored\":true,\"owner\":true,\"ownerIsFake\":false}"
+reload 2: "{\"at\":\"/contributions\",\"find\":true,\"field\":\"zz-r27-lead\",\"stored\":true,\"owner\":true,\"ownerIsFake\":false}"
+restored: "{\"at\":\"/\",\"find\":false,\"field\":null,\"stored\":true,\"owner\":true,\"ownerIsFake\":false}"
+== 680-6
+planted: "{\"at\":\"/\",\"find\":false,\"field\":null,\"stored\":true,\"owner\":false,\"ownerIsFake\":false}"
+after reload: "{\"at\":\"/\",\"find\":false,\"field\":null,\"stored\":false,\"owner\":false,\"ownerIsFake\":false}"
+  auth/user requests: 0
+2027-01-02T09:32:40Z version after: {"revision":"7a2431cb3155bc0c54a538054867667580ff961c"}
+2027-01-02T09:32:49Z restore r27-lead-member: remove the test search text left in its tab
+"true"

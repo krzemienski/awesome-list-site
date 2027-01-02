@@ -1,0 +1,12 @@
+#671 before. 2027-01-02T07:54:42.206Z. /api/version: {"revision":"558505a2cc4036e63afc69c7dbb3c5c8f923eb20"}
+Signed out, system Chrome 159.0.8154.113 headless (driven by Playwright), UA contains awesome-audit, every other host behind a dead proxy, consent granted in the browser only, Replit tracker replaced by a recorder.
+[left] outside host reachable: no
+[left] clicked the home link on /about: at /, /api/home requests 1
+[left] recorded before leaving: []
+[left] reloaded while /api/home was still pending
+[left] recorded: ["(beforeunload)","site_error {\"page_type\":\"home\",\"audience\":\"likely_automation\",\"error_type\":\"api_error\",\"detail\":\"/api/home network\"}"]
+[left] all event names: ["performance","(beforeunload)","site_error","performance","performance","performance","performance"]
+[dropped] outside host reachable: no
+[dropped] clicked the home link on /about: at /, /api/home requests 1
+[dropped] recorded: ["site_error {\"page_type\":\"home\",\"audience\":\"likely_person\",\"error_type\":\"api_error\",\"detail\":\"/api/home network\"}"]
+[dropped] all event names: ["performance","site_error"]

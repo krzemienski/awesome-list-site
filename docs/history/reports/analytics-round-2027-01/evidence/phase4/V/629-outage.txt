@@ -1,0 +1,20 @@
+== server base, version {'revision': '75c17f9ad86ebe075ee2c0ef928983007ab35272'}
+-- 3 items imported, then the database is away for 8 s at the queue write
+   HTTP 503 success=None outcome=None imported=None errors=None message=Service is temporarily unavailable
+   queue: none
+   history: none | resources 3
+   db proxy: 956.9s outage on match 1; 956.9s refused connection
+-- normal run afterwards
+   HTTP 200 success=True outcome=completed imported=3 errors=[] message=Imported 3 and updated 0 resources from https://github.com/local/ok
+   queue: completed / main / outcome=completed / no end time
+   history: completed / added 3 | resources 3
+== server 629, version {'revision': '3bca2ff21003f97c64bfc25a222b182ec3a37240'}
+-- 3 items imported, then the database is away for 8 s at the queue write
+   HTTP 200 success=False outcome=partial imported=3 errors=['Import failed: Connection terminated unexpectedly'] message=Partial import from https://github.com/local/ok: 3 imported, 0 updated, 1 failed
+   queue: none
+   history: none | resources 3
+   db proxy: 961.8s outage on match 1; 961.8s refused connection; 961.8s refused connection; 961.8s refused connection
+-- normal run afterwards
+   HTTP 200 success=True outcome=completed imported=3 errors=[] message=Imported 3 and updated 0 resources from https://github.com/local/ok
+   queue: completed / main / outcome=completed / no end time
+   history: completed / added 3 | resources 3

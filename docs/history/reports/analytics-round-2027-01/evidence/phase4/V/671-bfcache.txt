@@ -1,0 +1,60 @@
+## chrome 159.0.8154.113
+/ctl-plain.html    control plain, no-store                        same page false  pageshow.persisted [false]  dispatch loaded false  reasons ["response-cache-control-no-store"]
+/ctl-plain.html    control plain                                  same page true  pageshow.persisted [false,true]  dispatch loaded false
+/ctl-unload.html   control beforeunload, no-store                 same page false  pageshow.persisted [false]  dispatch loaded false  reasons ["response-cache-control-no-store"]
+/ctl-unload.html   control beforeunload                           same page true  pageshow.persisted [false,true]  dispatch loaded false
+/about             base, real header                              same page false  pageshow.persisted [false]  dispatch loaded true  reasons ["response-cache-control-no-store"]
+/about             head, real header                              same page false  pageshow.persisted [false]  dispatch loaded true  reasons ["response-cache-control-no-store"]
+/about             base, header removed                           same page true  pageshow.persisted [false,true]  dispatch loaded true
+/about             head, header removed                           same page true  pageshow.persisted [false,true]  dispatch loaded true
+/about             head without its beforeunload, header removed  same page true  pageshow.persisted [false,true]  dispatch loaded true
+/                  base, real header                              same page false  pageshow.persisted [false]  dispatch loaded true  reasons ["response-cache-control-no-store"]
+/                  head, real header                              same page false  pageshow.persisted [false]  dispatch loaded true  reasons ["response-cache-control-no-store"]
+/                  base, header removed                           same page true  pageshow.persisted [false,true]  dispatch loaded true
+/                  head, header removed                           same page true  pageshow.persisted [false,true]  dispatch loaded true
+/                  head without its beforeunload, header removed  same page true  pageshow.persisted [false,true]  dispatch loaded true
+/resource/1        base, real header                              same page false  pageshow.persisted [false]  dispatch loaded true  reasons ["response-cache-control-no-store"]
+/resource/1        head, real header                              same page false  pageshow.persisted [false]  dispatch loaded true  reasons ["response-cache-control-no-store"]
+/resource/1        base, header removed                           same page true  pageshow.persisted [false,true]  dispatch loaded true
+/resource/1        head, header removed                           same page true  pageshow.persisted [false,true]  dispatch loaded true
+/resource/1        head without its beforeunload, header removed  same page true  pageshow.persisted [false,true]  dispatch loaded true
+## firefox 157.0
+/ctl-plain.html    control plain, no-store                        same page false  pageshow.persisted [false]  dispatch loaded false
+/ctl-plain.html control plain ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+/ctl-unload.html   control beforeunload, no-store                 same page false  pageshow.persisted [false]  dispatch loaded false
+/ctl-unload.html control beforeunload ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+/about             base, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/about             head, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/about base, header removed ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+/about head, header removed ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+/about head without its beforeunload, header removed ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+/                  base, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/                  head, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/ base, header removed ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+/ head, header removed ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+/ head without its beforeunload, header removed ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+/resource/1        base, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/resource/1        head, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/resource/1 base, header removed ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+/resource/1 head, header removed ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+/resource/1 head without its beforeunload, header removed ERROR page.evaluate: Execution context was destroyed, most likely because of a navigation.
+## webkit 27.2
+/ctl-plain.html    control plain, no-store                        same page false  pageshow.persisted [false]  dispatch loaded false
+/ctl-plain.html    control plain                                  same page false  pageshow.persisted [false]  dispatch loaded false
+/ctl-unload.html   control beforeunload, no-store                 same page false  pageshow.persisted [false]  dispatch loaded false
+/ctl-unload.html   control beforeunload                           same page false  pageshow.persisted [false]  dispatch loaded false
+/about             base, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/about             head, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/about             base, header removed                           same page false  pageshow.persisted [false]  dispatch loaded true
+/about             head, header removed                           same page false  pageshow.persisted [false]  dispatch loaded true
+/about             head without its beforeunload, header removed  same page false  pageshow.persisted [false]  dispatch loaded true
+/                  base, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/                  head, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/                  base, header removed                           same page false  pageshow.persisted [false]  dispatch loaded true
+/                  head, header removed                           same page false  pageshow.persisted [false]  dispatch loaded true
+/                  head without its beforeunload, header removed  same page false  pageshow.persisted [false]  dispatch loaded true
+/resource/1        base, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/resource/1        head, real header                              same page false  pageshow.persisted [false]  dispatch loaded true
+/resource/1        base, header removed                           same page false  pageshow.persisted [false]  dispatch loaded true
+/resource/1        head, header removed                           same page false  pageshow.persisted [false]  dispatch loaded true
+/resource/1        head without its beforeunload, header removed  same page false  pageshow.persisted [false]  dispatch loaded true

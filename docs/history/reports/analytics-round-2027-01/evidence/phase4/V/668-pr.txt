@@ -1,0 +1,4 @@
+#668 pr (3e5c4bec4). 2027-01-02T08:18:36.659Z. Local production build, DB copy r27_a_668, signed out, Chrome 159.0.8154.113. /advanced, Export tab, PDF, default options.
+run 1: 227 ms from click to download, 1708716 bytes
+run 2: 230 ms from click to download, 1708716 bytes
+run 3: 229 ms from click to download, 1708716 bytes

@@ -1,0 +1,20 @@
+chrome 159.0.8154.113
+649 a research run ends
+  admin sign-in 200
+  run going                                    {"rows":0,"approve":"","none":false,"panel":true} list requests 12
+  run ended just after a list request          {"rows":1,"approve":"","none":false,"panel":true} list requests 19
+  list requests in the next 15 s with no run: 5
+  two runs going                               {"rows":1,"approve":"","none":false,"panel":true} list requests 28
+  one failed with a find, one still going      {"rows":2,"approve":"","none":false,"panel":true} list requests 36
+  the other cancelled with a find              {"rows":3,"approve":"","none":false,"panel":true} list requests 44
+  list requests in the next 15 s with no run: 5 | research writes sent: none
+webkit 27.2
+649 a research run ends
+  admin sign-in 200
+  run going                                    {"rows":0,"approve":"","none":false,"panel":true} list requests 12
+  run ended just after a list request          {"rows":1,"approve":"","none":false,"panel":true} list requests 19
+  list requests in the next 15 s with no run: 5
+  two runs going                               {"rows":1,"approve":"","none":false,"panel":true} list requests 28
+  one failed with a find, one still going      {"rows":2,"approve":"","none":false,"panel":true} list requests 36
+  the other cancelled with a find              {"rows":3,"approve":"","none":false,"panel":true} list requests 43
+  list requests in the next 15 s with no run: 5 | research writes sent: none

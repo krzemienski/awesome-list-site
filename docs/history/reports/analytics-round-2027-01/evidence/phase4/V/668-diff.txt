@@ -1,0 +1,26 @@
+3632c3632
+< [vc_row margin_top=”30[?]][vc_column][vc_column_text]I began testing AV1 early this week. Briefly, my tests involve 16
+---
+> [vc_row margin_top=”30"][vc_column][vc_column_text]I began testing AV1 early this week. Briefly, my tests involve 16
+5370,5371c5370,5371
+< [?]Superpowered Audio, Networking and Cryptographics SDKs. High performance and cross platform on Android, iOS,
+< macOS, tvOS, Linux, Windows and modern web browsers. - superpoweredSDK/Low-Latency-Andr...
+---
+> Superpowered Audio, Networking and Cryptographics SDKs. High performance and cross platform on Android, iOS, macOS,
+> tvOS, Linux, Windows and modern web browsers. - superpoweredSDK/Low-Latency-Andr...
+8506c8506
+< [?]ukasz encoder notes
+---
+> Lukasz encoder notes
+8508c8508
+< [?]ukasz explains the ladder.
+---
+> Lukasz explains the ladder.
+8518c8518
+< [?] Regional CDN report
+---
+> Regional CDN report
+8520c8520
+< Measured in the [?] and elsewhere.
+---
+> Measured in the and elsewhere.

@@ -1,0 +1,58 @@
+chrome 159.0.8154.113
+664a 700 dark
+  fine pointer: true drawer: true
+   {"cls":"all-category","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.49)"}
+   {"cls":"l2-link","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"l2-toggle","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"leaf","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.66)"}
+664b 700 light
+  fine pointer: true drawer: true
+   {"cls":"all-category","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.49)"}
+   {"cls":"l2-link","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"l2-toggle","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"leaf","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.66)"}
+664c 700 forced colors
+  fine pointer: true drawer: true
+   {"cls":"all-category","box":44,"ring":"box: outline solid 3px rgba(55, 0, 110, 0.8)"}
+   {"cls":"l2-link","box":44,"ring":"box: outline solid 2px rgba(55, 0, 110, 0.8)"}
+   {"cls":"l2-toggle","box":44,"ring":"box: outline solid 2px rgba(55, 0, 110, 0.8)"}
+   {"cls":"leaf","box":44,"ring":"box: outline solid 3px rgba(55, 0, 110, 0.8)"}
+664d 700 touch
+  fine pointer: false drawer: true
+   {"cls":"all-category","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.49)"}
+   {"cls":"l2-link","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"l2-toggle","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"leaf","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.66)"}
+664e 1440 desktop
+  fine pointer: true drawer: false
+   {"cls":"all-category","box":44,"ring":"traced 38px 2px rgb(255, 61, 82)"}
+   {"cls":"l2-link","box":44,"ring":"traced 27px 2px rgb(255, 61, 82)"}
+   {"cls":"l2-toggle","box":44,"ring":"traced 27px 2px rgb(255, 61, 82)"}
+   {"cls":"leaf","box":44,"ring":"traced 27px 2px rgb(255, 61, 82)"}
+webkit 27.2
+664a 700 dark
+  fine pointer: true drawer: true
+   {"cls":"all-category","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.49)"}
+   {"cls":"l2-link","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"l2-toggle","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"leaf","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.66)"}
+664b 700 light
+  fine pointer: true drawer: true
+   {"cls":"all-category","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.49)"}
+   {"cls":"l2-link","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"l2-toggle","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"leaf","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.66)"}
+664c 700 forced colors
+  not supported in WebKit
+664d 700 touch
+  fine pointer: false drawer: true
+   {"cls":"all-category","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.49)"}
+   {"cls":"l2-link","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"l2-toggle","box":44,"ring":"box: outline solid 2px rgb(255, 61, 82)"}
+   {"cls":"leaf","box":44,"ring":"box: outline solid 3px rgba(244, 243, 238, 0.66)"}
+664e 1440 desktop
+  fine pointer: true drawer: false
+   {"cls":"all-category","box":44,"ring":"traced 38px 2px rgb(255, 61, 82)"}
+   {"cls":"l2-link","box":44,"ring":"traced 27px 2px rgb(255, 61, 82)"}
+   {"cls":"l2-toggle","box":44,"ring":"traced 27px 2px rgb(255, 61, 82)"}
+   {"cls":"leaf","box":44,"ring":"traced 27px 2px rgb(255, 61, 82)"}

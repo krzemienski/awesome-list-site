@@ -1,0 +1,4 @@
+admin, valid cookie, localStorage cleared: "{\"path\":\"/admin\",\"h1\":\"Operations dashboard\",\"signedIn\":true,\"role\":\"admin\",\"stats\":200}"
+admin, valid cookie, stale localStorage: "{\"path\":\"/admin\",\"h1\":\"Operations dashboard\",\"signedIn\":true,\"role\":\"admin\",\"stats\":200}"
+member, fresh profile, password: "{\"path\":\"/profile\",\"h1\":\"[AUDIT] C22 Member\",\"signedIn\":true,\"role\":\"user\",\"stats\":403}"
+{"revision":"e78e42d6c47d3b62aa3ad573977ea5146a642c76"}

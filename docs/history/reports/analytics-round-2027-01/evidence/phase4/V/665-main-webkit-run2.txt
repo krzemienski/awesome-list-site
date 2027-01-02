@@ -1,0 +1,15 @@
+#665 main (51d3fb355), webkit. 2027-01-02T08:14:57.583Z. Local production build, signed-in development member, keyboard only after page load. "500" = the save request answered 500 in the browser.
+browser version 27.2
+signed in; resource /resource/1949 (no bookmark before the run)
+[A-empty-fail-cancel] after Save (answers 500): dialog open, focus button-save-with-notes, Edit button present, note shown ["a note to edit"]
+[A-empty-fail-cancel] after Cancel (answers 500): dialog closed, focus button-bookmark, Edit button present, note shown ["a note to edit"]
+[B-empty-ok] after Save (answers 200): dialog closed, focus button-bookmark, Edit button absent, note shown []
+[C-empty-fail-then-ok] after Save (answers 500): dialog open, focus button-save-with-notes, Edit button present, note shown ["a note to edit"]
+[C-empty-fail-then-ok] after Save again (answers 500,200): dialog closed, focus button-bookmark, Edit button absent, note shown []
+[D-empty-fail-escape] after Save (answers 500): dialog open, focus button-save-with-notes, Edit button present, note shown ["a note to edit"]
+[D-empty-fail-escape] after Escape 1 (open toast []): dialog open, focus button-save-with-notes, Edit button present, note shown ["a note to edit"]
+[D-empty-fail-escape] after last Escape (answers 500): dialog closed, focus button-bookmark, Edit button present, note shown ["a note to edit"]
+[E-text-fail-cancel] after Save (answers 500): dialog open, focus button-save-with-notes, Edit button present, note shown ["a note to edit"]
+[E-text-fail-cancel] after Cancel (answers 500): dialog closed, focus button-edit-bookmark-notes, Edit button present, note shown ["a note to edit"]
+Tab key that reached the controls: Tab
+cleanup: DELETE bookmark 200

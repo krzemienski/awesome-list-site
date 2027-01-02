@@ -1,0 +1,60 @@
+{
+ "main": {
+  "opened": {
+   "approve": "0/enabled/",
+   "gain": "0/enabled/",
+   "remove": "0/enabled/"
+  },
+  "changed": "approve 200, delete 200, one pending resource added to gain",
+  "after15s": {
+   "approve": "0/enabled/",
+   "gain": "0/enabled/",
+   "remove": "0/enabled/"
+  },
+  "afterTabSwitch": {
+   "approve": "0/enabled/",
+   "gain": "0/enabled/",
+   "remove": "0/enabled/"
+  },
+  "gainDelete": 409,
+  "afterRefusal": {
+   "approve": "0/enabled/",
+   "gain": "0/enabled/",
+   "remove": "0/enabled/"
+  },
+  "afterReload": {
+   "approve": "1/disabled/1 resource still assigned",
+   "gain": "0/enabled/",
+   "remove": "0/enabled/"
+  }
+ },
+ "pr": {
+  "opened": {
+   "approve": "0/disabled/1 resource still assigned (counting every status)",
+   "gain": "0/enabled/",
+   "remove": "0/disabled/1 resource still assigned (counting every status)"
+  },
+  "changed": "approve 200, delete 200, one pending resource added to gain",
+  "after15s": {
+   "approve": "0/disabled/1 resource still assigned (counting every status)",
+   "gain": "0/enabled/",
+   "remove": "0/disabled/1 resource still assigned (counting every status)"
+  },
+  "afterTabSwitch": {
+   "approve": "0/disabled/1 resource still assigned (counting every status)",
+   "gain": "0/enabled/",
+   "remove": "0/disabled/1 resource still assigned (counting every status)"
+  },
+  "gainDelete": 409,
+  "afterRefusal": {
+   "approve": "0/disabled/1 resource still assigned (counting every status)",
+   "gain": "0/enabled/",
+   "remove": "0/disabled/1 resource still assigned (counting every status)"
+  },
+  "afterReload": {
+   "approve": "1/disabled/1 resource still assigned",
+   "gain": "0/disabled/1 resource still assigned (counting every status)",
+   "remove": "0/enabled/"
+  }
+ }
+}

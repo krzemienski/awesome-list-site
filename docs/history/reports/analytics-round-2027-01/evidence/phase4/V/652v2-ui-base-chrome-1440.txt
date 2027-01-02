@@ -1,0 +1,22 @@
+chrome 159.0.8154.113 1440
+  admin sign-in 200
+1 B resolves 91 while A's page is open; A presses Dismiss
+  B: 200
+  A after Dismiss                              {"rows":"1698,1925","open":"2 open","error":"","toast":"Link report dismissed \"MediaMTX\" was marked dismissed.","focus":"A MediaMTX (rtsp-simple-se"} | stored 91=dismissed/A 1698=open/- 1925=open/-
+  3 s later                                    {"rows":"1698,1925","open":"2 open","error":"","toast":"","focus":"A MediaMTX (rtsp-simple-se"} | stored 91=dismissed/A 1698=open/- 1925=open/-
+  A resolves the next one                      {"rows":"1925","open":"1 open","error":"","toast":"Link report resolved \"MediaMTX (rtsp-simple-server)\" was marked resolv","focus":"A ZLMediaKit"} | stored 91=dismissed/A 1698=resolved/A 1925=open/-
+2 B dismisses the last open one; A presses Resolve
+  A after Resolve                              {"rows":"","open":"0 open","error":"","toast":"Link report resolved \"MediaMTX\" was marked resolved.","focus":"select-link-report-status"} | stored 91=resolved/A
+3 A double-presses Resolve
+  after                                        {"rows":"1698,1925","open":"2 open","error":"","toast":"Link report resolved \"MediaMTX\" was marked resolved.","focus":"A MediaMTX (rtsp-simple-se"} | stored 91=resolved/A 1698=open/- 1925=open/-
+4 A's reply is lost, A presses again
+  reply lost                                   {"rows":"91,1698,1925","open":"3 open","error":"Could not reach the server. Please check your connection and try again.","toast":"","focus":"button-resolve-link-report-91"} | stored 91=resolved/A 1698=open/- 1925=open/-
+  pressed again                                {"rows":"1698,1925","open":"2 open","error":"","toast":"Link report resolved \"MediaMTX\" was marked resolved.","focus":"A MediaMTX (rtsp-simple-se"} | stored 91=resolved/A 1698=open/- 1925=open/-
+5 filters, and a report sent again
+  Resolved filter                              {"rows":"91(no buttons)","open":"1 open","error":"","toast":"","focus":"select-link-report-status"} | stored 91=resolved/B 1698=dismissed/B 1925=open/-
+  Dismissed filter                             {"rows":"1698(no buttons)","open":"1 open","error":"","toast":"","focus":"select-link-report-status"} | stored 91=resolved/B 1698=dismissed/B 1925=open/-
+  member reports 91 again: 200
+  Open filter                                  {"rows":"91,1925","open":"2 open","error":"","toast":"","focus":"BODY Skip to main content av "} | stored 91=open/- 1698=dismissed/B 1925=open/-
+  A dismisses it                               {"rows":"1925","open":"1 open","error":"","toast":"Link report dismissed \"MediaMTX\" was marked dismissed.","focus":"A ZLMediaKit"} | stored 91=dismissed/A 1698=dismissed/B 1925=open/-
+6 server error
+  500                                          {"rows":"91,1698,1925","open":"3 open","error":"The server hit an error. Nothing was changed. Please try again.","toast":"","focus":"button-resolve-link-report-91"} | stored 91=open/- 1698=open/- 1925=open/-

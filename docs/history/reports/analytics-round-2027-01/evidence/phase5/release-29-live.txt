@@ -1,0 +1,24 @@
+Release 29 (#676) live checks. Result class: live, limited proof. Nothing sent; no signed-out POST.
+== 2027-01-02T10:16:56Z version and readiness
+{"revision":"951999700cfd897989cff1c42b66fba42c73cb8f"}
+ready 200
+== 676-1 markers
+2027-01-02T10:17:25.479Z {"revision":"951999700cfd897989cff1c42b66fba42c73cb8f"} files 166
+676 notice ["SubmissionHold-DNRR-4sl.js"]
+vitals library ["index-Buu_Gcxj.js","index-Cx7dGfCU.js","web-vitals-hVzxNkul.js"]
+web-vitals chunk ["/assets/web-vitals-hVzxNkul.js"]
+== 676-3 member /submit
+390 {"h1":["Add to the index"],"fields":4,"alerts":[],"noticeText":0,"held":[],"errors":[],"reads":["200 /api/awesome-list/nav","200 /api/auth/user","200 /api/sub-subcategories","200 /api/config","307 /api/__clerk/npm/@clerk/[address]/dist/clerk.browser.js","200 /api/notifications","200 /api/user/preferences","200 /api/subcategories","200 /api/categories","200 /api/__clerk/npm/@clerk/[address]/dist/clerk.browser.js","307 /api/__clerk/npm/@clerk/[address]/dist/ui.browser.js","200 /api/__clerk/npm/@clerk/[address]/dist/ui.browser.js","200 /api/__clerk/v1/environment","200 /api/__clerk/v1/client","200 /api/__clerk/npm/@clerk/[address]/dist/framework_ui_baa7a3_1.48.0.js","200 /api/__clerk/npm/@clerk/[address]/dist/ui-common_ui_baa7a3_1.48.0.js","200 /api/__clerk/npm/@clerk/[address]/dist/subscriptionDetails_ui_baa7a3_1.48.0.js","200 /api/__clerk/npm/@clerk/[address]/dist/vendors_ui_baa7a3_1.48.0.js"]}
+1440 {"h1":["Add to the index"],"fields":4,"alerts":[],"noticeText":0,"held":[],"errors":[],"reads":["200 /api/awesome-list/nav","200 /api/config","200 /api/auth/user","307 /api/__clerk/npm/@clerk/[address]/dist/clerk.browser.js","200 /api/sub-subcategories","200 /api/notifications","200 /api/user/preferences","200 /api/categories","200 /api/subcategories","200 /api/__clerk/npm/@clerk/[address]/dist/clerk.browser.js","307 /api/__clerk/npm/@clerk/[address]/dist/ui.browser.js","200 /api/__clerk/npm/@clerk/[address]/dist/ui.browser.js","200 /api/__clerk/v1/client","200 /api/__clerk/v1/environment","200 /api/__clerk/npm/@clerk/[address]/dist/framework_ui_baa7a3_1.48.0.js","200 /api/__clerk/npm/@clerk/[address]/dist/ui-common_ui_baa7a3_1.48.0.js","200 /api/__clerk/npm/@clerk/[address]/dist/vendors_ui_baa7a3_1.48.0.js","200 /api/__clerk/npm/@clerk/[address]/dist/subscriptionDetails_ui_baa7a3_1.48.0.js"]}
+== first-load JavaScript
+2027-01-02T10:17:40.453Z /api/version {"revision":"951999700cfd897989cff1c42b66fba42c73cb8f"}
+index-Buu_Gcxj.js 593663 193281 163152
+jsx-runtime-D7j2mC9N.js 1164 691 642
+index-CMCJ-qQ8.js 7740 3023 2701
+index-C7-6WTLg.js 1293 734 634
+entry index-Buu_Gcxj.js files 4 TOTAL raw/gzip/br 603860 197729 167129
+modulepreload links in the HTML that are not in this set: ["/assets/Home-Y9Ld3p-1.js","/assets/card-D_UW6lXe.js","/assets/seo-templates-ve9O6ViI.js","/assets/seo-content-templates-BoxVGjDS.js","/assets/tags-DciDF7iv.js","/assets/url-filter-state-hUMXr8Zj.js","/assets/use-home-layout-CvKsdAQM.js","/assets/page-headings-C-ugWSU6.js","/assets/badge-hbKwGasI.js","/assets/chip-button-kV9y9p8m.js"]
+end 2027-01-02T10:17:42.590Z /api/version {"revision":"951999700cfd897989cff1c42b66fba42c73cb8f"}
+files containing tooltip.open: []
+== 2027-01-02T10:17:42Z
+{"revision":"951999700cfd897989cff1c42b66fba42c73cb8f"}

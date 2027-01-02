@@ -1,0 +1,7 @@
+Production 2db9b6473, 2027-01-02, /api/health/ready 200, signed out, system Chrome, 1280 wide, user agent awesome-audit.
+#641 /advanced, Export, PDF, default options: 3,399,571 bytes, 393 pages, 20,566 text lines read from the file, 0 in the wrong encoding (before: 37). 6 lines hold "[?]" for characters the fonts lack (flag emoji, full-width or other signs); #668 reduces these.
+#632 /resource/185148 with no stored choice. Vendor hosts behind a dead proxy (proved by a failed fetch); Replit tracker replaced by a recorder; GA read from dataLayer.
+  before a choice: Replit resource_viewed 185148 once, GA none.
+  after "Allow analytics" (keyboard): GA select_content 185148 once, Replit still once.
+  Mixpanel, PostHog and Amplitude were not read here (their SDKs could not load); they share the same call.
+Side effect: one consent ping (banner shown, a count only) reached production before the block was in place. The "granted" ping was blocked.

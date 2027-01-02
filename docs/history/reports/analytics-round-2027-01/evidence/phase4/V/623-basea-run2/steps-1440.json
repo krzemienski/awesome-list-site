@@ -1,0 +1,326 @@
+[
+ {
+  "step": "direct unknown page",
+  "at": "/nope-1440",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/nope-1440\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/nope-1440",
+    "reason": "route_unknown"
+   }
+  ]
+ },
+ {
+  "step": "direct unknown tag",
+  "at": "/tag/nope-tag",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/tag/nope-tag\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/tag/nope-tag",
+    "reason": "tag_unknown"
+   }
+  ]
+ },
+ {
+  "step": "direct unknown category",
+  "at": "/category/nope-cat",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/category/nope-cat\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/category/nope-cat",
+    "reason": "route_unknown"
+   }
+  ]
+ },
+ {
+  "step": "direct never-existing id",
+  "at": "/resource/999999",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/resource/999999\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/999999",
+    "reason": "resource_missing"
+   }
+  ]
+ },
+ {
+  "step": "direct removed page",
+  "at": "/resource/5",
+  "w": 1440,
+  "h1": "No longer listed: EBU HDR Technology & Innovation",
+  "dead_link_reports": [
+   "\"/resource/5\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/5",
+    "reason": "resource_removed"
+   }
+  ]
+ },
+ {
+  "step": "reload removed page",
+  "at": "/resource/5",
+  "w": 1440,
+  "h1": "No longer listed: EBU HDR Technology & Innovation",
+  "dead_link_reports": [
+   "\"/resource/5\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/5",
+    "reason": "resource_removed"
+   }
+  ]
+ },
+ {
+  "step": "real click: removed -> live related",
+  "at": "/resource/541",
+  "w": 1440,
+  "h1": "UWA HDR Vivid Standards",
+  "dead_link_reports": [],
+  "page_not_found": []
+ },
+ {
+  "step": "Back -> removed",
+  "at": "/resource/5",
+  "w": 1440,
+  "h1": "No longer listed: EBU HDR Technology & Innovation",
+  "dead_link_reports": [
+   "\"/resource/5\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/5",
+    "reason": "resource_removed"
+   }
+  ]
+ },
+ {
+  "step": "direct unknown, then address-bar load of removed: unknown",
+  "at": "/nope-b",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/nope-b\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/nope-b",
+    "reason": "route_unknown"
+   }
+  ]
+ },
+ {
+  "step": "  ... removed straight after",
+  "at": "/resource/6",
+  "w": 1440,
+  "h1": "No longer listed: ISO/IEC TR 23008-14:2018",
+  "dead_link_reports": [
+   "\"/resource/6\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/6",
+    "reason": "resource_removed"
+   }
+  ]
+ },
+ {
+  "step": "unknown again",
+  "at": "/nope-c",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/nope-c\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/nope-c",
+    "reason": "route_unknown"
+   }
+  ]
+ },
+ {
+  "step": "in-app (pushState) unknown -> removed",
+  "at": "/resource/6",
+  "w": 1440,
+  "h1": "No longer listed: ISO/IEC TR 23008-14:2018",
+  "dead_link_reports": [
+   "\"/resource/6\" referrer=\"http://localhost:5081/nope-c\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/6",
+    "reason": "resource_removed"
+   }
+  ]
+ },
+ {
+  "step": "in-app removed -> unknown",
+  "at": "/nope-d",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/nope-d\" referrer=\"http://localhost:5081/resource/6\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/nope-d",
+    "reason": "route_unknown"
+   }
+  ]
+ },
+ {
+  "step": "in-app unknown -> never-existing id",
+  "at": "/resource/999998",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/resource/999998\" referrer=\"http://localhost:5081/nope-d\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/999998",
+    "reason": "resource_missing"
+   }
+  ]
+ },
+ {
+  "step": "in-app never-existing -> removed",
+  "at": "/resource/5",
+  "w": 1440,
+  "h1": "No longer listed: EBU HDR Technology & Innovation",
+  "dead_link_reports": [
+   "\"/resource/5\" referrer=\"http://localhost:5081/resource/999998\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/5",
+    "reason": "resource_removed"
+   }
+  ]
+ },
+ {
+  "step": "in-app removed -> never-existing",
+  "at": "/resource/999997",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/resource/999997\" referrer=\"http://localhost:5081/resource/5\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/999997",
+    "reason": "resource_missing"
+   }
+  ]
+ },
+ {
+  "step": "in-app -> invalid id",
+  "at": "/resource/abc",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/resource/abc\" referrer=\"http://localhost:5081/resource/999997\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/abc",
+    "reason": "resource_missing"
+   }
+  ]
+ },
+ {
+  "step": "in-app invalid -> removed",
+  "at": "/resource/6",
+  "w": 1440,
+  "h1": "No longer listed: ISO/IEC TR 23008-14:2018",
+  "dead_link_reports": [
+   "\"/resource/6\" referrer=\"http://localhost:5081/resource/abc\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/6",
+    "reason": "resource_removed"
+   }
+  ]
+ },
+ {
+  "step": "Back to invalid id",
+  "at": "/resource/abc",
+  "w": 1440,
+  "h1": "Page Not Found",
+  "dead_link_reports": [
+   "\"/resource/abc\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/abc",
+    "reason": "resource_missing"
+   }
+  ]
+ },
+ {
+  "step": "category page",
+  "at": "/category/encoding-codecs",
+  "w": 1440,
+  "h1": "Encoding & Codecs",
+  "dead_link_reports": [],
+  "page_not_found": []
+ },
+ {
+  "step": "real click: card whose resource was just removed",
+  "at": "/resource/1014",
+  "w": 1440,
+  "h1": "No longer listed: A Large-Scale Comparison of x264, x265, an",
+  "dead_link_reports": [
+   "\"/resource/1014\" referrer=\"http://localhost:5081/category/encoding-codecs\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/1014",
+    "reason": "resource_removed"
+   }
+  ]
+ },
+ {
+  "step": "Back to category",
+  "at": "/category/encoding-codecs",
+  "w": 1440,
+  "h1": "Encoding & Codecs",
+  "dead_link_reports": [],
+  "page_not_found": []
+ },
+ {
+  "step": "Forward to removed",
+  "at": "/resource/1014",
+  "w": 1440,
+  "h1": "No longer listed: A Large-Scale Comparison of x264, x265, an",
+  "dead_link_reports": [
+   "\"/resource/1014\" referrer=\"\""
+  ],
+  "page_not_found": [
+   {
+    "path": "/resource/1014",
+    "reason": "resource_removed"
+   }
+  ]
+ }
+]

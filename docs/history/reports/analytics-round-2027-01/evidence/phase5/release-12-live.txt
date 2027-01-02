@@ -1,0 +1,3 @@
+Production 9707584fe, 2027-01-02, /api/health/ready 200.
+#654 touches server/clerkAuth.ts. Audit admin, /admin: fresh profile (sent to /sign-in?redirect_url=%2Fadmin, signed in, back on /admin); valid cookie with localStorage cleared; valid cookie with stale localStorage: "Operations dashboard" each time, /api/admin/stats 200. Audit member still signed in. Owner access by API only: 200.
+The event itself needs a real new account. No QA sign-up is made on production, so sign_up_completed in Mixpanel, PostHog and Amplitude is to be looked for after the next real sign-up.

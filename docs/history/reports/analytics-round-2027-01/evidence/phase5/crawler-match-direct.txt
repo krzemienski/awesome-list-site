@@ -1,0 +1,156 @@
+blocked hosts {'i.replit.com': 38, 'bavc.org': 1, 'opengraph.githubassets.com': 237, 'www.memorysafety.org': 1, 'codecs.wiki': 1, 'd2908q01vomqb2.cloudfront.net': 1, 'bento-video.github.io': 1, 'montevideotech.dev': 1, 'secure.meetupstatic.com': 4, 'sea2.discourse-cdn.com': 3, 'vhx.imgix.net': 1, 'www.svta.org': 1, 'vc-cdn.nyc3.digitaloceanspaces.com': 1, 'cdn.mos.cms.futurecdn.net': 1, 'static.wixstatic.com': 1, 'wiki.p2pfoundation.net': 1, 'www.videomaker.com': 1, 'us1.discourse-cdn.com': 1, 'cdn1.digitalfaq.com': 1, 'discourse.gstreamer.org': 1, 'forum.level1techs.com': 1, 'images.macrumors.com': 1, 'd2opxh93rbxzdn.cloudfront.net': 2, 'learn.microsoft.com': 1, 'a.fsdn.com': 2, 'repository-images.githubusercontent.com': 22, 'www.gomlab.com': 1, 'iina.io': 1, 'jriver.com': 1, 'cdn.kmplayer.com': 1, 'light-alloy.com': 1, 'www.team-mediaportal.com': 1, 'lafptocsuil8sakp.public.blob.vercel-storage.com': 1, 'rabbitplayer.online': 1, 'static.crates.io': 1, 'devimages-cdn.apple.com': 2, 'developer.apple.com': 2, 'optiview.dolby.com': 1, 'cdn.sanity.io': 1, 'dzceab466r34n.cloudfront.net': 3, 'flowplayer.com': 1, 'jwx.com': 1, 'aomedia.org': 2, 'learn.arm.com': 1, 'lh7-us.googleusercontent.com': 1, 'norkin.org': 1, 'webrtchacks.com': 1, 'www.gstatic.com': 1, 'dhhmpfovkf2ub.cloudfront.net': 1, 'developer.foxxum.com': 1, 'res.cloudinary.com': 1, 'd3unf4s5rp9dfh.cloudfront.net': 1, 'suite.st': 1, 'rendobar.com': 1, 'tennis-evolution.pages.dev': 2, 'fosdem.org': 1, 'avatars.githubusercontent.com': 1, 'lexfridman.com': 1, 'd29g4g2dyqv443.cloudfront.net': 1, 'arxiv.org': 3, 'static.cambridge.org': 1, 'img.offlinegifeditor.com': 1, 'storage.googleapis.com': 1, 'www.techspot.com': 1, 'static.licdn.com': 1, 'www.hevcjs.dev': 1, 'go.buydrm.com': 1, 'media2.dev.to': 1, 'mdpi-res.com': 1, 'img.clerk.com': 4} | blocked writes []
+
+## 5478872ae topic counts compared 49 facts compared 0 / 200 no-store | res 12 | guide False | ld ['WebSite'] | url / 
+   counts C [] 
+   counts B ['32 Encoding & Transcoding Guides 27 Learning Resources']
+
+## 5478872ae topic counts compared 0 facts compared 0 /?tags=hevc 200 no-store | res 0 | guide False | ld ['WebSite'] | url /?tags=hevc 
+   counts C ['495 resourcesStandards & Industry 353 resources'] 
+   counts B ['2 Research Projects & Academic Resources', '2 Encoding & Transcoding Guides 5 Learning Resources']
+   DIFF h1: crawler ['Awesome Video Resources'] | browser ['~/awesome.videoAwesome Video Resources']
+   DIFF resources: crawler 0 browser 5 same prefix 0 same set False crawler [] browser ['191646', '191639', '191638', '191613', '190871']
+
+## 5478872ae topic counts compared 16 facts compared 0 /category/encoding-codecs 200 no-store | res 24 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /category/encoding-codecs 
+   counts C ['674 curated video encoding tools and codec resources', '674 curated resources', '1–24 of 674', 'Page 1 of 29'] 
+   counts B ['674 curated resources', '674 RESOURCES', '38 Uncategorized 9 Resources', 'Page 1 of 29']
+
+## 5478872ae topic counts compared 16 facts compared 0 /category/encoding-codecs?page=2 200 no-store | res 24 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /category/encoding-codecs?page=2 
+   counts C ['Page 2 of 29', '674 curated video encoding tools and codec resources', '674 curated resources', '25–48 of 674'] 
+   counts B ['674 curated resources', '674 RESOURCES', '38 Uncategorized 9 Resources', 'Page 2 of 29']
+
+## 5478872ae topic counts compared 2 facts compared 0 /category/community-events?page=3 200 no-store | res 24 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /category/community-events?page=3 
+   counts C ['Page 3 of 6', '131 curated video community and streaming resources', '131 curated resources', '49–72 of 131'] 
+   counts B ['131 curated resources', '131 RESOURCES', '59 Events & Conferences 72 Resources', 'Page 3 of 6']
+
+## 5478872ae topic counts compared 2 facts compared 0 /subcategory/community-groups 200 no-store | res 24 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /subcategory/community-groups 
+   counts C ['59 curated Community Groups resources', ', with 59 curated resources', '1–24 of 59', ', and hundreds of resources', ', with detailed test results', 'Page 1 of 3'] 
+   counts B [', with 59 curated resources', '59 RESOURCES', '32 Slack & Meetups 17 Uncategorized 10 59 resources', '2 more tags Open Link Atlanta Tech Resources', ', and hundreds of resources', ', and other resources', ', with detailed test results', 'Page 1 of 3']
+
+## 5478872ae topic counts compared 2 facts compared 0 /subcategory/community-groups?page=2 200 no-store | res 24 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /subcategory/community-groups?page=2 
+   counts C ['Page 2 of 3', '59 curated Community Groups resources', ', with 59 curated resources', '25–48 of 59', ', resources'] 
+   counts B [', with 59 curated resources', '59 RESOURCES', '32 Slack & Meetups 17 Uncategorized 10 59 resources', ', resources', 'Page 2 of 3']
+
+## 5478872ae topic counts compared 0 facts compared 0 /subcategory/drm-testing-validation-tools 200 no-store | res 24 | guide True | ld ['CollectionPage', 'BreadcrumbList'] | url /subcategory/drm-testing-validation-tools 
+   counts C [', with 33 curated resources', '1–24 of 33', 'Page 1 of 2'] 
+   counts B [', with 33 curated resources', '33 RESOURCES', '33 resources', '2 more tags Open Link EME Conformance Test Results', 'Page 1 of 2', '31 Research Projects & Academic Resources']
+
+## 5478872ae topic counts compared 0 facts compared 0 /subcategory/test-content-sample-streams 200 no-store | res 24 | guide True | ld ['CollectionPage', 'BreadcrumbList'] | url /subcategory/test-content-sample-streams 
+   counts C [', with 51 curated resources', '1–24 of 51', 'Page 1 of 3'] 
+   counts B [', with 51 curated resources', '51 RESOURCES', '51 resources', 'Page 1 of 3', '31 Research Projects & Academic Resources']
+
+## 5478872ae topic counts compared 0 facts compared 0 /subcategory/desktop-players 200 no-store | res 24 | guide True | ld ['CollectionPage', 'BreadcrumbList'] | url /subcategory/desktop-players 
+   counts C [', with 56 curated resources', '1–24 of 56', 'Page 1 of 3'] 
+   counts B [', with 56 curated resources', '56 RESOURCES', '56 resources', 'Page 1 of 3']
+
+## 5478872ae topic counts compared 0 facts compared 0 /subcategory/desktop-players?page=2 200 no-store | res 24 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /subcategory/desktop-players?page=2 
+   counts C ['Page 2 of 3', ', with 56 curated resources', '25–48 of 56'] 
+   counts B [', with 56 curated resources', '56 RESOURCES', '56 resources', 'Page 2 of 3']
+
+## 5478872ae topic counts compared 0 facts compared 0 /subcategory/conversion-format-tools 200 no-store | res 24 | guide True | ld ['CollectionPage', 'BreadcrumbList'] | url /subcategory/conversion-format-tools 
+   counts C [', with 43 curated resources', '1–24 of 43', 'Page 1 of 2'] 
+   counts B [', with 43 curated resources', '43 RESOURCES', '43 resources', 'Page 1 of 2']
+
+## 5478872ae topic counts compared 0 facts compared 0 /subcategory/vmaf-psnr-ssim-tools 200 no-store | res 23 | guide True | ld ['CollectionPage', 'BreadcrumbList'] | url /subcategory/vmaf-psnr-ssim-tools 
+   counts C [', with 23 curated resources', '1–23 of 23'] 
+   counts B [', with 23 curated resources', '23 RESOURCES', '23 resources', '2 more tags Open Link Collection of VMAF Resources']
+
+## 5478872ae topic counts compared 0 facts compared 0 /sub-subcategory/hls 200 no-store | res 24 | guide True | ld ['CollectionPage', 'BreadcrumbList'] | url /sub-subcategory/hls 
+   counts C [', and includes 64 curated resources', '1–24 of 64', 'Page 1 of 3'] 
+   counts B [', and includes 64 curated resources', '64 RESOURCES', '64 resources', 'Page 1 of 3']
+
+## 5478872ae topic counts compared 0 facts compared 0 /sub-subcategory/hls?page=2 200 no-store | res 24 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /sub-subcategory/hls?page=2 
+   counts C ['Page 2 of 3', ', and includes 64 curated resources', '25–48 of 64'] 
+   counts B [', and includes 64 curated resources', '64 RESOURCES', '64 resources', 'Page 2 of 3']
+
+## 5478872ae topic counts compared 0 facts compared 0 /sub-subcategory/hls?tags=m3u8 200 no-store | res 8 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /sub-subcategory/hls?tags=m3u8 
+   counts C [', and includes 64 curated resources', '1–8 of 8'] 
+   counts B [', and includes 64 curated resources', '64 RESOURCES', '8 Clear all 8 of 64 resources']
+   DIFF all: 8 | 64
+
+## 5478872ae topic counts compared 0 facts compared 0 /sub-subcategory/web-players 200 no-store | res 24 | guide True | ld ['CollectionPage', 'BreadcrumbList'] | url /sub-subcategory/web-players 
+   counts C [', and includes 27 curated resources', '1–24 of 27', 'Page 1 of 2'] 
+   counts B [', and includes 27 curated resources', '27 RESOURCES', '27 resources', 'Page 1 of 2']
+
+## 5478872ae topic counts compared 0 facts compared 0 /sub-subcategory/av1 200 no-store | res 24 | guide True | ld ['CollectionPage', 'BreadcrumbList'] | url /sub-subcategory/av1 
+   counts C [', and includes 27 curated resources', '1–24 of 27', 'Page 1 of 2'] 
+   counts B [', and includes 27 curated resources', '27 RESOURCES', '27 resources', 'Page 1 of 2']
+
+## 5478872ae topic counts compared 0 facts compared 0 /sub-subcategory/smart-tvs 200 no-store | res 24 | guide True | ld ['CollectionPage', 'BreadcrumbList'] | url /sub-subcategory/smart-tvs 
+   counts C [', and includes 26 curated resources', '1–24 of 26', 'Page 1 of 2'] 
+   counts B [', and includes 26 curated resources', '26 RESOURCES', '26 resources', 'Page 1 of 2']
+
+## 5478872ae topic counts compared 0 facts compared 0 /sub-subcategory/online-forums?page=2 200 no-store | res 8 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /sub-subcategory/online-forums?page=2 
+   counts C ['Page 2 of 2', '32 curated Online Forums resources', ', and includes 32 curated resources', '25–32 of 32'] 
+   counts B [', and includes 32 curated resources', '32 RESOURCES', '32 resources', 'Page 2 of 2']
+
+## 5478872ae topic counts compared 0 facts compared 0 /tag/ffmpeg 200 no-store | res 24 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /tag/ffmpeg 
+   counts C ['480 curated FFmpeg resources', '480 curated resources', '1–24 of 480', 'Page 1 of 20', '27 resourcesPlayers & Clients 14 resources', '4 resources', '3 resources', '2 resources'] 
+   counts B ['480 curated resources', 'Page 1 of 20']
+
+## 5478872ae topic counts compared 0 facts compared 0 /tag/ffmpeg?page=2 200 no-store | res 24 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /tag/ffmpeg?page=2 
+   counts C ['Page 2 of 20', '480 curated FFmpeg resources', '480 curated resources', '25–48 of 480', '27 resourcesPlayers & Clients 14 resources', '4 resources', '3 resources', '2 resources'] 
+   counts B ['480 curated resources', 'Page 2 of 20']
+
+## 5478872ae topic counts compared 0 facts compared 0 /tag/hevc 200 no-store | res 24 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /tag/hevc 
+   counts C ['127 curated HEVC resources', '127 curated resources', '1–24 of 127', 'Page 1 of 6', '11 resourcesPlayers & Clients 6 resources', '9 resources', '7 resources', '5 resources'] 
+   counts B ['127 curated resources', 'Page 1 of 6']
+
+## 5478872ae topic counts compared 0 facts compared 3 /resource/190060 200 no-store | res 5 | guide False | ld ['WebPage', 'BreadcrumbList'] | url /resource/190060 
+   counts C [] 
+   counts B []
+
+## 5478872ae topic counts compared 0 facts compared 3 /resource/191811 200 no-store | res 5 | guide False | ld ['WebPage', 'BreadcrumbList'] | url /resource/191811 
+   counts C [] 
+   counts B []
+
+## 5478872ae topic counts compared 0 facts compared 2 /resource/192170 200 no-store | res 5 | guide False | ld ['WebPage', 'BreadcrumbList'] | url /resource/192170 
+   counts C [] 
+   counts B []
+
+## 5478872ae topic counts compared 0 facts compared 3 /resource/185020 200 no-store | res 5 | guide False | ld ['WebPage', 'BreadcrumbList'] | url /resource/185020 
+   counts C [] 
+   counts B []
+
+## 5478872ae topic counts compared 0 facts compared 0 /resource/185037 410 no-store | res 3 | guide False | ld [] | url /resource/185037 ['410 /resource/185037', '410 /api/resources/185037']
+   counts C [] 
+   counts B []
+
+## 5478872ae topic counts compared 0 facts compared 0 /resource/186627 410 no-store | res 3 | guide False | ld [] | url /resource/186627 ['410 /resource/186627', '410 /api/resources/186627']
+   counts C [] 
+   counts B []
+
+## 5478872ae topic counts compared 1 facts compared 0 /search?q=hevc 200 no-store | res 24 | guide False | ld [] | url /search?q=hevc 
+   counts C ['21 resources163 results', 'Page 1 of 7'] 
+   counts B ['Page 1 of 7', '1–24 of 163']
+
+## 5478872ae topic counts compared 1 facts compared 0 /search?q=hevc&page=2 200 no-store | res 24 | guide False | ld [] | url /search?q=hevc&page=2 
+   counts C ['21 resources163 results', 'Page 2 of 7'] 
+   counts B ['Page 2 of 7', '25–48 of 163']
+
+## 5478872ae topic counts compared 0 facts compared 0 /search?provider=github 200 no-store | res 24 | guide False | ld [] | url /search?provider=github 
+   counts C ['2,500 results', 'Page 1 of 105'] 
+   counts B ['Page 1 of 105', '1–24 of 2500']
+
+## 5478872ae topic counts compared 0 facts compared 0 /search?provider=github&page=2 200 no-store | res 24 | guide False | ld [] | url /search?provider=github&page=2 
+   counts C ['2,500 results', 'Page 2 of 105'] 
+   counts B ['Page 2 of 105', '25–48 of 2500']
+
+## 5478872ae topic counts compared 0 facts compared 0 /journeys 200 no-store | res 0 | guide False | ld ['CollectionPage', 'BreadcrumbList'] | url /journeys 
+   counts C [] 
+   counts B ['5 journeys', '12 HOURS GENERAL TOOLS 6 STEPS', '20 HOURS INFRASTRUCTURE & DELIVERY 6 STEPS', '10 HOURS INTRO & LEARNING 6 STEPS', '25 HOURS PROTOCOLS & TRANSPORT 6 STEPS', '15 HOURS ENCODING & CODECS 6 STEPS']
+
+## 5478872ae topic counts compared 0 facts compared 0 /journey/10 200 no-store | res 18 | guide False | ld ['WebPage', 'BreadcrumbList'] | url /journey/10 
+   counts C [', license requests and the practical steps'] 
+   counts B ['12 HOURS GENERAL TOOLS 6 STEPS', ', license requests and the practical steps']
+
+## 5478872ae topic counts compared 0 facts compared 0 /journey/6 200 no-store | res 13 | guide False | ld ['WebPage', 'BreadcrumbList'] | url /journey/6 
+   counts C [] 
+   counts B ['10 HOURS INTRO & LEARNING 6 STEPS']
+
+## 5478872ae topic counts compared 0 facts compared 0 /sign-in 200 no-store | res 0 | guide False | ld [] | url /sign-in 
+   counts C [', submit resources', ', submitted resources', ', and personalized learning journeys'] 
+   counts B []
+
+## 5478872ae topic counts compared 0 facts compared 0 /sign-up 200 no-store | res 0 | guide False | ld [] | url /sign-up 
+   counts C [', submit resources', ', and track your learning journeys', ', suggest new resources'] 
+   counts B []

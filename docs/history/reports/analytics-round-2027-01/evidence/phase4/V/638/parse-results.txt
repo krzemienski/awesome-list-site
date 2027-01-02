@@ -1,0 +1,38 @@
+live-out     csv-dtcg   rows 4267 columns {5: 4267, 7: 1} header ok cells differing from catalog: 1 ["(['GPAC MP4Box — Fragmentation, Segmentation, Splitting and Interleaving guide', 'https://github.com/gpac/gpac/wiki/Fragmentation', '-segmentation', '-splitting-and-inter"]
+base-live    csv-c      rows 4267 columns {3: 4267, 5: 1} header ok cells differing from catalog: 1 ["(['GPAC MP4Box — Fragmentation, Segmentation, Splitting and Interleaving guide', 'https://github.com/gpac/gpac/wiki/Fragmentation', '-segmentation', '-splitting-and-inter"]
+base-live    csv-d      rows 4267 columns {3: 4267, 5: 1} header ok cells differing from catalog: 1 ["(['GPAC MP4Box — Fragmentation, Segmentation, Splitting and Interleaving guide', 'https://github.com/gpac/gpac/wiki/Fragmentation', '-segmentation', '-splitting-and-inter"]
+base-live    csv-dc     rows 4267 columns {4: 4267, 6: 1} header ok cells differing from catalog: 1 ["(['GPAC MP4Box — Fragmentation, Segmentation, Splitting and Interleaving guide', 'https://github.com/gpac/gpac/wiki/Fragmentation', '-segmentation', '-splitting-and-inter"]
+base-live    csv-dt     rows 4267 columns {4: 4267, 6: 1} header ok cells differing from catalog: 1 ["(['GPAC MP4Box — Fragmentation, Segmentation, Splitting and Interleaving guide', 'https://github.com/gpac/gpac/wiki/Fragmentation', '-segmentation', '-splitting-and-inter"]
+base-live    csv-dtc    rows 4267 columns {5: 4267, 7: 1} header ok cells differing from catalog: 1 ["(['GPAC MP4Box — Fragmentation, Segmentation, Splitting and Interleaving guide', 'https://github.com/gpac/gpac/wiki/Fragmentation', '-segmentation', '-splitting-and-inter"]
+base-live    csv-dtcg   rows 4267 columns {5: 4267, 7: 1} header ok cells differing from catalog: 1 ["(['GPAC MP4Box — Fragmentation, Segmentation, Splitting and Interleaving guide', 'https://github.com/gpac/gpac/wiki/Fragmentation', '-segmentation', '-splitting-and-inter"]
+base-live    csv-none   rows 4267 columns {2: 4267, 4: 1} header ok cells differing from catalog: 1 ["(['GPAC MP4Box — Fragmentation, Segmentation, Splitting and Interleaving guide', 'https://github.com/gpac/gpac/wiki/Fragmentation', '-segmentation', '-splitting-and-inter"]
+base-live    csv-t      rows 4267 columns {3: 4267, 5: 1} header ok cells differing from catalog: 1 ["(['GPAC MP4Box — Fragmentation, Segmentation, Splitting and Interleaving guide', 'https://github.com/gpac/gpac/wiki/Fragmentation', '-segmentation', '-splitting-and-inter"]
+base-live    csv-tc     rows 4267 columns {4: 4267, 6: 1} header ok cells differing from catalog: 1 ["(['GPAC MP4Box — Fragmentation, Segmentation, Splitting and Interleaving guide', 'https://github.com/gpac/gpac/wiki/Fragmentation', '-segmentation', '-splitting-and-inter"]
+638-live     csv-c      rows 4267 columns {3: 4268} header ok cells differing from catalog: 0 []
+638-live     csv-d      rows 4267 columns {3: 4268} header ok cells differing from catalog: 0 []
+638-live     csv-dc     rows 4267 columns {4: 4268} header ok cells differing from catalog: 0 []
+638-live     csv-dt     rows 4267 columns {4: 4268} header ok cells differing from catalog: 0 []
+638-live     csv-dtc    rows 4267 columns {5: 4268} header ok cells differing from catalog: 0 []
+638-live     csv-dtcg   rows 4267 columns {5: 4268} header ok cells differing from catalog: 0 []
+638-live     csv-none   rows 4267 columns {2: 4268} header ok cells differing from catalog: 0 []
+638-live     csv-t      rows 4267 columns {3: 4268} header ok cells differing from catalog: 0 []
+638-live     csv-tc     rows 4267 columns {4: 4268} header ok cells differing from catalog: 0 []
+base-hostile csv-dtcg   rows 4267 columns {5: 4266, 8: 1, 7: 1} header ok cells differing from catalog: 2 ['([\'He said "hi", then\\nleft\', \'https://example.org/a\', \'b\', \'c?q=1\', \'2\', \'General Tools\', \'Line 1\\r\\nLine 2, with "quotes"\', \'UHD test sequences; 4:2:0 chroma subsamplin']
+638-hostile  csv-c      rows 4267 columns {3: 4268} header ok cells differing from catalog: 0 []
+638-hostile  csv-d      rows 4267 columns {3: 4268} header ok cells differing from catalog: 0 []
+638-hostile  csv-dc     rows 4267 columns {4: 4268} header ok cells differing from catalog: 0 []
+638-hostile  csv-dt     rows 4267 columns {4: 4268} header ok cells differing from catalog: 0 []
+638-hostile  csv-dtc    rows 4267 columns {5: 4268} header ok cells differing from catalog: 0 []
+638-hostile  csv-dtcg   rows 4267 columns {5: 4268} header ok cells differing from catalog: 0 []
+638-hostile  csv-none   rows 4267 columns {2: 4268} header ok cells differing from catalog: 0 []
+638-hostile  csv-t      rows 4267 columns {3: 4268} header ok cells differing from catalog: 0 []
+638-hostile  csv-tc     rows 4267 columns {4: 4268} header ok cells differing from catalog: 0 []
+base-live html-dtcg.html same
+base-live json-dtcg.json same
+base-live json-none.json same
+base-live markdown-dc.md same
+base-live markdown-dtcg.md same
+base-live yaml-dtcg.yaml same
+base-live yaml-t.yaml same
+base-hostile json-dtcg.json same
+base-hostile markdown-dtcg.md same

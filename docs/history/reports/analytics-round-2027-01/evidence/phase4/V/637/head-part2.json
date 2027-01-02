@@ -1,0 +1,384 @@
+[
+ {
+  "case": "subcategory suggested, then parent renamed",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "subcategory": [
+    null,
+    "Only A"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "subcategory suggested, then resource moved to a category without it",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   400,
+   "\"VCheck B\" has no subcategory called \"Only A\". Choose one from the list."
+  ],
+  "edit": "pending",
+  "changed": {},
+  "memberAfter": "pending"
+ },
+ {
+  "case": "subcategory suggested, then moved to a category with a same-named one",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "subcategory": [
+    null,
+    "Shared"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "category suggested, then an admin sets a subcategory in the old one",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   400,
+   "\"VCheck B\" has no subcategory called \"Only A\". Choose one from the list."
+  ],
+  "edit": "pending",
+  "changed": {},
+  "memberAfter": "pending"
+ },
+ {
+  "case": "category suggested, then an admin sets a same-named subcategory",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "category": [
+    "VCheck A",
+    "VCheck B"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "title suggested, category renamed",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "title": [
+    "FFV1 Codec",
+    "Title survives a rename"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "move suggested, old category renamed",
+  "change": 200,
+  "adminList": [
+   "category"
+  ],
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "suggested subcategory renamed before approval",
+  "change": 200,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   400,
+   "\"VCheck A\" has no subcategory called \"Only A\". Choose one from the list."
+  ],
+  "edit": "pending",
+  "changed": {},
+  "memberAfter": "pending"
+ },
+ {
+  "case": "two suggestions, different fields",
+  "first": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "stale2": [],
+  "second": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "result": {
+   "title": [
+    "MP4Joiner & MP4Splitter",
+    "First suggested title"
+   ],
+   "description": [
+    "Free open-source tools to losslessly join and split MP4 files without re-encoding. Useful for simple video file merging and cutting tasks.",
+    "A longer description written for the local check, number two"
+   ]
+  }
+ },
+ {
+  "case": "two suggestions, one shared field",
+  "first": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "stale2": [
+   "title"
+  ],
+  "page2": "superseded",
+  "second": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "result": {
+   "title": [
+    "Mp4Composer-android",
+    "Title by one"
+   ]
+  }
+ },
+ {
+  "case": "two suggestions with the same new value",
+  "first": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "second": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "result": {
+   "title": [
+    "vid.stab",
+    "Same new title"
+   ]
+  }
+ },
+ {
+  "case": "archived then restored",
+  "archive": 200,
+  "restore": 200,
+  "whileArchived": [
+   [
+    "status"
+   ],
+   "superseded"
+  ],
+  "after": [
+   [
+    "status"
+   ],
+   "superseded"
+  ],
+  "withdraw": [
+   409,
+   "This contribution is already superseded. The timeline has been refreshed."
+  ],
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "changed": {}
+ },
+ {
+  "case": "new suggestion after the restore",
+  "change": null,
+  "adminList": [],
+  "memberPage": "pending",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "title": [
+    "RIFE (AI Frame Interpolation)",
+    "After the restore"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "merged as a duplicate",
+  "change": 200,
+  "adminList": [
+   "status"
+  ],
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "keptChanged": {}
+ },
+ {
+  "case": "resource deleted",
+  "delete": [
+   200,
+   "Resource deleted successfully"
+  ],
+  "rowsLeft": "0",
+  "list": 200,
+  "approve": [
+   409,
+   "Edit not found or already processed"
+  ]
+ },
+ {
+  "case": "another writer in flight: same field",
+  "waited": 1.5,
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "description": "Newer, written by a slow job",
+  "url": "https://github.com/sdroege/gstreamer-rs",
+  "jobKept": ""
+ },
+ {
+  "case": "another writer in flight: other field",
+  "waited": 1.5,
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "description": "A longer description written for the local ch",
+  "url": "https://github.com/kibotu/Android-FFmpeg-Transcoder",
+  "jobKept": "x"
+ },
+ {
+  "case": "another writer in flight: url",
+  "waited": 1.5,
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "description": "An open source Windows application for conver",
+  "url": "https://github.com/RandomEngy/VidCoder?moved=1",
+  "jobKept": ""
+ },
+ {
+  "case": "40 races: Approve against an admin save of the same field",
+  "tally": {
+   "approve 200 save 200": 33,
+   "approve 409 save 200": 7
+  },
+  "adminTextLost": []
+ },
+ {
+  "case": "40 races: Approve against Withdraw",
+  "tally": {
+   "approve 200 withdraw 409 -> approved": 36,
+   "approve 409 withdraw 200 -> withdrawn": 4
+  },
+  "inconsistent": []
+ },
+ {
+  "case": "15 double approvals",
+  "tally": {
+   "[200, 409]": 15
+  }
+ },
+ {
+  "case": "withdraw",
+  "byAnotherMember": [
+   404,
+   "Contribution not found"
+  ],
+  "byAdmin": [
+   404,
+   "Contribution not found"
+  ],
+  "stillThere": "pending",
+  "unrelated": 200,
+  "byAuthor": [
+   200,
+   "Edit suggestion withdrawn"
+  ],
+  "again": [
+   409,
+   "This contribution is already withdrawn. The timeline has been refreshed."
+  ],
+  "approveAfter": [
+   409,
+   "Edit not found or already processed"
+  ]
+ },
+ {
+  "case": "approve without rights",
+  "signedOut": 401,
+  "member": 403,
+  "status": "pending"
+ },
+ {
+  "case": "superseded stays, even when the old value returns",
+  "first": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "page": "superseded",
+  "admin": "not listed",
+  "again": [
+   409,
+   "Edit not found or already processed"
+  ],
+  "withdraw": [
+   409,
+   "This contribution is already superseded. The timeline has been refreshed."
+  ],
+  "status": "superseded",
+  "title": false
+ },
+ {
+  "case": "value changed and changed back before anyone approves",
+  "between": [
+   [
+    "title"
+   ],
+   "superseded"
+  ],
+  "after": [
+   [],
+   "? 200 ['items', 'pagination', 'summary', 'statusCounts', 'definitions']"
+  ],
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ]
+ },
+ {
+  "case": "public cache after approval",
+  "api": "Seen at once",
+  "page": true
+ }
+]

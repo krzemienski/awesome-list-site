@@ -1,0 +1,12 @@
+# Lane E results
+
+| id | grade | cause | PR | head | evidence | live check |
+|---|---|---|---|---|---|---|
+| E1 | REPRODUCED, fixed | NotificationPreferencesCard saveQuickAction never restored the form on failure | #624 | 43929993e | E1-before.*, E1-after.* | block PATCH /api/notification-preferences, press Unsubscribe all (sign-in) |
+| H2 | REPRODUCED, fixed (admin path; member path not driven) | duplicate check ran outside the editWithinLimit lock; admins took none | #628 | 9553fbaf8 | H2-before.txt, H2-after.txt | two identical POST edits at once: one 201, one 409 (sign-in) |
+| E5 | REPRODUCED, fixed | itemCount counts all memberships; the list hides unapproved and archived | #630 | c060c31ba | E5-before.*, E5-after.* | archive a bookmark in a collection; count follows (sign-in) |
+| H3 | REPRODUCED (signed-in), fixed; guest not reproduced | followRestoredControl ignored wheel and touch | #635 | 8cffd435a | H3-before*.*, H3-after.* | remove, Undo on a slow network, scroll (sign-in) |
+| E6 | bug | one full tag list rolled back the whole bulk add (CollectionRepository.bulkUpdate) | #639 | 32e46d5dd | E6-before.*, E6-after.*, E6-after-single.png | bulk-add a tag to a full and an empty bookmark: the empty one is tagged |
+| E9 | REPRODUCED, fixed | streak days cut with setHours on the server (user-features.ts) | #642 | ec4ad86ef | E9-before.*, E9-after.* | GET /api/user/progress?timeZone= with two zones (sign-in) |
+| H23 | (a) REPRODUCED, fixed; (b) NOT REPRODUCED (no duplicate child names) | onError marked whatever the select held | #645 | bf3a9684d | H23-before-3.*, H23-after.*, H23-neighbor.* (H23-before, -before-2 are failed setups) | local only (needs a refused category) |
+| E10 | NOT a separate bug once E5 (#630) is merged | E5 derives the counts from bookmarks, which already sync across tabs | none | - | E10-on-E5-3.* (E10-on-E5.*, -2 are failed setups) | after #630 ships: two tabs, remove in one, counts follow |

@@ -1,0 +1,51 @@
+== empty + full(20), new tag
+"207 {\"succeeded\":[2],\"failed\":[{\"resourceId\":1,\"code\":\"tag_limit\",\"message\":\"A bookmark can have at most 20 personal tags\"}]}"
+   tags per bookmark: 1:20 2:1+new 3:21 4:19 5:25
+== full alone, new tag
+"400 {\"succeeded\":[],\"failed\":[{\"resourceId\":1,\"code\":\"tag_limit\",\"message\":\"A bookmark can have at most 20 personal tags\"}],\"message\":\"A bookmark can have at most 20 personal tags\",\"error\":\"validation_failed\",\"fieldErrors\":{},\"errors\":[]}"
+   tags per bookmark: 1:20 2:0 3:21 4:19 5:25
+== 19 tags + empty, new tag
+"200 {\"succeeded\":[2,4],\"failed\":[]}"
+   tags per bookmark: 1:20 2:1+new 3:21 4:20+new 5:25
+== full already has the tag + empty
+"200 {\"succeeded\":[1,2],\"failed\":[]}"
+   tags per bookmark: 1:20 2:1 3:21 4:19 5:25
+== full has it in other case + empty
+"200 {\"succeeded\":[1,2],\"failed\":[]}"
+   tags per bookmark: 1:20 2:1 3:21 4:19 5:25
+== over the limit(21), lacks the tag + empty
+"207 {\"succeeded\":[2],\"failed\":[{\"resourceId\":3,\"code\":\"tag_limit\",\"message\":\"A bookmark can have at most 20 personal tags\"}]}"
+   tags per bookmark: 1:20 2:1+new 3:21 4:19 5:25
+== SUSPECT: over the limit(21), already has the tag + empty
+"500 {\"message\":\"Internal Server Error\"}"
+   tags per bookmark: 1:20 2:0 3:21 4:19 5:25
+== SUSPECT: over the limit(21) alone, already has the tag
+"500 {\"message\":\"Internal Server Error\"}"
+   tags per bookmark: 1:20 2:0 3:21 4:19 5:25
+== remove from over the limit(21)
+"200 {\"succeeded\":[3,2],\"failed\":[]}"
+   tags per bookmark: 1:20 2:0 3:20 4:19 5:25
+== remove from 25, still over
+"200 {\"succeeded\":[5],\"failed\":[]}"
+   tags per bookmark: 1:20 2:0 3:21 4:19 5:24
+== remove a tag nobody has
+"200 {\"succeeded\":[1,2,3],\"failed\":[]}"
+   tags per bookmark: 1:20 2:0 3:21 4:19 5:25
+== not bookmarked + full + empty
+"207 {\"succeeded\":[2],\"failed\":[{\"resourceId\":9,\"code\":\"not_bookmarked\",\"message\":\"Resource is not in your bookmarks\"},{\"resourceId\":1,\"code\":\"tag_limit\",\"message\":\"A bookmark can have at most 20 personal tags\"}]}"
+   tags per bookmark: 1:20 2:1+new 3:21 4:19 5:25
+== not bookmarked alone
+"400 {\"succeeded\":[],\"failed\":[{\"resourceId\":9,\"code\":\"not_bookmarked\",\"message\":\"Resource is not in your bookmarks\"}],\"message\":\"Resource is not in your bookmarks\",\"error\":\"validation_failed\",\"fieldErrors\":{},\"errors\":[]}"
+   tags per bookmark: 1:20 2:0 3:21 4:19 5:25
+== bad tag: markup
+"400 {\"message\":\"Tag contains unsupported characters\",\"errors\":[{\"code\":\"custom\",\"path\":[\"action\",\"tag\"],\"message\":\"Tag contains unsupported characters\"}],\"error\":\"validation_failed\",\"fieldErrors\":{}}"
+   tags per bookmark: 1:20 2:0 3:21 4:19 5:25
+== bad tag: 41 letters
+"400 {\"message\":\"Tag must be 40 characters or fewer\",\"errors\":[{\"origin\":\"string\",\"code\":\"too_big\",\"maximum\":40,\"inclusive\":true,\"path\":[\"action\",\"tag\"],\"message\":\"Tag must be 40 characters or fewer\"}],\"error\":\"validation_failed\",\"fieldErrors\":{}}"
+   tags per bookmark: 1:20 2:0 3:21 4:19 5:25
+== archive over-limit and full
+"200 {\"succeeded\":[1,3],\"failed\":[]}"
+   tags per bookmark: 1:20 2:0 3:21 4:19 5:25
+== status over-limit and full
+"200 {\"succeeded\":[1,3],\"failed\":[]}"
+   tags per bookmark: 1:20 2:0 3:21 4:19 5:25

@@ -1,0 +1,25 @@
+1 direct visit /resource/91
+  direct                             "replit:91 x1, mixpanel:91 x1, posthog:91 x1, amplitude:91 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+2 in-app 91 -> 1698 (both load), Back, Forward
+  to-1698                            "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, posthog:91 x1, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+  back-to-91                         "replit:91 x1, mixpanel:91 x1, posthog:91 x1, posthog:1698 x1, amplitude:91 x1, amplitude:1698 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+  forward-to-1698                    "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x2, amplitude:1698 x1, posthog:91 x2, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+3 in-app, detail read answers 500, Retry fails, Retry works
+  failed                             "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:91 x1, amplitude:1698 x1, posthog:91 x1, ga:1698 x1 | at /resource/1698 | h1 Resource temporarily unavailable"
+  retry-fails                        "amplitude:1698 x2, replit:1698 x1, mixpanel:1698 x1, posthog:1698 x2, ga:1698 x1 | at /resource/1698 | h1 Resource temporarily unavailable"
+  retry-works                        "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x3, amplitude:1698 x1, posthog:91 x1, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+4 in-app, read answers 410
+  gone                               "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:91 x1, amplitude:1698 x1, posthog:91 x1, ga:1698 x1 | at /resource/1698 | h1 Page Not Found"
+5 in-app, read hangs 12 s, visitor goes Back before it answers
+  left-early                         "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, replit:91 x1, mixpanel:91 x1, posthog:91 x2, amplitude:91 x1, ga:1698 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+6 in-app, slow read
+  at-5s                              "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, posthog:91 x1, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+  after-answer                       "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, posthog:91 x1, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+7 reload of the same page
+  reload                             "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+8 in-app to a combined duplicate (1400 kept as 1925), then Back, Forward
+  duplicate                          "replit:1400 x1, mixpanel:1400 x1, posthog:1400 x1, replit:1925 x1, mixpanel:1925 x1, posthog:1925 x1, posthog:91 x1, amplitude:91 x1, amplitude:1400 x1, amplitude:1925 x1, ga:1400 x1, ga:1925 x1 | at /resource/1925 | h1 ZLMediaKit"
+  back                               "replit:91 x1, mixpanel:91 x1, posthog:91 x2, amplitude:91 x1, amplitude:1400 x1, amplitude:1925 x1, posthog:1400 x1, posthog:1925 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+  forward                            "replit:1925 x1, mixpanel:1925 x1, posthog:1925 x1, amplitude:1925 x1, posthog:91 x1, posthog:1400 x1, ga:1925 x1 | at /resource/1925 | h1 ZLMediaKit"
+9 missing id direct
+  missing                            "no view | at /resource/99999999 | h1 Page Not Found"

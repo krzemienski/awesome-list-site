@@ -1,0 +1,1050 @@
+[
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "loaded: click",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "loaded: tap",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "loaded: Enter",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "loaded: Space",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "loaded: ArrowDown",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "loaded: bare click()",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "while loading: click",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "while loading: tap",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "while loading: Enter",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "while loading: Space",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "while loading: ArrowDown",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "while loading: bare click()",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then click elsewhere, then the file arrives",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "HomeAboutABOUT THIS PROJECTA f"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then Escape, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then Tab, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then browser Back, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then page change by script, then the file arrives",
+  "late": true,
+  "before": "/categories",
+  "url": "/categories",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then scroll wheel, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then other tab, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then click elsewhere, then the file arrives",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "HomeAboutABOUT THIS PROJECTA f"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then Escape, then the file arrives",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "button"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then Tab, then the file arrives",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "What is Awesome Video?"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then browser Back, then the file arrives",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "A field journal for video engi"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then page change by script, then the file arrives",
+  "late": false,
+  "before": "/categories",
+  "url": "/categories",
+  "open": false,
+  "expanded": "false",
+  "focus": "All Categories"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then scroll wheel, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then other tab, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then click elsewhere, then the file fails",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "HomeAboutABOUT THIS PROJECTA f"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then Escape, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then Tab, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then browser Back, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then page change by script, then the file fails",
+  "late": true,
+  "before": "/categories",
+  "url": "/sign-in?redirect_url=%2Fcategories",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then scroll wheel, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "click, then other tab, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then click elsewhere, then the file fails",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "HomeAboutABOUT THIS PROJECTA f"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then Escape, then the file fails",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "button"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then Tab, then the file fails",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "What is Awesome Video?"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then browser Back, then the file fails",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "A field journal for video engi"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then page change by script, then the file fails",
+  "late": false,
+  "before": "/categories",
+  "url": "/categories",
+  "open": false,
+  "expanded": "false",
+  "focus": "All Categories"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then scroll wheel, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "Enter, then other tab, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "two quick presses, loaded",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "button"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "two quick presses, while loading",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "file fails, click",
+  "goes": "/sign-in",
+  "nextPressOpens": false,
+  "nextUrl": "/sign-in",
+  "newRequests": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 1440,
+  "case": "file fails, Enter",
+  "goes": "/sign-in?redirect_url=%2Fabout",
+  "nextPressOpens": false,
+  "nextUrl": "/sign-in",
+  "newRequests": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "loaded: click",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "loaded: tap",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "loaded: Enter",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "loaded: Space",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "loaded: ArrowDown",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "loaded: bare click()",
+  "held": true,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "while loading: click",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "while loading: tap",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "while loading: Enter",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "while loading: Space",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "while loading: ArrowDown",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "while loading: bare click()",
+  "held": false,
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself",
+  "afterEscape": [
+   false,
+   "button"
+  ],
+  "errors": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then click elsewhere, then the file arrives",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "HomeAboutABOUT THIS PROJECTA f"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then Escape, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then Tab, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then browser Back, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then page change by script, then the file arrives",
+  "late": true,
+  "before": "/categories",
+  "url": "/categories",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then scroll wheel, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then other tab, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then click elsewhere, then the file arrives",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "HomeAboutABOUT THIS PROJECTA f"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then Escape, then the file arrives",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "button"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then Tab, then the file arrives",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "What is Awesome Video?"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then browser Back, then the file arrives",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "A field journal for video engi"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then page change by script, then the file arrives",
+  "late": false,
+  "before": "/categories",
+  "url": "/categories",
+  "open": false,
+  "expanded": "false",
+  "focus": "All Categories"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then scroll wheel, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then other tab, then the file arrives",
+  "late": true,
+  "before": "/about",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:Sign in"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then click elsewhere, then the file fails",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "HomeAboutABOUT THIS PROJECTA f"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then Escape, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then Tab, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then browser Back, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then page change by script, then the file fails",
+  "late": true,
+  "before": "/categories",
+  "url": "/sign-in?redirect_url=%2Fcategories",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then scroll wheel, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "click, then other tab, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then click elsewhere, then the file fails",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "HomeAboutABOUT THIS PROJECTA f"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then Escape, then the file fails",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "button"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then Tab, then the file fails",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "What is Awesome Video?"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then browser Back, then the file fails",
+  "late": false,
+  "before": "/about",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "A field journal for video engi"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then page change by script, then the file fails",
+  "late": false,
+  "before": "/categories",
+  "url": "/categories",
+  "open": false,
+  "expanded": "false",
+  "focus": "All Categories"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then scroll wheel, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "Enter, then other tab, then the file fails",
+  "late": true,
+  "before": "/about",
+  "url": "/sign-in?redirect_url=%2Fabout",
+  "open": false,
+  "expanded": "false",
+  "focus": "Welcome back"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "two quick presses, loaded",
+  "url": "/about",
+  "open": false,
+  "expanded": "false",
+  "focus": "button"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "two quick presses, while loading",
+  "url": "/about",
+  "open": true,
+  "expanded": "true",
+  "focus": "menu:itself"
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "file fails, click",
+  "goes": "/sign-in",
+  "nextPressOpens": false,
+  "nextUrl": "/sign-in",
+  "newRequests": 0
+ },
+ {
+  "engine": "webkit",
+  "w": 390,
+  "case": "file fails, Enter",
+  "goes": "/sign-in?redirect_url=%2Fabout",
+  "nextPressOpens": false,
+  "nextUrl": "/sign-in",
+  "newRequests": 0
+ }
+]

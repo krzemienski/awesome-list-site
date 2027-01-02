@@ -1,0 +1,22 @@
+chrome 159.0.8154.113
+659c file is back after query-only Back
+  card shown                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"failure card"} reloads 1
+  after query-only Back                    {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 0
+  file is back, first open                 {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 1
+  requests for the file: 2
+659c file is back after path change
+  card shown                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"failure card"} reloads 1
+  after path change                        {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 0
+  file is back, first open                 {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 1
+  requests for the file: 2
+webkit 27.2
+659c file is back after query-only Back
+  card shown                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"failure card"} reloads 1
+  after query-only Back                    {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 0
+  file is back, first open                 {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 1
+  requests for the file: 1
+659c file is back after path change
+  card shown                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"failure card"} reloads 1
+  after path change                        {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 0
+  file is back, first open                 {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 1
+  requests for the file: 0

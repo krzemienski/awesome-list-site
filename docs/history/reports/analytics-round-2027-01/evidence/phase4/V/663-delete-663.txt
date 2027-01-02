@@ -1,0 +1,28 @@
+chrome 159.0.8154.113
+663a delete the only user of the last page (21 users, page 2)
+  admin sign-in 200
+  page 1                               {"title":"Users (21)","rows":19,"none":false,"pager":"Page 1 of 2","prev":true,"focus":"button-user-tools"}
+  page 2                               {"title":"Users (21)","rows":1,"none":false,"pager":"Page 2 of 2","prev":true,"focus":"button-users-prev-page"}
+  deleted                              {"title":"Users (20)","rows":19,"none":false,"pager":"no pager text","prev":false,"focus":"input-user-search"}
+  later                                {"title":"Users (20)","rows":19,"none":false,"pager":"no pager text","prev":false,"focus":"input-user-search"}
+663b 41 users: last page, then the page before, twice
+  page 3                               {"title":"Users (41)","rows":1,"none":false,"pager":"Page 3 of 3","prev":true,"focus":"button-users-prev-page"}
+  deleted                              {"title":"Users (40)","rows":20,"none":false,"pager":"Page 2 of 2","prev":true,"focus":"input-user-search"}
+  another deleted on page 2            {"title":"Users (39)","rows":19,"none":false,"pager":"Page 2 of 2","prev":true,"focus":"input-user-search"}
+663e last two pages emptied elsewhere, then the tab refreshes
+  page 4                               {"title":"Users (61)","rows":1,"none":false,"pager":"Page 4 of 4","prev":true,"focus":"button-users-prev-page"}
+  after the refresh                    {"title":"Users (61)","rows":1,"none":false,"pager":"Page 4 of 4","prev":true,"focus":"button-users-prev-page"}
+webkit 27.2
+663a delete the only user of the last page (21 users, page 2)
+  admin sign-in 200
+  page 1                               {"title":"Users (21)","rows":19,"none":false,"pager":"Page 1 of 2","prev":true,"focus":"DIV"}
+  page 2                               {"title":"Users (21)","rows":1,"none":false,"pager":"Page 2 of 2","prev":true,"focus":"button-users-prev-page"}
+  deleted                              {"title":"Users (20)","rows":19,"none":false,"pager":"no pager text","prev":false,"focus":"input-user-search"}
+  later                                {"title":"Users (20)","rows":19,"none":false,"pager":"no pager text","prev":false,"focus":"input-user-search"}
+663b 41 users: last page, then the page before, twice
+  page 3                               {"title":"Users (41)","rows":1,"none":false,"pager":"Page 3 of 3","prev":true,"focus":"button-users-prev-page"}
+  deleted                              {"title":"Users (40)","rows":20,"none":false,"pager":"Page 2 of 2","prev":true,"focus":"input-user-search"}
+  another deleted on page 2            {"title":"Users (39)","rows":19,"none":false,"pager":"Page 2 of 2","prev":true,"focus":"input-user-search"}
+663e last two pages emptied elsewhere, then the tab refreshes
+  page 4                               {"title":"Users (61)","rows":1,"none":false,"pager":"Page 4 of 4","prev":true,"focus":"button-users-prev-page"}
+  after the refresh                    {"title":"Users (61)","rows":1,"none":false,"pager":"Page 4 of 4","prev":true,"focus":"button-users-prev-page"}

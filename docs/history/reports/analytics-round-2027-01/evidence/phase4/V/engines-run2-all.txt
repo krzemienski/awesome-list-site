@@ -1,0 +1,48 @@
+chrome 159.0.8154.113
+662a offline on Terms, leave, online, then About's files gone until a reload
+  Terms, offline                           {"at":"/terms","h1":"Couldn't load this page — you appear to be offline","card":"Couldn't load this page — you appear to be offline\n\nCheck yo","palette":"closed"} reloads 0
+  About 2.5 s                              {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 1
+  About 12.5 s                             {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 1
+662a2 offline on Terms, recovers there, then About's files gone until a reload
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/
+662b offline on About, leave, online, About again
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/
+662c About and Terms both fail offline
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/
+662d offline on Terms, leave, online, then About's files gone for good
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/
+662e About's files gone until a reload, never offline
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/
+control: no failure, in-app About and Terms
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/
+659a search file gone, query-only Back and Forward
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/category/media-tools
+659b working palette while the query changes
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/category/media-tools
+634 share
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/resource/91
+635 undo
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/bookmarks
+webkit 27.2
+662a offline on Terms, leave, online, then About's files gone until a reload
+  SCRIPT ERROR Error: page.goto: The network connection was lost.
+662a2 offline on Terms, recovers there, then About's files gone until a reload
+  SCRIPT ERROR Error: page.goto: The network connection was lost.
+662b offline on About, leave, online, About again
+  SCRIPT ERROR Error: page.goto: The network connection was lost.
+662c About and Terms both fail offline
+  SCRIPT ERROR Error: page.goto: The network connection was lost.
+662d offline on Terms, leave, online, then About's files gone for good
+  SCRIPT ERROR Error: page.goto: The network connection was lost.
+662e About's files gone until a reload, never offline
+  SCRIPT ERROR Error: page.goto: The network connection was lost.
+control: no failure, in-app About and Terms
+  SCRIPT ERROR Error: page.goto: The network connection was lost.
+659a search file gone, query-only Back and Forward
+  SCRIPT ERROR Error: page.goto: The network connection was lost.
+659b working palette while the query changes
+  SCRIPT ERROR Error: page.goto: The network connection was lost.
+634 share
+  SCRIPT ERROR Error: page.goto: The network connection was lost.
+635 undo
+  SCRIPT ERROR Error: page.goto: The network connection was lost.

@@ -1,0 +1,4 @@
+Production 2c90096f0, 2027-01-02, /api/health/ready 200, signed out, 1280 wide. From /about to the home page inside the app; time until the first resource link shows; kind counts held back inside the page.
+#657 /?tag=ffmpeg, counts held 8 s: list after 865 ms (its own data arrived at 622 ms). Without the hold: 730 ms. Before: about 2,050 to 2,080 ms.
+     / (plain), counts held 8 s: 2,321 ms, the intended wait of up to 2 s.
+An earlier run of both pages at once, right after a cold start, gave 2,878 ms for the tag view; the request log of the separate runs shows that the counts are not what it waits for.

@@ -1,0 +1,12 @@
+== 20 tags + empty, add new tag (width 1440, key Enter on "Add")
+"1 updated; 1 couldn't be changed"
+   tags: 2:1 3:20
+== 20 tags + empty, add new tag, phone (width 390, key Enter on "Skip to main content")
+null
+   tags: 2:0 3:20
+== 21 tags + empty, add t5, which the 21 already hold (width 1440, key Enter on "Add")
+"Couldn't update your library | Nothing was changed. Please try again."
+   tags: 2:0 3:21
+== 21 tags + empty, add new tag (width 1440, key Enter on "Add")
+"1 updated; 1 couldn't be changed"
+   tags: 2:1 3:21

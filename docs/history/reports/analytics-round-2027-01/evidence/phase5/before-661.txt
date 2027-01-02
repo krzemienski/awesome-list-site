@@ -1,0 +1,7 @@
+#661 before. 2027-01-02T07:57:58.431Z. /api/version: {"revision":"558505a2cc4036e63afc69c7dbb3c5c8f923eb20"}
+Signed out, system Chrome 159.0.8154.113 headless (Playwright), UA contains awesome-audit, every other host behind a dead proxy. Every request that is not GET/HEAD/OPTIONS is held inside the browser: never sent, never answered.
+hold check: a probe POST was held (no answer in 3 s)
+after Google: held ["POST awesome.video/api/__clerk/v1/client/sign_ins"]; "Email me a sign-in code" aria-disabled=false
+after "Email me a sign-in code": held ["POST awesome.video/api/__clerk/v1/client/sign_ins","POST awesome.video/api/__clerk/v1/client/sign_ins"]
+sign-in attempts the page tried to send: 2
+non-GET requests that got any response: 0

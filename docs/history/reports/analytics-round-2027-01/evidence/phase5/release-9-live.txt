@@ -1,0 +1,2 @@
+Production 435b28562, 2027-01-02, /api/health/ready 200, signed out.
+#648 GET /api/resources?provider=github: total 2,500 (2,400 on the release before). All 2,500 rows read: every one has provider "github". provider=unknown: 3 rows, none on github.com.

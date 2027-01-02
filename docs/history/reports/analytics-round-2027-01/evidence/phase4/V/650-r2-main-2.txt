@@ -1,0 +1,15 @@
+#650 main 2027-01-02T08:28:53.125Z scenes fail-offline-regrant,fail-503-regrant-fast,fail-503-regrant-15s,decline-online-reload,decline-offline-reload,allow-retry,allow-offline-back,two-tabs-decline,two-tabs-decline-allow,storage-blocked
+[fail-offline-regrant] queued before Decline ["page_viewed#76fcf03f"]; uploaded after Allow+online [["13.1","ok",["page_viewed#76fcf03f"]],["22.2","ok",["page_viewed#7acf9489"]]]; OLD SENT 1; new sent twice 0; queue left []
+[fail-503-regrant-fast] old ["page_viewed#43c9b5fa"]; Decline→Allow 137 ms; after [["5.2","ok",["page_viewed#43c9b5fa"]],["16.6","ok",["page_viewed#c86d7484"]]]; OLD SENT 1; queue left []
+[fail-503-regrant-15s] old ["page_viewed#f3600c2f"]; uploads between Decline and Allow or after [["25.5","ok",["page_viewed#9a6db144"]]]; OLD SENT 0
+[decline-online-reload] queued 2; uploads in 45 s after Decline: 1 [["8.3","ok",["page_viewed#0dbb7c14","page_viewed#8e5414b6"]]]; queue []
+[decline-online-reload] after reload: uploads 0; queue []; refusal count null
+[decline-offline-reload] queued offline 1; uploads after Decline then online: 1 [["10.5","ok",["page_viewed#ae0d0cdc"]]]
+[decline-offline-reload] after reload: uploads 0; queue []
+[allow-retry] 503 uploads 4; ids tried 3, accepted 3, never accepted 0, accepted twice 0, page_viewed accepted 3; queue left []; field false
+[allow-offline-back] queued offline 1, of them accepted once 1; ids tried 3, accepted 3, never accepted 0, accepted twice 0, page_viewed accepted 3; queue left []
+[two-tabs-decline] other tab declines: uploads in 35 s 1 [["10.4","ok",["page_viewed#0f929f3d","page_viewed#ef2615c0"]]]; queue []
+[two-tabs-decline-allow] other tab declines and allows: old 3; after [["8.2","ok",["page_viewed#7f265c1e","page_viewed#cfc1484f"]],["9.0","ok",["page_viewed#7f265c1e","page_viewed#cfc1484f","page_viewed#26ef1cf2"]],["42.7","ok",["page_viewed#925f6a8b"]]]; OLD SENT 5
+[storage-blocked] localStorage read: SecurityError
+[storage-blocked] after Allow: uploads 0 []
+[storage-blocked] after Decline: uploads 0

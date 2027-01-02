@@ -1,0 +1,9 @@
+second admin can list: 200
+A dismissed / B dismissed, 40 at once: codes {(200, 409): 37, (409, 200): 3}, rounds where the stored decision is not the single winner's: 0
+A resolves: 200 ('resolved', 'A')
+  then B dismissed: 409 This report was already resolved. | stored ('resolved', 'A') time kept True
+  then A again resolved: 409 This report was already resolved. | stored ('resolved', 'A') time kept True
+  then A dismissed: 409 This report was already resolved. | stored ('resolved', 'A') time kept True
+bad: status (400, {'message': 'status must be resolved or dismissed', 'error': 'validation_failed', 'fieldErrors': {}, 'errors': []}) | missing (404, {'message': 'Report not found'}) | reporter is not an admin 403 | signed out 401
+audit rows for this report: link_report.resolved|242 link_report.dismissed|254
+reporter reports a resolved one again: 200 open ('open', '-', '') | B handles it: 200 ('dismissed', 'B')

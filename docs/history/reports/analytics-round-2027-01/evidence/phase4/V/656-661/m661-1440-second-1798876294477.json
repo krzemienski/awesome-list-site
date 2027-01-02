@@ -1,0 +1,22 @@
+{
+ "variant": "m661",
+ "width": 1440,
+ "second": {
+  "first": [
+   "sign_ins"
+  ],
+  "second": [],
+  "s": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 0,
+   "alert": null,
+   "held": "true,true,true",
+   "google": "Redirecting to Google…",
+   "focus": "button-sign-in-email-code"
+  }
+ },
+ "left": 0
+}

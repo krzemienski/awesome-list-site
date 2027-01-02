@@ -1,0 +1,5 @@
+chrome 159.0.8154.113
+663e last two pages emptied elsewhere, then the tab refreshes
+  admin sign-in 200
+  page 4                               {"title":"Users (61)","rows":1,"none":false,"pager":"Page 4 of 4","prev":true,"focus":"button-users-prev-page"}
+  after the refresh                    {"title":"Users (33)","rows":13,"none":false,"pager":"Page 2 of 2","prev":true,"focus":"button-users-prev-page"}

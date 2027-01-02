@@ -1,0 +1,34 @@
+## revision 4138dacfc login 200
+-- reopen
+finished 13:10:43.296 | page done=true list 2/2 continue 100% done=true profile {"totalResources":1956,"completedResources":1,"streakDays":1} milestone rows done 1
+required step added: null | page done=false list 2/3 continue 67% done=false profile {"totalResources":1956,"completedResources":0,"streakDays":1} milestone rows done 0
+it is finished too: 13:10:43.426 | page done=true list 3/3 continue 100% done=true profile {"totalResources":1956,"completedResources":1,"streakDays":1} milestone rows done 1
+then deleted: 13:10:43.426 | page done=true list 2/2 continue 100% done=true profile {"totalResources":1956,"completedResources":1,"streakDays":1} milestone rows done 1
+optional row in a step: finished 13:10:43.479 -> made required null -> optional again 13:10:43.491
+-- first date stays
+{"first":"13:10:43.500","title":"13:10:43.500","groupMadeRequired":null,"backToOptional":"13:10:43.537","reorder":"13:10:43.537","journeyEdit":"13:10:43.537"}
+optional ticked 13:10:43.553
+same request again 13:10:43.579
+optional unticked 13:10:43.583
+required unticked null
+finished again 13:10:43.613
+four writes at once: before 13:10:43.622 after 13:10:43.661 200,200,200,200
+finished null admin adds required null member finishes it null journeyBecameComplete again is expected
+-- nobody finished by accident
+no steps done |  | optional added null | made required null | optional null | deleted null
+part way |  | optional added null | made required null | optional null | deleted null
+journey without steps |  | optional added null | made required null | optional null | deleted null
+only optional steps |  | optional added null | made required null | optional null | deleted null
+only optional, one of two done |  | optional added null | made required null | optional null | deleted null
+finished journey loses its only step: null
+unfinished step removed, the rest is done: null
+-- reorder that splits a step (API only)
+file://$TMPDIR/r27-y-j.mjs:32
+  { const { j, ids } = await mk([[1], [1, 1]]); await start(j); await prog(j, [ids[0]]); const r = await api("POST", `/api/admin/journeys/${j}/steps/reorder`, { stepIds: ids }); say("reorder", r.s, "finished date", await done(j), "should be finished", should(await steps(j), new Set((await row(j)).completed_steps)), "|", await view(j)); }
+                                                                                                                                                                                                                                                                                                          ^
+
+TypeError: Cannot read properties of undefined (reading 'completed_steps')
+    at file://$TMPDIR/r27-y-j.mjs:32:299
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v26.15.1

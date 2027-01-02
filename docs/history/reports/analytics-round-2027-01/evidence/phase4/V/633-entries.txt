@@ -1,0 +1,301 @@
+Hack-with-Github_Awesome-Hacking.md          base 0 head 0 | all base entries kept unchanged and in order: true | new 0 | unread 0
+akullpp_awesome-java.md                      base 0 head 0 | all base entries kept unchanged and in order: true | new 0 | unread 0
+avelino_awesome-go.md                        base 3259 head 3264 | all base entries kept unchanged and in order: true | new 5 | unread 0
+awesome-selfhosted_awesome-selfhosted.md     base 1205 head 1275 | all base entries kept unchanged and in order: true | new 70 | unread 0
+binhnguyennus_awesome-scalability.md         base 917 head 919 | all base entries kept unchanged and in order: true | new 2 | unread 0
+enaqx_awesome-react.md                       base 0 head 0 | all base entries kept unchanged and in order: true | new 0 | unread 0
+fffaraz_awesome-cpp.md                       base 1434 head 1441 | all base entries kept unchanged and in order: true | new 7 | unread 1
+josephmisiti_awesome-machine-learning.md     base 1234 head 1257 | all base entries kept unchanged and in order: true | new 23 | unread 6
+krzemienski_awesome-video.md                 base 4267 head 4267 | all base entries kept unchanged and in order: true | new 0 | unread 0
+matteocrippa_awesome-swift.md                base 1112 head 1112 | all base entries kept unchanged and in order: true | new 0 | unread 0
+public-apis_public-apis.md                   base 8 head 10 | all base entries kept unchanged and in order: true | new 2 | unread 0
+rust-unofficial_awesome-rust.md              base 1510 head 2184 | all base entries kept unchanged and in order: true | new 674 | unread 1
+sbilly_awesome-security.md                   base 311 head 312 | all base entries kept unchanged and in order: true | new 1 | unread 0
+sindresorhus_awesome-nodejs.md               base 591 head 591 | all base entries kept unchanged and in order: true | new 0 | unread 0
+sindresorhus_awesome.md                      base 675 head 675 | all base entries kept unchanged and in order: true | new 0 | unread 0
+sitkevij_awesome-video.md                    base 176 head 176 | all base entries kept unchanged and in order: true | new 0 | unread 0
+veggiemonk_awesome-docker.md                 base 353 head 397 | all base entries kept unchanged and in order: true | new 44 | unread 1
+vinta_awesome-python.md                      base 601 head 601 | all base entries kept unchanged and in order: true | new 0 | unread 0
+vuejs_awesome-vue.md                         base 936 head 1061 | all base entries kept unchanged and in order: true | new 125 | unread 22
+ziadoz_awesome-php.md                        base 0 head 0 | all base entries kept unchanged and in order: true | new 0 | unread 0
+
+=== new entries (up to 14 per list, evenly spread)
+avelino_awesom SRC - [console](https://github.com/reeflective/console) Closed-loop application library for Cobra commands, with oh-my-posh prompts, and more. 
+     -> console | https://github.com/reeflective/console | Closed-loop application library for Cobra commands, with oh-my-posh prompts, and more.
+avelino_awesom SRC - [go-freelru](https://github.com/elastic/go-freelru) A GC-less, fast and generic LRU hashmap library with optional locking, sharding, eviction and expiration. 
+     -> go-freelru | https://github.com/elastic/go-freelru | A GC-less, fast and generic LRU hashmap library with optional locking, sharding, eviction and expiration.
+avelino_awesom SRC - [Web-Mercator-Projection](https://github.com/jorelosorio/web-mercator-projection) A project to easily use and convert LonLat, Point and Tile to display info, markers, etc, in a map using the Web Mercator Proj 
+     -> Web-Mercator-Projection | https://github.com/jorelosorio/web-mercator-projection | A project to easily use and convert LonLat, Point and Tile to display info, markers, etc, in a map using the Web Mercator Projection.
+avelino_awesom SRC - [hvalid](https://github.com/lyonnee/hvalid) hvalid is a lightweight validation library written in Go language. It provides a custom validator interface and a series of common validation functions to help deve 
+     -> hvalid | https://github.com/lyonnee/hvalid | hvalid is a lightweight validation library written in Go language. It provides a custom validator interface and a series of common validation function
+avelino_awesom SRC - [valix](https://github.com/marrow16/valix) Go package for validating requests 
+     -> valix | https://github.com/marrow16/valix | Go package for validating requests
+awesome-selfho SRC - [Daily Stars Explorer](https://emanuelef.github.io/daily-stars-explorer) `⚠` - Track GitHub repo trends with daily star insights to see growth and community interest over time. ([Demo](https://emanuelef.githu 
+     -> Daily Stars Explorer | https://emanuelef.github.io/daily-stars-explorer | Track GitHub repo trends with daily star insights to see growth and community interest over time. (Demo, Source Code) MIT Go/Nodejs/Docker
+awesome-selfho SRC - [Ganymede](https://github.com/Zibbp/ganymede) `⚠` - Twitch VOD and live stream archiving platform. Includes a rendered chat for each archive. `GPL-3.0` `Docker` 
+     -> Ganymede | https://github.com/Zibbp/ganymede | Twitch VOD and live stream archiving platform. Includes a rendered chat for each archive. GPL-3.0 Docker
+awesome-selfho SRC - [LazyLibrarian](https://gitlab.com/LazyLibrarian/LazyLibrarian) `⚠` - Follow authors and grab metadata for all your digital reading needs. It uses a combination of Goodreads, Librarything and optionally Googl 
+     -> LazyLibrarian | https://gitlab.com/LazyLibrarian/LazyLibrarian | Follow authors and grab metadata for all your digital reading needs. It uses a combination of Goodreads, Librarything and optionally GoogleBooks as so
+awesome-selfho SRC - [Localess](https://localess.org/home) `⚠` - Powerful translation management and content management system. Manage and translate your website or app content into multiple languages, using AI to translate faste 
+     -> Localess | https://localess.org/home | Powerful translation management and content management system. Manage and translate your website or app content into multiple languages, using AI to t
+awesome-selfho SRC - [EverShop](https://evershop.io/) `⚠` - E-commerce platform with essential commerce features. Modular architecture and fully customizable. ([Demo](https://demo.evershop.io/), [Source Code](https://github.com/e 
+     -> EverShop | https://evershop.io/ | E-commerce platform with essential commerce features. Modular architecture and fully customizable. (Demo, Source Code) GPL-3.0 Docker/Nodejs
+awesome-selfho SRC - [Gaseous Server](https://github.com/gaseous-project/gaseous-server) `⚠` - Game ROM manager with a built-in web-based emulator using multiple sources to identify and provide metadata. `AGPL-3.0` `Docker/.NET` 
+     -> Gaseous Server | https://github.com/gaseous-project/gaseous-server | Game ROM manager with a built-in web-based emulator using multiple sources to identify and provide metadata. AGPL-3.0 Docker/.NET
+awesome-selfho SRC - [Mere Medical](https://meremedical.co/) `⚠` - Manage all of your medical records from Epic MyChart, Cerner, and OnPatient patient portals in one place. Privacy-focused and offline-first. ([Demo](https://demo. 
+     -> Mere Medical | https://meremedical.co/ | Manage all of your medical records from Epic MyChart, Cerner, and OnPatient patient portals in one place. Privacy-focused and offline-first. (Demo, So
+awesome-selfho SRC - [HomeTube](https://hometube.latentnoise.dev) `⚠` - Web UI to download videos and playlists from 1700+ sites into a Plex or Jellyfin library, with quality selection, SponsorBlock sponsor removal, subtitles, cl 
+     -> HomeTube | https://hometube.latentnoise.dev | Web UI to download videos and playlists from 1700+ sites into a Plex or Jellyfin library, with quality selection, SponsorBlock sponsor removal, subtit
+awesome-selfho SRC - [TrackWatch](https://trackwatch.emlopezr.com) `⚠` - Automated music release tracker for Spotify with email notifications, discography generator, and ghost track cleaner (alternative to Release Radar). ([Sourc 
+     -> TrackWatch | https://trackwatch.emlopezr.com | Automated music release tracker for Spotify with email notifications, discography generator, and ghost track cleaner (alternative to Release Radar). (
+awesome-selfho SRC - [Stretto](https://github.com/benkaiser/stretto) `⚠` - Music player with Youtube/Soundcloud import and iTunes/Spotify discovery. ([Demo](https://next.kaiserapps.com), [Clients](https://github.com/benkaiser/str 
+     -> Stretto | https://github.com/benkaiser/stretto | Music player with Youtube/Soundcloud import and iTunes/Spotify discovery. (Demo, Clients) MIT Nodejs
+awesome-selfho SRC - [Digiread](https://ladigitale.dev/digiread/) `⚠` - Clean up online pages and articles using Mozilla's Readability (documentation in French). ([Source Code](https://codeberg.org/ladigitale/digiread)) `AGPL-3.0 
+     -> Digiread | https://ladigitale.dev/digiread/ | Clean up online pages and articles using Mozilla's Readability (documentation in French). (Source Code) AGPL-3.0 Nodejs/PHP
+awesome-selfho SRC - [Yamtrack](https://github.com/FuzzyGrim/Yamtrack) `⚠` - Media tracker for movies, tv shows, anime, manga, video games and books. ([Demo](https://github.com/FuzzyGrim/Yamtrack?tab=readme-ov-file#demo)) `AGPL-3 
+     -> Yamtrack | https://github.com/FuzzyGrim/Yamtrack | Media tracker for movies, tv shows, anime, manga, video games and books. (Demo) AGPL-3.0 Docker/Python
+awesome-selfho SRC - [Bitwarden](https://bitwarden.com/) `⚠` - Password manager with a webapp, browser extension, and mobile app. ([Source Code](https://github.com/bitwarden/server)) `AGPL-3.0` `Docker/C#` 
+     -> Bitwarden | https://bitwarden.com/ | Password manager with a webapp, browser extension, and mobile app. (Source Code) AGPL-3.0 Docker/C#
+awesome-selfho SRC - [Self Host Blocks](https://github.com/ibizaman/selfhostblocks) `⚠` - Modular server management based on NixOS modules and focused on best practices. `AGPL-3.0` `Nix` 
+     -> Self Host Blocks | https://github.com/ibizaman/selfhostblocks | Modular server management based on NixOS modules and focused on best practices. AGPL-3.0 Nix
+binhnguyennus_ SRC * [Data Access for Highly-Scalable Solutions: Using SQL, NoSQL, and Polyglot Persistence](https://docs.microsoft.com/en-us/previous-versions/msp-n-p/dn271399(v=pandp.10)) 
+     -> Data Access for Highly-Scalable Solutions: Using SQL, NoSQL, and Polyglot Persistence | https://docs.microsoft.com/en-us/previous-versions/msp-n-p/dn271399(v=pandp.10) | 
+binhnguyennus_ SRC * [Sharding](https://quabase.sei.cmu.edu/mediawiki/index.php/Shard_data_set_across_multiple_servers_(Range-based)) 
+     -> Sharding | https://quabase.sei.cmu.edu/mediawiki/index.php/Shard_data_set_across_multiple_servers_(Range-based) | 
+fffaraz_awesom SRC * [libtorrent](https://github.com/arvidn/libtorrent) (a.k.a. libtorrent-rasterbar) - An efficient feature complete C++ bittorrent implementation. [BSD] 
+     -> libtorrent | https://github.com/arvidn/libtorrent | An efficient feature complete C++ bittorrent implementation. [BSD]
+fffaraz_awesom SRC * [LibTorrent](https://github.com/rakshasa/libtorrent) (a.k.a. libtorrent-rakshasa) - BitTorrent library. [GPL] 
+     -> LibTorrent | https://github.com/rakshasa/libtorrent | BitTorrent library. [GPL]
+fffaraz_awesom SRC * [Harfang 3D](https://github.com/harfang3d/harfang3d) 3D visualization library usable in C++, Python, Lua and Go. Based on BGFX. [GPLv3/LGPLv3/Proprietary] [website](https://www.harfang3d.com) 
+     -> Harfang 3D | https://github.com/harfang3d/harfang3d | 3D visualization library usable in C++, Python, Lua and Go. Based on BGFX. [GPLv3/LGPLv3/Proprietary] website
+fffaraz_awesom SRC * [American fuzzy lop](https://lcamtuf.coredump.cx/afl/) a.k.a. afl-fuzz - Crazy fuzzing tool that automatically discovers bugs given time and minimal example input. [Apache2] 
+     -> American fuzzy lop | https://lcamtuf.coredump.cx/afl/ | a.k.a. afl-fuzz - Crazy fuzzing tool that automatically discovers bugs given time and minimal example input. [Apache2]
+fffaraz_awesom SRC * [value-category-cheatsheet](https://github.com/jeaye/value-category-cheatsheet) A PDF cheatsheet for lvalues, rvalues, and the like. [Jank copyleft] 
+     -> value-category-cheatsheet | https://github.com/jeaye/value-category-cheatsheet | A PDF cheatsheet for lvalues, rvalues, and the like. [Jank copyleft]
+fffaraz_awesom SRC * [Awesome C](https://github.com/oz123/awesome-c) 1 
+     -> Awesome C | https://github.com/oz123/awesome-c | 1
+fffaraz_awesom SRC * [Awesome C](https://github.com/aleksandar-todorovic/awesome-c) 2 
+     -> Awesome C | https://github.com/aleksandar-todorovic/awesome-c | 2
+josephmisiti_a SRC * [go-ml-benchmarks](https://github.com/nikolaydubina/go-ml-benchmarks) — benchmarks of machine learning inference for Go. 
+     -> go-ml-benchmarks | https://github.com/nikolaydubina/go-ml-benchmarks | benchmarks of machine learning inference for Go.
+josephmisiti_a SRC * [Samoa](https://samoa.incubator.apache.org/) SAMOA is a framework that includes distributed machine learning for data streams with an interface to plug-in different stream processing platforms. 
+     -> Samoa | https://samoa.incubator.apache.org/ | SAMOA is a framework that includes distributed machine learning for data streams with an interface to plug-in different stream processing platforms.
+josephmisiti_a SRC * [Online Learning](https://github.com/lendle/OnlineLearning.jl) **[Deprecated]** 
+     -> Online Learning | https://github.com/lendle/OnlineLearning.jl | [Deprecated]
+josephmisiti_a SRC * [Lua - Numerical Algorithms](https://bitbucket.org/lucashnegri/lna) **[Deprecated]** 
+     -> Lua - Numerical Algorithms | https://bitbucket.org/lucashnegri/lna | [Deprecated]
+josephmisiti_a SRC * [Featureforge](https://github.com/machinalis/featureforge) A set of tools for creating and testing machine learning features, with a scikit-learn compatible API. 
+     -> Featureforge | https://github.com/machinalis/featureforge | A set of tools for creating and testing machine learning features, with a scikit-learn compatible API.
+josephmisiti_a SRC * [pgmpy](https://github.com/pgmpy/pgmpy) A python library for working with Probabilistic Graphical Models. 
+     -> pgmpy | https://github.com/pgmpy/pgmpy | A python library for working with Probabilistic Graphical Models.
+josephmisiti_a SRC * [AutoViz](https://github.com/AutoViML/AutoViz) AutoViz performs automatic visualization of any dataset with a single line of Python code. Give it any input file (CSV, txt or JSON) of any size and AutoViz will 
+     -> AutoViz | https://github.com/AutoViML/AutoViz | AutoViz performs automatic visualization of any dataset with a single line of Python code. Give it any input file (CSV, txt or JSON) of any size and A
+josephmisiti_a SRC * [cerebro2](https://github.com/numenta/nupic.cerebro2) A web-based visualization and debugging platform for NuPIC. **[Deprecated]** 
+     -> cerebro2 | https://github.com/numenta/nupic.cerebro2 | A web-based visualization and debugging platform for NuPIC. [Deprecated]
+josephmisiti_a SRC * [SparklingPandas](https://github.com/sparklingpandas/sparklingpandas) Pandas on PySpark (POPS). 
+     -> SparklingPandas | https://github.com/sparklingpandas/sparklingpandas | Pandas on PySpark (POPS).
+josephmisiti_a SRC * [somoclu](https://github.com/peterwittek/somoclu) Massively parallel self-organizing maps: accelerate training on multicore CPUs, GPUs, and clusters, has python API. 
+     -> somoclu | https://github.com/peterwittek/somoclu | Massively parallel self-organizing maps: accelerate training on multicore CPUs, GPUs, and clusters, has python API.
+josephmisiti_a SRC * [sequitur](https://github.com/shobrook/sequitur) PyTorch library for creating and training sequence autoencoders in just two lines of code 
+     -> sequitur | https://github.com/shobrook/sequitur | PyTorch library for creating and training sequence autoencoders in just two lines of code
+josephmisiti_a SRC * [Machine Learning Ruby](https://github.com/mizoR/machine-learning-ruby) **[Deprecated]** 
+     -> Machine Learning Ruby | https://github.com/mizoR/machine-learning-ruby | [Deprecated]
+josephmisiti_a SRC * [Arel](https://github.com/nkallen/arel) **[Deprecated]** 
+     -> Arel | https://github.com/nkallen/arel | [Deprecated]
+josephmisiti_a SRC * [tm](https://www.rdocumentation.org/packages/tm/) and [quanteda](https://quanteda.io/) are the main packages for managing,  analyzing, and visualizing textual data. 
+     -> tm | https://www.rdocumentation.org/packages/tm/ | and quanteda are the main packages for managing, analyzing, and visualizing textual data.
+public-apis_pu SRC * [Search and filter every API](https://publicapis.lol/search?utm_source=github&utm_medium=readme&utm_campaign=public-apis) by auth, HTTPS and CORS 
+     -> Search and filter every API | https://publicapis.lol/search?utm_source=github&utm_medium=readme&utm_campaign=public-apis | by auth, HTTPS and CORS
+public-apis_pu SRC * [MCP servers](https://publicapis.lol/mcp?utm_source=github&utm_medium=readme&utm_campaign=public-apis) for AI agents 
+     -> MCP servers | https://publicapis.lol/mcp?utm_source=github&utm_medium=readme&utm_campaign=public-apis | for AI agents
+rust-unofficia SRC * [ad-si/Woxi](https://github.com/ad-si/Woxi) [[woxi](https://crates.io/crates/woxi)] - An interpreter for the Wolfram Language powered by Rust. 
+     -> Woxi | https://github.com/ad-si/Woxi | An interpreter for the Wolfram Language powered by Rust.
+rust-unofficia SRC * [tackler](https://github.com/tackler-ng/tackler) [[tackler](https://crates.io/crates/tackler)] - Fast, reliable bookkeeping engine with native GIT SCM support for plain text accounting [![CI Badge](https://gi 
+     -> tackler | https://github.com/tackler-ng/tackler | Fast, reliable bookkeeping engine with native GIT SCM support for plain text accounting ![CI Badge](https://github.com/tackler-ng/tackler/blob/main/.g
+rust-unofficia SRC * [0xdea/haruspex](https://github.com/0xdea/haruspex) [[haruspex](https://crates.io/crates/haruspex)] - Vulnerability research assistant that extracts pseudo-code from the IDA Hex-Rays decompiler [![build](http 
+     -> Haruspex | https://github.com/0xdea/haruspex | Vulnerability research assistant that extracts pseudo-code from the IDA Hex-Rays decompiler ![build](https://github.com/0xdea/haruspex/actions/workflo
+rust-unofficia SRC * [dominikwilkowski/cfonts](https://github.com/dominikwilkowski/cfonts) [[cfonts](https://crates.io/crates/cfonts)] - Sexy ANSI fonts for the console ![build badge](https://github.com/dominikwilkowski/cfonts/ac 
+     -> Cfonts | https://github.com/dominikwilkowski/cfonts | Sexy ANSI fonts for the console build badge
+rust-unofficia SRC * [fzf-make](https://github.com/kyu08/fzf-make) [[fzf-make](https://crates.io/crates/fzf-make)] - A command line tool that executes make target using fuzzy finder with preview window. [![crates.io](https://img. 
+     -> fzf-make | https://github.com/kyu08/fzf-make | A command line tool that executes make target using fuzzy finder with preview window. ![crates.io](https://crates.io/crates/fzf-make)
+rust-unofficia SRC * [bitfield/cargo-testdox](https://github.com/bitfield/cargo-testdox) [[cargo-testdox](https://crates.io/crates/cargo-testdox)] - Turns your Rust tests into docs [![CI](https://github.com/bitfield/cargo-testdox 
+     -> Cargo Testdox | https://github.com/bitfield/cargo-testdox | Turns your Rust tests into docs ![CI](https://github.com/bitfield/cargo-testdox/actions/workflows/ci.yml)
+rust-unofficia SRC * [magichourhq/magic-hour-rust](https://github.com/magichourhq/magic-hour-rust) [[magic_hour](https://crates.io/crates/magic_hour)] - Official Rust SDK for the Magic Hour AI video, image, and audio generation a 
+     -> Magic Hour Rust | https://github.com/magichourhq/magic-hour-rust | Official Rust SDK for the Magic Hour AI video, image, and audio generation and editing API.
+rust-unofficia SRC * [oconnor663/duct.rs](https://github.com/oconnor663/duct.rs) [[duct](https://crates.io/crates/duct)] - A builder for subprocess pipelines and IO redirection 
+     -> Duct Rs | https://github.com/oconnor663/duct.rs | A builder for subprocess pipelines and IO redirection
+rust-unofficia SRC * [cosmol-studio/COSMolKit](https://github.com/cosmol-studio/COSMolKit) [[cosmolkit](https://crates.io/crates/cosmolkit)] - Cheminformatics and structural biology toolkit with molecular descriptors, fingerprint 
+     -> COSMolKit | https://github.com/cosmol-studio/COSMolKit | Cheminformatics and structural biology toolkit with molecular descriptors, fingerprints, substructure search, 2D depiction, 3D conformer generation, a
+rust-unofficia SRC * [Arangors](https://github.com/fMeow/arangors) [[arangors](https://crates.io/crates/arangors)] - An ArangoDB driver 
+     -> Arangors | https://github.com/fMeow/arangors | An ArangoDB driver
+rust-unofficia SRC * [jannschu/datamatrix-rs](https://github.com/jannschu/datamatrix-rs) [[datamatrix](https://crates.io/crates/datamatrix)] - Data Matrix (ECC 200) decoding and encoding with an optimizing encoder [![CI](https:// 
+     -> Datamatrix Rs | https://github.com/jannschu/datamatrix-rs | Data Matrix (ECC 200) decoding and encoding with an optimizing encoder ![CI](https://github.com/jannschu/datamatrix-rs/actions/workflows/ci.yml)
+rust-unofficia SRC * [VictoremWinbringer/Victorem](https://github.com/VictoremWinbringer/Victorem) [[Victorem](https://crates.io/crates/Victorem)] - Easy UDP Game Server and UDP Client framework for creating simple 2D and 3D onli 
+     -> Victorem | https://github.com/VictoremWinbringer/Victorem | Easy UDP Game Server and UDP Client framework for creating simple 2D and 3D online game prototype
+rust-unofficia SRC * [remoc-rs/remoc](https://github.com/remoc-rs/remoc) [[remoc](https://crates.io/crates/remoc)] - Remoc provides channels (broadcast, mpsc, oneshot, watch) similar to Tokio's and trait calling over any remote t 
+     -> Remoc | https://github.com/remoc-rs/remoc | Remoc provides channels (broadcast, mpsc, oneshot, watch) similar to Tokio's and trait calling over any remote transport. ![build badge](https://githu
+rust-unofficia SRC * [null8626/decancer](https://github.com/null8626/decancer) [[decancer](https://crates.io/crates/decancer)] - A tiny package that removes common unicode confusables/homoglyphs from strings. [![crates](https://i 
+     -> Decancer | https://github.com/null8626/decancer | A tiny package that removes common unicode confusables/homoglyphs from strings. ![crates](https://crates.io/crates/decancer) ![build badge](https://gi
+sbilly_awesome SRC - [sql_firewall](https://github.com/uptimejp/sql_firewall) SQL Firewall Extension for PostgreSQL 
+     -> sql_firewall | https://github.com/uptimejp/sql_firewall | SQL Firewall Extension for PostgreSQL
+veggiemonk_awe SRC - [DockerSlim](https://github.com/docker-slim/docker-slim) shrinks fat Docker images creating the smallest possible images. 
+     -> DockerSlim | https://github.com/docker-slim/docker-slim | shrinks fat Docker images creating the smallest possible images.
+veggiemonk_awe SRC - [Harbor](https://github.com/goharbor/harbor) An open source trusted cloud native registry project that stores, signs, and scans content. Supports replication, user management, access control and activity audi 
+     -> Harbor | https://github.com/goharbor/harbor | An open source trusted cloud native registry project that stores, signs, and scans content. Supports replication, user management, access control and 
+veggiemonk_awe SRC - [REX-Ray](https://github.com/rexray/rexray) provides a vendor agnostic storage orchestration engine. The primary design goal is to provide persistent storage for Docker, Kubernetes, and Mesos. 
+     -> REX-Ray | https://github.com/rexray/rexray | provides a vendor agnostic storage orchestration engine. The primary design goal is to provide persistent storage for Docker, Kubernetes, and Mesos.
+veggiemonk_awe SRC - [Docker for novices](https://www.youtube.com/watch?v=xsjSadjKXns) An introduction to Docker for developers and testers who have never used it. (Video 1h40, recorded linux.conf.au 2019 — Christchurch, New Zeal 
+     -> Docker for novices | https://www.youtube.com/watch?v=xsjSadjKXns | An introduction to Docker for developers and testers who have never used it. (Video 1h40, recorded linux.conf.au 2019 — Christchurch, New Zealand)
+veggiemonk_awe SRC - [Practical Guide about Docker Commands in Spanish](https://github.com/brunocascio/docker-espanol) This Spanish guide contains the use of basic docker commands with real life examples. 
+     -> Practical Guide about Docker Commands in Spanish | https://github.com/brunocascio/docker-espanol | This Spanish guide contains the use of basic docker commands with real life examples.
+veggiemonk_awe SRC - [wsargent](https://github.com/wsargent/docker-cheat-sheet) (Most popular) 
+     -> wsargent | https://github.com/wsargent/docker-cheat-sheet | (Most popular)
+veggiemonk_awe SRC - [Running a Legacy ASP.NET App in a Windows Container](https://blog.sixeyed.com/dockerizing-nerd-dinner-part-1-running-a-legacy-asp-net-app-in-a-windows-container/) Steps for Dockerizing a legacy ASP.NET app a 
+     -> Running a Legacy ASP.NET App in a Windows Container | https://blog.sixeyed.com/dockerizing-nerd-dinner-part-1-running-a-legacy-asp-net-app-in-a-windows-container/ | Steps for Dockerizing a legacy ASP.NET app and running as a Windows container
+veggiemonk_awe SRC - [ToolsOfTheTrade](https://github.com/cjbarber/ToolsOfTheTrade) a list of SaaS and On premise applications 
+     -> ToolsOfTheTrade | https://github.com/cjbarber/ToolsOfTheTrade | a list of SaaS and On premise applications
+veggiemonk_awe SRC - [Webstack-micro](https://github.com/ferbs/webstack-micro) Demo web app showing how Docker Compose might be used to set up an API Gateway, centralized authentication, background workers, and WebSockets as cont 
+     -> Webstack-micro | https://github.com/ferbs/webstack-micro | Demo web app showing how Docker Compose might be used to set up an API Gateway, centralized authentication, background workers, and WebSockets as cont
+veggiemonk_awe SRC - [git push docker containers to linux devices](https://www.balena.io) Modern DevOps for IoT, leveraging git and Docker. 
+     -> git push docker containers to linux devices | https://www.balena.io | Modern DevOps for IoT, leveraging git and Docker.
+veggiemonk_awe SRC - [Docker for Developers](https://www.youtube.com/watch?v=FdkNAjjO5yQ) (54:26) 
+     -> Docker for Developers | https://www.youtube.com/watch?v=FdkNAjjO5yQ | (54:26)
+veggiemonk_awe SRC - [Docker in Production](https://www.youtube.com/watch?v=Glk5d5WP6MI) (36:05) 
+     -> Docker in Production | https://www.youtube.com/watch?v=Glk5d5WP6MI | (36:05)
+veggiemonk_awe SRC - [Docker Swarm from scratch](https://www.youtube.com/playlist?list=PLLhEJK7fQIxAY4gZd1Wl-GsLvg-e9Ap1e) (1:41:28) 
+     -> Docker Swarm from scratch | https://www.youtube.com/playlist?list=PLLhEJK7fQIxAY4gZd1Wl-GsLvg-e9Ap1e | (1:41:28)
+veggiemonk_awe SRC - [Logging on Docker: What You Need to Know](https://vimeo.com/123341629) (51:27) 
+     -> Logging on Docker: What You Need to Know | https://vimeo.com/123341629 | (51:27)
+vuejs_awesome- SRC - [Vue.js 資料まとめ(for japanese)](https://gist.github.com/hashrock/f575928d0e109ace9ad0) by @hashrock 
+     -> Vue.js 資料まとめ(for japanese) | https://gist.github.com/hashrock/f575928d0e109ace9ad0 | by @hashrock
+vuejs_awesome- SRC - [Vue.js from Scratch Series in Russian](https://www.youtube.com/playlist?list=PL5r0NkdgM0UOxb4Hl81FV5UIgexwTf8h7) on YouTube by .dev 
+     -> Vue.js from Scratch Series in Russian | https://www.youtube.com/playlist?list=PL5r0NkdgM0UOxb4Hl81FV5UIgexwTf8h7 | on YouTube by .dev
+vuejs_awesome- SRC - [Build vue-hackernews-2.0 from Scratch](https://github.com/Detachment/Build-vue-hackernews-2.0-from-scratch) by [@ Detachment](https://github.com/Detachment) 
+     -> Build vue-hackernews-2.0 from Scratch | https://github.com/Detachment/Build-vue-hackernews-2.0-from-scratch | by @ Detachment
+vuejs_awesome- SRC - [Creating Vue.js Transitions & Animation: Live Examples](https://snipcart.com/blog/vuejs-transitions-animations) by [@udyuxdev](https://twitter.com/UdyUXDev) 
+     -> Creating Vue.js Transitions & Animation: Live Examples | https://snipcart.com/blog/vuejs-transitions-animations | by @udyuxdev
+vuejs_awesome- SRC - [API Driven Development With Laravel and VueJS (Free Course)](https://serversideup.net/courses/api-driven-development-laravel-vuejs/) on serversideup.net 
+     -> API Driven Development With Laravel and VueJS (Free Course) | https://serversideup.net/courses/api-driven-development-laravel-vuejs/ | on serversideup.net
+vuejs_awesome- SRC - [Building a Realtime Location tracking app with NativeScript + Vue](https://medium.com/saibbyweb/building-a-real-time-location-tracking-app-with-nativescript-vue-under-350-lines-of-code-8b51ad40d657) by Saibb 
+     -> Building a Realtime Location tracking app with NativeScript + Vue | https://medium.com/saibbyweb/building-a-real-time-location-tracking-app-with-nativescript-vue-under-350-lines-of-code-8b51ad40d657 | by Saibbyweb
+vuejs_awesome- SRC - [Form Validation In VueJS Using Yup](https://vijitail.dev/blog/form-validation-in-vue-using-yup) by [Vijit Ail](https://vijitail.dev/) (May 2020) 
+     -> Form Validation In VueJS Using Yup | https://vijitail.dev/blog/form-validation-in-vue-using-yup | by Vijit Ail (May 2020)
+vuejs_awesome- SRC - [Meteor + Vue](https://www.youtube.com/playlist?list=PLmJs3lfUmCdS8W27OoWj3uGDP6g4ypNyw) Youtube playlist by Axel Martínez 
+     -> Meteor + Vue | https://www.youtube.com/playlist?list=PLmJs3lfUmCdS8W27OoWj3uGDP6g4ypNyw | Youtube playlist by Axel Martínez
+vuejs_awesome- SRC - [**easy-vue**](https://github.com/TIGERB/easy-vue) a easy example using the vue to implement easy web with vue 2.0, vuex 2.0, vue-router 2.0, vue-infinite-scroll 2.0, vue-progressbar 2.0 by [TIGERB](https://g 
+     -> **easy-vue** | https://github.com/TIGERB/easy-vue | a easy example using the vue to implement easy web with vue 2.0, vuex 2.0, vue-router 2.0, vue-infinite-scroll 2.0, vue-progressbar 2.0 by TIGERB
+vuejs_awesome- SRC - [Vitesse-lite Starter](https://github.com/antfu/vitesse-lite) ⛺️ Lightweight version of Vitesse (Vue 3 Starter) 
+     -> Vitesse-lite Starter | https://github.com/antfu/vitesse-lite | ⛺️ Lightweight version of Vitesse (Vue 3 Starter)
+vuejs_awesome- SRC - [Vuex Quick Start Guide](https://www.amazon.com/dp/1788999932) by Andrea Koutifaris, Packt. (April 2018) 
+     -> Vuex Quick Start Guide | https://www.amazon.com/dp/1788999932 | by Andrea Koutifaris, Packt. (April 2018)
+vuejs_awesome- SRC - [Become a Ninja with Vue 3](https://books.ninja-squad.com/vue) by Cédric Exbrayat (English and French versions) (May, 2020) 
+     -> Become a Ninja with Vue 3 | https://books.ninja-squad.com/vue | by Cédric Exbrayat (English and French versions) (May, 2020)
+vuejs_awesome- SRC - [IDDEF](https://www.iddef.org/) ☪️ The Federation of the Associations that Value Humanity's webpage, CMS, CRM and Donation and all e-commerce pages are designed with Vue.js, Vuex and pure JavaScript 🙏 
+     -> IDDEF | https://www.iddef.org/ | ☪️ The Federation of the Associations that Value Humanity's webpage, CMS, CRM and Donation and all e-commerce pages are designed with Vue.js, Vuex and
+vuejs_awesome- SRC - [vue3-lottie](https://github.com/megasanjay/vue3-lottie) A component for importing and displaying Lottie animations in Vue 3 
+     -> vue3-lottie | https://github.com/megasanjay/vue3-lottie | A component for importing and displaying Lottie animations in Vue 3
+
+=== unread lines
+fffaraz_awesom 1694 * [Awesome C Programming Tutorials in Hi Def [HD]](https://www.youtube.com/playlist?list=PLCB9F975ECF01953C) - A collection of detailed C Programming Language Tutorials f
+josephmisiti_a 898 * [Core torch7 demos repository](https://github.com/e-lab/torch7-demos).
+josephmisiti_a 1046 * [Perl Data Language](https://metacpan.org/pod/Paws::MachineLearning), a pluggable architecture for data and image processing, which can
+josephmisiti_a 1052 * [MXnet for Deep Learning, in Perl](https://github.com/apache/incubator-mxnet/tree/master/perl-package),
+josephmisiti_a 1054 * [Perl Data Language](https://metacpan.org/pod/Paws::MachineLearning),
+josephmisiti_a 1056 * [Algorithm::SVMLight](https://metacpan.org/pod/Algorithm::SVMLight),
+josephmisiti_a 1072 * [Perl Data Language](https://metacpan.org/pod/Paws::MachineLearning),
+rust-unofficia 1958 * [garro95/priority-queue](https://github.com/garro95/priority-queue)[[priority-queue](https://crates.io/crates/priority-queue)] - A priority queue that implements priori
+veggiemonk_awe 267 - [OpenShift][openshift] - An open source PaaS built on [Kubernetes][kubernetes] and optimized for Dockerized app development and deployment by [Red Hat](https://www.redh
+vuejs_awesome- 179 - [VueDose](https://vuedose.tips). Tips & tricks about the Vue ecosystem, for busy devs.
+vuejs_awesome- 209 - [VueJS Russia - Telegram Group [Russian]](https://t.me/vuejs_ru)
+vuejs_awesome- 212 - [VueJS Brasil - Telegram Group [Portuguese]](https://t.me/vuejsbrasil)
+vuejs_awesome- 213 - [VueJS Brasil - Facebook Page [Portuguese]](https://www.facebook.com/vuejsbrasil/)
+vuejs_awesome- 214 - [VueJS Brasil - Facebook Group [Portuguese]](https://www.facebook.com/groups/vuejsbr/)
+vuejs_awesome- 215 - [VueJS en español - Facebook Group [Spanish]](https://www.facebook.com/groups/vue.es/)
+vuejs_awesome- 217 - [VueJS Indonesia - Telegram Group [Indonesian]](https://t.me/vuejsindonesia)
+vuejs_awesome- 218 - [VueJS Indonesia - Facebook Group [Indonesian]](https://www.facebook.com/groups/1675298779418239/)
+
+=== suspicious new entries
+binhnguyennus_ Data Access for Highly-Scalable Solution | https://docs.microsoft.com/en-us/previous-versions/msp-n-p/dn271399(v=pandp.10) | ""
+binhnguyennus_ Sharding | https://quabase.sei.cmu.edu/mediawiki/index.php/Shard_data_set_across_multiple_s | ""
+josephmisiti_a Dr. Michael Thomas Flanagan's Java Scien | https://www.ee.ucl.ac.uk/~mflanaga/java/ | "[Deprecated]"
+josephmisiti_a Online Learning | https://github.com/lendle/OnlineLearning.jl | "[Deprecated]"
+josephmisiti_a Lua - Numerical Algorithms | https://bitbucket.org/lucashnegri/lna | "[Deprecated]"
+josephmisiti_a Lunum | https://github.com/jzrake/lunum | "[Deprecated]"
+josephmisiti_a pycascading | https://github.com/twitter/pycascading | "[Deprecated]"
+josephmisiti_a Machine Learning Ruby | https://github.com/mizoR/machine-learning-ruby | "[Deprecated]"
+josephmisiti_a Arel | https://github.com/nkallen/arel | "[Deprecated]"
+rust-unofficia RustFS | https://github.com/rustfs/rustfs | "🚀 RustFS is an open-source,S3-compatible high-performance object storage system supportin"
+rust-unofficia Hygg | https://github.com/kruseio/hygg | "📚 Simplifying the way you read. Minimalistic Vim-like TUI document reader."
+rust-unofficia vaultwarden | https://github.com/dani-garcia/vaultwarden#readme | "Alternative implementation of the Bitwarden server API written in Rust"
+rust-unofficia BLAS | https://en.wikipedia.org/wiki/Basic_Linear_Algebra_Subprograms | "[blas]"
+rust-unofficia Cassandra | https://cassandra.apache.org/_/index.html | "[cassandra, cql]"
+rust-unofficia DynamoDB | https://aws.amazon.com/dynamodb/ | "[dynamodb]"
+rust-unofficia LMDB | https://www.symas.com/lmdb.php | "[lmdb]"
+rust-unofficia SDL | https://www.libsdl.org/ | "[sdl]"
+rust-unofficia Vulkan | https://www.vulkan.org/ | "[vulkan]"
+rust-unofficia erupt | https://gitlab.com/Friz64/erupt | "![build badge](https://gitlab.com/Friz64/erupt/-/pipelines)"
+rust-unofficia GTK+ | https://www.gtk.org/ | "[gtk]"
+rust-unofficia Crux | https://github.com/redbadger/crux | "Cross-platform app development. Crux helps you share your app's business logic and behavio"
+vuejs_awesome- Build a Vue.js Blog in 2 hours tops | https://snipcart.com/blog/vuejs-blog-demo#tutorial | "on Snipcart"
+vuejs_awesome- Vitesse Starter | https://github.com/antfu/vitesse | "⛺️ Vue 3 starter inclode ( Layouts | i18n | UnoCSS | pinia | Markdown | Dark Mode | PWA | "
+vuejs_awesome- Vitesse-lite Starter | https://github.com/antfu/vitesse-lite | "⛺️ Lightweight version of Vitesse (Vue 3 Starter)"
+vuejs_awesome- IDDEF | https://www.iddef.org/ | "☪️ The Federation of the Associations that Value Humanity's webpage, CMS, CRM and Donation"
+
+=== silently dropped on head: bullets with a link, not entries and not warned
+Hack-with-Gith 114  - Twitter : [@HackwithGithub](https://twitter.com/HackwithGithub)
+Hack-with-Gith 115  - Facebook : [HackwithGithub](https://www.facebook.com/HackwithGithub)
+   total Hack-with-Github_Awesome-Hacking.md 2
+awesome-selfho 2306 - `0BSD` - [BSD Zero-Clause Licence](https://spdx.org/licenses/0BSD.html)
+awesome-selfho 2307 - `AAL` - [Attribution Assurance License](https://spdx.org/licenses/AAL.html)
+awesome-selfho 2308 - `AGPL-3.0` - [GNU Affero General Public License 3.0](https://spdx.org/licenses/AGPL-3.0.html)
+   total awesome-selfhosted_awesome-selfhosted.md 45
+enaqx_awesome- 39 - [React Official Website](https://react.dev/)
+enaqx_awesome- 40 - [React GitHub](https://github.com/facebook/react)
+enaqx_awesome- 41 - [Reactiflux Discord Channel](https://www.reactiflux.com/)
+   total enaqx_awesome-react.md 148
+fffaraz_awesom 1270 + [cpp-sort](https://github.com/Morwenn/cpp-sort) - Sorting algorithms & related tools for C++14. [MIT]
+   total fffaraz_awesome-cpp.md 1
+josephmisiti_a 16 * For a list of free machine learning books available for download, go [here](https://github.com/josephmisiti/awesome-machine-lear
+josephmisiti_a 18 * For a list of professional machine learning events, go [here](https://github.com/josephmisiti/awesome-machine-learning/blob/mast
+josephmisiti_a 20 * For a list of (mostly) free machine learning courses available online, go [here](https://github.com/josephmisiti/awesome-machine
+   total josephmisiti_awesome-machine-learning.md 8
+public-apis_pu 205 * Can't decide? [Get a random API](https://publicapis.lol/random?utm_source=github&utm_medium=readme&utm_campaign=public-apis) 🎲
+   total public-apis_public-apis.md 1
+rust-unofficia 1718 * AWS [[aws](https://crates.io/keywords/aws)]
+rust-unofficia 1989 * NoSQL [[nosql](https://crates.io/keywords/nosql)]
+rust-unofficia 1997       * [[cassandra-protocol](https://crates.io/crates/cassandra-protocol)] - Cassandra protocol implementation.
+   total rust-unofficial_awesome-rust.md 16
+sbilly_awesome 197 - `docker pull kalilinux/kali-linux-docker` [official Kali Linux](https://hub.docker.com/r/kalilinux/kali-linux-docker/)
+sbilly_awesome 198 - `docker pull owasp/zap2docker-stable` - [official OWASP ZAP](https://github.com/zaproxy/zaproxy)
+sbilly_awesome 199 - `docker pull wpscanteam/wpscan` - [official WPScan](https://hub.docker.com/r/wpscanteam/wpscan/)
+   total sbilly_awesome-security.md 18
+sitkevij_aweso 235 - - [remove-audio.com](https://remove-audio.com) — Free browser-based tool to remove audio from video files. Local processing via 
+   total sitkevij_awesome-video.md 1
+veggiemonk_awe 432 - JetBrains IDEs (IntelliJ IDEA, GoLand, WebStorm, CLion etc.) has [built-in Docker plugin](https://www.jetbrains.com/help/idea/do
+veggiemonk_awe 433 - Eclipse [Docker Tooling plugin](https://www.eclipse.org/community/eclipse_newsletter/2016/july/article2.php)
+   total veggiemonk_awesome-docker.md 2
+vinta_awesome- 456 - MySQL - [awesome-mysql](https://github.com/shlomi-noach/awesome-mysql)
+vinta_awesome- 459 - PostgreSQL - [awesome-postgres](https://github.com/dhamaniasad/awesome-postgres)
+vinta_awesome- 463 - SQLite - [awesome-sqlite](https://github.com/planetopendata/awesome-sqlite)
+   total vinta_awesome-python.md 4
+ziadoz_awesome 97 * [Firegento](https://packages.firegento.com/) - Magento Module Composer Repository.
+ziadoz_awesome 98 * [Packagist](https://packagist.org/) - The PHP Package Repository.
+ziadoz_awesome 99 * [Packalyst](https://packalyst.com/) - The Laravel package repository.
+   total ziadoz_awesome-php.md 555
+
+=== hostile lines, ms per line
+100k ( in url                              base 0.2 ms/0 head 0.3 ms/0
+100k () in url                             base 0.2 ms/0 head 0.7 ms/0
+100k () then space                         base 0.2 ms/0 head 0.7 ms/0
+100k a, unclosed                           base 0.2 ms/0 head 0.4 ms/0
+100k (a pairs unclosed                     base 0.2 ms/0 head 1.0 ms/0
+100k [                                     base 0.3 ms/0 head 0.3 ms/0
+100k ](http                                base 2.1 ms/0 head 2.1 ms/0
+100k [a] then no http                      base 0.2 ms/0 head 0.3 ms/0
+rest 100k spaces                           base 0.2 ms/0 head 0.2 ms/1
+rest 100k " -"                             base 0.3 ms/1 head 0.2 ms/1
+rest 100k [                                base 0.1 ms/0 head 3988.9 ms/1
+rest 100k (                                base 0.1 ms/0 head 3982.7 ms/1
+rest 100k `                                base 0.1 ms/0 head 0.9 ms/1
+100k leading spaces                        base 0.2 ms/0 head 0.4 ms/0
+100k leading "- "                          base 0.3 ms/0 head 0.3 ms/0

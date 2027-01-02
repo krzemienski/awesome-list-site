@@ -1,0 +1,4 @@
+Production 5945f5266, 2027-01-02, signed out, system Chrome, 1280 wide, #ssr-seo-hold gone, analytics off, /api/telemetry/dead-link aborted in the browser.
+/resource/186627  h1 "No longer listed: Kaltura Community Edition"  telemetry requests: none
+/resource/185037  h1 "No longer listed: Bitrate Viewer"             telemetry requests: none
+/r27-no-such-page h1 "Page Not Found"                               telemetry requests: 1 POST (control, aborted)

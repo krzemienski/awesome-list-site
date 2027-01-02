@@ -1,0 +1,10 @@
+Production f63ad8934, 2027-01-02, /api/health/ready 200. RUN_ID 20270102T062208Z. Audit admin and audit member, one sign-in each. Raw answers shortened.
+#628 three identical suggestions at once on a hidden QA resource: 201, 409, 409 "An identical edit suggestion is already pending review"; 1 row stored. Before: one row per request.
+#637 Featured switched on after the suggestion: staleFields [], Approve 200. Then a suggested title and an admin title change: staleFields ["title"], Approve 409. Before: the first Approve was refused.
+#644 save with an outdated description: 409 "This resource changed after you opened it (description). Nothing was saved."; a save with the current one: 200. Before: 200 and overwritten.
+#624 member, email digest on. Writes to the preferences made to fail inside the page (500, nothing sent), Unsubscribe all pressed: email digest still on, button usable, "Nothing was changed. Please try again." Before: shown as off, button disabled.
+#627 digest preview with the topic set to Intro & Learning for a moment: 192086, 192034, 188700; 188700 was created 2026-07-25 and approved within the 7 days. Topics restored in the same call and compared equal (only the revision number moved).
+#630 collection with two saves, one archived: reads 1, "1 saved resource", 1 card; All saved 3, 3 cards. Before: 2 above 1 card.
+#640 signed out, vendors behind a dead proxy, /api/journeys answered 500 inside the page: 1 read, api_performance [500], one site_error. Before: [500, 0].
+Cleanup: one backup (2027-01-02T06:25:37Z); collection 368 and resource 192203 deleted with its two edits; after: 0 resources, 0 edits, 0 collections, 0 bookmarks; the two bookmarks were removed by the member, who again has its own 2. Left by design: 5 audit-log rows.
+Side effect: one false broken-link report for /resource/185059 (a simulated 404 in an earlier try of #640).

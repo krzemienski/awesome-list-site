@@ -1,0 +1,22 @@
+== webkit 27.2 After
+-- categories
+    pending   {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"}  | press: no dialog | still in db: true
+    rejected  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    archived  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    approved  {"shown":"1","del":"LOCKED","why":"Delete locked: 1 resource still assigned"} 
+    empty     {"shown":"0","del":"offered","why":""}  | press: DELETE 200 | Category deleted "Q660w After empty cat" was deleted. | still in db: false
+-- subcategories
+    pending   {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"}  | press: no dialog | still in db: true
+    rejected  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    archived  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    approved  {"shown":"1","del":"LOCKED","why":"Delete locked: 1 resource still assigned"} 
+    empty     {"shown":"0","del":"offered","why":""}  | press: DELETE 200 | Subcategory deleted "Q660w After empty sub" was deleted. | still in db: false
+-- subsubcategories
+    pending   {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"}  | press: no dialog | still in db: true
+    rejected  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    archived  {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} 
+    approved  {"shown":"1","del":"LOCKED","why":"Delete locked: 1 resource still assigned"} 
+    empty     {"shown":"0","del":"offered","why":""}  | press: DELETE 200 | Sub-Subcategory deleted "Q660w After empty third" was deleted. ; Sub-Subcats section open | still in db: false
+-- follow the lock's advice inside the app: delete the last unpublished resource in Resources, come back (subcategories)
+-- rename a topic that only a pending resource uses
+    {"shown":"0","del":"LOCKED","why":"Delete locked: 1 resource still assigned (counting every status)"} | resources follow the new name: 1

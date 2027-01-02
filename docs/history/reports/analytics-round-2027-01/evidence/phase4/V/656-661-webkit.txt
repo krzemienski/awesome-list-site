@@ -1,0 +1,18 @@
+A start over offline, then a normal password sign-in
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.
+F ticket opened offline, online, a second drop, reload
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.
+H provider pending, its page never opens
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.
+E ticket opened online
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.
+G ticket opened offline, two quick drops
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.
+I provider page opened, then Back
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.
+B start over twice online, then a code sign-in
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.
+C start over while a code check runs (3 s)
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.
+D reset() rejects
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.

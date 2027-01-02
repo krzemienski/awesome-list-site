@@ -1,0 +1,13 @@
+webkit 27.2
+666a counts fail
+  admin sign-in 200
+  New run by keyboard                  {"role":"radio","name":"Everything Every published resource","checked":"true","retryShown":true}
+  Arrow down                           {"role":"radio","name":"Only unfinished Resources without a complete resul","checked":"true","retryShown":true}
+  after choosing another, New run by mouse {"role":"radio","name":"Everything Every published resource","checked":"true","retryShown":true}
+  Retry works                          {"role":"tabpanel","name":"COMPLETE 0 of 1,949 published resources UNFINISHED","checked":null,"retryShown":false}
+  run requests sent: none
+666b counts work
+  New run by keyboard                  {"role":"radio","name":"Everything All 1,949 resources, including finished","checked":"true","retryShown":false}
+  Arrow down                           {"role":"radio","name":"Only unfinished 1,949 resources without a complete","checked":"true","retryShown":false}
+  after choosing another, New run by mouse {"role":"radio","name":"Everything All 1,949 resources, including finished","checked":"true","retryShown":false}
+  run requests sent: none

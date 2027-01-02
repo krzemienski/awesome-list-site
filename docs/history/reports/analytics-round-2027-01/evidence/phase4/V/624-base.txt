@@ -1,0 +1,60 @@
+width 1440
+A Unsubscribe all fails (500)
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  after-fail                 form: "email/inapp/new/watch/journey=off/off/on/on/on | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|f
+  after-retry                form: "email/inapp/new/watch/journey=off/off/on/on/on | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|f
+B Pause fails
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  after-fail                 form: "email/inapp/new/watch/journey=on/on/on/on/on | Resume now, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status:  | PAUSED LINE"
+  db email|inapp|new|paused: t|t|t|f
+  (driver: find role button click --name Pause for 7 days failed)
+  after-retry                form: "email/inapp/new/watch/journey=on/on/on/on/on | Resume now, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status:  | PAUSED LINE"
+  db email|inapp|new|paused: t|t|t|f
+C Resume fails
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  after-fail                 form: "email/inapp/new/watch/journey=on/on/on/on/on | Pause for 7 days, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|t
+D reply lost after save, no unsaved edits
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  after-lost                 form: "email/inapp/new/watch/journey=off/off/on/on/on | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: Could not reach the server. Please check your connection and try again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+E reply lost after save, with an unrelated unsaved edit (New resources off)
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  after-lost                 form: "email/inapp/new/watch/journey=off/off/on/on/on | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: Could not reach the server. Please check your connection and try again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+  then-save                  form: "email/inapp/new/watch/journey=off/off/on/on/on | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert:  | status: Your choices are saved."
+  db email|inapp|new|paused: f|f|t|f
+F reply lost and the re-read fails too
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  after-lost                 form: "email/inapp/new/watch/journey=off/off/on/on/on | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: Could not reach the server. Please check your connection and try again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+  (driver: find role button click --name Try again failed)
+  try-again                  form: "email/inapp/new/watch/journey=off/off/on/on/on | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: Could not reach the server. Please check your connection and try again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+G slow failure, two quick presses of Pause
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  (driver: dblclick button:has-text("Pause for 7 days") failed)
+  during                     form: "email/inapp/new/watch/journey=on/on/on/on/on | Pause for 7 days, Unsubscribe all, Save choices | alert:  | status: "
+  db email|inapp|new|paused: t|t|t|f
+  after                      form: "email/inapp/new/watch/journey=on/on/on/on/on | Pause for 7 days, Unsubscribe all, Save choices | alert:  | status: "
+  db email|inapp|new|paused: t|t|t|f
+  requests: 2
+H unsaved edit to the same field (In-app off unsaved), Unsubscribe all fails
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  after-fail                 form: "email/inapp/new/watch/journey=off/off/on/on/on | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|f
+I keyboard: focus Unsubscribe all, Enter, fails
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  after-fail                 form: "email/inapp/new/watch/journey=on/on/on/on/on | Pause for 7 days, Unsubscribe all, Save choices | alert:  | status: "
+  db email|inapp|new|paused: t|t|t|f
+  focus: "Skip to main content\nav\nAWESOME.VIDEO\nAWESOME.VIDEO home\nSearch 1,949 resources\nSearch 1,949 resources…\n⌘K\nBrowse\nSubmit\nAbout\nDocs ↗\nQ\n<REDACTED>+clerk_test\n<REDACTED>+clerk_test, account menu\nHome\nSettings\nBack\nSettings\n\nManage your preferences and account. Pick a section below.\n\nAppearance\n\nSwitch design system, accent color, and font.\n\nAccount\n\nView your profile, submissions, favorites, and progress.\n\nSecurity\n\nChange your password from the Security tab on your profile.\n\nBookmarks\n\nReview the resources you've saved for later.\n\nRecommendations\n\nPersonalized resource suggestions based on your interests.\n\nHome layout\nChoose the default view you see on the Home page.\nHome layout\nIndex\nThe full catalog, organized for browsing.\nCurated\nA focused home feed with recent and featured picks.\nLearning preferences\nReview the same profile used by optional onboarding. These values shape only surfaces explicitly labeled personalized and are not sent to analytics.\nNo learning preferences saved\n\nGeneral recommendations stay available. Choose preferences here whenever you want clearly labeled personalized picks.\n\nChoose preferences\nNotifications\nQuiet, useful updates for your Awesome Video learning space. Every channel starts off until you explicitly opt in.\nEmail digest\nA considered digest, never a stream.\nOn\nIn-app updates\nA small inbox inside your account.\nOn\n\nThese channels are independent. Delivery content excludes private notes, learning history, and external URLs.\n\nDigest sections\nNew resources\nWatch next\nJourney steps\nCadence\nWeekly\nEvery 2 weeks\nMonthly\nTime zone\nPause for 7 days\nUnsubscribe all\nSave choices\nPreview\n\nThis uses the same rules as delivery.\n\n0 items\n\nNo saved content matches these rules yet. When there is something to share, it will appear here.\n\n── INDEX\n\nawesome.video\n\nA curated collection of awesome video resources, tools, and technologies for developers and content creators\n\nINDEXED\n\n1,949\n\n9 categories\n18 subcategories\n\nlive\n\nEXPLORE\n◈\nCommunity\n◇\nEncoding\n◆\nGeneral\n▣\nInfrastructure\n▤\nIntro\n▥\nMedia\n▶\nPlayers\n⟁\nProtocols\n◉\nStandards\nSOURCE\nkrzemienski/awesome-video\n↗\n\nOpen-source. PRs welcome.\nIndexed automatically from README.md.\n\n© 2027 awesome.video · content CC0, code MIT\nAbout\nTerms\nPrivacy\nConduct\nIssues ↗\nSitemap\nbuilt with the awesome-list framework"
+J leave during a slow failure, then Back
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  (driver: find role link click --name About failed)
+  after-back                 form:   db email|inapp|new|paused: t|t|t|f
+K Save choices fails
+NOTICE:  trigger "r27w_fail" for relation "notification_preferences" does not exist, skipping
+  after-fail                 form: "email/inapp/new/watch/journey=on/on/on/on/on | Pause for 7 days, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|f

@@ -1,0 +1,8 @@
+{"revision":"7a2431cb3155bc0c54a538054867667580ff961c"}
+✓ Done
+"{\"rect\":[112,107,24,24],\"hit\":\"BUTTON button-back\"}"
+✓ Done
+✓ Done
+✓ Done
+"{\"at\":\"/resource/190152\",\"expanded\":\"true\",\"items\":[\"Encoding & Codecs\",\"Next-Generation Codecs AV1 VVC\"]}"
+✓ Screenshot saved to before-653-shots-4/breadcrumb-open-4.png

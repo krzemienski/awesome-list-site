@@ -1,0 +1,50 @@
+[
+ {
+  "rows": 1000,
+  "case": "no row yet (reads the whole table)",
+  "median_ms": 0.365,
+  "plan": "Limit  (cost=0.00..68.50 rows=1 width=4) (actual time=0.331..0.332 rows=0 loops=1)\n  Buffers: shared hit=51\n  ->  Seq Scan on resource_audit_log  (cost=0.00..68.50 rows=1 width=4) (actual time=0.330..0.330 rows=0 loops=1)\n        Filter: ((action = 'research_finished'::text) AND ((changes ->> 'jobId'::text) = '999999'::text))\n        Rows Removed by Filter: 1000\n        Buffers: shared hit=51\nPlanning:\n  Buffers: shared hit=63\nPlanning Time: 0.470 ms\nExecution Time: 0.385 ms"
+ },
+ {
+  "rows": 1000,
+  "case": "row exists, newest",
+  "median_ms": 0.313,
+  "plan": "Limit  (cost=0.00..68.50 rows=1 width=4) (actual time=0.289..0.290 rows=1 loops=1)\n  Buffers: shared hit=51\n  ->  Seq Scan on resource_audit_log  (cost=0.00..68.50 rows=1 width=4) (actual time=0.288..0.289 rows=1 loops=1)\n        Filter: ((action = 'research_finished'::text) AND ((changes ->> 'jobId'::text) = '424242'::text))\n        Rows Removed by Filter: 1000\n        Buffers: shared hit=51\nPlanning:\n  Buffers: shared hit=63\nPlanning Time: 0.388 ms\nExecution Time: 0.313 ms"
+ },
+ {
+  "rows": 10000,
+  "case": "no row yet (reads the whole table)",
+  "median_ms": 1.25,
+  "plan": "Limit  (cost=0.00..635.02 rows=1 width=4) (actual time=2.743..2.743 rows=0 loops=1)\n  Buffers: shared hit=460\n  ->  Seq Scan on resource_audit_log  (cost=0.00..635.02 rows=1 width=4) (actual time=2.742..2.742 rows=0 loops=1)\n        Filter: ((action = 'research_finished'::text) AND ((changes ->> 'jobId'::text) = '999999'::text))\n        Rows Removed by Filter: 10001\n        Buffers: shared hit=460\nPlanning:\n  Buffers: shared hit=63\nPlanning Time: 0.419 ms\nExecution Time: 2.770 ms"
+ },
+ {
+  "rows": 10000,
+  "case": "row exists, newest",
+  "median_ms": 2.702,
+  "plan": "Limit  (cost=0.00..635.02 rows=1 width=4) (actual time=3.816..3.817 rows=1 loops=1)\n  Buffers: shared hit=460\n  ->  Seq Scan on resource_audit_log  (cost=0.00..635.02 rows=1 width=4) (actual time=3.815..3.815 rows=1 loops=1)\n        Filter: ((action = 'research_finished'::text) AND ((changes ->> 'jobId'::text) = '424242'::text))\n        Rows Removed by Filter: 10000\n        Buffers: shared hit=460\nPlanning:\n  Buffers: shared hit=63\nPlanning Time: 0.378 ms\nExecution Time: 3.842 ms"
+ },
+ {
+  "rows": 100000,
+  "case": "no row yet (reads the whole table)",
+  "median_ms": 12.041,
+  "plan": "Limit  (cost=0.00..6474.02 rows=1 width=4) (actual time=12.113..12.113 rows=0 loops=1)\n  Buffers: shared hit=4724\n  ->  Seq Scan on resource_audit_log  (cost=0.00..6474.02 rows=1 width=4) (actual time=12.112..12.113 rows=0 loops=1)\n        Filter: ((action = 'research_finished'::text) AND ((changes ->> 'jobId'::text) = '999999'::text))\n        Rows Removed by Filter: 100001\n        Buffers: shared hit=4724\nPlanning:\n  Buffers: shared hit=63\nPlanning Time: 0.180 ms\nExecution Time: 12.128 ms"
+ },
+ {
+  "rows": 100000,
+  "case": "row exists, newest",
+  "median_ms": 0.031,
+  "plan": "Limit  (cost=0.00..6474.02 rows=1 width=4) (actual time=0.017..0.018 rows=1 loops=1)\n  Buffers: shared hit=3\n  ->  Seq Scan on resource_audit_log  (cost=0.00..6474.02 rows=1 width=4) (actual time=0.017..0.017 rows=1 loops=1)\n        Filter: ((action = 'research_finished'::text) AND ((changes ->> 'jobId'::text) = '424242'::text))\n        Rows Removed by Filter: 65\n        Buffers: shared hit=3\nPlanning:\n  Buffers: shared hit=63\nPlanning Time: 0.195 ms\nExecution Time: 0.031 ms"
+ },
+ {
+  "rows": 1000000,
+  "case": "no row yet (reads the whole table)",
+  "median_ms": 47.419,
+  "plan": "Limit  (cost=1000.00..55850.80 rows=1 width=4) (actual time=44.616..45.998 rows=0 loops=1)\n  Buffers: shared hit=14896 read=32663\n  ->  Gather  (cost=1000.00..55850.80 rows=1 width=4) (actual time=44.615..45.997 rows=0 loops=1)\n        Workers Planned: 2\n        Workers Launched: 2\n        Buffers: shared hit=14896 read=32663\n        ->  Parallel Seq Scan on resource_audit_log  (cost=0.00..54850.70 rows=1 width=4) (actual time=42.828..42.828 rows=0 loops=3)\n              Filter: ((action = 'research_finished'::text) AND ((changes ->> 'jobId'::text) = '999999'::text))\n              Rows Removed by Filter: 333334\n              Buffers: shared hit=14896 read=32663\nPlanning:\n  Buffers: shared hit=63\nPlanning Time: 0.167 ms\nExecution Time: 46.013 ms"
+ },
+ {
+  "rows": 1000000,
+  "case": "row exists, newest",
+  "median_ms": 62.854,
+  "plan": "Limit  (cost=1000.00..55850.80 rows=1 width=4) (actual time=0.106..115.403 rows=1 loops=1)\n  Buffers: shared hit=15284 read=32247\n  ->  Gather  (cost=1000.00..55850.80 rows=1 width=4) (actual time=0.105..115.402 rows=1 loops=1)\n        Workers Planned: 2\n        Workers Launched: 2\n        Buffers: shared hit=15284 read=32247\n        ->  Parallel Seq Scan on resource_audit_log  (cost=0.00..54850.70 rows=1 width=4) (actual time=74.274..74.274 rows=0 loops=3)\n              Filter: ((action = 'research_finished'::text) AND ((changes ->> 'jobId'::text) = '424242'::text))\n              Rows Removed by Filter: 333137\n              Buffers: shared hit=15284 read=32247\nPlanning:\n  Buffers: shared hit=63\nPlanning Time: 0.166 ms\nExecution Time: 115.420 ms"
+ }
+]

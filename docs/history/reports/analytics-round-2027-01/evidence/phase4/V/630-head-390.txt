@@ -1,0 +1,37 @@
+seed: Alpha = 1 active + 1 archived + 1 unapproved; Beta = the same active one + 1 other; Empty = none; Gone = 1 unapproved. 2 active saves, 1 archived, 2 unapproved
+  all saved                      "All saved (2) || header: - || cards: 2"
+  Alpha                          "Alpha (1) || header: 1 saved resource || cards: 1"
+  Beta                           "Beta (2) || header: 2 saved resources || cards: 2"
+  Empty                          "Empty (0) || header: 0 saved resources || cards: 0 || This collection is empty"
+  Gone                           "Gone (0) || header: 0 saved resources || cards: 0 || This collection is empty"
+  archived, all                  "All saved (1) || header: - || cards: 1"
+  archived, Alpha                "Alpha (1) || header: 1 saved resource || cards: 1"
+  archived, Beta                 "Beta (0) || header: 0 saved resources || cards: 0 || Nothing matches this view"
+  status Done, Alpha             "Alpha (1) || header: 1 saved resource || cards: 0 || Nothing matches this view"
+actions, no reload
+  Alpha: archive its one         "Alpha (0) || header: 0 saved resources || cards: 0 || Nothing matches this view"
+  archived Alpha: restore one    "Alpha (1) || header: 1 saved resource || cards: 1"
+  Alpha after restore            "Alpha (1) || header: 1 saved resource || cards: 1"
+2
+  moved all shown to Empty       "All saved (2) || header: - || cards: 2"
+  moved Empty to Beta            "Empty (0) || header: 0 saved resources || cards: 0 || This collection is empty"
+  Beta before remove             "Beta (2) || header: 2 saved resources || cards: 2"
+  Beta after remove              "Beta (1) || header: 1 saved resource || cards: 1"
+"Undo shown"
+  Beta after Undo                "Beta (2) || header: 2 saved resources || cards: 2"
+add from a resource page, then back
+"Bookmark"
+- heading "Add Bookmark" [level=2, ref=e1]
+  - checkbox "Add bookmark to Alpha" [checked=false, ref=e11]
+  - checkbox "Add bookmark to Beta" [checked=false, ref=e12]
+  - checkbox "Add bookmark to Empty" [checked=false, ref=e13]
+  - checkbox "Add bookmark to Gone" [checked=false, ref=e14]
+"Save without notes"
+"Bookmarks"
+"/bookmarks"
+  after add                      "All saved (3) || header: - || cards: 3"
+public page
+"no publish button"
+  Alpha in the library           "Alpha (1) || header: 1 saved resource || cards: 1"
+  public API cards: 1
+"// SHARED COLLECTION Alpha A read-only collection of 1 curated video development resource shared on Awesome Video. || cards: 1"

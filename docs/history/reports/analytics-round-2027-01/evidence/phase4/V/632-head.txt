@@ -1,0 +1,43 @@
+1 no choice, then Allow in the banner
+  before-choice                      "replit:91 x1 | at /resource/91 | h1 MediaMTX"
+  after-allow                        "mixpanel:91 x1, posthog:91 x1, amplitude:91 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+  second-event                       "no view | at /resource/91 | h1 MediaMTX"
+2 Allow, then decline, then allow (cookie settings)
+    stored: "denied"
+  declined                           "no view | at /resource/91 | h1 MediaMTX"
+    stored: "granted"
+  allowed-again                      "no view | at /resource/91 | h1 MediaMTX"
+3 decline first, then allow
+  declined                           "no view | at /resource/91 | h1 MediaMTX"
+    stored: "granted"
+  allowed                            "mixpanel:91 x1, posthog:91 x1, amplitude:91 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+4 loaded with a stored decline, then allow
+  load                               "no view | at /resource/91 | h1 MediaMTX"
+    stored: "granted"
+  allowed                            "replit:91 x1, mixpanel:91 x1, posthog:91 x1, amplitude:91 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+    stored: "denied"
+    stored: "granted"
+  again                              "no view | at /resource/91 | h1 MediaMTX"
+5 move to a second resource, then Allow
+  second-before                      "replit:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+  second-after                       "mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+  back-to-first                      "replit:91 x1, mixpanel:91 x1, posthog:91 x1, amplitude:91 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+6 Allow on a failed resource, then Retry
+  failed-allow                       "no view | at /resource/1698 | h1 Resource temporarily unavailable"
+  retry                              "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+7 Allow while the read is still running
+  during                             "no view | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+  after                              "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+8 already allowed
+  load                               "replit:91 x1, mixpanel:91 x1, posthog:91 x1, amplitude:91 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+  in-app                             "replit:1698 x1, mixpanel:1698 x1, posthog:1698 x1, amplitude:1698 x1, ga:1698 x1 | at /resource/1698 | h1 MediaMTX (rtsp-simple-server)"
+9 Allow in another tab
+    stored in tab 2: "granted"
+  first-tab                          "mixpanel:91 x1, posthog:91 x1, amplitude:91 x1, ga:91 x1 | at /resource/91 | h1 MediaMTX"
+    banner left in tab 1: false
+  (driver: tab close t2 failed)
+→ [t1] MediaMTX — Awesome Video - http://localhost:5083/resource/91
+  [t3] localhost:5083/about - http://localhost:5083/about
+10 combined duplicate, then Allow
+  before                             "replit:1925 x1 | at /resource/1925 | h1 ZLMediaKit"
+  after                              "mixpanel:1925 x1, posthog:1925 x1, amplitude:1925 x1, ga:1925 x1 | at /resource/1925 | h1 ZLMediaKit"

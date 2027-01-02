@@ -1,0 +1,21 @@
+== server main, version {'revision': '9313812b6268c22e958953977e7b2902b00b3f56'}
+
+== 1. an account that signed up at a domain it never confirmed (production allows this)
+ [new] before any confirmed address: (403, 'email_unconfirmed') | saved example.net
+ [new] with its own confirmed primary at example.org: ['email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed'] | saved still example.net | pending none
+ [new] a real, confirmed member at example.net: (201, 'accepted')
+ [edit] before any confirmed address: (403, 'email_unconfirmed') | saved example.net
+ [edit] with its own confirmed primary at example.org: ['email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed'] | saved still example.net | pending none
+ [edit] a real, confirmed member at example.net: (201, 'accepted')
+
+== 2. one confirmed address, a new account with a made-up domain each round
+ [new] account 1: ['email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed'] | pending in all 0
+ [new] account 2: ['email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed'] | pending in all 0
+ [new] account 3: ['email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed'] | pending in all 0
+ [new] account 4: ['email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed'] | pending in all 0
+    none
+ [edit] account 1: ['email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed'] | pending in all 0
+ [edit] account 2: ['email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed'] | pending in all 0
+ [edit] account 3: ['email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed'] | pending in all 0
+ [edit] account 4: ['email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed', 'email_unconfirmed'] | pending in all 0
+    none

@@ -1,0 +1,82 @@
+width 1440
+A Unsubscribe all fails (500)
+  after-fail                 form: "email/inapp/new/watch/journey=on/on/on/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|f
+  after-retry                form: "email/inapp/new/watch/journey=off/off/on/off/off | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert:  | status: Email and in-app updates are off."
+  db email|inapp|new|paused: f|f|t|f
+B Pause fails
+  after-fail                 form: "email/inapp/new/watch/journey=on/on/on/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|f
+  after-retry                form: "email/inapp/new/watch/journey=on/on/on/off/off | Resume now, Unsubscribe all, Save choices | alert:  | status: Notifications paused. | PAUSED LINE"
+  db email|inapp|new|paused: t|t|t|t
+C Resume fails
+  after-fail                 form: "email/inapp/new/watch/journey=on/on/on/off/off | Resume now, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status:  | PAUSED LINE"
+  db email|inapp|new|paused: t|t|t|t
+D reply lost after save, no unsaved edits
+  after-lost                 form: "email/inapp/new/watch/journey=off/off/on/off/off | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: Could not reach the server. Please check your connection and try again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+E reply lost after save, with an unrelated unsaved edit (New resources off)
+  after unsaved toggle 2: false
+  after-lost                 form: "email/inapp/new/watch/journey=off/off/off/off/off | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: Could not reach the server. Please check your connection and try again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+  then-save                  form: "email/inapp/new/watch/journey=off/off/off/off/off | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert:  | status: Your choices are saved."
+  db email|inapp|new|paused: f|f|f|f
+F reply lost and the re-read fails too
+  after unsaved toggle 2: false
+  after-lost                 form: "email/inapp/new/watch/journey=on/on/off/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: Could not reach the server. Please check your connection and try again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+  save-1                     form: "email/inapp/new/watch/journey=off/off/off/off/off | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: The choices below now show what’s saved. Check them, then save again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+  save-2                     form: "email/inapp/new/watch/journey=off/off/off/off/off | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert:  | status: Your choices are saved."
+  db email|inapp|new|paused: f|f|f|f
+G slow failure, two quick presses of Pause
+  during                     form: "email/inapp/new/watch/journey=on/on/on/off/off | Resume now[disabled], Unsubscribe all[disabled], Saving…[disabled] | alert:  | status:  | PAUSED LINE"
+  db email|inapp|new|paused: t|t|t|f
+  after                      form: "email/inapp/new/watch/journey=on/on/on/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|f
+  requests: 4
+H unsaved edit to the same field (In-app off unsaved), Unsubscribe all fails
+  after unsaved toggle 1: false
+  after-fail                 form: "email/inapp/new/watch/journey=on/on/on/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|f
+I keyboard: focus Unsubscribe all, Enter, fails
+  after-fail                 form: "email/inapp/new/watch/journey=on/on/on/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|f
+  focus: "Unsubscribe all"
+J leave during a slow failure, then Back
+  at "/about"
+  after-back                 form: "email/inapp/new/watch/journey=on/on/on/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert:  | status: "
+  db email|inapp|new|paused: t|t|t|f
+K Save choices fails
+  after unsaved toggle 1: false
+  after-fail                 form: "email/inapp/new/watch/journey=on/off/on/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: The server hit an error. Nothing was changed. Please try again. | status: "
+  db email|inapp|new|paused: t|t|t|f
+L reply lost, re-read fails, member edits In-app on again, then Save twice
+  after unsaved toggle 2: false
+  after-lost                 form: "email/inapp/new/watch/journey=on/on/off/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: Could not reach the server. Please check your connection and try again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+  after unsaved toggle 1: false
+  save-1                     form: "email/inapp/new/watch/journey=off/off/off/off/off | Pause for 7 days, Unsubscribe all[disabled], Save choices | alert: The choices below now show what’s saved. Check them, then save again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+  after unsaved toggle 1: true
+  save-2                     form: "email/inapp/new/watch/journey=off/on/off/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: Choose at least one digest section. | status: "
+  db email|inapp|new|paused: f|f|t|f
+M reply lost, re-read fails, then Pause works
+  after-lost                 form: "email/inapp/new/watch/journey=on/on/on/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: Could not reach the server. Please check your connection and try again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+  pause-ok                   form: "email/inapp/new/watch/journey=off/off/on/off/off | Resume now, Unsubscribe all[disabled], Save choices | alert:  | status: Notifications paused. | PAUSED LINE"
+  db email|inapp|new|paused: f|f|t|t
+  save                       form: "email/inapp/new/watch/journey=off/off/on/off/off | Resume now, Unsubscribe all[disabled], Save choices | alert:  | status: Your choices are saved. | PAUSED LINE"
+  db email|inapp|new|paused: f|f|t|t
+N still down: Save presses while the re-read keeps failing
+  after unsaved toggle 2: false
+  after-lost                 form: "email/inapp/new/watch/journey=on/on/off/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: Could not reach the server. Please check your connection and try again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+  save-down                  form: "email/inapp/new/watch/journey=on/on/off/off/off | Pause for 7 days, Unsubscribe all, Save choices | alert: We couldn’t check what’s saved, so nothing was sent. Try Save choices again. | status: "
+  db email|inapp|new|paused: f|f|t|f
+O Pause reply lost with an unsaved edit, then Save
+  after unsaved toggle 2: false
+  after-lost                 form: "email/inapp/new/watch/journey=on/on/off/off/off | Resume now, Unsubscribe all, Save choices | alert: Could not reach the server. Please check your connection and try again. | status:  | PAUSED LINE"
+  db email|inapp|new|paused: t|t|t|t
+  save                       form: "email/inapp/new/watch/journey=on/on/off/off/off | Resume now, Unsubscribe all, Save choices | alert: Choose at least one digest section. | status:  | PAUSED LINE"
+  db email|inapp|new|paused: t|t|t|t

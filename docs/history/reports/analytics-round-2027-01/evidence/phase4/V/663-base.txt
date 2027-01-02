@@ -1,0 +1,21 @@
+chrome 159.0.8154.113
+663a delete the only user of the last page (21 users, page 2)
+  admin sign-in 200
+  page 1                               {"title":"Users (21)","rows":19,"none":false,"pager":"Page 1 of 2","prev":true,"focus":"BODY"}
+  page 2                               {"title":"Users (21)","rows":1,"none":false,"pager":"Page 2 of 2","prev":true,"focus":"button-users-prev-page"}
+  SCRIPT ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.
+663b 41 users: last page, then the page before, twice
+  page 3                               {"title":"Users (41)","rows":1,"none":false,"pager":"Page 3 of 3","prev":true,"focus":"button-users-prev-page"}
+  SCRIPT ERROR TimeoutError: locator.click: Timeout 30000ms exceeded.
+663c quick paging on a slow list (600 ms), 85 users
+  4 quick Next                         {"title":"Users (85)","rows":20,"none":false,"pager":"Page 2 of 5","prev":true,"focus":"button-users-next-page"}
+  2 quick Previous                     {"title":"Users (85)","rows":19,"none":false,"pager":"Page 1 of 5","prev":true,"focus":"DIV"}
+  pages asked for: 2
+663d search from a late page, then clear
+  page 4                               {"title":"Users (85)","rows":20,"none":false,"pager":"Page 4 of 5","prev":true,"focus":"button-users-next-page"}
+  search r27wu1                        {"title":"Users (11)","rows":11,"none":false,"pager":"no pager text","prev":false,"focus":"input-user-search"}
+  search without results               {"title":"Users (0)","rows":0,"none":true,"pager":"no pager text","prev":false,"focus":"input-user-search"}
+  cleared                              {"title":"Users (85)","rows":19,"none":false,"pager":"Page 1 of 5","prev":true,"focus":"input-user-search"}
+663e users removed elsewhere while on the last page, then back to the tab
+  page 4                               {"title":"Users (61)","rows":1,"none":false,"pager":"Page 4 of 4","prev":true,"focus":"button-users-prev-page"}
+  sorted (goes to page 1)              {"title":"Users (33)","rows":19,"none":false,"pager":"Page 1 of 2","prev":true,"focus":"button-sort-name"}

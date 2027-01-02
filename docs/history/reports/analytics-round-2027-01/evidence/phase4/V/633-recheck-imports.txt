@@ -1,0 +1,42 @@
+== server 633, version {'revision': '600a5696745accdac733d0aac309010c059cc400'}
+slowsq preview 200 add 1 errors 0 4.33s
+slowpar preview 200 add 1 errors 0 0.06s
+-- preview
+   HTTP 200 success=True outcome=completed imported=2 errors=[] message=Dry run of https://github.com/local/okw: an import would add 2 and update 0 resources. Nothing was written.
+   not-understood warning: ['1 list line has a link that was not understood and not imported (README line 7)']
+   queue: none
+   history: none | resources 0
+-- normal import
+   HTTP 200 success=True outcome=completed imported=2 errors=[] message=Imported 2 and updated 0 resources from https://github.com/local/okw
+   not-understood warning: ['1 list line has a link that was not understood and not imported (README line 7)']
+   queue: completed / main / outcome=completed / no end time
+   history: completed / added 2 | resources 2
+-- failing import: items refused
+   HTTP 422 success=False outcome=failed imported=0 errors=['Error processing Tool REFUSE1: database error P0001: local forced write failure', 'Error processing Tool REFUSE2: database error P0001: local forced write failure'] message=Import failed from https://github.com/local/badw: 0 imported, 0 updated, 2 failed
+   not-understood warning: ['1 list line has a link that was not understood and not imported (README line 7)']
+   queue: failed / main / outcome=failed / err=Error processing Tool REFUSE1: database error P0001: local forced write failure; Error processing Tool REFUSE2
+   history: failed / added 0 | resources 0
+-- failing import: items and queue updates refused
+   HTTP 422 success=False outcome=failed imported=0 errors=['Error processing Tool REFUSE1: database error P0001: local forced write failure', 'Error processing Tool REFUSE2: database error P0001: local forced write failure', 'Import failed: database error P0001: local forced write failure'] message=Import failed from https://github.com/local/badw: 0 imported, 0 updated, 3 failed
+   not-understood warning: ['1 list line has a link that was not understood and not imported (README line 7)']
+   queue: failed / main / outcome=failed / no end time
+   history: failed / added 0 / database error P0001: local forced write failure | resources 0
+-- failing import: repository missing
+   HTTP 422 success=False outcome=failed imported=0 errors=['Import failed: Repository not found (or not public): local/nosuch'] message=Import failed from https://github.com/local/nosuch: 0 imported, 0 updated, 1 failed
+   not-understood warning: []
+   queue: failed / no branch / err=Repository not found (or not public): local/nosuch
+   history: failed / added 0 / Repository not found (or not public): local/nosuch | resources 0
+-- queued import
+   HTTP 200 success=None outcome=None imported=None errors=None message=Import started
+   not-understood warning: []
+   queue: completed / main / outcome=completed
+   history: completed / added 2 | resources 2
+queued row notes: {"notes": 1, "errors": 0, "outcome": "completed", "skipped": 0, "updated": 0, "imported": 2, "linkChanges": [], "noteMessages": ["1 list line has a link that was not understood and not imported (README line 7)"], "errorMessages": [], "linkChangeCount": 0}
+
+-- same slow files on main f15e7e7e and on the head
+== server main, version {'revision': 'f15e7e7e017233de1c91919615bdd6c35c4da254'}
+main slowsq preview 200 add 0 4.38s, visitor meanwhile 4.28s
+main slowpar preview 200 add 0 0.05s, visitor meanwhile 0.01s
+== server 633, version {'revision': '600a5696745accdac733d0aac309010c059cc400'}
+633 slowsq preview 200 add 1 5.84s, visitor meanwhile 5.74s
+633 slowpar preview 200 add 1 0.06s, visitor meanwhile 0.00s

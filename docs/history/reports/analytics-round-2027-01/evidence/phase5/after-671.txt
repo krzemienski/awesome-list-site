@@ -1,0 +1,15 @@
+#671 after. 2027-01-02T08:20:25.248Z. /api/version: {"revision":"ce45cfb5185867f95a74d06cae95a78fe36d7a65"}
+Signed out, system Chrome 159.0.8154.113 headless (driven by Playwright), UA contains awesome-audit, every other host behind a dead proxy, consent granted in the browser only, Replit tracker replaced by a recorder.
+[left] outside host reachable: no
+[left] clicked the home link on /about: at /, /api/home requests 1
+[left] recorded before leaving: []
+[left] reloaded while /api/home was still pending
+[left] recorded: ["(beforeunload)"]
+[left] all event names: ["performance","(beforeunload)","performance","performance","performance","performance"]
+[left] writes held in the browser: ["POST /e/","POST /e/","POST /track/","POST /track/","POST /e/","POST /flags/","POST /2/httpapi","POST /e/","POST /flags/","POST /track/","POST /e/","POST /2/httpapi","POST /e/","POST /flags/","POST /flags/"]; writes that got any response: 0
+[dropped] outside host reachable: no
+[dropped] clicked the home link on /about: at /, /api/home requests 1
+[dropped] recorded: ["site_error {\"page_type\":\"home\",\"audience\":\"likely_person\",\"error_type\":\"api_error\",\"detail\":\"/api/home network\"}"]
+[dropped] all event names: ["performance","site_error"]
+[dropped] writes held in the browser: ["POST /e/","POST /e/","POST /e/","POST /flags/","POST /track/","POST /track/","POST /2/httpapi","POST /e/","POST /flags/","POST /track/","POST /e/"]; writes that got any response: 0
+end 2027-01-02T08:20:50.047Z. /api/version: {"revision":"ce45cfb5185867f95a74d06cae95a78fe36d7a65"}

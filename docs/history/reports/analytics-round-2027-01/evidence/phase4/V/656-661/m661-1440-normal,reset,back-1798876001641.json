@@ -1,0 +1,66 @@
+{
+ "variant": "m661",
+ "width": 1440,
+ "password": {
+  "bad": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 34,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-password"
+  },
+  "trust": 1,
+  "url": "/submit?from=r27v#x",
+  "as": "right account",
+  "calls": [
+   "sign_ins",
+   "sign_ins",
+   "sign_ins/ID/prepare_second_factor",
+   "sign_ins/ID/attempt_second_factor"
+  ]
+ },
+ "emailCode": {
+  "url": "/about",
+  "as": "right account",
+  "calls": [
+   "sign_ins",
+   "sign_ins/ID/prepare_first_factor",
+   "sign_ins/ID/attempt_first_factor"
+  ]
+ },
+ "resetBack": {
+  "off": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-email"
+  },
+  "oldPasswordStillWorks": "right account"
+ },
+ "back": {
+  "at": "accounts.google.com",
+  "persisted": null,
+  "s": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": false,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "BODY"
+  },
+  "then": "right account"
+ },
+ "left": 0
+}

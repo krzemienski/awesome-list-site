@@ -1,0 +1,8 @@
+#675 after. 2027-01-02T08:19:58.533Z. /api/version: {"revision":"ce45cfb5185867f95a74d06cae95a78fe36d7a65"}
+Signed out, system Chrome 159.0.8154.113 headless (Playwright), UA contains awesome-audit, every other host behind a dead proxy. Every request that is not GET/HEAD/OPTIONS is held inside the browser: never sent, never answered.
+hold check: a probe POST was held (no answer in 3 s)
+provider pressed, typing in Email: {"fieldTop":343,"fieldBottom":391,"viewport":500,"onScreen":true,"focused":true,"scrollY":149,"notice":false}
+19 s after the press: {"fieldTop":343,"fieldBottom":390,"viewport":500,"onScreen":true,"focused":true,"scrollY":276,"notice":true}
+held: ["POST awesome.video/api/__clerk/v1/client/sign_ins"]
+non-GET requests that got any response: 0
+end 2027-01-02T08:20:24.391Z. /api/version: {"revision":"ce45cfb5185867f95a74d06cae95a78fe36d7a65"}

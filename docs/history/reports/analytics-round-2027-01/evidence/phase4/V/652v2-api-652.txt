@@ -1,0 +1,11 @@
+second admin can list: 200
+A resolved / B resolved, 40 at once: codes {(409, 200): 5, (200, 409): 35}, rounds where the stored decision is not the single winner's: 0
+A resolved / B dismissed, 40 at once: codes {(200, 409): 37, (409, 200): 3}, rounds where the stored decision is not the single winner's: 0
+A dismissed / B resolved, 40 at once: codes {(200, 409): 38, (409, 200): 2}, rounds where the stored decision is not the single winner's: 0
+A dismissed / B dismissed, 40 at once: codes {(200, 409): 8, (409, 200): 3, (429, 429): 29}, rounds where the stored decision is not the single winner's: 29
+A resolves: 429 ('open', '-')
+  then B dismissed: 429 Too many requests. Please slow down and try again shortly. | stored ('open', '-') time kept True
+  then A again resolved: 429 Too many requests. Please slow down and try again shortly. | stored ('open', '-') time kept True
+  then A dismissed: 429 Too many requests. Please slow down and try again shortly. | stored ('open', '-') time kept True
+bad: status (429, {'message': 'Too many requests. Please slow down and try again shortly.', 'error': 'Rate limit exceeded', 'retryAfter': 34}) | missing (429, {'message': 'Too many requests. Please slow down and try again shortly.', 'error': 'Rate limit exceeded', 'retryAfter': 34}) | reporter is not an admin 429 | signed out 429
+audit rows for this report: link_report.dismissed|214 link_report.resolved|241

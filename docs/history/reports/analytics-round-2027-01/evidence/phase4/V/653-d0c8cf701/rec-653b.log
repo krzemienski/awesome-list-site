@@ -1,0 +1,9 @@
+chromium | both files dropped, nobody pressed | connection back, presses: /about open=true pass AccountMenu?retry=1,pass dropdown-menu
+chromium | only the menu file dropped | connection back, presses: /about open=true pass AccountMenu?retry=1
+chromium | real offline mode while loading (onLine false), then online, press: /about open=true 
+webkit | both files dropped, nobody pressed | connection back, presses: /sign-in?redirect_url=%2Fabout open=false || /sign-in open=false pass AccountMenu?retry=1,pass AccountMenu?retry=2,pass AccountMenu?retry=3
+webkit | only the menu file dropped | connection back, presses: /about open=true pass AccountMenu?retry=1
+webkit | real offline mode while loading (onLine false), then online, press: /sign-in?redirect_url=%2Fabout open=false pass AccountMenu?retry=1
+firefox | both files dropped, nobody pressed | connection back, presses: /sign-in?redirect_url=%2Fabout open=false || /sign-in open=false pass AccountMenu?retry=1,pass AccountMenu?retry=2
+firefox | only the menu file dropped | connection back, presses: /about open=true pass AccountMenu?retry=1
+firefox | real offline mode while loading (onLine false), then online, press: /about open=true 

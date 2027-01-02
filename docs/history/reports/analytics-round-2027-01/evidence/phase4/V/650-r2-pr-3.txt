@@ -1,0 +1,9 @@
+#650 pr 2027-01-02T08:44:39.549Z scenes mixed-batch,mixed-batch-503
+[mixed-batch] old ["page_viewed#eb6f9f60"]; Decline 10.9s, Allow 13.0s, online 17.6s (first answer ok); queue then [{"id":"page_viewed#eb6f9f60","w":0},{"id":"page_viewed#2656a701","w":1},{"id":"page_viewed#fedce410","w":1}]
+[mixed-batch] uploads [["17.6","ok",["page_viewed#2656a701","page_viewed#fedce410"]]]
+[mixed-batch] events {"page_viewed#2656a701":"recorded 14.6s /about","page_viewed#fedce410":"recorded 16.1s /categories"}
+[mixed-batch] OLD SENT 0; new events 2, accepted once 2, never 0; queue left []
+[mixed-batch-503] old ["page_viewed#1d96571d"]; Decline 10.9s, Allow 13.0s, online 17.6s (first answer 503); queue then [{"id":"page_viewed#1d96571d","w":0},{"id":"page_viewed#08653f55","w":1},{"id":"page_viewed#95fb1301","w":1}]
+[mixed-batch-503] uploads [["17.6","503",["page_viewed#08653f55","page_viewed#95fb1301"]]]
+[mixed-batch-503] events {"page_viewed#08653f55":"recorded 14.6s /about","page_viewed#95fb1301":"recorded 16.1s /categories"}
+[mixed-batch-503] OLD SENT 0; new events 2, accepted once 0, never 2; queue left []

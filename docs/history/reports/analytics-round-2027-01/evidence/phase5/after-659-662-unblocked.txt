@@ -1,0 +1,5 @@
+Nothing blocked. 2027-01-02T07:53:25Z. /api/version: {"revision":"558505a2cc4036e63afc69c7dbb3c5c8f923eb20"}
+1 pager to page 2: "{\"url\":\"/category/media-tools?page=2\",\"reloaded\":false,\"h1\":\"Media Tools\",\"errorCard\":false,\"searchFailed\":false,\"searchInput\":false,\"focused\":\"H2\"}"
+2 Back: "{\"url\":\"/category/media-tools\",\"reloaded\":false,\"h1\":\"Media Tools\",\"errorCard\":false,\"searchFailed\":false,\"searchInput\":false,\"focused\":\"A\"}"
+3 Cmd+K: "{\"url\":\"/category/media-tools\",\"reloaded\":false,\"h1\":\"Media Tools\",\"errorCard\":false,\"searchFailed\":false,\"searchInput\":true,\"focused\":\"INPUT\"}"
+4 click About: "{\"url\":\"/about\",\"reloaded\":false,\"h1\":\"A field journal for video engineers\",\"errorCard\":false,\"searchFailed\":false,\"searchInput\":false,\"focused\":\"H1\"}"

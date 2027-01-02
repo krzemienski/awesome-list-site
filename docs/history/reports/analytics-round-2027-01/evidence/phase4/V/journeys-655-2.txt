@@ -1,0 +1,19 @@
+## revision 0be664906 login 200
+-- empty and bad step updates
+{}                             400 Empty update: provide at least one updatable field | rows unchanged | audit +1
+{} group                       400 Empty update: provide at least one updatable field | rows unchanged | audit +1
+unknown only                   400 Empty update: provide at least one updatable field | rows unchanged | audit +1
+unknown only, group            400 Empty update: provide at least one updatable field | rows unchanged | audit +1
+title null                     400 Invalid input: expected string, received null | rows unchanged | audit +1
+isOptional null                400 Invalid input: expected boolean, received null | rows unchanged | audit +1
+array                          400 Invalid request body | rows unchanged | audit +1
+stepNumber only                400 Empty update: provide at least one updatable field | rows unchanged | audit +1
+{} missing step                404 Step not found for this journey | rows unchanged | audit +1
+resourceId null alone, group   400 Edit individual resource links separately from group content | rows unchanged | audit +1
+signed out 401 true
+as a plain member 403 403 true
+real edit: description null 200 ["S1",null,false],["S1",null,true]
+real edit: resourceId null 200 ["S1",null,false],["S1",null,true]
+real edit: title + unknown 200 ["Real edit",null,false],["S1",null,true]
+real edit: isOptional false 200 ["Real edit",null,false],["S1",null,false]
+requests refused by the rate limiter: 0

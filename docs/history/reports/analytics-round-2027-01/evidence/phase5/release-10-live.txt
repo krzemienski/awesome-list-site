@@ -1,0 +1,8 @@
+Production 3187fda63, 2027-01-02, /api/health/ready 200.
+#634 signed out, /resource/185148, every host except awesome.video behind a dead proxy, navigator.share replaced in the page (headless Chrome has no share sheet).
+  sheet closed (AbortError): no event. Sheet completed: content_shared once, Google "share" with method web_share once. Before: a closed sheet counted as a share.
+#635 audit member, ten temporary bookmarks, one removed, Undo pressed, the restore request delayed 3 s in the page, 1280x800.
+  wheel scroll of 900 before the card returns: y 3270 and still 3270 after the card is back; focus not moved to it. Before (phase4/V/635.md): pulled back.
+  no scrolling: focus returns to the restored card's bookmark button.
+  The ten temporary bookmarks were removed; the member has its own 2 again.
+Not tested: a real phone's share sheet and touch screen.

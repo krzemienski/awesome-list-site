@@ -1,0 +1,4 @@
+{"revision":"7a2431cb3155bc0c54a538054867667580ff961c"}
+✓ Done
+"[[\"[data-testid=button-breadcrumb-ellipsis]\",[112,107,24,24],\"visible\",\"1\"],[\"[data-testid=button-back]\",[40,108,85,44],\"visible\",\"1\"],[\"[data-testid=link-breadcrumb-home]\",[39,107,39,24],\"visible\",\"1\"],[\"[data-testid=page-breadcrumb]\",[39,107,1,1],\"visible\",\"1\"]]"
+✓ Screenshot saved to before-653-shots-4/resource-1024-closed.png

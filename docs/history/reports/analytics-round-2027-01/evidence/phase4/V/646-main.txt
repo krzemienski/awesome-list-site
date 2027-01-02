@@ -1,0 +1,29 @@
+== server main, version {'revision': 'f15e7e7e017233de1c91919615bdd6c35c4da254'}
+width 1440 /admin/link-health
+[01:11:50] first load, no scan yet {'plan': 'No scan has finished yet.', 'btn': 'No changes to apply', 'rows': [], 'msg': []} | plan fetches 1
+started via dialog: Run check
+[01:11:59] scan 1 done, no reload {'plan': 'No scan has finished yet.', 'btn': 'No changes to apply', 'rows': [], 'cards': 'Counts are from scan #1 (Jan 2, 2027, 01:11 AM). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.', 'msg': []} | plan fetches 1
+started via dialog: Run check
+[01:12:07] scan 2 done (short, same status), no reload {'plan': 'No scan has finished yet.', 'btn': 'No changes to apply', 'rows': [], 'cards': 'Counts are from scan #2 (Jan 2, 2027, 01:12 AM). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.', 'msg': []} | plan fetches 1
+idle 65 s: status polls 1 plan fetches 0
+-- slow scan: fetches while polling, then cancel
+running: status polls 2 plan fetches 0
+[01:13:21] running {'plan': 'No scan has finished yet.', 'btn': 'No changes to apply', 'rows': [], 'cards': 'Counts are from scan #2 (Jan 2, 2027, 01:12 AM). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.', 'msg': []} | plan fetches 1
+3|completed
+[01:13:28] after cancel {'plan': 'No scan has finished yet.', 'btn': 'No changes to apply', 'rows': [], 'cards': 'Counts are from scan #3 (Jan 2, 2027, 01:13 AM). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.', 'msg': []} | plan fetches 1
+-- failed scan
+4|failed
+[01:13:40] after failure {'plan': 'No scan has finished yet.', 'btn': 'No changes to apply', 'rows': [], 'cards': 'Counts are from scan #3 (Jan 2, 2027, 01:13 AM). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.', 'msg': ['Scan #4 failed', 'Failed query: select "resource_id", "url", "consecutive_failures" from "link_health_checks" where ("link_health_checks"."job_id" = $1 and "link_health_checks"."status" <> $2) params: 3,healthy']} | plan fetches 1
+-- scan finished while on another admin tab
+/admin/link-health
+[01:13:47] back at once, scan 5 finished elsewhere {'plan': 'No scan has finished yet.', 'btn': 'No changes to apply', 'rows': [], 'cards': 'Counts are from scan #3 (Jan 2, 2027, 01:13 AM). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.', 'msg': ['Scan #4 failed', 'Failed query: select "resource_id", "url", "consecutive_failures" from "link_health_checks" where ("link_health_checks"."job_id" = $1 and "link_health_checks"."status" <> $2) params: 3,healthy']} | plan fetches 1
+[01:14:49] one minute later {'plan': 'No scan has finished yet.', 'btn': 'No changes to apply', 'rows': [], 'cards': 'Counts are from scan #5 (Jan 2, 2027, 01:13 AM). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.', 'msg': []} | plan fetches 1
+same page, no reload: True
+-- apply
+[01:14:49] before apply {'plan': 'No scan has finished yet.', 'btn': 'No changes to apply', 'rows': [], 'cards': 'Counts are from scan #5 (Jan 2, 2027, 01:13 AM). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.', 'msg': []} | plan fetches 1
+dialog: None
+[01:14:56] after apply {'plan': 'No scan has finished yet.', 'btn': 'No changes to apply', 'rows': [], 'cards': 'Counts are from scan #5 (Jan 2, 2027, 01:13 AM). Healthy is the total saved when the scan finished; Broken, Redirect, Timeout and Suspect count only resources still in the catalog, so the cards can add up to slightly more than the live catalog. Redirect counts links that end at a different address; each is also in one of the other cards.', 'msg': []} | plan fetches 1
+900001|http://localhost:5086/plain
+900002|http://localhost:5086/browser-en
+900003|http://localhost:5086/dead1
+390: [390, 384]

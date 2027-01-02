@@ -1,0 +1,63 @@
+== server main, version {'revision': 'e5a2b4f4a2ee2f7b4d9b437469b7f40ed31fe771'}
+-- category refused, another category picked meanwhile (still sending after the last pick: False True)
+     {'sel': ['category: Media Tools INVALID [There is no category called "General Tools". Choose one from the list.] FOCUSED', 'subcategory: Select subcategory', 'subsubcategory: no select'], 'alert': [], 'open': True}
+-- category refused, unchanged (still sending after the last pick: False False)
+     {'sel': ['category: General Tools INVALID [There is no category called "General Tools". Choose one from the list.] FOCUSED', 'subcategory: Select subcategory', 'subsubcategory: no select'], 'alert': [], 'open': True}
+-- category refused, switched away and back (still sending after the last pick: False True)
+     {'sel': ['category: General Tools INVALID [There is no category called "General Tools". Choose one from the list.] FOCUSED', 'subcategory: Select subcategory', 'subsubcategory: no select'], 'alert': [], 'open': True}
+-- subcategory refused, another subcategory picked (still sending after the last pick: False True)
+     {'sel': ['category: Players & Clients', 'subcategory: Mobile & Web Players INVALID ["Players & Clients" has no subcategory called "Hardware Players". Choose one from the list.] FOCUSED', 'subsubcategory: Select sub-subcategory'], 'alert': [], 'open': True}
+-- subcategory refused, another category picked (still sending after the last pick: False True)
+     {'sel': ['category: Media Tools', 'subcategory: Select subcategory INVALID ["Players & Clients" has no subcategory called "Hardware Players". Choose one from the list.] FOCUSED', 'subsubcategory: no select'], 'alert': [], 'open': True}
+-- subcategory refused, unchanged (still sending after the last pick: False False)
+     {'sel': ['category: Players & Clients', 'subcategory: Hardware Players INVALID ["Players & Clients" has no subcategory called "Hardware Players". Choose one from the list.] FOCUSED', 'subsubcategory: Select sub-subcategory'], 'alert': [], 'open': True}
+-- sub-subcategory refused, another picked (still sending after the last pick: False True)
+     {'sel': ['category: Players & Clients', 'subcategory: Hardware Players', 'subsubcategory: Smart TVs INVALID ["Players & Clients › Hardware Players" has no sub-subcategory called "Roku". Choose one from the list.] FOCUSED'], 'alert': [], 'open': True}
+-- sub-subcategory refused, another subcategory picked (still sending after the last pick: False True)
+     {'sel': ['category: Players & Clients', 'subcategory: Mobile & Web Players', 'subsubcategory: Select sub-subcategory INVALID ["Players & Clients › Hardware Players" has no sub-subcategory called "Roku". Choose one from the list.] FOCUSED'], 'alert': [], 'open': True}
+-- sub-subcategory refused, unchanged (still sending after the last pick: False False)
+     {'sel': ['category: Players & Clients', 'subcategory: Hardware Players', 'subsubcategory: Roku INVALID ["Players & Clients › Hardware Players" has no sub-subcategory called "Roku". Choose one from the list.] FOCUSED'], 'alert': [], 'open': True}
+-- what is sent
+   nothing changed | sent [] | dialog open True | No changes to submit. Edit a field first.
+   title only | sent ['{"proposedData":{"title":"Checker title A"}}'] | dialog open False | 
+   three levels | sent ['{"proposedData":{"category":"Players & Clients","subcategory":"Hardware Players","subSubcategory":"Roku"}}'] | dialog open False | 
+   category only | sent ['{"proposedData":{"category":"Media Tools","subcategory":"","subSubcategory":""}}'] | dialog open False | 
+   title and subcategory | sent ['{"proposedData":{"title":"Checker title B","category":"Players & Clients","subcategory":"Mobile & Web Players","subSubcategory":""}}'] | dialog open False | 
+{"title": "Checker title A"}
+{"category": "Players & Clients", "subcategory": "Hardware Players", "subSubcategory": "Roku"}
+{"category": "Media Tools", "subcategory": null, "subSubcategory": null}
+{"title": "Checker title B", "category": "Players & Clients", "subcategory": "Mobile & Web Players", "subSubcategory": null}
+== server 645, version {'revision': 'e5a2b4f4a2ee2f7b4d9b437469b7f40ed31fe771'}
+-- category refused, another category picked meanwhile (still sending after the last pick: False True)
+     {'sel': ['category: Media Tools FOCUSED', 'subcategory: Select subcategory', 'subsubcategory: no select'], 'alert': ['There is no category called "General Tools". Choose one from the list.'], 'open': True}
+-- category refused, unchanged (still sending after the last pick: False False)
+     {'sel': ['category: General Tools INVALID [There is no category called "General Tools". Choose one from the list.] FOCUSED', 'subcategory: Select subcategory', 'subsubcategory: no select'], 'alert': [], 'open': True}
+-- category refused, switched away and back (still sending after the last pick: False True)
+     {'sel': ['category: General Tools INVALID [There is no category called "General Tools". Choose one from the list.] FOCUSED', 'subcategory: Select subcategory', 'subsubcategory: no select'], 'alert': [], 'open': True}
+-- subcategory refused, another subcategory picked (still sending after the last pick: False True)
+     {'sel': ['category: Players & Clients', 'subcategory: Mobile & Web Players FOCUSED', 'subsubcategory: Select sub-subcategory'], 'alert': ['"Players & Clients" has no subcategory called "Hardware Players". Choose one from the list.'], 'open': True}
+-- subcategory refused, another category picked (still sending after the last pick: False True)
+     {'sel': ['category: Media Tools FOCUSED', 'subcategory: Select subcategory', 'subsubcategory: no select'], 'alert': ['"Players & Clients" has no subcategory called "Hardware Players". Choose one from the list.'], 'open': True}
+-- subcategory refused, unchanged (still sending after the last pick: False False)
+     {'sel': ['category: Players & Clients', 'subcategory: Hardware Players INVALID ["Players & Clients" has no subcategory called "Hardware Players". Choose one from the list.] FOCUSED', 'subsubcategory: Select sub-subcategory'], 'alert': [], 'open': True}
+-- sub-subcategory refused, another picked (still sending after the last pick: False True)
+     {'sel': ['category: Players & Clients', 'subcategory: Hardware Players', 'subsubcategory: Smart TVs FOCUSED'], 'alert': ['"Players & Clients › Hardware Players" has no sub-subcategory called "Roku". Choose one from the list.'], 'open': True}
+-- sub-subcategory refused, another subcategory picked (still sending after the last pick: False True)
+     {'sel': ['category: Players & Clients', 'subcategory: Mobile & Web Players FOCUSED', 'subsubcategory: Select sub-subcategory'], 'alert': ['"Players & Clients › Hardware Players" has no sub-subcategory called "Roku". Choose one from the list.'], 'open': True}
+-- sub-subcategory refused, unchanged (still sending after the last pick: False False)
+     {'sel': ['category: Players & Clients', 'subcategory: Hardware Players', 'subsubcategory: Roku INVALID ["Players & Clients › Hardware Players" has no sub-subcategory called "Roku". Choose one from the list.] FOCUSED'], 'alert': [], 'open': True}
+-- what is sent
+   nothing changed | sent [] | dialog open True | No changes to submit. Edit a field first.
+   title only | sent ['{"proposedData":{"title":"Checker title A"}}'] | dialog open False | 
+   three levels | sent ['{"proposedData":{"category":"Players & Clients","subcategory":"Hardware Players","subSubcategory":"Roku"}}'] | dialog open False | 
+   category only | sent ['{"proposedData":{"category":"Media Tools","subcategory":"","subSubcategory":""}}'] | dialog open False | 
+   title and subcategory | sent ['{"proposedData":{"title":"Checker title B","category":"Players & Clients","subcategory":"Mobile & Web Players","subSubcategory":""}}'] | dialog open False | 
+{"title": "Checker title A"}
+{"category": "Players & Clients", "subcategory": "Hardware Players", "subSubcategory": "Roku"}
+{"category": "Media Tools", "subcategory": null, "subSubcategory": null}
+{"title": "Checker title B", "category": "Players & Clients", "subcategory": "Mobile & Web Players", "subSubcategory": null}
+== server 645, version {'revision': 'e5a2b4f4a2ee2f7b4d9b437469b7f40ed31fe771'}
+-- 390: category refused, another picked meanwhile (still sending after the last pick: False True)
+     {'sel': ['category: Media Tools FOCUSED', 'subcategory: Select subcategory', 'subsubcategory: no select'], 'alert': ['There is no category called "General Tools". Choose one from the list.'], 'open': True}
+    width [390, 350, 350] message in view True
+-- duplicate address: ['true', True, ['This address belongs to an existing resource. Edit that resource or use a different address.']]

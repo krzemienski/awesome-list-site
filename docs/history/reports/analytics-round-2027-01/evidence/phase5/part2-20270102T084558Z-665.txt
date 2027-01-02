@@ -1,0 +1,9 @@
+"Y=192131 mine=2"
+save: "200"
+block: "blocked"
+open: "{\"focus\":\"textarea-bookmark-notes\",\"dialog\":true,\"edit\":true,\"len\":15}"
+emptied: "{\"focus\":\"textarea-bookmark-notes\",\"dialog\":true,\"edit\":true,\"len\":0}"
+after failed save: "{\"focus\":\"button-save-with-notes\",\"dialog\":true,\"edit\":true,\"len\":0}"
+after Cancel: "{\"focus\":\"button-edit-bookmark-notes\",\"dialog\":false,\"edit\":true}"
+stored note: "[\"signed-in check\"]"
+{"revision":"b83c5fb04446a01412f67b0cf984ac432d0ebcbf"}

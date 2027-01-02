@@ -1,0 +1,23 @@
+{
+ "variant": "m4",
+ "width": 1440,
+ "second": {
+  "first": [
+   "sign_ins"
+  ],
+  "second": [
+   "sign_ins",
+   "sign_ins/ID/prepare_first_factor"
+  ],
+  "s": {
+   "path": "/sign-in",
+   "code": true,
+   "form": false,
+   "email": false,
+   "alert": null,
+   "held": ",,",
+   "focus": "input-auth-code"
+  }
+ },
+ "left": 0
+}

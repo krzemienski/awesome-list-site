@@ -1,0 +1,9 @@
+chrome 159.0.8154.113
+659c file is back after query-only Back
+  card shown                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"failure card"} reloads 1
+  after query-only Back                    {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"failure card"} reloads 0
+  (Escape pressed: card was still up)
+  file is back, first open                 {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"open"} reloads 0
+  requests for the file: 1
+659c file is back after path change
+  SCRIPT ERROR Error: page.goto: net::ERR_EMPTY_RESPONSE at http://localhost:5083/category/media-tools

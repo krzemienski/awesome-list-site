@@ -1,0 +1,22 @@
+== webkit 27.2 Before
+-- categories
+    pending   {"shown":"0","del":"offered","why":""}  | press: DELETE 409 | Could not delete category Cannot delete category "Q660w Before pending cat" because it still holds 1 resource, counting pending and rejected ones. | still in db: true
+    rejected  {"shown":"0","del":"offered","why":""} 
+    archived  {"shown":"0","del":"offered","why":""} 
+    approved  {"shown":"1","del":"LOCKED","why":"Delete locked: 1 resource still assigned"} 
+    empty     {"shown":"0","del":"offered","why":""}  | press: DELETE 200 | Category deleted "Q660w Before empty cat" was deleted. | still in db: false
+-- subcategories
+    pending   {"shown":"0","del":"offered","why":""}  | press: DELETE 409 | Could not delete subcategory Cannot delete subcategory "Q660w Before pending sub" because its name is used by 1 resource, counting pending and rejected ones and any under another parent. | still in db: true
+    rejected  {"shown":"0","del":"offered","why":""} 
+    archived  {"shown":"0","del":"offered","why":""} 
+    approved  {"shown":"1","del":"LOCKED","why":"Delete locked: 1 resource still assigned"} 
+    empty     {"shown":"0","del":"offered","why":""}  | press: DELETE 200 | Subcategory deleted "Q660w Before empty sub" was deleted. | still in db: false
+-- subsubcategories
+    pending   {"shown":"0","del":"offered","why":""}  | press: DELETE 409 | Could not delete sub-subcategory Cannot delete sub-subcategory "Q660w Before pending third" because its name is used by 1 resource, counting pending and rejected ones and any under another p | still in db: true
+    rejected  {"shown":"0","del":"offered","why":""} 
+    archived  {"shown":"0","del":"offered","why":""} 
+    approved  {"shown":"1","del":"LOCKED","why":"Delete locked: 1 resource still assigned"} 
+    empty     {"shown":"0","del":"offered","why":""}  | press: DELETE 200 | Sub-Subcategory deleted "Q660w Before empty third" was deleted. ; Sub-Subcats section open | still in db: false
+-- follow the lock's advice inside the app: delete the last unpublished resource in Resources, come back (subcategories)
+-- rename a topic that only a pending resource uses
+    {"shown":"0","del":"offered","why":""} | resources follow the new name: 1

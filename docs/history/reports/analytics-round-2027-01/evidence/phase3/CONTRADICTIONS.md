@@ -1,0 +1,16 @@
+# Contradictions and gaps found while drafting the report (2027-01-02)
+
+"Right" is my reading. Where I say "likely", nobody has run the check that would settle it.
+
+| # | Source A | Source B | Which is right |
+|---|---|---|---|
+| 1 | `phase2/READOUT.md`, Visits: 38 `likely_person` visits with a site error | Same file, "site_error by type": 53 `likely_person` visits for `/api/home` network failures alone | Likely both. `phase2/QUERIES.md` confirms that the error table keeps the outage week (12-12 to 12-18) and the visits table drops it. Use 38 for the target. Settle it by running the error query without that week |
+| 2 | `phase2/READOUT.md`: 4,221 `TypeError` events in 3 visits | `phase1/F/findings.md` section 1: repeats are sent once per tab session | Likely both. The once-per-tab code is `e5ae2d9b8`, dated 2026-12-22, and the period starts 12-05. Settle it by grouping those events by day. If any are later than the release that carried it, the limit does not hold |
+| 3 | `phase2/READOUT.md`: 89,743 `likely_automation` visits | Same row: 60,583 page views, fewer than visits | Not explained. The query counts a visit from any event, so visits with a custom event and no page view would do it. Do not use this row as a visitor count |
+| 4 | `phase2/READOUT.md`, Visits: 8,212 `likely_person` visits, 478 landing on home | Same file, Sources and Landing pages: 6,949 + 1,345 = 8,294 visits, 484 landing on home | Both; explained by `phase2/QUERIES.md`. The second set does not drop desktop screens under 500 wide. Use 8,212 and 478 for the documented rule |
+| 5 | `phase2/READOUT.md`, Visits: "went on" leaves out single-result tag links and needs the click after the view | Same file, Referred visits: keeps them, any order | Different definitions, confirmed by `phase2/QUERIES.md`. The documented one (A) is the one to keep. Compare each only with its own earlier period |
+| 6 | PR #623 text: every visitor on a removed page added a dead-link report "(751 page 410s in 7 days)" | `phase1/D/findings.md`: 751 is page requests answered 410. `phase2/READOUT.md`: 18 `resource_removed` events | 751 is server answers, including crawlers that run no scripts, so it is not the number of reports. 18 comes from browsers, without known automation, over another period |
+| 7 | `phase3/IMPROVEMENTS.md` row 17 uses the 403 page failures as evidence | `phase4/D/api403.md`: those 403s came from the hosting edge, not the app | Lane D is right about the source. The improvement still stands, because the report named no address either way, but its evidence should say "answered by the hosting edge" |
+| 8 | PRs #623, #624, #630, #635, #637, #644: initial JS 610,814 bytes before | PRs #625, #632, #634, #640: 619,563 or 619,574 bytes before; `phase1/B/bundle.md`: 619,428 | Likely both, from builds with and without the public analytics settings. Compare only within one PR. Production is 620,549 |
+| 9 | `phase2/READOUT.md` opens with "in progress" and "Replit Analytics: pending" | The same file ends with "PHASE 2 CLOSED" | The end is right; the opening lines are old. `phase1/LIVE-STATE.md` likewise describes production before release 1 |
+| 10 | My draft report: the referred, source, landing and before/after SQL "was not saved" | `phase2/QUERIES.md`, added later | `QUERIES.md` is right. The report is corrected |

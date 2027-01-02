@@ -1,0 +1,313 @@
+[
+ {
+  "case": "stale url",
+  "other": 200,
+  "really": true,
+  "save": [
+   409,
+   "This resource changed after you opened it (URL). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "nothingWritten": true
+ },
+ {
+  "case": "stale status",
+  "other": 200,
+  "really": true,
+  "save": [
+   409,
+   "This resource changed after you opened it (status). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "nothingWritten": true
+ },
+ {
+  "case": "stale title",
+  "other": 200,
+  "really": true,
+  "save": [
+   409,
+   "This resource changed after you opened it (title). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "nothingWritten": true
+ },
+ {
+  "case": "stale description",
+  "other": 200,
+  "really": true,
+  "save": [
+   409,
+   "This resource changed after you opened it (description). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "nothingWritten": true
+ },
+ {
+  "case": "stale category",
+  "other": 200,
+  "really": true,
+  "save": [
+   409,
+   "This resource changed after you opened it (category). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "nothingWritten": true
+ },
+ {
+  "case": "stale subcategory",
+  "other": 200,
+  "really": false,
+  "save": [
+   200,
+   "saved"
+  ],
+  "nothingWritten": false
+ },
+ {
+  "case": "stale subSubcategory",
+  "other": "sql",
+  "really": true,
+  "save": [
+   409,
+   "This resource changed after you opened it (sub-subcategory). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "nothingWritten": true
+ },
+ {
+  "case": "stale resourceFormat",
+  "other": 200,
+  "really": true,
+  "save": [
+   409,
+   "This resource changed after you opened it (format). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "nothingWritten": true
+ },
+ {
+  "case": "stale provider",
+  "other": 200,
+  "really": true,
+  "save": [
+   409,
+   "This resource changed after you opened it (provider). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "nothingWritten": true
+ },
+ {
+  "case": "stale skillLevel",
+  "other": 200,
+  "really": true,
+  "save": [
+   409,
+   "This resource changed after you opened it (skill level). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "nothingWritten": true
+ },
+ {
+  "case": "Kind and Featured changed in between",
+  "save": [
+   200,
+   "saved"
+  ],
+  "kind": "guides",
+  "featured": true
+ },
+ {
+  "case": "tags changed elsewhere (not in the editor)",
+  "save": [
+   200,
+   "saved"
+  ],
+  "tags": [
+   "new-tag"
+  ]
+ },
+ {
+  "case": "two saves in a row",
+  "first": [
+   200,
+   "saved"
+  ],
+  "second": [
+   200,
+   "saved"
+  ],
+  "stale": [
+   409,
+   "This resource changed after you opened it (title). Nothing was saved. Close the editor and open it again to see the current values."
+  ]
+ },
+ {
+  "case": "refused by validation, then corrected in the same dialog",
+  "first": [
+   400,
+   "Validation failed"
+  ],
+  "second": [
+   200,
+   "saved"
+  ]
+ },
+ {
+  "case": "server rewrote the typed text",
+  "save": [
+   200,
+   "saved"
+  ],
+  "stored": [
+   "Typed & decoded",
+   "Typed & decoded — video development resource from meetup.com"
+  ],
+  "next": [
+   200,
+   "saved"
+  ]
+ },
+ {
+  "case": "category renamed while the editor is open",
+  "save": [
+   409,
+   "This resource changed after you opened it (category). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "reopened": [
+   200,
+   "saved"
+  ]
+ },
+ {
+  "case": "archive",
+  "save": [
+   200,
+   "saved"
+  ],
+  "now": "archived"
+ },
+ {
+  "case": "restore",
+  "save": [
+   200,
+   "saved"
+  ],
+  "now": "approved"
+ },
+ {
+  "case": "reject without a reason",
+  "save": [
+   400,
+   "Rejection reason is required (minimum 10 characters)"
+  ],
+  "now": "approved"
+ },
+ {
+  "case": "reject with a reason",
+  "save": 200,
+  "now": "rejected",
+  "reason": "Ten characters or more"
+ },
+ {
+  "case": "approve from rejected, opened from the list",
+  "found": true,
+  "save": [
+   200,
+   "saved"
+  ],
+  "now": "approved"
+ },
+ {
+  "case": "status moved elsewhere, then archive from the stale editor",
+  "save": [
+   409,
+   "This resource changed after you opened it (status). Nothing was saved. Close the editor and open it again to see the current values."
+  ],
+  "now": "pending"
+ },
+ {
+  "case": "expected is list",
+  "answer": [
+   400,
+   "Validation failed"
+  ]
+ },
+ {
+  "case": "expected is text",
+  "answer": [
+   400,
+   "Validation failed"
+  ]
+ },
+ {
+  "case": "expected is null",
+  "answer": [
+   400,
+   "Validation failed"
+  ]
+ },
+ {
+  "case": "expected is unknown key",
+  "answer": [
+   400,
+   "Validation failed"
+  ]
+ },
+ {
+  "case": "expected is number",
+  "answer": [
+   400,
+   "Validation failed"
+  ]
+ },
+ {
+  "case": "expected is empty",
+  "answer": [
+   200,
+   "saved"
+  ]
+ },
+ {
+  "case": "expected is odd key",
+  "answer": [
+   400,
+   "Validation failed"
+  ]
+ },
+ {
+  "case": "no expected (scripts)",
+  "answer": [
+   200,
+   "saved"
+  ]
+ },
+ {
+  "case": "signed out",
+  "answer": 401
+ },
+ {
+  "case": "missing resource",
+  "answer": [
+   404,
+   "Resource not found"
+  ]
+ },
+ {
+  "case": "address of another resource",
+  "save": [
+   409,
+   "This address belongs to an existing resource. Edit that resource or use a different address."
+  ]
+ },
+ {
+  "case": "40 pairs of admins saving at once",
+  "answers": {
+   "[200, 409]": 40
+  },
+  "lostWrites": 0,
+  "sample": []
+ },
+ {
+  "case": "other routes",
+  "unapprove": 200,
+  "approve": 200,
+  "unapprove2": 200,
+  "bulkApprove": 200,
+  "now": [
+   "approved",
+   "approved"
+  ]
+ }
+]

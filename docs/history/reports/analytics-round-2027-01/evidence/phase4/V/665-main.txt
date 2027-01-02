@@ -1,0 +1,22 @@
+chrome 159.0.8154.113
+665 note save by keyboard
+  emptied, save fails                          {"focus":"button-save-with-notes","dialog":true,"edit":true} stored: my note
+    then Cancel                                {"focus":"button-bookmark","dialog":false,"edit":true} stored: my note
+  emptied, save fails                          {"focus":"button-save-with-notes","dialog":true,"edit":true} stored: my note
+    then Escape                                {"focus":"button-save-with-notes","dialog":true,"edit":true} stored: my note
+  emptied, fails, then saved                   {"focus":"button-bookmark","dialog":false,"edit":false} stored: 
+    settled                                    {"focus":"button-bookmark","dialog":false,"edit":false} stored: 
+  changed text, save fails, Cancel             {"focus":"button-edit-bookmark-notes","dialog":false,"edit":true} stored: my note
+  changed text, saved                          {"focus":"button-edit-bookmark-notes","dialog":false,"edit":true} stored: a new note
+  emptied, Cancel without saving               {"focus":"button-edit-bookmark-notes","dialog":false,"edit":true} stored: my note
+webkit 27.2
+665 note save by keyboard
+  emptied, save fails                          {"focus":"button-save-with-notes","dialog":true,"edit":true} stored: my note
+    then Cancel                                {"focus":"button-bookmark","dialog":false,"edit":true} stored: my note
+  emptied, save fails                          {"focus":"button-save-with-notes","dialog":true,"edit":true} stored: my note
+    then Escape                                {"focus":"button-save-with-notes","dialog":true,"edit":true} stored: my note
+  emptied, fails, then saved                   {"focus":"button-bookmark","dialog":false,"edit":false} stored: 
+    settled                                    {"focus":"button-bookmark","dialog":false,"edit":false} stored: 
+  changed text, save fails, Cancel             {"focus":"button-edit-bookmark-notes","dialog":false,"edit":true} stored: my note
+  changed text, saved                          {"focus":"button-edit-bookmark-notes","dialog":false,"edit":true} stored: a new note
+  emptied, Cancel without saving               {"focus":"button-edit-bookmark-notes","dialog":false,"edit":true} stored: my note

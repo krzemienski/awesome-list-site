@@ -1,0 +1,20 @@
+## firefox 157.0
+/ctl-plain.html   control, real header                     bn1vv show persisted=false dispatch=false  ->  fbxl4 show persisted=false dispatch=false  ->  y5zee show persisted=false dispatch=false
+/ctl-plain.html   control, header removed                  waoom show persisted=false dispatch=false  ->  2020l show persisted=false dispatch=false  ->  waoom show persisted=true dispatch=false  ->  c2265 show persisted=true dispatch=false  ->  wj95q show persisted=true dispatch=false
+/ctl-unload.html  control, real header                     t9ebl show persisted=false dispatch=false  ->  z8gna show persisted=false dispatch=false
+/ctl-unload.html  control, header removed                  p5br1 show persisted=false dispatch=false  ->  p5br1 show persisted=true dispatch=false  ->  m1y5m show persisted=true dispatch=false  ->  e6ri2 show persisted=true dispatch=false
+/about            base, real header                        ssoyr show persisted=false dispatch=false  ->  dxfip show persisted=false dispatch=false
+/about            head, real header                        fity1 show persisted=false dispatch=true  ->  kndya show persisted=false dispatch=false
+/about            base, header removed                     0ax5o show persisted=false dispatch=false  ->  0ax5o show persisted=true dispatch=true  ->  lai51 show persisted=true dispatch=true  ->  i5u5a show persisted=true dispatch=true
+/about            head, header removed                     rktbl show persisted=false dispatch=true  ->  rktbl show persisted=true dispatch=true  ->  zemeu show persisted=true dispatch=true  ->  txipp show persisted=true dispatch=true
+/about            head without listener, header removed    r0ajc show persisted=false dispatch=false  ->  r0ajc show persisted=true dispatch=true  ->  qdmen show persisted=true dispatch=true  ->  uj5k7 show persisted=true dispatch=true
+/                 base, real header                        jqqm0 show persisted=false dispatch=false  ->  wd2q7 show persisted=false dispatch=false
+/                 head, real header                        nrsqt show persisted=false dispatch=false  ->  y5xqm show persisted=false dispatch=false
+/                 base, header removed                     4c1qu show persisted=false dispatch=false  ->  4c1qu show persisted=true dispatch=true  ->  a3eo7 show persisted=true dispatch=true  ->  2yg6h show persisted=true dispatch=true
+/                 head, header removed                     uyfx0 show persisted=false dispatch=false  ->  uyfx0 show persisted=true dispatch=true  ->  thz34 show persisted=true dispatch=true  ->  5zj3l show persisted=true dispatch=true
+/                 head without listener, header removed    gjhyc show persisted=false dispatch=false  ->  gjhyc show persisted=true dispatch=true  ->  cuwd2 show persisted=true dispatch=true  ->  f8qx3 show persisted=true dispatch=true
+/resource/1       base, real header                        zwex7 show persisted=false dispatch=false  ->  3dc16 show persisted=false dispatch=false
+/resource/1       head, real header                        r2hv3 show persisted=false dispatch=false  ->  dff9d show persisted=false dispatch=false
+/resource/1       base, header removed                     hvbhq show persisted=false dispatch=false  ->  hvbhq show persisted=true dispatch=true  ->  97v9m show persisted=true dispatch=true  ->  2rh0h show persisted=true dispatch=true
+/resource/1       head, header removed                     xumn6 show persisted=false dispatch=false  ->  xumn6 show persisted=true dispatch=true  ->  kr8um show persisted=true dispatch=true  ->  q6rn8 show persisted=true dispatch=true
+/resource/1       head without listener, header removed    lvwp3 show persisted=false dispatch=false  ->  lvwp3 show persisted=true dispatch=true  ->  hpe3b show persisted=true dispatch=true  ->  7b436 show persisted=true dispatch=true

@@ -1,0 +1,107 @@
+== server base, version {'revision': '75c17f9ad86ebe075ee2c0ef928983007ab35272'}
+-- three normal scans
+job 1 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+job 2 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+job 3 completed after 0.6s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/dead1|broken|404|/dead1|3|dead: 404 confirmed under browser UA
+/dead2|broken|404|/dead2|3|dead: 404 confirmed under browser UA
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+-- drop on 1st streak query once
+job 4 failed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 6|0|0|0|0|0 | Failed query: select "id" from "link_health_jobs" where "link_health_jobs"."status" = $1 o
+   db proxy: 613.1s drop on match 1; 613.1s pass match 2
+
+-- drop on 2nd streak query once
+job 5 failed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 6|0|0|0|0|0 | Failed query: select "resource_id", "url", "consecutive_failures" from "link_health_checks
+   db proxy: 613.8s drop on match 1; 613.8s pass match 2
+
+-- drop on 2nd query, both attempts
+job 6 failed after 3.3s | checked,healthy,broken,redirect,timeout,suspect = 6|0|0|0|0|0 | Failed query: select "resource_id", "url", "consecutive_failures" from "link_health_checks
+   db proxy: 614.5s drop on match 1; 614.5s drop on match 2; 617.5s pass match 3
+
+-- 2nd query never answers, once
+job 7 failed after 10.1s | checked,healthy,broken,redirect,timeout,suspect = 6|0|0|0|0|0 | Failed query: select "resource_id", "url", "consecutive_failures" from "link_health_checks
+   db proxy: 617.9s hang on match 1; 627.9s pass match 2
+
+-- whole database gone for 5 s from 2nd query
+job 8 processing after 60.4s | checked,healthy,broken,redirect,timeout,suspect = 6|0|0|0|0|0 | 
+   db proxy: 628.3s outage on match 1; 631.3s refused connection; 633.3s database back
+
+   (left processing; cleared by me)
+-- normal scan after the faults
+job 9 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/dead1|broken|404|/dead1|4|dead: 404 confirmed under browser UA
+/dead2|broken|404|/dead2|4|dead: 404 confirmed under browser UA
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+   log: 2027-01-02T05:48:31.607Z WARN  [link-health] Link scan failed code=unknown message="Failed query: select \"id\" from \"link_health_jobs\" where \"link_health_jobs\".\"status\" = $1 order by \"link_health_jobs\".\"id\" desc limit $
+   log: 2027-01-02T05:48:32.304Z WARN  [link-health] Link scan failed code=unknown message="Failed query: select \"resource_id\", \"url\", \"consecutive_failures\" from \"link_health_checks\" where (\"link_health_checks\".\"job_id\" = $1 
+   log: 2027-01-02T05:48:36.009Z WARN  [link-health] Link scan failed code=unknown message="Failed query: select \"resource_id\", \"url\", \"consecutive_failures\" from \"link_health_checks\" where (\"link_health_checks\".\"job_id\" = $1 
+   log: 2027-01-02T05:48:46.410Z WARN  [link-health] Link scan failed code=unknown message="Failed query: select \"resource_id\", \"url\", \"consecutive_failures\" from \"link_health_checks\" where (\"link_health_checks\".\"job_id\" = $1 
+   log: 2027-01-02T05:48:49.756Z ERROR [link-health] Failed to mark job failed err="Failed query: update \"link_health_jobs\" set \"status\" = $1, \"error_message\" = $2, \"completed_at\" = $3 where (\"link_health_jobs\".\"id\" = $4 and \
+   log: 2027-01-02T05:48:49.756Z WARN  [link-health] Link scan failed code=unknown message="Failed query: select \"resource_id\", \"url\", \"consecutive_failures\" from \"link_health_checks\" where (\"link_health_checks\".\"job_id\" = $1 
+== server 631, version {'revision': 'b9777d14bff94c0f666e3ab8d10f98bf37474be4'}
+-- three normal scans
+job 10 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+job 11 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+job 12 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/dead1|broken|404|/dead1|3|dead: 404 confirmed under browser UA
+/dead2|broken|404|/dead2|3|dead: 404 confirmed under browser UA
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+-- drop on 1st streak query once
+job 13 completed after 3.2s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+   db proxy: 696.1s drop on match 1; 699.1s pass match 2; 699.1s pass match 3
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/dead1|broken|404|/dead1|4|dead: 404 confirmed under browser UA
+/dead2|broken|404|/dead2|4|dead: 404 confirmed under browser UA
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+-- drop on 2nd streak query once
+job 14 completed after 3.2s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+   db proxy: 699.4s drop on match 1; 702.4s pass match 2
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/dead1|broken|404|/dead1|5|dead: 404 confirmed under browser UA
+/dead2|broken|404|/dead2|5|dead: 404 confirmed under browser UA
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+-- drop on 2nd query, both attempts
+job 15 failed after 3.2s | checked,healthy,broken,redirect,timeout,suspect = 6|0|0|0|0|0 | Failed query: select "resource_id", "url", "consecutive_failures" from "link_health_checks
+   db proxy: 702.8s drop on match 1; 705.8s drop on match 2; 705.8s pass match 3
+
+-- 2nd query never answers, once
+job 16 completed after 13.4s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+   db proxy: 706.3s hang on match 1; 719.3s pass match 2
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/dead1|broken|404|/dead1|6|dead: 404 confirmed under browser UA
+/dead2|broken|404|/dead2|6|dead: 404 confirmed under browser UA
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+-- whole database gone for 5 s from 2nd query
+job 17 failed after 6.5s | checked,healthy,broken,redirect,timeout,suspect = 6|0|0|0|0|0 | Failed query: select "id" from "link_health_jobs" where "link_health_jobs"."status" = $1 o
+   db proxy: 719.8s outage on match 1; 722.8s refused connection; 722.8s refused connection; 724.8s database back
+
+-- normal scan after the faults
+job 18 completed after 0.5s | checked,healthy,broken,redirect,timeout,suspect = 6|4|2|1|0|0 | 
+/plain|healthy|200|/plain|0|
+/all-redirect|healthy|200|/new|0|
+/dead1|broken|404|/dead1|7|dead: 404 confirmed under browser UA
+/dead2|broken|404|/dead2|7|dead: 404 confirmed under browser UA
+/browser-plain|healthy|403|/browser-plain|0|alive: 200 under browser UA (bot-block false positive)
+/browser-wall|healthy|403|/browser-wall|0|likely bot-block/auth wall (403 under browser UA)
+   log: 2027-01-02T05:49:54.613Z WARN  [link-health] Link scan streak read hit a transient database failure (dropped connection, timeout or deadlock); retrying once retryInMs=3000 rid=7d5d6e req="POST /api/admin/link-health/run" inst=ca1d
+   log: 2027-01-02T05:49:57.933Z WARN  [link-health] Link scan streak read hit a transient database failure (dropped connection, timeout or deadlock); retrying once retryInMs=3000 rid=b820b5 req="POST /api/admin/link-health/run" inst=ca1d
+   log: 2027-01-02T05:50:01.298Z WARN  [link-health] Link scan streak read hit a transient database failure (dropped connection, timeout or deadlock); retrying once retryInMs=3000 rid=49661b req="POST /api/admin/link-health/run" inst=ca1d
+   log: 2027-01-02T05:50:04.312Z ERROR [link-health] Link scan failed err="Failed query: select \"resource_id\", \"url\", \"consecutive_failures\" from \"link_health_checks\" where (\"link_health_checks\".\"job_id\" = $1 and \"link_health
+   log: 2027-01-02T05:50:14.781Z WARN  [link-health] Link scan streak read hit a transient database failure (dropped connection, timeout or deadlock); retrying once retryInMs=3000 rid=f0bd2f req="POST /api/admin/link-health/run" inst=ca1d
+   log: 2027-01-02T05:50:18.307Z WARN  [link-health] Link scan streak read hit a transient database failure (dropped connection, timeout or deadlock); retrying once retryInMs=3000 rid=713823 req="POST /api/admin/link-health/run" inst=ca1d
+   log: 2027-01-02T05:50:24.321Z ERROR [link-health] Link scan failed err="Failed query: select \"id\" from \"link_health_jobs\" where \"link_health_jobs\".\"status\" = $1 order by \"link_health_jobs\".\"id\" desc limit $2\nparams: [redac

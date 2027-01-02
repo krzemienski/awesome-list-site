@@ -1,0 +1,87 @@
+{
+ "variant": "m661",
+ "width": 1440,
+ "startOverOffline": {
+  "off": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-email"
+  },
+  "sent": [],
+  "online": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-email"
+  },
+  "newCodeStep": "0|false",
+  "signedInAs": "right account"
+ },
+ "startOverDouble": {
+  "after": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-email"
+  },
+  "calls": [
+   "sign_ins",
+   "sign_ins/ID/prepare_first_factor",
+   "sign_ins/ID/attempt_first_factor"
+  ],
+  "signedInAs": "right account"
+ },
+ "expired": {
+  "a": {
+   "path": "/sign-in",
+   "code": true,
+   "form": false,
+   "email": false,
+   "alert": null,
+   "held": ",,",
+   "focus": "input-auth-code"
+  },
+  "b": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-email"
+  },
+  "again": "right account"
+ },
+ "startOverWhileVerifying": {
+  "disabled": true,
+  "mid": {
+   "path": "/sign-in",
+   "code": true,
+   "form": false,
+   "email": false,
+   "alert": null,
+   "held": ",,",
+   "focus": "MAIN"
+  },
+  "then": "right account"
+ },
+ "left": 0
+}

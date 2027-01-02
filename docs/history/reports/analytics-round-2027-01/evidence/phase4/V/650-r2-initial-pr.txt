@@ -1,0 +1,8 @@
+2027-01-02T08:44:18.185Z /api/version {"revision":"e87f650a73669c5cd1a72a34452c48096396c6eb"}
+index-COgYFS-h.js 609561 198453 167096
+jsx-runtime-D7j2mC9N.js 1164 691 642
+index-CMCJ-qQ8.js 7740 3023 2701
+index-C7-6WTLg.js 1293 734 634
+entry index-COgYFS-h.js files 4 TOTAL raw/gzip/br 619758 202901 171073
+modulepreload links in the HTML that are not in this set: ["/assets/Home-DXascBXZ.js","/assets/card-BTCn4mF_.js","/assets/seo-templates-B5IKIKRG.js","/assets/seo-content-templates-CX_uErcz.js","/assets/tags-BXYDa70-.js","/assets/url-filter-state-hUMXr8Zj.js","/assets/use-home-layout-2_OpaP_Q.js","/assets/page-headings-C-ugWSU6.js","/assets/badge-CNecmA2L.js","/assets/chip-button-VHYBwu2v.js"]
+end 2027-01-02T08:44:18.981Z /api/version {"revision":"e87f650a73669c5cd1a72a34452c48096396c6eb"}

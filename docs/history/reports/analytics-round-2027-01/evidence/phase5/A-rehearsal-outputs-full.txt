@@ -1,0 +1,449 @@
+Tool output of the two-part rehearsal of LIVE-CHECKS.md (local build, port 5061), copied from the session transcript.
+
+## 2027-01-02T06:20:02.247Z
+1	# Signed-in production checks, one batch
+2	
+3	Rehearsal result: see "Rehearsal" at the end.
+4	
+5	## Before you start
+6	
+7	1. **Release.** For each PR you check, its merge commit must be in production:
+8	   `git merge-base --is-ancestor <merge sha> "$(curl -s https://awesome.video/api/version | jq -r .revision)" && echo in`.
+9	   When this file was written, production was `c3450910a`: it had #628, #637 and #644; it did not have #630; the other eleven were open.
+10	2. **RUN_ID.** One value for the whole batch: `date -u +%Y%m%dT%H%M%SZ`.
+11	3. **Accounts.** Audit admin: `<credential file>`. Audit member: `<credential file>`. Sign each in once, in its own browser session (`.claude/skills/qa-lane/SKILL.md`). Never the owner. Never click Sign out.
+12	4. **How to send a call.** Every JS block runs in the page of the session named in its heading (`agent-browser --session <s> eval "$(cat block.js)"`), so the session cookie and Origin go with it. Replace `<RUN>`, `<A>`, `<B>`, `<X>`, `<Y>`, `<C>` first. Send each block inside braces with this helper first, as `{ <helper> <block> }`, so the helper name can be used again in the next call:
+13	
+14	```js
+15	const api = async (m, u, b) => { const r = await fetch(u, { method: m, headers: b ? { 'Content-Type': 'application/json' } : {}, body: b ? JSON.stringify(b) : undefined }); const t = await r.text(); let j; try { j = JSON.parse(t); } catch { j = t.slice(0, 200); } return { s: r.status, j }; };
+16	```
+17	
+18	## Order and shared rows
+19	
+20	| Row | What it is | Used by | Removed by |
+21	|---|---|---|---|
+22	| A | resource, pending, never public | #628 #637 #644 #660 | qa-rows `resources` (takes its edits with it) |
+23	| B | resource, published only for step 5 | #652 #630 | qa-rows `resources` (takes the link report with it) |
+24	| C | member's collection | #630 | qa-rows `bookmark_collections` |
+25	| bookmarks on B, X, Y | member | #630 #639 #665 | member `DELETE /api/bookmarks/:id` |
+26	
+27	X and Y are two real approved resources the member has **not** bookmarked (check `GET /api/bookmarks` first, so the cleanup cannot remove an existing bookmark). A bookmark changes nothing on the resource.
+28	
+29	Order: 0 preflight, 1 create A and B, 2 checks that write nothing (#666, #655, #624), 3 checks on A (#628, #637, #644, #660), 4 publish B and save bookmarks, 5 #652, #630, #639, #665, 6 remove bookmarks, backup, cleanup, leftover check.
+30	
+31	**Not on production:** #646, #649, #651, #658 (reasons at the end).
+32	
+33	Rows that cannot be deleted and are expected: audit-log rows (QA inserts, status changes, cleanup), one `user_interactions` view row for the member opening Y in #665.
+34	
+35	## 0. Preflight (audit admin)
+36	
+37	```js
+38	(async () => { return JSON.stringify(await api('GET', '/api/admin/qa-rows?runId=<RUN>')); })()
+39	```
+40	Expect 200 and every count 0.
+41	
+42	## 1. Create A and B (audit admin)
+43	
+44	Writes two pending resources. Nothing is visible to visitors.
+45	
+46	```js
+47	(async () => {
+48	  const cats = (await api('GET', '/api/admin/categories')).j;
+49	  const s = (await api('GET', '/api/admin/subcategories')).j.find(x => x.resourceCount > 0);
+50	  const c = cats.find(x => x.id === s.categoryId);
+51	  const make = n => api('POST', '/api/admin/resources', { title: '[QA-qa-audit-<RUN>] ' + n, url: 'https://example.com/qa-<RUN>-' + n, description: 'Temporary row for a signed-in check. It is removed after the run.', category: c.name, subcategory: s.name, status: 'pending' });
+52	  const a = await make('a'), b = await make('b');
+53	  return JSON.stringify({ a: [a.s, a.j.id], b: [b.s, b.j.id], category: c.name, subcategory: s.name });
+54	})()
+55	```
+56	Expect 201, 201.
+57	
+58	## 2. Checks that write nothing
+59	
+60	### #666 focus after closing an enrichment run (audit admin)
+61	Open `/admin`, any tab but Enrichment. Make only the coverage request fail, then open the tab:
+62	```js
+63	(() => { const f = window.fetch.bind(window); window.fetch = (u, o) => String(u.url || u).includes('/api/admin/enrichment/coverage') ? Promise.resolve(new Response('{"message":"blocked by the check"}', { status: 500, headers: { 'Content-Type': 'application/json' } })) : f(u, o); return 'blocked'; })()
+64	```
+65	Click the Enrichment tab (no page reload). The counts show an error with Retry. Open an earlier run from the history, then press "New run" with the keyboard.
+66	- Expected: focus on the checked "Everything" choice (`document.activeElement.getAttribute('role') === 'radio'`).
+67	- Old: focus on "Retry".
+68	- Writes nothing. Do not start a run. Needs one earlier enrichment run in the history; if there is none, mark it "not on production". Reload afterwards.
+69	
+70	### #655 empty journey step update (audit admin)
+71	```js
+72	(async () => {
+73	  const list = (await api('GET', '/api/admin/journeys')).j;
+74	  const journeys = Array.isArray(list) ? list : list.journeys;
+75	  for (const j of journeys) {
+76	    const steps = (await api('GET', `/api/admin/journeys/${j.id}/steps`)).j.steps;
+77	    if (steps?.length) return JSON.stringify(await api('PATCH', `/api/admin/journeys/${j.id}/steps/${steps[0].id}`, {}));
+78	  }
+79	})()
+80	```
+81	- Expected: 400 "Empty update: provide at least one updatable field".
+82	- Old: 500.
+83	- Writes nothing on either version (the old one failed before writing).
+84	
+85	### #624 failed Unsubscribe all puts the switches back (audit member)
+86	Open `/settings`, Notifications. At least one channel must be on; if both are off, turn one on with "Save choices" and turn it off again at the end. Note the two switches. Then:
+87	```js
+88	(() => { const f = window.fetch.bind(window); window.fetch = (u, o) => String(u.url || u).includes('/api/notification-preferences') && (o?.method || 'GET') !== 'GET' ? Promise.resolve(new Response('{"message":"blocked by the check"}', { status: 500, headers: { 'Content-Type': 'application/json' } })) : f(u, o); return 'blocked'; })()
+89	```
+90	Click "Unsubscribe all".
+91	- Expected: an error, and both switches as before; the button stays usable.
+92	- Old: both switches Off and the button disabled, although the server still had them on.
+93	- Writes nothing (the request never leaves the page). Reload afterwards.
+94	
+95	## 3. Checks on A (audit admin; nothing visible to visitors)
+96	
+97	A stays pending. Suggesting an edit on a pending resource is allowed for admins only.
+98	
+99	### #628 two identical suggestions at once
+100	```js
+101	(async () => {
+102	  const body = { proposedData: { description: 'Suggested text for the signed-in check, round one.' } };
+103	  const [p, q] = await Promise.all([api('POST', '/api/resources/<A>/edits', body), api('POST', '/api/resources/<A>/edits', body)]);
+104	  return JSON.stringify([p, q].map(r => ({ s: r.s, id: r.j.id ?? r.j.existingEditId, message: r.j.message })));
+105	})()
+106	```
+107	- Expected: one 201, one 409 naming the first edit.
+108	- Old: 201 and 201.
+109	- Writes one `resource_edits` row on A.
+110	
+111	### #637 an unrelated write no longer blocks approval (and a real conflict still does)
+112	```js
+113	(async () => {
+114	  const feat = await api('PATCH', '/api/admin/resources/<A>/featured', { featured: true });
+115	  const mine = async () => (await api('GET', '/api/admin/resource-edits')).j.filter(e => e.resourceId === <A>);
+116	  const first = await mine();
+117	  const ok = await api('POST', `/api/admin/resource-edits/${first[0].id}/approve`, {});
+118	  const second = await api('POST', '/api/resources/<A>/edits', { proposedData: { title: '[QA-qa-audit-<RUN>] a suggested' } });
+119	  await api('PUT', '/api/admin/resources/<A>', { title: '[QA-qa-audit-<RUN>] a changed' });
+120	  const listed = await mine();
+121	  const refused = await api('POST', `/api/admin/resource-edits/${listed[0].id}/approve`, {});
+122	  return JSON.stringify({ feat: feat.s, staleBefore: first[0].staleFields, approve: ok.s, second: second.s, staleAfter: listed[0].staleFields, refused: [refused.s, refused.j.message] });
+123	})()
+124	```
+125	- Expected: featured 200; `staleBefore` []; approve 200; second 201; `staleAfter` ["title"]; refused 409 "Merge conflict detected …" (`staleAfter` is what names the field).
+126	- Old: the first approve answered 409 (the featured toggle moved `updatedAt`), and the list had no `staleFields`.
+127	- Writes one more edit row (stays pending, goes with A). A is now titled "… a changed": use that title in the cleanup.
+128	
+129	### #644 a save over a newer change is refused
+130	```js
+131	(async () => {
+132	  const r = await api('PUT', '/api/admin/resources/<A>', { description: 'A stale editor would write this.', expected: { description: 'What the editor saw before someone else saved.' } });
+133	  return JSON.stringify(r);
+134	})()
+135	```
+136	- Expected: 409 "This resource changed after you opened it (description). Nothing was saved. …".
+137	- Old: the route did not know `expected`; it dropped it and saved (200).
+138	- Writes nothing when it passes.
+139	
+140	### #660 Delete is locked by unpublished resources too
+141	```js
+142	(async () => {
+143	  const cats = (await api('GET', '/api/admin/categories')).j;
+144	  const subs = (await api('GET', '/api/admin/subcategories')).j;
+145	  const a = (await api('GET', '/api/admin/resources?search=' + encodeURIComponent('[QA-qa-audit-<RUN>] a') )).j;
+146	  const row = (a.resources || a)[0];
+147	  const pick = (list, n) => { const x = list.find(i => i.name === n); return x && { name: x.name, resourceCount: x.resourceCount, blockingCount: x.blockingCount }; };
+148	  const heldOnly = subs.filter(s => s.resourceCount === 0 && s.blockingCount > 0).map(s => s.name);
+149	  return JSON.stringify({ cat: pick(cats, row.category), sub: pick(subs, row.subcategory), heldOnly });
+150	})()
+151	```
+152	- Expected: both rows carry `blockingCount`, at least 2 above `resourceCount` (A and B are pending there).
+153	- Old: no `blockingCount` field.
+154	- Writes nothing. If `heldOnly` names a subcategory, also look at its row on the Subcategories tab: Delete is disabled, "… (counting every status)". Do not click anything, and do not create a subcategory for this (qa-rows cannot delete one).
+155	
+156	## 4. Publish B and save the bookmarks
+157	
+158	B is public from the first call to the third (a few seconds). Run the three blocks straight after one another.
+159	
+160	Audit admin:
+161	```js
+162	(async () => JSON.stringify((await api('POST', '/api/admin/resources/<B>/approve', {})).s))()
+163	```
+164	Audit member (X and Y: two ids from `GET /api/resources?limit=50` that are not in `GET /api/bookmarks`):
+165	```js
+166	(async () => {
+167	  const report = await api('POST', '/api/resources/<B>/link-report', { note: 'signed-in check' });
+168	  const saves = [];
+169	  for (const id of [<B>, <X>]) saves.push((await api('POST', `/api/bookmarks/${id}`, {})).s);
+170	  saves.push((await api('POST', '/api/bookmarks/<Y>', { notes: 'signed-in check' })).s);
+171	  const col = await api('POST', '/api/collections', { name: '[QA-qa-audit-<RUN>] c' });
+172	  const items = [];
+173	  for (const id of [<B>, <X>]) items.push((await api('POST', `/api/collections/${col.j.id}/items/${id}`, {})).s);
+174	  return JSON.stringify({ report: report.s, saves, col: [col.s, col.j.id], items });
+175	})()
+176	```
+177	Audit admin, at once:
+178	```js
+179	(async () => JSON.stringify((await api('POST', '/api/admin/resources/<B>/unapprove', {})).s))()
+180	```
+181	Expect 200; 201, 200s, a collection id C; 200. If the member block fails, still run the unapprove.
+182	
+183	## 5. The rest
+184	
+185	### #652 a handled link report cannot be handled again (audit admin)
+186	```js
+187	(async () => {
+188	  const me = (await api('GET', '/api/admin/link-reports?status=open')).j.reports.find(r => r.resourceId === <B>);
+189	  const u = `/api/admin/link-reports/<B>/${me.userId}`;
+190	  const first = await api('PATCH', u, { status: 'resolved' });
+191	  const second = await api('PATCH', u, { status: 'dismissed' });
+192	  return JSON.stringify({ first: first.s, second: [second.s, second.j.message] });
+193	})()
+194	```
+195	- Expected: 200, then 409 "This report was already resolved."
+196	- Old: 200 and 200, and the report ended up dismissed.
+197	- Handles the member's report on B. Admin only; nothing visible to visitors.
+198	
+199	### #630 a collection counts what it lists (audit member)
+200	Open `/bookmarks` (reload it) and pick collection C. B is pending now, so it cannot be listed.
+201	- Expected: "All saved (N)" and C's count equal the cards shown; C reads 1 with one card (X).
+202	- Old: C read "2 saved resources" above one card.
+203	- Then archive X and reload:
+204	```js
+205	(async () => JSON.stringify((await api('PATCH', '/api/bookmarks/<X>/state', { archived: true })).s))()
+206	```
+207	  Expected: C reads 0. Old: C still read 2.
+208	
+209	### #639 one full tag list no longer fails the whole selection (audit member)
+210	```js
+211	(async () => {
+212	  const full = await api('PATCH', '/api/bookmarks/<X>/state', { personalTags: Array.from({ length: 20 }, (_, i) => 'qa' + i) });
+213	  const r = await api('POST', '/api/bookmarks/bulk', { resourceIds: [<X>, <Y>], action: { type: 'tag', tag: 'qa-extra', mode: 'add' } });
+214	  return JSON.stringify({ full: full.s, bulk: r.s, j: r.j });
+215	})()
+216	```
+217	- Expected: 207; `succeeded` [Y]; `failed` X with code `tag_limit`.
+218	- Old: the whole request failed and Y got no tag.
+219	- The tags go when the bookmarks are removed.
+220	
+221	### #665 focus stays on the note's Edit button (audit member)
+222	Open `/resource/<Y>` (one view row, expected). The note "signed-in check" shows under the resource with an Edit button. Then:
+223	```js
+224	(() => { const f = window.fetch.bind(window); window.fetch = (u, o) => String(u.url || u).includes('/api/bookmarks/') && o?.method === 'POST' ? Promise.resolve(new Response('{"message":"blocked by the check"}', { status: 500, headers: { 'Content-Type': 'application/json' } })) : f(u, o); return 'blocked'; })()
+225	```
+226	Click the note's Edit, delete the whole note (check the counter reads 0/500, otherwise the check proves nothing), click Save (an error shows), click Cancel.
+227	- Expected: `document.activeElement.dataset.testid === 'button-edit-bookmark-notes'`.
+228	- Old: `button-bookmark`.
+229	- Writes nothing (the save never leaves the page). Reload afterwards.
+230	
+231	## 6. Cleanup and leftover check
+232	
+233	Audit member (bookmarks have no qa-rows delete, so this comes first):
+234	```js
+235	(async () => {
+236	  const out = [];
+237	  for (const id of [<B>, <X>, <Y>]) out.push((await api('DELETE', `/api/bookmarks/${id}`)).s);
+238	  const left = (await api('GET', '/api/bookmarks')).j.filter(b => [<B>, <X>, <Y>].includes(b.id)).length;
+239	  return JSON.stringify({ out, left });
+240	})()
+241	```
+242	Expect 200, 200, 200 and 0.
+243	
+244	Audit admin: take **one backup now**, then delete. A delete is accepted only with the newest backup, finished less than 10 minutes ago.
+245	```js
+246	(async () => {
+247	  const made = await api('POST', '/api/admin/database-backups', {});
+248	  const b = (await api('GET', '/api/admin/database-backups')).j.backups[0];
+249	  const before = (await api('GET', '/api/admin/qa-rows?runId=<RUN>')).j;
+250	  const done = [];
+251	  for (const table of ['bookmark_collections', 'resources']) {
+252	    for (const row of before.rows[table]) {
+253	      const r = await api('DELETE', `/api/admin/qa-rows/${table}/${row.id}`, { runId: '<RUN>', expectedTitle: row.title, backupSha256: b.sha256 });
+254	      done.push([table, row.id, r.s, r.j.message]);
+255	    }
+256	  }
+257	  const after = (await api('GET', '/api/admin/qa-rows?runId=<RUN>')).j;
+258	  return JSON.stringify({ backup: made.s, completedAt: b.completedAt, before: before.counts, done, after: after.counts });
+259	})()
+260	```
+261	- Expected: one collection and two resources deleted with 200. A's two edit rows go with A.
+262	- Nothing left: `after` is 0 for `resources`, `resource_edits`, `bookmark_collections` and `user_bookmarks`. `resource_audit_log` stays above 0 by design.
+263	- Also `curl -s 'https://awesome.video/api/resources/<B>'` answers 404.
+264	- If the backup call takes long, wait until the GET shows it with `inFlight` false. On 409 "stale" take one new backup and rerun the block.
+265	
+266	## Not on production
+267	
+268	| PR | Why | Proof that stands |
+269	|---|---|---|
+270	| #646 remediation plan refresh | Needs a link scan that finishes while the panel is open. A scan writes link-health flags on real resources. | Local before/after with real scans (phase4/A). |
+271	| #649 pending discoveries refresh | Needs a paid research run. | Local before/after. |
+272	| #651 completion reopens on a new required step | Needs a journey enrollment and a step change on a real journey. | Local before/after (PR). |
+273	| #658 completion date stays | Needs a journey enrollment. | Local before/after (PR). |
+274	
+275	## Rehearsal
+276	
+277	Run on 2027-01-02 on a local production build (port 5061, development Clerk, database `r27_a_main`) of `origin/main` (2db9b6473) merged with the eleven open PR heads. One conflict, in `docs/ANALYTICS.md` (#665). Nothing was run against or signed in to production. Only the new behaviour was run here; each "Old:" line comes from the PR's own before/after or from the old code.
+278	
+279	| Check | Seen locally |
+280	|---|---|
+281	| preflight, create A and B | 200 with counts 0; 201, 201 |
+282	| #666 | focus on the checked "all" radio after "New run" |
+283	| #655 | 400 "Empty update: provide at least one updatable field" (local journey, made for this) |
+284	| #624 | in-app stayed on, button usable, "The server hit an error. Nothing was changed." |
+285	| #628 | one 201, one 409 "An identical edit suggestion is already pending review" |
+286	| #637 | `staleBefore` [], approve 200; `staleAfter` ["title"], approve 409 "Merge conflict detected …" (the 409 does not name the field; `staleAfter` does) |
+287	| #644 | 409 naming description |
+288	| #660 | category 242/244, subcategory 139/141; `heldOnly` empty |
+289	| #652 | 200, then 409 "This report was already resolved." |
+290	| #630 | header "1 saved resource" with B pending; "0 saved resources" and no cards after archiving X |
+291	| #639 | 207, Y succeeded, X `tag_limit` |
+292	| #665 | focus on `button-edit-bookmark-notes` |
+293	| member cleanup | 200, 200, 200; none left |
+294	| backup and qa-rows delete | **Not rehearsed**: local backup storage is not configured, so both the backup and a delete answer 503. qa-rows listed 2 resources, 2 edits, 1 collection, as expected. |
+295	
+296	Rehearsal notes: `.click()` in the page was used to open the run (#666) and to press the notification buttons (#624), because headless Chrome did not scroll to them. Use real clicks on production.
+297	
+
+## 2027-01-02T06:20:47.299Z
+helper pick preflight block-notifications digest-member digest-find init-script block-journeys read-events create-a s628 s637 s644 collection unsave cleanup block-coverage s655 create-b s660 digest-cycle publish report unpublish s652 s639 block-bookmark 
+ready
+
+## 2027-01-02T06:20:58.297Z
+{"status":"ready"}
+[preflight] "{\"s\":200,\"j\":{\"runId\":\"20270102T130000Z\",\"prefix\":\"[QA-qa-audit-20270102T130000Z]\",\"generatedAt\":\"2027-01-02T06:20:57.765Z\",\"counts\":{\"resources\":0,\"resource_edits\":0,\"bookmark_collections\":0,\"user_bookmarks\":0,\"resource_audit_log\":0},\"rows\":{\"resources\":[],\"resource_edits\":[],\"bookmark_collections\":[],\"user_bookmarks\":[],\"resource_audit_log\":[]}}}"
+[pick] "{\"x\":1949,\"y\":1948,\"already\":0}"
+[digest-member] "{\"learning\":[],\"digest\":{\"includeNewResources\":true,\"cadence\":\"weekly\"},\"preview\":[]}"
+
+## 2027-01-02T06:21:02.664Z
+1
+INSERT 0 1
+UPDATE 1
+[digest-member] "{\"learning\":[\"Protocols & Transport\"],\"digest\":{\"includeNewResources\":true,\"cadence\":\"weekly\"},\"preview\":[1935]}"
+[digest-find] "[{\"id\":1935,\"approvedAt\":\"2027-01-02T00:21:02.144Z\",\"createdAt\":\"2026-06-01T22:38:09.603Z\",\"createdBeforeWindow\":true}]"
+
+## 2027-01-02T06:21:29.861Z
+"{\"html\":\"\",\"inApp\":true,\"unsubscribeDisabled\":\"false\",\"alert\":[\"Your choices are saved.\"]}"
+[block-notifications] "blocked"
+"{\"html\":\"\",\"inApp\":true,\"unsubscribeDisabled\":\"false\",\"alert\":[\"The server hit an error. Nothing was changed. Please try again.\"]}"
+"{\"html\":\"\",\"inApp\":false,\"unsubscribeDisabled\":\"true\",\"alert\":[\"Your choices are saved.\"]}"
+"false,false,undefined"
+
+## 2027-01-02T06:21:43.529Z
+"local stand-in for gtag"
+[block-journeys] "blocked"
+"Learning Journeys"
+[read-events] "[]"
+"/journeys | Error · unavailableCouldn’t load journeysSomething went wrong while fetching the"
+
+## 2027-01-02T06:21:48.809Z
+"{\"n\":0,\"names\":[],\"wd\":false,\"c\":\"granted\",\"adm\":null,\"host\":\"localhost\"}"
+
+## 2027-01-02T06:21:52.142Z
+new URL(e).hostname
+new URL(s.site.repoUrl).hostname
+new URL("https://awesome.video").hostname
+new URL(e).hostname
+new URL(t).hostname
+191:  // Ignore the retired VITE_SITE_URL override, including in legacy .env files.
+192:  define: {
+193:    "import.meta.env.VITE_SITE_URL": JSON.stringify(
+231:  envDir: path.resolve(import.meta.dirname),
+0
+151:      trackApiPerformance(url, responseTime, res.status);
+161:      if (!res) trackApiPerformance(url, performance.now() - startTime, 0);
+
+## 2027-01-02T06:22:08.808Z
+  // Ignore the retired VITE_SITE_URL override, including in legacy .env files.
+  define: {
+    "import.meta.env.VITE_SITE_URL": JSON.stringify(
+      canonicalSiteUrl?.length ? canonicalSiteUrl : "https://awesome.video",
+    ),
+  },
+  plugins: [
+    react(),
+ vite.config.ts | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+0
+dist/public/assets/index-Bn1hvdnu.js
+dist/public/assets/index-DIUxr2ts.js
+
+## 2027-01-02T06:22:24.250Z
+{"status":"ready"}
+"false,false,undefined,granted"
+[block-journeys] "blocked"
+[read-events] "[500]"
+
+## 2027-01-02T06:22:33.749Z
+[create-a] "{\"a\":[201,1959]}"
+A=1959
+[s628] "[{\"s\":409,\"id\":15,\"message\":\"An identical edit suggestion is already pending review for this resource.\"},{\"s\":201,\"id\":15}]"
+[s637] "{\"feat\":200,\"staleBefore\":[],\"approve\":200,\"second\":201,\"staleAfter\":[\"title\"],\"refused\":[409,\"Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit.\"]}"
+[s644] "{\"s\":409,\"j\":{\"message\":\"This resource changed after you opened it (description). Nothing was saved. Close the editor and open it again to see the current values.\"}}"
+[collection] "{\"saves\":[200,200],\"col\":[201,2],\"items\":[201,201],\"archived\":200}"
+
+## 2027-01-02T06:22:43.459Z
+"{\"all\":\"All saved\\n1\",\"header\":\"0 saved resources\",\"collectionBtn\":\"[QA-qa-audit-20270102T120000Z] c0\",\"cards\":0,\"focusText\":\"\"}"
+[unsave] "{\"out\":[200,200],\"left\":0}"
+[cleanup] "{\"backup\":503,\"before\":{\"resources\":1,\"resource_edits\":2,\"bookmark_collections\":1,\"user_bookmarks\":0,\"resource_audit_log\":3},\"done\":[[\"bookmark_collections\",2,503,\"Backup storage is not configured, so no backup can be verified.\"],[\"resources\",1959,503,\"Backup storage is not configured, so no backup can be verified.\"]],\"after\":{\"resources\":1,\"resource_edits\":2,\"bookmark_collections\":1,\"user_bookmarks\":0,\"resource_audit_log\":3}}"
+DELETE 2
+DELETE 1
+DELETE 1
+DELETE 1
+UPDATE 1
+
+## 2027-01-02T06:22:56.834Z
+DELETE 1
+[collection] "{\"saves\":[200,200],\"col\":[201,3],\"items\":[201,201],\"archived\":200}"
+"{\"all\":\"All saved\\n1\",\"header\":\"1 saved resource\",\"collectionBtn\":\"[QA-qa-audit-20270102T130500Z] c1\",\"cards\":2,\"focusText\":\"\"}"
+1
+[unsave] "{\"out\":[200,200],\"left\":0}"
+DELETE 1
+
+## 2027-01-02T06:23:16.596Z
+INSERT 0 1
+[preflight] "{\"s\":200,\"j\":{\"runId\":\"20270102T140000Z\",\"prefix\":\"[QA-qa-audit-20270102T140000Z]\",\"generatedAt\":\"2027-01-02T06:23:02.651Z\",\"counts\":{\"resources\":0,\"resource_edits\":
+[block-coverage] "blocked"
+✓ Done
+"New run,false"
+"radio,true,all,true"
+[s655] "{\"s\":400,\"j\":{\"message\":\"Empty update: provide at least one updatable field\",\"error\":\"validation_failed\",\"fieldErrors\":{},\"errors\":[]}}"
+
+## 2027-01-02T06:23:22.894Z
+[create-b] "{\"b\":[201,1960]}"
+[s660] "{\"cat\":{\"name\":\"Protocols & Transport\",\"resourceCount\":242,\"blockingCount\":243},\"sub\":{\"name\":\"Adaptive Streaming\",\"resourceCount\":139,\"blockingCount\":140},\"heldOnly\":[]}"
+[digest-cycle] "{}"
+[publish] "200"
+[report] "201"
+[unpublish] "200"
+B public after unpublish: 404
+[s652] "{\"first\":200,\"second\":[409,\"This report was already resolved.\"]}"
+[pick] "{\"x\":1949,\"y\":1948,\"already\":0}"
+[s639] "{\"saves\":[200,200],\"full\":200,\"added\":[207,[1948],[{\"resourceId\":1949,\"code\":\"tag_limit\",\"message\":\"A bookmark can have at most 20 personal tags\"}]],\"held\":[200,[1949,1948],[]]}"
+
+## 2027-01-02T06:23:40.924Z
+[block-bookmark] "blocked"
+✓ Done
+14
+0
+✓ Done
+true
+✓ Done
+"button-edit-bookmark-notes"
+[unsave] "{\"out\":[200,200],\"left\":0}"
+[cleanup] "{\"backup\":503,\"before\":{\"resources\":1,\"resource_edits\":0,\"bookmark_collections\":0,\"user_bookmarks\":0,\"resource_audit_log\":1},\"done\":[[\"resources\",1960,503,\"Backup storage is not configured, so no backup can be verified.\"]],\"after\":{\"resources\":1,\"resource_edits\":0,\"bookmark_collections\":0,\"user_bookmarks\":0,\"resource_audit_log\":1}}"
+
+## 2027-01-02T06:23:47.046Z
+[digest-cycle] "{\"s\":503,\"message\":\"The private App Storage bucket (DEFAULT_OBJECT_STORAGE_BUCKET_ID / PRIVATE_OBJECT_DIR) is missing.\"}"
+DELETE 1
+DELETE 1
+DELETE 1
+0|0|0|1
+
+## 2027-01-02T06:23:59.265Z
+fix/r27-h21-offline-events
+0
+27
+
+## 2027-01-02T06:24:03.460Z
+{"success":true,"message":"Message sent to team-lead's inbox. If team-lead is busy, it will not see this message until its current turn ends.","msg_id":"<REDACTED>","routing":{"sender":"r27-lane-a","senderColor":"green","target":"@team-lead","summary":"Two-part LIVE-CHECKS.md rehearsed; gaps listed","content":"LIVE-CHECKS.md is now in two parts and both ran s…"}}
+
+## 2027-01-02T06:24:14.552Z
+6 captures
+-rw-r--r--@ 1 <REDACTED>  staff  2633 Jan  2 01:24 ~/Desktop/awesome-list-site/.claude/evidence/341546b3-dbbc-430d-bd5a-cb8fd3f2a1ea/phase5/A-rehearsal-outputs.txt
+   1 [block-coverage]    2 [block-journeys]    1 [cleanup]    1 [collection]    1 [digest-member]    1 [pick]    2 [preflight]    2 [read-events]    1 [s655]    2 [unsave] 
+0

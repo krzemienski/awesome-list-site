@@ -1,0 +1,4 @@
+#668 main (51d3fb355). 2027-01-02T08:18:13.402Z. Local production build, DB copy r27_a_668, signed out, Chrome 159.0.8154.113. /advanced, Export tab, PDF, default options.
+run 1: 231 ms from click to download, 1708743 bytes
+run 2: 231 ms from click to download, 1708743 bytes
+run 3: 229 ms from click to download, 1708743 bytes

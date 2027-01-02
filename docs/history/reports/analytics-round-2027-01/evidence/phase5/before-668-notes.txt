@@ -1,0 +1,4 @@
+#668 before, notes. /api/version 558505a2c.
+Rendered page 175: "[?]Superpowered ..." (a flag dropped its letter for [?]). Text of the whole PDF: 6 lines with [?] (before-668-lines.txt).
+The live catalog (4,267 titles and descriptions from /api/awesome-list) has no accented or other Latin letter outside Windows-1252, so the accented-name half of #668 cannot be shown on production.
+What should change after: the flag line (p175), full-width comma and CJK full stops (p219, p298, p361 partly).

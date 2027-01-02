@@ -1,0 +1,4 @@
+Release 31, live, limited proof: 3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb at start and end, ready 200. No Sign out, "all devices" or /logout used. Raw: release-31-run.txt; visitor before: release-31-visitor-before.txt.
+New code live: "You may still be signed in on this device" and signout-asked are in index-CKBCOGYN.js. Visitor home (1440, 390): 65 requests, none to Clerk, as before; only console line is my proxy block of i.replit.com, as before.
+Member and admin: signed in after reload and five pages, no signout-asked key, no alert, /submit draft survived a reload and was cleared by me (nothing sent), console clean; account menu at 1440 and 390 shows Sign out enabled (not pressed).
+First load: 4 files, 605,889 raw / 198,433 gzip / 167,612 br (release 30: 604,151 / 197,852 / 167,056). Sign-out success, failure and offline are shown on localhost only.

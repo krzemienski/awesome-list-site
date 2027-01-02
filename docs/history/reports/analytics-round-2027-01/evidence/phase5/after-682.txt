@@ -1,0 +1,11 @@
+2027-01-02T09:53:09Z version before: {"revision":"b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98"}
+== / webdriver=false
+performance events: "[[\"fcp\",\"home\"],[\"ttfb\",\"home\"],[\"lcp\",\"home\"],[\"inp\",\"home\"],[\"cls\",\"home\"]]"
+web-vitals file requests: "[\"web-vitals-hVzxNkul.js\",\"web-vitals-with-attribution.js\",\"web-vitals-with-attribution.js?v=1.438.21\"]"
+== /category/encoding-codecs webdriver=false
+performance events: "[[\"ttfb\",\"category\"],[\"fcp\",\"category\"],[\"lcp\",\"category\"],[\"inp\",\"category\"],[\"cls\",\"category\"]]"
+web-vitals file requests: "[\"web-vitals-hVzxNkul.js\",\"web-vitals-with-attribution.js\",\"web-vitals-with-attribution.js?v=1.438.21\"]"
+== /resource/190152 webdriver=false
+performance events: "[[\"ttfb\",\"resource\"],[\"fcp\",\"resource\"],[\"lcp\",\"resource\"],[\"inp\",\"resource\"],[\"cls\",\"resource\"]]"
+web-vitals file requests: "[\"web-vitals-hVzxNkul.js\",\"web-vitals-with-attribution.js\",\"web-vitals-with-attribution.js?v=1.438.21\"]"
+2027-01-02T09:53:37Z version after: {"revision":"b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98"}

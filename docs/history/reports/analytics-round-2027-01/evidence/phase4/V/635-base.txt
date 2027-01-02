@@ -1,0 +1,29 @@
+1 no scrolling, restore takes 3 s
+  before                             "scrollY 0 | card back: false | focus on its bookmark button: false | focus: Remove bookmark: LEXI AI-Powered Caption"
+  after                              "scrollY 0 | card back: true | focus on its bookmark button: true | focus: Remove bookmark: OOONA Tools"
+2 wheel before the card returns
+  scrolled                           "scrollY 900 | card back: false | focus on its bookmark button: false | focus: Remove bookmark: LEXI AI-Powered Caption"
+  after                              "scrollY 286 | card back: true | focus on its bookmark button: true | focus: Remove bookmark: OOONA Tools"
+3 End key
+  scrolled                           "scrollY 3808 | card back: false | focus on its bookmark button: false | focus: Remove bookmark: LEXI AI-Powered Caption"
+  after                              "scrollY 286 | card back: true | focus on its bookmark button: true | focus: Remove bookmark: OOONA Tools"
+4 PageDown key
+  scrolled                           "scrollY 680 | card back: false | focus on its bookmark button: false | focus: Remove bookmark: LEXI AI-Powered Caption"
+  after                              "scrollY 286 | card back: true | focus on its bookmark button: true | focus: Remove bookmark: OOONA Tools"
+5 touch (synthetic touchmove, then a scroll)
+  scrolled                           "scrollY 900 | card back: false | focus on its bookmark button: false | focus: Remove bookmark: LEXI AI-Powered Caption"
+  after                              "scrollY 286 | card back: true | focus on its bookmark button: true | focus: Remove bookmark: OOONA Tools"
+6 fast network, no scrolling
+  after                              "scrollY 0 | card back: true | focus on its bookmark button: true | focus: Remove bookmark: OOONA Tools"
+7 wheel first, then Undo with no scrolling after
+  after                              "scrollY 300 | card back: true | focus on its bookmark button: true | focus: Remove bookmark: OOONA Tools"
+8 two Undos in a row
+  first                              "scrollY 0 | card back: true | focus on its bookmark button: true | focus: Remove bookmark: OOONA Tools"
+  second                             "scrollY 0 | card back: true | focus on its bookmark button: true | focus: Remove bookmark: OOONA Tools"
+9 Tab to another control before it returns
+  after                              "scrollY 6 | card back: true | focus on its bookmark button: false | focus: A"
+10 Space pressed on the page before it returns
+  scrolled                           "scrollY 680 | card back: false | focus on its bookmark button: false | focus: BODY"
+  after                              "scrollY 286 | card back: true | focus on its bookmark button: true | focus: Remove bookmark: OOONA Tools"
+11 other helper: archive a card, focus goes to the next card
+"focus is on the next card: true"

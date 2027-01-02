@@ -1,0 +1,60 @@
+chrome 159.0.8154.113
+659c file is back after query-only Back
+  card shown                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"failure card"} reloads 1
+  after query-only Back                    {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 0
+  file is back, first open                 {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"open"} reloads 0
+  requests for the file: 1
+659c file is back after path change
+  SCRIPT ERROR TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.
+R2 search file stays gone: open, Back, open, Forward, open
+  SCRIPT ERROR TimeoutError: page.waitForFunction: Timeout 30000ms exceeded.
+R4 page route gone for good: Back and Forward four times
+  About                                    {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  Back 1                                   {"at":"/","h1":"~/awesome.video Awesome Video Resources","card":"","palette":"closed"} reloads 1
+  Forward 1                                {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  Back 2                                   {"at":"/","h1":"~/awesome.video Awesome Video Resources","card":"","palette":"closed"} reloads 1
+  Forward 2                                {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  Back 3                                   {"at":"/","h1":"~/awesome.video Awesome Video Resources","card":"","palette":"closed"} reloads 1
+  Forward 3                                {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  Back 4                                   {"at":"/","h1":"~/awesome.video Awesome Video Resources","card":"","palette":"closed"} reloads 1
+  Forward 4                                {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  15 s later                               {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  file requests: 4
+R4b page route gone, then available again, Back and Forward
+  About                                    {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  file is back, Forward                    {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+webkit 27.2
+659c file is back after query-only Back
+  card shown                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"failure card"} reloads 1
+  after query-only Back                    {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 0
+  file is back, first open                 {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 1
+  requests for the file: 0
+659c file is back after path change
+  card shown                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"failure card"} reloads 1
+  after path change                        {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 0
+  file is back, first open                 {"at":"/about","h1":"A field journal for video engineers","card":"","palette":"closed"} reloads 1
+  requests for the file: 0
+R2 search file stays gone: open, Back, open, Forward, open
+  open 1 on page 2                         {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"closed"} reloads 1
+  open 2 on page 2                         {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"failure card"} reloads 1
+  Back                                     {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 1
+  open 1 on page 1                         {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"closed"} reloads 2
+  open 2 on page 1                         {"at":"/category/media-tools","h1":"Media Tools","card":"","palette":"failure card"} reloads 2
+  Forward                                  {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"closed"} reloads 2
+  open 3 on page 2                         {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"closed"} reloads 3
+  15 s later                               {"at":"/category/media-tools?page=2","h1":"Media Tools","card":"","palette":"closed"} reloads 3
+R4 page route gone for good: Back and Forward four times
+  About                                    {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  Back 1                                   {"at":"/","h1":"~/awesome.videoAwesome Video Resources","card":"","palette":"closed"} reloads 1
+  Forward 1                                {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  Back 2                                   {"at":"/","h1":"~/awesome.videoAwesome Video Resources","card":"","palette":"closed"} reloads 1
+  Forward 2                                {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  Back 3                                   {"at":"/","h1":"~/awesome.videoAwesome Video Resources","card":"","palette":"closed"} reloads 1
+  Forward 3                                {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  Back 4                                   {"at":"/","h1":"~/awesome.videoAwesome Video Resources","card":"","palette":"closed"} reloads 1
+  Forward 4                                {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  15 s later                               {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  file requests: 3
+R4b page route gone, then available again, Back and Forward
+  About                                    {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1
+  file is back, Forward                    {"at":"/about","h1":"This page failed to load","card":"","palette":"closed"} reloads 1

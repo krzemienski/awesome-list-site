@@ -1,0 +1,67 @@
+live all.csv: header ['Title', 'URL', 'Category', 'Description', 'Tags']; rows 4267; columns {5: 4266, 7: 1}
+   bad: 7 GPAC MP4Box — Fragmentation, Segmentation, Splitti
+base all.csv strict parse error: ',' expected after '"'
+base all.csv: header ['Title', 'URL', 'Category', 'Description', 'Tags']; rows 1957; columns {5: 1953, 7: 1, 6: 3}; rows not equal to the catalog 4
+   bad: 7 ZY1 Comma, "quoted" title
+   bad: 6 ZY2 line
+break title
+   bad: 6 ZY3 日本語のタイトル → テスト
+base dtc-000.csv: header ['Title', 'URL']; rows 1957; columns {2: 1954, 4: 1, 3: 2}; rows not equal to the catalog 3
+   bad: 4 ZY1 Comma, "quoted" title
+   bad: 3 ZY2 line
+break title
+   bad: 3 ZY3 日本語のタイトル → テスト
+base dtc-001.csv strict parse error: ',' expected after '"'
+base dtc-001.csv: header ['Title', 'URL', 'Category']; rows 1957; columns {3: 1953, 5: 1, 4: 3}; rows not equal to the catalog 4
+   bad: 5 ZY1 Comma, "quoted" title
+   bad: 4 ZY2 line
+break title
+   bad: 4 ZY3 日本語のタイトル → テスト
+base dtc-010.csv: header ['Title', 'URL', 'Tags']; rows 1957; columns {3: 1954, 5: 1, 4: 2}; rows not equal to the catalog 3
+   bad: 5 ZY1 Comma, "quoted" title
+   bad: 4 ZY2 line
+break title
+   bad: 4 ZY3 日本語のタイトル → テスト
+base dtc-011.csv strict parse error: ',' expected after '"'
+base dtc-011.csv: header ['Title', 'URL', 'Category', 'Tags']; rows 1957; columns {4: 1953, 6: 1, 5: 3}; rows not equal to the catalog 4
+   bad: 6 ZY1 Comma, "quoted" title
+   bad: 5 ZY2 line
+break title
+   bad: 5 ZY3 日本語のタイトル → テスト
+base dtc-100.csv: header ['Title', 'URL', 'Description']; rows 1957; columns {3: 1954, 5: 1, 4: 2}; rows not equal to the catalog 3
+   bad: 5 ZY1 Comma, "quoted" title
+   bad: 4 ZY2 line
+break title
+   bad: 4 ZY3 日本語のタイトル → テスト
+base dtc-101.csv strict parse error: ',' expected after '"'
+base dtc-101.csv: header ['Title', 'URL', 'Category', 'Description']; rows 1957; columns {4: 1953, 6: 1, 5: 3}; rows not equal to the catalog 4
+   bad: 6 ZY1 Comma, "quoted" title
+   bad: 5 ZY2 line
+break title
+   bad: 5 ZY3 日本語のタイトル → テスト
+base dtc-110.csv: header ['Title', 'URL', 'Description', 'Tags']; rows 1957; columns {4: 1954, 6: 1, 5: 2}; rows not equal to the catalog 3
+   bad: 6 ZY1 Comma, "quoted" title
+   bad: 5 ZY2 line
+break title
+   bad: 5 ZY3 日本語のタイトル → テスト
+638 all.csv: header ['Title', 'URL', 'Category', 'Description', 'Tags']; rows 1957; columns {5: 1957}; rows not equal to the catalog 0
+638 dtc-000.csv: header ['Title', 'URL']; rows 1957; columns {2: 1957}; rows not equal to the catalog 0
+638 dtc-001.csv: header ['Title', 'URL', 'Category']; rows 1957; columns {3: 1957}; rows not equal to the catalog 0
+638 dtc-010.csv: header ['Title', 'URL', 'Tags']; rows 1957; columns {3: 1957}; rows not equal to the catalog 0
+638 dtc-011.csv: header ['Title', 'URL', 'Category', 'Tags']; rows 1957; columns {4: 1957}; rows not equal to the catalog 0
+638 dtc-100.csv: header ['Title', 'URL', 'Description']; rows 1957; columns {3: 1957}; rows not equal to the catalog 0
+638 dtc-101.csv: header ['Title', 'URL', 'Category', 'Description']; rows 1957; columns {4: 1957}; rows not equal to the catalog 0
+638 dtc-110.csv: header ['Title', 'URL', 'Description', 'Tags']; rows 1957; columns {4: 1957}; rows not equal to the catalog 0
+--- awkward rows, fix build
+['=1+1 ZY7 formula', 'https://example.com/y7', 'Community & Events', 'tab\there  nbsp\xa0x zero\u200bwidth', '']
+['ZY1 Comma, "quoted" title', 'https://example.com/y1,a,b', 'Community & Events', 'Desc with "quotes", commas', 'a,b; c"d; e;f']
+['ZY2 line\nbreak title', 'https://example.com/y2?q="x"&r=1,2', 'Community & Events', 'First line\r\nsecond line, "q"\nthird', 'multi\nline']
+['ZY3 日本語のタイトル → テスト', 'https://example.com/y3/日本語,パス', 'Community & Events', '中文描述：流媒体，编码。 Привет мир. العربية עברית', '标签']
+['ZY4 Łukasz Kożdoń ž š č ř ő ű ğ ı İ ā ș ț đ ħ ß æ ø ñ é', 'https://example.com/y4', 'Community & Events', 'Dvořák, Győr, Çağrı, Nguyễn Văn Đức, Żółć, Āboliņš, decompos', 'Łódź']
+['ZY5 emoji 👍🏽 👩\u200d💻 🇺🇸 ❤️ 1️⃣ end', 'https://example.com/y5', 'Community & Events', 'Arrows → ← ↔ ⇒ ↑ ↓ ➜ ≥ ≤ ≠ ≈ × ÷ ± ∞ µ Ω α β √ • … – — “q” ‘', '']
+['ZY6 no tags', 'https://example.com/y6', 'Community & Events', '', '']
+['ZY8 Category quote', 'https://example.com/y8', 'Odd "Cat", yes', 'x', '']
+all.json same as base apart from the export time: True
+all.markdown same as base apart from the export time: True
+all.html same as base apart from the export time: True
+all.yaml same as base apart from the export time: True

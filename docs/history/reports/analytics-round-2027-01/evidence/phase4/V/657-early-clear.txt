@@ -1,0 +1,4 @@
+n-base listeners: 1
+"counts take 1.5 s; tag cleared 0.3 s after it can be: at 1837ms | 22ms skeleton > 1535ms list+counts | shift after clearing 1856ms:0.0611"
+n-657 listeners: 1
+"counts take 1.5 s; tag cleared 0.3 s after it can be: at 353ms | 18ms skeleton > 36ms list+counts > 362ms list > 1530ms list+counts | shift after clearing 362ms:0.1755, 1530ms:0.1134"

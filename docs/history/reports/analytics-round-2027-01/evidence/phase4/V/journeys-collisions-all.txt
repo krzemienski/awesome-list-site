@@ -1,0 +1,8 @@
+## revision 2e7332ff2 login 200
+reorder + edit                     60 rounds {"200":66,"503":54} | wrong finished state 0
+reorder + add                      60 rounds {"200":60,"201":60} | wrong finished state 0
+reorder + member                   60 rounds {"200":120} | wrong finished state 0
+reorder + required change          60 rounds {"200":60,"503":60} | wrong finished state 0
+reorder + delete                   60 rounds {"200":100,"503":20} | wrong finished state 0
+add + member + edit, no reorder    60 rounds {"200":120,"201":60} | wrong finished state 0
+requests refused by the rate limiter: 0

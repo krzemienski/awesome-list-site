@@ -1,0 +1,10 @@
+#664 after. 2027-01-02T08:04:24.704Z. /api/version: {"revision":"baf2bb39be08c7b781437ad878fb265945a958d9"}
+Signed out, system Chrome 159.0.8154.113 headless (driven by Playwright), UA contains awesome-audit, every other host behind a dead proxy, consent granted in the browser only, Replit tracker replaced by a recorder.
+390x844, fine pointer: true, drawer open: true
+Tab to the Media Tools category and Enter: expanded true
+{"cls":"all-category","text":"All in Media Tools →","box":44,"toNextRow":38,"boxOutline":"none 3px offset 1px","ringOnBox":0,"afterRing":"height 36px, outline solid 2px offset 0px"}
+{"cls":"leaf","text":"AI & Machine Learning Tools 75","box":44,"toNextRow":38,"boxOutline":"none 3px offset 2px","ringOnBox":0,"afterRing":"height 36px, outline solid 2px offset 0px"}
+{"cls":"l2-link","text":"Ads & QoE 122","box":44,"toNextRow":38,"boxOutline":"none 3px offset 2px","ringOnBox":0,"afterRing":"height 38px, outline solid 2px offset 0px"}
+{"cls":"l2-toggle","text":"+2","box":44,"toNextRow":38,"boxOutline":"none 3px offset 2px","ringOnBox":0,"afterRing":"height 38px, outline solid 2px offset 0px"}
+row kinds reached by Tab: all-category, leaf, l2-link, l2-toggle
+end 2027-01-02T08:04:32.708Z. /api/version: {"revision":"baf2bb39be08c7b781437ad878fb265945a958d9"}

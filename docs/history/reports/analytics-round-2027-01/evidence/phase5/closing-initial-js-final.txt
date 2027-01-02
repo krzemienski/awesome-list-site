@@ -1,0 +1,8 @@
+2027-01-02T12:03:56.751Z /api/version {"revision":"3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb"}
+index-CKBCOGYN.js 595692 193985 163635
+jsx-runtime-D7j2mC9N.js 1164 691 642
+index-CMCJ-qQ8.js 7740 3023 2701
+index-C7-6WTLg.js 1293 734 634
+entry index-CKBCOGYN.js files 4 TOTAL raw/gzip/br 605889 198433 167612
+modulepreload links in the HTML that are not in this set: ["/assets/Home-CNFyFsQe.js","/assets/card-rV3R3gXR.js","/assets/seo-templates-Dt8CD-4H.js","/assets/seo-content-templates-C6VroFNo.js","/assets/tags-DeSLAPkt.js","/assets/url-filter-state-hUMXr8Zj.js","/assets/use-home-layout-BeCs8ryW.js","/assets/page-headings-C-ugWSU6.js","/assets/badge-q8sNxTLG.js","/assets/chip-button-CQZ63mZF.js"]
+end 2027-01-02T12:03:58.774Z /api/version {"revision":"3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb"}

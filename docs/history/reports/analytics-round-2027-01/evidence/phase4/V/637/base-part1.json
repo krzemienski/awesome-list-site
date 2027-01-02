@@ -1,0 +1,254 @@
+[
+ {
+  "case": "normal: nothing else changed",
+  "change": null,
+  "adminList": "absent",
+  "memberPage": "? 200 ['items', 'pagination', 'summary', 'statusCounts', 'definitions']",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "description": [
+    "A node utility utilizing ffmpeg to encode videos with the hevc codec. - FallingSnow/h265ize",
+    "A longer description written for the local check, number 1"
+   ]
+  },
+  "memberAfter": "approved"
+ },
+ {
+  "case": "Featured toggled",
+  "change": 200,
+  "adminList": "absent",
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "Kind changed",
+  "change": 200,
+  "adminList": "absent",
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "admin changed another field (title)",
+  "change": 200,
+  "adminList": "absent",
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "admin changed the same field",
+  "change": 200,
+  "adminList": "absent",
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "admin saved the same values again",
+  "change": 200,
+  "adminList": "absent",
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "hand-made row: data holds an extra old description",
+  "adminList": "absent",
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: changes hold an extra field",
+  "adminList": "absent",
+  "memberPage": "? 200 ['items', 'pagination', 'summary', 'statusCounts', 'definitions']",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: data differs from the reviewed value",
+  "adminList": "absent",
+  "memberPage": "? 200 ['items', 'pagination', 'summary', 'statusCounts', 'definitions']",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: field outside the list (status)",
+  "adminList": "absent",
+  "memberPage": "? 200 ['items', 'pagination', 'summary', 'statusCounts', 'definitions']",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: old value missing",
+  "adminList": "absent",
+  "memberPage": "? 200 ['items', 'pagination', 'summary', 'statusCounts', 'definitions']",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {
+   "title": [
+    "ptrandev/swift-encoder",
+    "Forged new title"
+   ]
+  }
+ },
+ {
+  "case": "hand-made row: wrong old value",
+  "adminList": "absent",
+  "memberPage": "? 200 ['items', 'pagination', 'summary', 'statusCounts', 'definitions']",
+  "approve": [
+   200,
+   "Edit approved and merged successfully"
+  ],
+  "edit": "approved",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: changes is a list",
+  "adminList": "absent",
+  "memberPage": "? 200 ['items', 'pagination', 'summary', 'statusCounts', 'definitions']",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made row: change entry is null",
+  "adminList": "absent",
+  "memberPage": "? 200 ['items', 'pagination', 'summary', 'statusCounts', 'definitions']",
+  "approve": [
+   409,
+   "Conflict detected: This legacy suggestion has inconsistent review data. Please resubmit it."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "hand-made POST: changes name a field data does not",
+  "answer": [
+   400,
+   "proposedChanges does not match proposedData (field \"description\"). Send proposedData only; the reviewed diff is derived from it."
+  ]
+ },
+ {
+  "case": "hand-made POST: false old value",
+  "answer": 201,
+  "storedOld": "Forged new title",
+  "real": "Forged new title"
+ },
+ {
+  "case": "tags suggested, unrelated write",
+  "change": 200,
+  "adminList": "absent",
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "tags suggested, then reordered by an admin",
+  "change": 200,
+  "adminList": "absent",
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "tags absent when suggested, unrelated write",
+  "change": 200,
+  "adminList": "absent",
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ },
+ {
+  "case": "old recorded as '' where the column is null (older rows)",
+  "adminList": "absent",
+  "memberPage": "? 200 ['items', 'pagination', 'summary', 'statusCounts', 'definitions']",
+  "approve": [
+   400,
+   "\"Encoding & Codecs › Encoding Tools\" has no sub-subcategory called \"AV1\". Choose one from the list."
+  ],
+  "edit": "pending",
+  "changed": {}
+ },
+ {
+  "case": "stored title has odd spaces and an entity, title suggested",
+  "change": 200,
+  "adminList": "absent",
+  "memberPage": "superseded",
+  "approve": [
+   409,
+   "Merge conflict detected: Resource was modified after this edit was submitted. Please review and resubmit."
+  ],
+  "edit": "superseded",
+  "changed": {},
+  "memberAfter": "superseded"
+ }
+]

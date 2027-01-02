@@ -1,0 +1,6 @@
+Production 820334d9c, 2027-01-02, signed out, system Chrome, 1280 wide, user agent awesome-audit, consent granted, webdriver flag overridden.
+Every host except awesome.video went to a dead proxy (a fetch to i.replit.com failed), so no analytics left the browser. Replit's tracker was replaced by a recorder; GA read from dataLayer.
+1 normal open of /resource/185148: resource_viewed 185148 once, select_content 185148 once.
+2 /resource/185059 with its read blocked: "Resource temporarily unavailable"; no event for 185059.
+3 Retry with the read allowed again: "{\"path\":\"/resource/185059\",\"h1\":[\"Amazon Kinesis Video Streams WebRTC SDKs\"],\"replit\":[\"replit resource_viewed {\\\"id\\\":\\\"185148\\\"}\",\"replit resource_viewed {\\\"id\\\":\\\"185059\\\"}\"],\"ga\":[\"185148\",\"185059\"]}"
+Mixpanel, PostHog and Amplitude were not read here (SDKs could not load); they share the same call.

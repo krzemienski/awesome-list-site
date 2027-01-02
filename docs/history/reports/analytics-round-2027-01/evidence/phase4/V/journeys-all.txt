@@ -1,0 +1,34 @@
+## revision 2e7332ff2 login 429
+-- reopen
+finished null | page done=false list undefined/undefined continue absent profile {"retryAfter":7} milestone rows done ?
+required step added: null | page done=false list undefined/undefined continue absent profile {"retryAfter":7} milestone rows done ?
+it is finished too: null | page done=false list undefined/undefined continue absent profile {"retryAfter":7} milestone rows done ?
+then deleted: null | page done=false list undefined/undefined continue absent profile {"retryAfter":7} milestone rows done ?
+optional row in a step: finished null -> made required null -> optional again null
+-- first date stays
+{"first":null,"title":null,"groupMadeRequired":null,"backToOptional":null,"reorder":null,"journeyEdit":null}
+optional ticked null
+same request again null
+optional unticked null
+required unticked null
+finished again null
+four writes at once: before null after null 429,429,429,429
+finished null admin adds required null member finishes it null journeyBecameComplete again is expected
+-- nobody finished by accident
+no steps done |  | optional added null | made required null | optional null | deleted null
+part way |  | optional added null | made required null | optional null | deleted null
+journey without steps |  | optional added null | made required null | optional null | deleted null
+only optional steps |  | optional added null | made required null | optional null | deleted null
+only optional, one of two done |  | optional added null | made required null | optional null | deleted null
+finished journey loses its only step: null
+unfinished step removed, the rest is done: null
+-- reorder that splits a step (API only)
+file://$TMPDIR/r27-y-j.mjs:32
+  { const { j, ids } = await mk([[1], [1, 1]]); await start(j); await prog(j, [ids[0]]); const r = await api("POST", `/api/admin/journeys/${j}/steps/reorder`, { stepIds: ids }); say("reorder", r.s, "finished date", await done(j), "should be finished", should(await steps(j), new Set((await row(j)).completed_steps)), "|", await view(j)); }
+                                                                                                                                                                                                                                                                                                          ^
+
+TypeError: Cannot read properties of undefined (reading 'completed_steps')
+    at file://$TMPDIR/r27-y-j.mjs:32:299
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+
+Node.js v26.15.1

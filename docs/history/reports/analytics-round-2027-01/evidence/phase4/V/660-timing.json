@@ -1,0 +1,43 @@
+{
+ "runs": 40,
+ "/api/admin/categories": {
+  "main": {
+   "median": 4.7,
+   "p90": 10.9,
+   "max": 26.2
+  },
+  "pr": {
+   "median": 5.2,
+   "p90": 14.4,
+   "max": 31.1
+  }
+ },
+ "/api/admin/subcategories": {
+  "main": {
+   "median": 4,
+   "p90": 9.4,
+   "max": 11.8
+  },
+  "pr": {
+   "median": 4.8,
+   "p90": 10.8,
+   "max": 11.7
+  }
+ },
+ "/api/admin/sub-subcategories": {
+  "main": {
+   "median": 3.8,
+   "p90": 5.5,
+   "max": 89.2
+  },
+  "pr": {
+   "median": 4.4,
+   "p90": 5,
+   "max": 16.1
+  }
+ },
+ "catalog": "1967",
+ "query category": "Execution Time: 0.237 ms",
+ "query subcategory": "  ->  Seq Scan on resources  (cost=0.00..1361.49 rows=1949 width=16) (actual time=0.003..1.718 rows=1967 loops=1) | Execution Time: 1.866 ms",
+ "query sub_subcategory": "  ->  Seq Scan on resources  (cost=0.00..1361.49 rows=1949 width=9) (actual time=0.003..1.725 rows=1967 loops=1) | Execution Time: 1.858 ms"
+}

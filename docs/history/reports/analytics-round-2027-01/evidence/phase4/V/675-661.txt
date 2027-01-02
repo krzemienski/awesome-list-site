@@ -1,0 +1,10 @@
+chrome 159.0.8154.113
+X1 typing in the email field when the provider never opens
+  SCRIPT ERROR Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5083/sign-in
+X2 provider button focused when it never opens
+  SCRIPT ERROR Error: page.goto: net::ERR_CONNECTION_REFUSED at http://localhost:5083/sign-in
+webkit 27.2
+X1 typing in the email field when the provider never opens
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.
+X2 provider button focused when it never opens
+  SCRIPT ERROR Error: page.goto: Could not connect to the server.

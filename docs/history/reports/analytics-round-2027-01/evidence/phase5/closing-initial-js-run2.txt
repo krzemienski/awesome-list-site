@@ -1,0 +1,8 @@
+2027-01-02T08:23:33.471Z /api/version {"revision":"2ded1ee2425d1adfb2c613a07cc7f8df00bf57d3"}
+index-D8634_nw.js 610426 198778 167369
+jsx-runtime-D7j2mC9N.js 1164 691 642
+index-CMCJ-qQ8.js 7740 3023 2701
+index-C7-6WTLg.js 1293 734 634
+entry index-D8634_nw.js files 4 TOTAL raw/gzip/br 620623 203226 171346
+modulepreload links in the HTML that are not in this set: ["/assets/Home-DJIkxBDk.js","/assets/card-CDsaHS6Z.js","/assets/seo-templates-BjYbFciU.js","/assets/seo-content-templates-B22--AZ4.js","/assets/tags-Dbx9VBqq.js","/assets/url-filter-state-hUMXr8Zj.js","/assets/use-home-layout-CQQqWVwP.js","/assets/page-headings-C-ugWSU6.js","/assets/badge-CS8QCw2u.js","/assets/chip-button-EEfM9qFS.js"]
+end 2027-01-02T08:23:35.369Z /api/version {"revision":"2ded1ee2425d1adfb2c613a07cc7f8df00bf57d3"}

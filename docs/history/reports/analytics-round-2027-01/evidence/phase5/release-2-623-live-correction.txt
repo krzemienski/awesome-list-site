@@ -1,0 +1,3 @@
+Correction to release-2-623-live.txt: the abort pattern did not block anything. The control request for /r27-no-such-page answered 204, so production received it and may hold one false broken-link record for that path.
+The result for #623 stands: the browser recorded no telemetry request at all on either removed page.
+Use '*/api/x' (not '**/api/x') to block, and confirm with a fetch first (.agents/memory/slow-connection-sign-in-checks.md).

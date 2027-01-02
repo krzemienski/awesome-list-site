@@ -1,0 +1,4 @@
+Release 30, revision e8eb835f56b0d30e35a418cbf7bb3adbbd4853b6 at start (10:41:40Z, ready 200) and at end (10:43:56Z). Playwright WebKit 27.2 (not Safari), signed out, GET only. Raw: release-30-run.txt, release-30-hover.txt, release-30-webkit-after-reload.png.
+#685 PASS: About blocked shows the error card; unblocked, "Reload page" opens About with one new About-*.js?retry= request (before capture on 7a2431cb3 stayed broken); manual reload opens; back on /, 5 hovers ask for nothing.
+12 hovers with the resource page file failing from load: plain document 1 plain request, 0 ?retry; reloaded document 1 ?retry, 0 plain. (The 0-request 685-5 lines in release-30-run.txt blocked too late and prove nothing; the hover file replaces them.)
+First load: 4 files, 604,151 raw / 197,852 gzip / 167,056 br (release 29: 603,860 / 197,729 / 167,129).

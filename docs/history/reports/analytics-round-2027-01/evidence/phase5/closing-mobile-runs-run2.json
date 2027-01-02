@@ -1,0 +1,284 @@
+{
+ "startedAt": "2027-01-02T08:23:45.857Z",
+ "browser": "Chrome/159.0.8154.113",
+ "cpuBefore": {
+  "freeMs": 18.30000001192093,
+  "throttledMs": 75.5,
+  "ratio": 4.1256830574217505
+ },
+ "warmups": [
+  {
+   "path": "/",
+   "lcp": 1380
+  },
+  {
+   "path": "/category/players-clients",
+   "lcp": 1724
+  },
+  {
+   "path": "/subcategory/adaptive-streaming",
+   "lcp": 1556
+  },
+  {
+   "path": "/tag/streaming",
+   "lcp": 1192
+  },
+  {
+   "path": "/resource/190152",
+   "lcp": 2920
+  }
+ ],
+ "runs": [
+  {
+   "path": "/",
+   "lcp": {
+    "t": 1368,
+    "size": 5597,
+    "url": "",
+    "element": "h1.home-index-title.mono",
+    "text": "~/awesome.videoAwesome Video Resources"
+   },
+   "cls": 0.00000790870298027033,
+   "ready": 3335,
+   "fcp": 1340,
+   "ttfb": 252.59999999403954,
+   "dcl": 2728.5999999940395,
+   "load": 2736.2999999821186,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "Awesome Video — 4,267+ Curated Video & Streaming Resources",
+   "scriptCount": 48,
+   "scriptTransfer": 313436,
+   "scriptDecoded": 928123,
+   "scriptMs": 247.088,
+   "taskMs": 1284.861,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 1
+  },
+  {
+   "path": "/category/players-clients",
+   "lcp": {
+    "t": 1528,
+    "size": 73902,
+    "url": "",
+    "element": "p",
+    "text": "Players & Clients brings together 493 curated resources from"
+   },
+   "cls": 0.0008887551769000974,
+   "ready": 3450,
+   "fcp": 1528,
+   "ttfb": 345.10000002384186,
+   "dcl": 1457.7000000178814,
+   "load": 3039.600000023842,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "Open-Source Video Players & Client SDKs — Awesome Video",
+   "scriptCount": 55,
+   "scriptTransfer": 338797,
+   "scriptDecoded": 992919,
+   "scriptMs": 374.446,
+   "taskMs": 1617.057,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 1
+  },
+  {
+   "path": "/subcategory/adaptive-streaming",
+   "lcp": {
+    "t": 1632,
+    "size": 54918,
+    "url": "",
+    "element": "p",
+    "text": "Adaptive Streaming is a focused collection within Protocols "
+   },
+   "cls": 0,
+   "ready": 3267.800000011921,
+   "fcp": 1632,
+   "ttfb": 249,
+   "dcl": 1614.300000011921,
+   "load": 2899.800000011921,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "Adaptive Streaming — Awesome Video",
+   "scriptCount": 55,
+   "scriptTransfer": 338816,
+   "scriptDecoded": 992922,
+   "scriptMs": 345.771,
+   "taskMs": 1732.895,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 1
+  },
+  {
+   "path": "/tag/streaming",
+   "lcp": {
+    "t": 1100,
+    "size": 63460,
+    "url": "",
+    "element": "p",
+    "text": "Streaming brings together 114 curated resources for video de"
+   },
+   "cls": 0,
+   "ready": 3561.199999988079,
+   "fcp": 1100,
+   "ttfb": 328.30000001192093,
+   "dcl": 961.8000000119209,
+   "load": 2468.199999988079,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "Streaming Video Resources & Tools — Awesome Video",
+   "scriptCount": 48,
+   "scriptTransfer": 310370,
+   "scriptDecoded": 914267,
+   "scriptMs": 334.44800000000004,
+   "taskMs": 1943.594,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 1
+  },
+  {
+   "path": "/resource/190152",
+   "lcp": {
+    "t": 1276,
+    "size": 162162,
+    "url": "",
+    "element": "p.ssr-lead",
+    "text": "The libsvtav1 encoder (SVT-AV1) is an AV1 implementation tun"
+   },
+   "cls": 0.00022276922472195488,
+   "ready": 2716.300000011921,
+   "fcp": 1276,
+   "ttfb": 210.30000001192093,
+   "dcl": 1321.300000011921,
+   "load": 2497.2000000178814,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "AV1 Encoding with libsvtav1 on Qencode — Awesome Video",
+   "scriptCount": 42,
+   "scriptTransfer": 297472,
+   "scriptDecoded": 882459,
+   "scriptMs": 232.193,
+   "taskMs": 1037.937,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 1
+  },
+  {
+   "path": "/resource/190152",
+   "lcp": {
+    "t": 2904,
+    "size": 157850,
+    "url": "",
+    "element": "p",
+    "text": "The libsvtav1 encoder (SVT-AV1) is an AV1 implementation tun"
+   },
+   "cls": 0.00022276922472195488,
+   "ready": 2869.800000011921,
+   "fcp": 1456,
+   "ttfb": 365.09999999403954,
+   "dcl": 1450.699999988079,
+   "load": 2638.199999988079,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "AV1 Encoding with libsvtav1 on Qencode — Awesome Video",
+   "scriptCount": 42,
+   "scriptTransfer": 297418,
+   "scriptDecoded": 882459,
+   "scriptMs": 247.673,
+   "taskMs": 1020.4040000000001,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 2
+  },
+  {
+   "path": "/resource/190152",
+   "lcp": {
+    "t": 1304,
+    "size": 162162,
+    "url": "",
+    "element": "p.ssr-lead",
+    "text": "The libsvtav1 encoder (SVT-AV1) is an AV1 implementation tun"
+   },
+   "cls": 0.00022276922472195488,
+   "ready": 2778.7999999821186,
+   "fcp": 1304,
+   "ttfb": 271.90000000596046,
+   "dcl": 1363.4000000059605,
+   "load": 2546.699999988079,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "AV1 Encoding with libsvtav1 on Qencode — Awesome Video",
+   "scriptCount": 42,
+   "scriptTransfer": 297281,
+   "scriptDecoded": 882459,
+   "scriptMs": 243.147,
+   "taskMs": 1143.0430000000001,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 3
+  }
+ ],
+ "cpuAfter": {
+  "freeMs": 18.100000023841858,
+  "throttledMs": 82.90000000596046,
+  "ratio": 4.580110491533818
+ },
+ "finishedAt": "2027-01-02T08:25:36.506Z"
+}

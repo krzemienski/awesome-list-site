@@ -1,0 +1,26 @@
+{
+ "main": {
+  "hiddenWhileRunning": {
+   "requestsWhileHidden": 0,
+   "20s after return": {
+    "listed": [],
+    "approveAll": "none"
+   },
+   "requestsAfterReturn": 0
+  }
+ },
+ "pr": {
+  "hiddenWhileRunning": {
+   "requestsWhileHidden": 0,
+   "20s after return": {
+    "listed": [
+     "q649 find hidden",
+     "q649 find hidden",
+     "q649 find hidden"
+    ],
+    "approveAll": "Approve All (1)"
+   },
+   "requestsAfterReturn": 1
+  }
+ }
+}

@@ -1,0 +1,105 @@
+{
+ "variant": "m661",
+ "width": 390,
+ "startOverOffline": {
+  "off": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-email"
+  },
+  "sent": [],
+  "online": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 0,
+   "alert": null,
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-email"
+  },
+  "newCodeStep": "0|false",
+  "signedInAs": "right account"
+ },
+ "trail": [
+  [
+   301,
+   "accounts.google.com",
+   "GET"
+  ],
+  [
+   21656,
+   "AT http://localhost:5081/"
+  ]
+ ],
+ "provider": {
+  "a": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 28,
+   "alert": null,
+   "held": "true,true,true",
+   "google": "Redirecting to Google…",
+   "focus": "button-oauth-oauth_google"
+  },
+  "first": [
+   "sign_ins"
+  ],
+  "during": [],
+  "focus": {
+   "signIn": "button-sign-in-submit",
+   "code": "button-sign-in-email-code",
+   "forgot": "button-sign-in-forgot-password"
+  },
+  "mid": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 28,
+   "alert": null,
+   "held": "true,true,true",
+   "google": "Redirecting to Google…",
+   "focus": "input-sign-in-password"
+  },
+  "midAtMs": 6286,
+  "navs": [
+   [
+    301,
+    "accounts.google.com",
+    "GET"
+   ],
+   [
+    21656,
+    "AT http://localhost:5081/"
+   ]
+  ],
+  "afterTimeout": {
+   "path": "/sign-in",
+   "code": false,
+   "form": true,
+   "email": true,
+   "pass": 28,
+   "alert": "That sign-in page did not open. Try again, or use “Try another method” below.",
+   "held": "false,false,false",
+   "google": "Continue with Google",
+   "focus": "input-sign-in-password"
+  },
+  "thenPassword": [
+   "sign_ins",
+   "sign_ins/ID/prepare_second_factor",
+   "sign_ins/ID/attempt_second_factor"
+  ],
+  "as": "right account"
+ },
+ "left": 0
+}

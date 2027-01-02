@@ -1,0 +1,51 @@
+## chrome 159.0.8154.113
+home: pending, other page                      base  errors []  beforeunload 1 
+home: pending, other page                      head  errors []  beforeunload 1 
+home: pending, reload                          base  errors ["R api_error /api/home network","G /api/home: Failed to fetch"]  beforeunload 1 
+home: pending, reload                          head  errors []  beforeunload 1 
+home: dropped, stays                           base  errors ["R api_error /api/home network","G /api/home: Failed to fetch"]  beforeunload 0 
+home: dropped, stays                           head  errors ["R api_error /api/home network","G /api/home: Failed to fetch"]  beforeunload 0 
+filtered listing: pending, other page          base  errors []  beforeunload 2 
+filtered listing: pending, other page          head  errors []  beforeunload 2 
+filtered listing: pending, reload              base  errors []  beforeunload 2 
+filtered listing: pending, reload              head  errors []  beforeunload 2 
+filtered listing: dropped, stays               base  errors ["R page_load_failed network"]  beforeunload 1 
+filtered listing: dropped, stays               head  errors ["R page_load_failed network"]  beforeunload 1 
+search: pending, other page                    base  errors []  beforeunload 1 
+search: pending, other page                    head  errors []  beforeunload 1 
+search: pending, reload                        base  errors ["R api_error /api/resources network","G /api/resources: Failed to fetch"]  beforeunload 1 
+search: pending, reload                        head  errors []  beforeunload 1 
+search: dropped, stays                         base  errors ["R api_error /api/resources network","G /api/resources: Failed to fetch"]  beforeunload 0 
+search: dropped, stays                         head  errors ["R api_error /api/resources network","G /api/resources: Failed to fetch"]  beforeunload 0 
+resource + related: pending, other page        base  errors []  beforeunload 1 
+resource + related: pending, other page        head  errors []  beforeunload 1 
+resource + related: pending, reload            base  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 1 
+resource + related: pending, reload            head  errors []  beforeunload 1 
+resource + related: dropped, stays             base  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 0 
+resource + related: dropped, stays             head  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 0 
+journey: pending, other page                   base  errors []  beforeunload 2 
+journey: pending, other page                   head  errors []  beforeunload 2 
+journey: pending, reload                       base  errors ["R api_error /api/journeys/:id network","G /api/journeys/:id: Failed to fetch"]  beforeunload 2 
+journey: pending, reload                       head  errors []  beforeunload 2 
+journey: dropped, stays                        base  errors ["R api_error /api/journeys/:id network","G /api/journeys/:id: Failed to fetch"]  beforeunload 1 
+journey: dropped, stays                        head  errors ["R api_error /api/journeys/:id network","G /api/journeys/:id: Failed to fetch"]  beforeunload 1 
+500 then leaves at once                        base  errors ["R api_error /api/resources/:id 500","G /api/resources/:id: Something went wrong on our end. Please try again in a moment.","R api_error /api/resources/:id/related 500","G /api/resources/:id/related: Something went wrong on our end. Please try again in a moment."]  beforeunload 1 
+500 then leaves at once                        head  errors ["R api_error /api/resources/:id 500","G /api/resources/:id: Something went wrong on our end. Please try again in a moment.","R api_error /api/resources/:id/related 500","G /api/resources/:id/related: Something went wrong on our end. Please try again in a moment."]  beforeunload 1 
+leave, Back, dropped read                      base  errors ["R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch","R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch"]  beforeunload 0 
+leave, Back, dropped read                      head  errors ["R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch","R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch"]  beforeunload 0 
+hidden, shown, dropped read                    base  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 0 
+hidden, shown, dropped read                    head  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 0 
+second tab leaves, first drops a read          base  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 0 
+second tab leaves, first drops a read          head  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 0 
+mailto link, then dropped read                 base  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 0 mail link found false
+mailto link, then dropped read                 head  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 0 mail link found false
+new-tab link, then dropped read                base  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 0 pages 2
+new-tab link, then dropped read                head  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 0 pages 2
+export download, then dropped read             base  errors ["R api_error /api/home network","G /api/home: Failed to fetch"]  beforeunload 0 downloaded true
+export download, then dropped read             head  errors ["R api_error /api/home network","G /api/home: Failed to fetch"]  beforeunload 0 downloaded true
+cancelled leave on Submit, then dropped read   base  errors []  beforeunload 1 after leave at /ctl-plain.html
+cancelled leave on Submit, then dropped read   head  errors []  beforeunload 1 after leave at /ctl-plain.html
+normal visit                                   base  errors []  beforeunload 4 
+    R:performance | R:performance | G:page_view | G:performance | G:performance | G:page_engaged | G:api_performance:/api/home 200 | G:page_view | R:performance | G:performance | R:performance | G:performance | R:performance | G:performance | G:page_engaged | R:performance | R:category_viewed | R:performance | G:page_view | G:performance | G:category_view | G:performance | R:performance | G:performance | R:performance | G:performance | G:page_engaged | R:performance | R:performance | G:page_view | G:performance | G:performance | R:search_performed | G:search | R:performance | G:performance | R:performance | G:performance | G:page_engaged | R:resource_viewed | R:performance | R:resource_next_step_shown | R:performance | G:select_content | G:page_view | G:performance | G:resource_next_step_shown | G:performance | R:resource_next_step_clicked | G:resource_next_step_clicked | G:page_engaged | G:page_view | R:performance | G:performance | R:resource_viewed | G:select_content | R:resource_next_step_shown | G:resource_next_step_shown | R:performance | G:performance | R:performance | G:performance | G:page_engaged | R:performance | R:page_not_found | R:performance | G:page_view | G:performance | G:page_not_found | G:performance | G:api_performance:/api/tags 200
+normal visit                                   head  errors []  beforeunload 4 
+    R:performance | R:performance | G:page_view | G:performance | G:performance | G:page_engaged | G:api_performance:/api/home 200 | R:performance | G:performance | G:page_view | R:performance | G:performance | R:performance | G:performance | G:page_engaged | R:category_viewed | R:performance | R:performance | G:page_view | G:category_view | G:performance | G:performance | R:performance | G:performance | R:performance | G:performance | G:page_engaged | R:performance | R:performance | R:search_performed | G:page_view | G:performance | G:performance | G:search | R:performance | G:performance | R:performance | G:performance | G:page_engaged | R:resource_viewed | R:performance | R:resource_next_step_shown | R:performance | G:select_content | G:page_view | G:performance | G:resource_next_step_shown | G:performance | R:resource_next_step_clicked | G:resource_next_step_clicked | G:page_engaged | G:page_view | R:performance | G:performance | R:resource_viewed | G:select_content | R:resource_next_step_shown | G:resource_next_step_shown | R:performance | G:performance | R:performance | G:performance | G:page_engaged | R:performance | R:page_not_found | R:performance | G:page_view | G:performance | G:page_not_found | G:performance | G:api_performance:/api/tags 200

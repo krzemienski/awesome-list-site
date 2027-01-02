@@ -1,0 +1,3 @@
+Production c3450910a, 2027-01-02, /api/health/ready 200, signed out.
+#643 crawler HTML of /resource/190152: two JSON-LD blocks (WebPage, BreadcrumbList), no provider; before: {"Organization","Other"}. /resource/192131 (GitHub): provider {"@type":"Organization","name":"GitHub"}.
+#638 /advanced, Export, CSV, default options, 1,384,306 characters: 4,268 rows with header, every one with 5 columns; the GPAC wiki address with two commas stays in the URL column. Before: that row had 7 columns. The file was read from the download blob in the page (strict quote parsing).

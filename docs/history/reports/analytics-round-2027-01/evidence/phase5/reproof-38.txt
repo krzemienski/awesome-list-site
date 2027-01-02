@@ -1,0 +1,6 @@
+# Row 38 (#657, merge 2c90096f0): production, signed out, /api/home failed and kind counts held 8 s inside this browser only.
+version before: 2027-01-02T09:50:02Z {"revision":"d953c5070f5ede86867a71faf9b4fde3e5c7cd78"}
+counts-held: "{\"cardAfterMs\":179,\"heading\":\"We couldn't load the catalog\",\"path\":\"/\",\"events\":[\"500 in page: /api/home\",\"held 8000 ms: /api/resources/kinds/counts\"]}"
+screenshot: reproof-38.png
+counts-normal: "{\"cardAfterMs\":10,\"heading\":\"We couldn't load the catalog\",\"path\":\"/\",\"events\":[\"500 in page: /api/home\"]}"
+version after: 2027-01-02T09:50:12Z {"revision":"d953c5070f5ede86867a71faf9b4fde3e5c7cd78"}

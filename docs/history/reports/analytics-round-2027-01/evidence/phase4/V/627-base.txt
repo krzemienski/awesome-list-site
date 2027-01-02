@@ -1,0 +1,18 @@
+0 nothing recent: (200, [])
+1a pending, created 10 days ago: (200, [])
+   approve through the admin API: 200
+1b approved now: (200, [])
+2 no approval date: g2 created 3 d, g3 created 8 d: (200, ['g2'])
+3 weekly: g4 approved 2 min inside, g5 2 min outside: (200, [])
+3 biweekly: g4 approved 2 min inside, g5 2 min outside: (200, [])
+3 monthly: g4 approved 2 min inside, g5 2 min outside: (200, [])
+4 order, newest publication first (want g3 g1 g2; g6 pending, g7 rejected): (200, ['g1', 'g3', 'g4'])
+5 delivery:
+   cycle 1 1
+   delivered: ['g1', 'g3', 'g4']  preview: (200, ['g1', 'g3', 'g4'])
+   cycle 0 0
+   second cycle adds nothing: ['g1', 'g3', 'g4']
+   jobs in_app|sent|1
+6 old row: (200, []) archive 200 (200, []) approve again 200 (200, [])
+7 plain title edit of an old row: 200 (200, [])
+8 no preferred topic: (200, [])  signed out: 401

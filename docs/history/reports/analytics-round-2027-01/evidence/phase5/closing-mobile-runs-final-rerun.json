@@ -1,0 +1,237 @@
+{
+ "startedAt": "2027-01-02T12:02:42.247Z",
+ "browser": "Chrome/159.0.8154.113",
+ "cpuBefore": {
+  "freeMs": 18,
+  "throttledMs": 70,
+  "ratio": 3.888888888888889
+ },
+ "warmups": [
+  {
+   "path": "/",
+   "lcp": 1464
+  },
+  {
+   "path": "/tag/streaming",
+   "lcp": 1240
+  }
+ ],
+ "runs": [
+  {
+   "path": "/",
+   "lcp": {
+    "t": 1692,
+    "size": 5597,
+    "url": "",
+    "element": "h1.home-index-title.mono",
+    "text": "~/awesome.videoAwesome Video Resources"
+   },
+   "cls": 0.00000790870298027033,
+   "ready": 3438.5,
+   "fcp": 1692,
+   "ttfb": 382.5,
+   "dcl": 2827.199999988079,
+   "load": 2832.0999999940395,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "Awesome Video — 4,267+ Curated Video & Streaming Resources",
+   "scriptCount": 49,
+   "scriptTransfer": 312215,
+   "scriptDecoded": 922313,
+   "scriptMs": 194.541,
+   "taskMs": 974.1759999999999,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 1
+  },
+  {
+   "path": "/tag/streaming",
+   "lcp": {
+    "t": 1020,
+    "size": 63460,
+    "url": "",
+    "element": "p",
+    "text": "Streaming brings together 114 curated resources for video de"
+   },
+   "cls": 0,
+   "ready": 3285.9000000059605,
+   "fcp": 1020,
+   "ttfb": 185.80000001192093,
+   "dcl": 894.5999999940395,
+   "load": 2285.699999988079,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "Streaming Video Resources & Tools — Awesome Video",
+   "scriptCount": 49,
+   "scriptTransfer": 309147,
+   "scriptDecoded": 908457,
+   "scriptMs": 319.81399999999996,
+   "taskMs": 1612.911,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 1
+  },
+  {
+   "path": "/",
+   "lcp": {
+    "t": 1220,
+    "size": 5597,
+    "url": "",
+    "element": "h1.home-index-title.mono",
+    "text": "~/awesome.videoAwesome Video Resources"
+   },
+   "cls": 0.00000790870298027033,
+   "ready": 3347.7000000178814,
+   "fcp": 1212,
+   "ttfb": 289.59999999403954,
+   "dcl": 2744.300000011921,
+   "load": 2747.7000000178814,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "Awesome Video — 4,267+ Curated Video & Streaming Resources",
+   "scriptCount": 49,
+   "scriptTransfer": 312261,
+   "scriptDecoded": 922313,
+   "scriptMs": 195.45399999999998,
+   "taskMs": 1054.086,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 2
+  },
+  {
+   "path": "/tag/streaming",
+   "lcp": {
+    "t": 1028,
+    "size": 63460,
+    "url": "",
+    "element": "p",
+    "text": "Streaming brings together 114 curated resources for video de"
+   },
+   "cls": 0,
+   "ready": 3375.4000000059605,
+   "fcp": 1028,
+   "ttfb": 186,
+   "dcl": 892.5,
+   "load": 2282.300000011921,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "Streaming Video Resources & Tools — Awesome Video",
+   "scriptCount": 49,
+   "scriptTransfer": 309123,
+   "scriptDecoded": 908457,
+   "scriptMs": 277.884,
+   "taskMs": 1466.57,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 2
+  },
+  {
+   "path": "/",
+   "lcp": {
+    "t": 1320,
+    "size": 5597,
+    "url": "",
+    "element": "h1.home-index-title.mono",
+    "text": "~/awesome.videoAwesome Video Resources"
+   },
+   "cls": 0.00000790870298027033,
+   "ready": 3246.899999976158,
+   "fcp": 1288,
+   "ttfb": 196.09999999403954,
+   "dcl": 2675.2999999821186,
+   "load": 2679.7999999821186,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "Awesome Video — 4,267+ Curated Video & Streaming Resources",
+   "scriptCount": 49,
+   "scriptTransfer": 312242,
+   "scriptDecoded": 922313,
+   "scriptMs": 194.624,
+   "taskMs": 981.603,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 3
+  },
+  {
+   "path": "/tag/streaming",
+   "lcp": {
+    "t": 1144,
+    "size": 63460,
+    "url": "",
+    "element": "p",
+    "text": "Streaming brings together 114 curated resources for video de"
+   },
+   "cls": 0,
+   "ready": 3436.4000000059605,
+   "fcp": 1144,
+   "ttfb": 324.5,
+   "dcl": 1006.3000000119209,
+   "load": 2418.0999999940395,
+   "innerWidth": 390,
+   "dpr": 2,
+   "visibility": "visible",
+   "webdriver": true,
+   "banner": true,
+   "title": "Streaming Video Resources & Tools — Awesome Video",
+   "scriptCount": 49,
+   "scriptTransfer": 309230,
+   "scriptDecoded": 908457,
+   "scriptMs": 282.284,
+   "taskMs": 1495.759,
+   "entryBytesPerSec": null,
+   "blocked": [
+    "GET https://i.replit.com/script.js"
+   ],
+   "errors": [],
+   "settled": true,
+   "nonGetSent": [],
+   "run": 3
+  }
+ ],
+ "cpuAfter": {
+  "freeMs": 17.5,
+  "throttledMs": 70.09999999403954,
+  "ratio": 4.005714285373688
+ },
+ "finishedAt": "2027-01-02T12:03:56.192Z"
+}

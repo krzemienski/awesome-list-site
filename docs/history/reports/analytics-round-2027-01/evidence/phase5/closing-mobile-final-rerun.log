@@ -1,0 +1,11 @@
+ 7:02  up 1 day, 18:47, 4 users, load averages: 4.06 3.79 4.21
+{"revision":"3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb"}
+1 / lcp 1692 fcp 1692 ready 3439 ttfb 383 390 null 
+1 /tag/streaming lcp 1020 fcp 1020 ready 3286 ttfb 186 390 null 
+2 / lcp 1220 fcp 1212 ready 3348 ttfb 290 390 null 
+2 /tag/streaming lcp 1028 fcp 1028 ready 3375 ttfb 186 390 null 
+3 / lcp 1320 fcp 1288 ready 3247 ttfb 196 390 null 
+3 /tag/streaming lcp 1144 fcp 1144 ready 3436 ttfb 325 390 null 
+cpu 3.89 4.01
+{"revision":"3fab0bdb44b2ac5f02ac931c2383483d7a8afbfb"}
+ 7:03  up 1 day, 18:48, 4 users, load averages: 4.05 3.82 4.18

@@ -1,0 +1,9 @@
+## chrome 159.0.8154.113
+app link (mailto:), drop after 500 ms          base  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 1 
+app link (mailto:), drop after 500 ms          head  errors []  beforeunload 1 
+cancelled leave, drop after 500 ms             base  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 1 after leave at /resource/1
+cancelled leave, drop after 500 ms             head  errors []  beforeunload 1 after leave at /resource/1
+app link (mailto:), drop after 11000 ms        base  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 1 
+app link (mailto:), drop after 11000 ms        head  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 1 
+cancelled leave, drop after 11000 ms           base  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 1 after leave at /resource/1
+cancelled leave, drop after 11000 ms           head  errors ["R api_error /api/resources/:id network","G /api/resources/:id: Failed to fetch","R api_error /api/resources/:id/related network","G /api/resources/:id/related: Failed to fetch"]  beforeunload 1 after leave at /resource/1

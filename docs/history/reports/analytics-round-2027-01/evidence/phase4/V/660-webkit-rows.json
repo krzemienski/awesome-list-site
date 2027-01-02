@@ -1,0 +1,644 @@
+{
+ "main": {
+  "engine": "27.2",
+  "categories": {
+   "rows": [
+    {
+     "id": 23,
+     "name": "Q660 cat approved",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 cat approved unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 22,
+     "name": "Q660 cat archived",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 cat archived"
+    },
+    {
+     "id": 27,
+     "name": "Q660 cat empty",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 cat empty"
+    },
+    {
+     "id": 20,
+     "name": "Q660 cat pending",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 cat pending"
+    },
+    {
+     "id": 21,
+     "name": "Q660 cat rejected",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 cat rejected"
+    },
+    {
+     "id": 25,
+     "name": "Q660 parent A",
+     "shown": "5",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "5 resources still assigned",
+     "label": "Delete Q660 parent A unavailable: 5 resources still assigned"
+    },
+    {
+     "id": 26,
+     "name": "Q660 parent B",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "3 subcategories still assigned",
+     "label": "Delete Q660 parent B unavailable: 3 subcategories still assigned"
+    }
+   ],
+   "selected": "no bulk selection on this tab",
+   "picked": []
+  },
+  "subcategories": {
+   "rows": [
+    {
+     "id": 40,
+     "name": "Q660 stale approve",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 stale approve unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 42,
+     "name": "Q660 stale gain",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 stale gain"
+    },
+    {
+     "id": 41,
+     "name": "Q660 stale remove",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 stale remove"
+    },
+    {
+     "id": 32,
+     "name": "Q660 sub approved",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 sub approved unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 31,
+     "name": "Q660 sub archived",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 sub archived"
+    },
+    {
+     "id": 43,
+     "name": "Q660 sub empty",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 sub empty"
+    },
+    {
+     "id": 29,
+     "name": "Q660 sub pending",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 sub pending"
+    },
+    {
+     "id": 30,
+     "name": "Q660 sub rejected",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 sub rejected"
+    },
+    {
+     "id": 34,
+     "name": "Q660 subparent A",
+     "shown": "2",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "2 resources still assigned",
+     "label": "Delete Q660 subparent A unavailable: 2 resources still assigned"
+    },
+    {
+     "id": 38,
+     "name": "Q660 twin approved",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 twin approved unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 36,
+     "name": "Q660 twin pending",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 twin pending"
+    },
+    {
+     "id": 35,
+     "name": "Q660 subparent B",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "2 sub-subcategories still assigned",
+     "label": "Delete Q660 subparent B unavailable: 2 sub-subcategories still assigned"
+    },
+    {
+     "id": 39,
+     "name": "Q660 twin approved",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 twin approved"
+    },
+    {
+     "id": 37,
+     "name": "Q660 twin pending",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 twin pending"
+    }
+   ],
+   "selected": "no bulk selection on this tab",
+   "picked": []
+  },
+  "subsubcategories": {
+   "rows": [
+    {
+     "id": 42,
+     "name": "Q660 leaf approved",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 leaf approved unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 41,
+     "name": "Q660 leaf archived",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 leaf archived"
+    },
+    {
+     "id": 48,
+     "name": "Q660 leaf empty",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 leaf empty"
+    },
+    {
+     "id": 39,
+     "name": "Q660 leaf pending",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 leaf pending"
+    },
+    {
+     "id": 40,
+     "name": "Q660 leaf rejected",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 leaf rejected"
+    },
+    {
+     "id": 46,
+     "name": "Q660 twinleaf approved",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 twinleaf approved unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 47,
+     "name": "Q660 twinleaf approved",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 twinleaf approved"
+    },
+    {
+     "id": 45,
+     "name": "Q660 twinleaf pending",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 twinleaf pending"
+    },
+    {
+     "id": 44,
+     "name": "Q660 twinleaf pending",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 twinleaf pending"
+    }
+   ],
+   "selected": "no bulk selection on this tab",
+   "picked": []
+  }
+ },
+ "pr": {
+  "engine": "27.2",
+  "categories": {
+   "rows": [
+    {
+     "id": 16,
+     "name": "Q660 cat approved",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 cat approved unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 15,
+     "name": "Q660 cat archived",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 cat archived unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 20,
+     "name": "Q660 cat empty",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 cat empty"
+    },
+    {
+     "id": 13,
+     "name": "Q660 cat pending",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 cat pending unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 14,
+     "name": "Q660 cat rejected",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 cat rejected unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 18,
+     "name": "Q660 parent A",
+     "shown": "5",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "14 resources still assigned (counting every status)",
+     "label": "Delete Q660 parent A unavailable: 14 resources still assigned (counting every status)"
+    },
+    {
+     "id": 19,
+     "name": "Q660 parent B",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "3 subcategories still assigned",
+     "label": "Delete Q660 parent B unavailable: 3 subcategories still assigned"
+    }
+   ],
+   "selected": "no bulk selection on this tab",
+   "picked": []
+  },
+  "subcategories": {
+   "rows": [
+    {
+     "id": 31,
+     "name": "Q660 stale approve",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 stale approve unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 33,
+     "name": "Q660 stale gain",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 stale gain unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 32,
+     "name": "Q660 stale remove",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 stale remove"
+    },
+    {
+     "id": 23,
+     "name": "Q660 sub approved",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 sub approved unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 22,
+     "name": "Q660 sub archived",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 sub archived unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 34,
+     "name": "Q660 sub empty",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 sub empty"
+    },
+    {
+     "id": 20,
+     "name": "Q660 sub pending",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 sub pending unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 21,
+     "name": "Q660 sub rejected",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 sub rejected unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 25,
+     "name": "Q660 subparent A",
+     "shown": "2",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "6 resources still assigned (counting every status)",
+     "label": "Delete Q660 subparent A unavailable: 6 resources still assigned (counting every status)"
+    },
+    {
+     "id": 29,
+     "name": "Q660 twin approved",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 twin approved unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 27,
+     "name": "Q660 twin pending",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 twin pending unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 26,
+     "name": "Q660 subparent B",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "2 sub-subcategories still assigned",
+     "label": "Delete Q660 subparent B unavailable: 2 sub-subcategories still assigned"
+    },
+    {
+     "id": 30,
+     "name": "Q660 twin approved",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 twin approved unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 28,
+     "name": "Q660 twin pending",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 twin pending unavailable: 1 resource still assigned (counting every status)"
+    }
+   ],
+   "selected": "no bulk selection on this tab",
+   "picked": []
+  },
+  "subsubcategories": {
+   "rows": [
+    {
+     "id": 36,
+     "name": "Q660 leaf approved",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 leaf approved unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 35,
+     "name": "Q660 leaf archived",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 leaf archived unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 42,
+     "name": "Q660 leaf empty",
+     "shown": "0",
+     "delete": "enabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "",
+     "label": "Delete Q660 leaf empty"
+    },
+    {
+     "id": 33,
+     "name": "Q660 leaf pending",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 leaf pending unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 34,
+     "name": "Q660 leaf rejected",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 leaf rejected unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 40,
+     "name": "Q660 twinleaf approved",
+     "shown": "1",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned",
+     "label": "Delete Q660 twinleaf approved unavailable: 1 resource still assigned"
+    },
+    {
+     "id": 41,
+     "name": "Q660 twinleaf approved",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 twinleaf approved unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 39,
+     "name": "Q660 twinleaf pending",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 twinleaf pending unavailable: 1 resource still assigned (counting every status)"
+    },
+    {
+     "id": 38,
+     "name": "Q660 twinleaf pending",
+     "shown": "0",
+     "delete": "disabled",
+     "box": "-",
+     "boxTitle": "",
+     "message": "1 resource still assigned (counting every status)",
+     "label": "Delete Q660 twinleaf pending unavailable: 1 resource still assigned (counting every status)"
+    }
+   ],
+   "selected": "no bulk selection on this tab",
+   "picked": []
+  }
+ }
+}

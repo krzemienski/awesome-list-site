@@ -1,0 +1,8 @@
+# Lane E results
+
+| id | grade | cause | PR | head | evidence | live check |
+|---|---|---|---|---|---|---|
+| E1 | REPRODUCED, fixed | NotificationPreferencesCard saveQuickAction never restored the form on failure | #624 | 43929993e | E1-before.*, E1-after.* | block PATCH /api/notification-preferences, press Unsubscribe all (sign-in) |
+| H2 | REPRODUCED, fixed (admin path; member path not driven) | duplicate check ran outside the editWithinLimit lock; admins took none | #628 | 9553fbaf8 | H2-before.txt, H2-after.txt | two identical POST edits at once: one 201, one 409 (sign-in) |
+| E5 | REPRODUCED, fixed | itemCount counts all memberships; the list hides unapproved and archived | #630 | c060c31ba | E5-before.*, E5-after.* | archive a bookmark in a collection; count follows (sign-in) |
+| H3 | REPRODUCED (signed-in), fixed; guest not reproduced | followRestoredControl ignored wheel and touch | #635 | 8cffd435a | H3-before*.*, H3-after.* | remove, Undo on a slow network, scroll (sign-in) |

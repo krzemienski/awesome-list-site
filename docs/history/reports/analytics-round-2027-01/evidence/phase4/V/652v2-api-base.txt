@@ -1,0 +1,11 @@
+second admin can list: 200
+A resolved / B resolved, 40 at once: codes {(200, 200): 40}, rounds where the stored decision is not the single winner's: 40
+A resolved / B dismissed, 40 at once: codes {(200, 200): 40}, rounds where the stored decision is not the single winner's: 40
+A dismissed / B resolved, 40 at once: codes {(200, 200): 40}, rounds where the stored decision is not the single winner's: 40
+A dismissed / B dismissed, 40 at once: codes {(200, 200): 40}, rounds where the stored decision is not the single winner's: 40
+A resolves: 200 ('resolved', 'A')
+  then B dismissed: 200 dismissed | stored ('dismissed', 'B') time kept False
+  then A again resolved: 200 resolved | stored ('resolved', 'A') time kept False
+  then A dismissed: 200 dismissed | stored ('dismissed', 'A') time kept False
+bad: status (400, {'message': 'status must be resolved or dismissed', 'error': 'validation_failed', 'fieldErrors': {}, 'errors': []}) | missing (404, {'message': 'Report not found'}) | reporter is not an admin 403 | signed out 401
+audit rows for this report: link_report.dismissed|162 link_report.resolved|162

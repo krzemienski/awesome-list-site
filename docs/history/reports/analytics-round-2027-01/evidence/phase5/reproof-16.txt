@@ -1,0 +1,11 @@
+# Row 16 (#636, merge 841a4baf3): read only, existing server log and backup list. No backup or preview was started.
+version before: 2027-01-02T09:48:34Z {"revision":"d953c5070f5ede86867a71faf9b4fde3e5c7cd78"}
+GET /api/admin/logs 08:47:00Z to 08:47:25Z: status 200, truncated False
+{"_time": "2027-01-02T08:47:08.552Z", "level": "info", "area": "backup", "message": "Database backup started", "instance": "awesome-list-site.replit.app-<instance>", "deployment": "production", "rid": "d1804f", "req": "POST /api/admin/database-backups", "fields": "{\"backupId\":\"20270102T084708Z-c0eee582\",\"environment\":\"production\"}"}
+{"_time": "2027-01-02T08:47:12.074Z", "level": "info", "area": "http", "message": "GET /api/github/contributions", "instance": "awesome-list-site.replit.app-<instance>", "deployment": "production", "fields": "{\"status\":200,\"ms\":4465,\"group\":\"github-sync\",\"rid\":\"afa9a2\"}"}
+{"_time": "2027-01-02T08:47:18.397Z", "level": "info", "area": "backup", "message": "Database backup finished", "instance": "awesome-list-site.replit.app-<instance>", "deployment": "production", "rid": "d1804f", "req": "POST /api/admin/database-backups", "fields": "{\"backupId\":\"20270102T084708Z-c0eee582\",\"bytes\":12531704,\"tables\":45,\"rows\":227804,\"ms\":9710}"}
+{"_time": "2027-01-02T08:47:18.433Z", "level": "info", "area": "http", "message": "POST /api/admin/database-backups", "instance": "awesome-list-site.replit.app-<instance>", "deployment": "production", "fields": "{\"status\":201,\"ms\":9916,\"group\":\"admin-heavy\",\"user\":\"user_<REDACTED>\",\"rid\":\"d1804f\"}"}
+GET /api/admin/database-backups (that minute): [{"createdAt": "2027-01-02T08:47:08.552Z", "completedAt": "2027-01-02T08:47:18.262Z"}]
+phase5/release-readiness.txt: 841a4baf3 LIVE 07:42:37Z; b83c5fb04 LIVE 08:45:35Z; cc6b61f81 LIVE 08:57:01Z.
+The log records carry no revision; the times place them on b83c5fb04, which contains 841a4baf3.
+version after: 2027-01-02T09:48:37Z {"revision":"d953c5070f5ede86867a71faf9b4fde3e5c7cd78"}

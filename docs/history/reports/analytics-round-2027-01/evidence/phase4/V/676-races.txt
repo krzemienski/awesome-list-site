@@ -1,0 +1,16 @@
+== server 676, version {'revision': '6ae24912c2ee6c635f22092338e5a6815d346b6b'}
+-- a request that checked the old address just before the switch (held 7 s before the limit lock)
+   fill up: ['accepted', 'accepted', 'accepted', 'submission_limit'] | pending example.org=3
+   second request, new address: (429, 'submission_limit') saved example.net
+   held request: (201, 'accepted') | pending for this one member 4 (limit 3)
+   db proxy: 42.6s delay on match 1; 44.3s pass match 2
+-- two members, one address, at the same moment
+   member B, who holds it now: (201, 'accepted') saved shared True
+   member A, held since before: (403, 'email_unconfirmed') saved shared False | rows with that address 1
+-- the address passes on while the first member never contributes again
+   A now holds it in Clerk, B's row still has it: A (403, 'email_unconfirmed')
+   after B contributes once: B (201, 'accepted') then A (201, 'accepted') saved shared True
+-- a new account on an address its owner left
+   left address still on a row: 0
+   new account: 200 signed in True own row True role user | sees the former owner's submissions 0
+members left before cleanup 2

@@ -1,0 +1,2 @@
+"{\"url\":\"/admin?tab=link-health\",\"scope\":\"Scope: this check covered 4,284 resource URLs (the approved catalog, and links archived as broken, at check time).\",\"unlisted\":\"Checked is every link the scan covered. 16 of them belong to resources that are archived, removed or given a new address, so Healthy plus the problem counts adds up to 4,268.\"}"
+558505a2cc4036e63afc69c7dbb3c5c8f923eb20

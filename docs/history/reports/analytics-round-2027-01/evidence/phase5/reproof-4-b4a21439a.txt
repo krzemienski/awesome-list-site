@@ -1,0 +1,19 @@
+2027-01-02T09:55:56Z version before: {"revision":"b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98"}
+real preferences before: "{\"emailDigestEnabled\":true,\"inAppEnabled\":false,\"includeNewResources\":true,\"includeWatchNext\":true,\"includeJourneyStep\":true,\"cadence\":\"weekly\",\"timezone\":\"UTC\",\"pausedUntil\":null,\"emailOptedInAt\":\"2026-11-17T03:35:49.997Z\",\"emailUnsubscribedAt\":null,\"inAppOptedInAt\":\"2026-12-03T14:24:45.575Z\",\"updatedAt\":\"2027-01-02T00:22:22.029Z\"}"
+== Pause for 7 days (read shows: {"emailDigestEnabled":true,"inAppEnabled":true,"pausedUntil":null})
+shown: "{\"switches\":[true,true,true,true,true],\"buttons\":[\"Pause for 7 days\",\"Unsubscribe all\"],\"pausedLine\":null,\"messages\":[],\"claimsSuccess\":false}"
+✓ Done
+after: "{\"switches\":[true,true,true,true,true],\"buttons\":[\"Pause for 7 days\",\"Unsubscribe all\"],\"pausedLine\":null,\"messages\":[\"The server hit an error. Nothing was changed. Please try again.\"],\"claimsSuccess\":false}"
+writes answered inside the page, never sent: "[\"PATCH {\\\"pausedUntil\\\":\\\"2027-01-09T09:56:10.252Z\\\"}\"]"
+== Resume now (read shows: {"emailDigestEnabled":true,"inAppEnabled":true,"pausedUntil":"2027-02-01T00:00:00.000Z"})
+shown: "{\"switches\":[true,true,true,true,true],\"buttons\":[\"Resume now\",\"Unsubscribe all\"],\"pausedLine\":\"Paused until 1/31/2027\",\"messages\":[],\"claimsSuccess\":false}"
+✓ Done
+after: "{\"switches\":[true,true,true,true,true],\"buttons\":[\"Resume now\",\"Unsubscribe all\"],\"pausedLine\":\"Paused until 1/31/2027\",\"messages\":[\"The server hit an error. Nothing was changed. Please try again.\"],\"claimsSuccess\":false}"
+writes answered inside the page, never sent: "[\"PATCH {\\\"pausedUntil\\\":null}\"]"
+== Unsubscribe all (read shows: {"emailDigestEnabled":true,"inAppEnabled":true,"pausedUntil":null})
+shown: "{\"switches\":[true,true,true,true,true],\"buttons\":[\"Pause for 7 days\",\"Unsubscribe all\"],\"pausedLine\":null,\"messages\":[],\"claimsSuccess\":false}"
+✓ Done
+after: "{\"switches\":[true,true,true,true,true],\"buttons\":[\"Pause for 7 days\",\"Unsubscribe all\"],\"pausedLine\":null,\"messages\":[\"The server hit an error. Nothing was changed. Please try again.\"],\"claimsSuccess\":false}"
+writes answered inside the page, never sent: "[\"PATCH {\\\"emailDigestEnabled\\\":false,\\\"inAppEnabled\\\":false}\"]"
+real preferences after: "{\"emailDigestEnabled\":true,\"inAppEnabled\":false,\"includeNewResources\":true,\"includeWatchNext\":true,\"includeJourneyStep\":true,\"cadence\":\"weekly\",\"timezone\":\"UTC\",\"pausedUntil\":null,\"emailOptedInAt\":\"2026-11-17T03:35:49.997Z\",\"emailUnsubscribedAt\":null,\"inAppOptedInAt\":\"2026-12-03T14:24:45.575Z\",\"updatedAt\":\"2027-01-02T00:22:22.029Z\"}"
+2027-01-02T09:56:42Z version after: {"revision":"b4a21439ad57c3bec14cbc1df0b9f8c60b02ff98"}

@@ -1,0 +1,13 @@
+{
+ "variant": "m661",
+ "width": 1440,
+ "realTicket": {
+  "off": [],
+  "online": [
+   "sign_ins"
+  ],
+  "path": "/about",
+  "as": "right account"
+ },
+ "left": 0
+}

@@ -1,0 +1,42 @@
+== server 676, version {'revision': '6ae24912c2ee6c635f22092338e5a6815d346b6b'}
+-- unverified primary
+   clerk holds [('example.org', None, 'primary'), ('example.net', 'verified', '')]
+   (403, 'email_unconfirmed') (403, 'email_unconfirmed') | saved example.com rows written 0 audits 0
+-- Clerk cannot be reached
+   (503, 'We could not check your email. Please try again la') (503, 'We could not check your email. Please try again la') 0.0s | saved example.com rows written 0 audits 0
+-- database refuses the address write
+   (503, 'We could not check your email. Please try again la') | saved example.com audits 0
+   audit row refused: (503, 'We could not check your email. Please try again la') | saved example.com audits 0
+-- eight requests at once from one member after the change
+   ['accepted', 'accepted', 'submission_limit', 'submission_limit', 'submission_limit', 'submission_limit', 'submission_limit', 'submission_limit'] | saved example.org | audit rows 8 | pending example.org=3
+-- collision with an old row nobody is linked to
+   same case: (403, 'email_unconfirmed') | saved unchanged True audits 0 role user same id True | old row moderator
+   other case: (403, 'email_unconfirmed') | saved unchanged True audits 0 role user same id True | old row moderator
+-- letter case of the saved address
+   saved in capitals: (201, 'accepted') audits 0
+   mixed-case primary: Clerk stores it in lower case True (201, 'accepted') | saved in lower case True
+-- leaks
+   addresses in the log 0 | in answers to members (own /api/auth/user aside) 0 | in audit rows 0
+   log: ERROR [contributions] Could not check a contributor email with Clerk err=ClerkAPIResponseError code=api_response_error rid=dba2e6 req="POST /api/resources" inst=4480ae0a
+   log: torAddress (dist/index.js:23982:21)
+   log:  (dist/index.js:29415:19)
+   log: ERROR [http] POST /api/resources status=503 ms=9 group=resources user=user_<id> rid=dba2e6 inst=4480ae0a
+   log: ERROR [contributions] Could not check a contributor email with Clerk err=ClerkAPIResponseError code=api_response_error rid=35a282 req="POST /api/resources/5/edits" inst=4480ae0a
+   log: torAddress (dist/index.js:23982:21)
+   log:  (dist/index.js:29415:19)
+   log: ERROR [http] POST /api/resources/5/edits status=503 ms=3 group=resources user=user_<id> rid=35a282 inst=4480ae0a
+   log: ERROR [contributions] Could not check a contributor email with Clerk err="Failed query: update \"users\" set \"email\" = $1, \"updated_at\" = $2 where \"users\".\"id\" = $3\nparams: [re
+   log:  (dist/index.js:29417:7)
+   log: ERROR [http] POST /api/resources status=503 ms=145 group=resources user=user_<id> rid=8b32fa inst=4480ae0a
+   log: ERROR [contributions] Could not check a contributor email with Clerk err="Failed query: insert into \"resource_audit_log\" (\"id\", \"resource_id\", \"original_resource_id\", \"action\"
+   log:  (dist/index.js:29417:7)
+   log: ERROR [http] POST /api/resources status=503 ms=90 group=resources user=user_<id> rid=0f8acb inst=4480ae0a
+   log: WARN  [contributor-email] A contributor's confirmed primary email belongs to another account user=user_<id> rid=e05ea9 req="POST /api/resources" inst=4480ae0a
+   log: WARN  [contributor-email] A contributor's confirmed primary email belongs to another account user=user_<id> rid=33b5e6 req="POST /api/resources" inst=4480ae0a
+   log: WARN  [contributor-email] A contributor's confirmed primary email belongs to another account user=user_<id> rid=01cb81 req="POST /api/resources" inst=4480ae0a
+   log: ERROR [contributions] Could not check a contributor email with Clerk err=ClerkAPIResponseError code=api_response_error rid=dba2e6 req="POST /api/resources" inst=4480ae0a
+   log: torAddress (dist/index.js:23982:21)
+   log:  (dist/index.js:29415:19)
+   log: ERROR [contributions] Could not check a contributor email with Clerk err=ClerkAPIResponseError code=api_response_error rid=35a282 req="POST /api/resources/5/edits" inst=4480ae0a
+   log: torAddress (dist/index.js:23982:21)
+   log:  (dist/index.js:29415:19)

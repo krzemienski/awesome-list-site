@@ -1,0 +1,33 @@
+== server main, version {'revision': '6ae24912c2ee6c635f22092338e5a6815d346b6b'}
+first submit (201, 'accepted') | saved domain example.com
+-- the fault: new primary, old address removed
+   (403, 'email_unconfirmed') | saved domain now example.com | audit  | /api/auth/user domain example.com
+-- limit within one account
+   (403, 'email_unconfirmed') (403, 'email_unconfirmed') | counted example.com=1
+   moved to a third domain: (403, 'email_unconfirmed') example.com
+   and back: (403, 'email_unconfirmed') example.com | counted example.com=1
+-- ATTACK: two domains, a new account each round. Submit 3 from example.org, then move to example.net
+   account 1: ['accepted', 'accepted', 'accepted', 'submission_limit'] | after the move (403, 'email_unconfirmed') saved at example.org | pending by sender: example.org=3 | total 3
+   account 2: ['submission_limit', 'submission_limit', 'submission_limit', 'submission_limit'] | after the move (403, 'email_unconfirmed') saved at example.org | pending by sender: example.org=3 | total 3
+   account 3: ['submission_limit', 'submission_limit', 'submission_limit', 'submission_limit'] | after the move (403, 'email_unconfirmed') saved at example.org | pending by sender: example.org=3 | total 3
+   account 4: ['submission_limit', 'submission_limit', 'submission_limit', 'submission_limit'] | after the move (403, 'email_unconfirmed') saved at example.org | pending by sender: example.org=3 | total 3
+-- the same with suggested edits
+   account 1: ['accepted', 'accepted', 'accepted', 'edit_limit'] | after the move (403, 'email_unconfirmed') | total 3
+   account 2: ['edit_limit', 'edit_limit', 'edit_limit', 'edit_limit'] | after the move (403, 'email_unconfirmed') | total 3
+
+== server 676, version {'revision': '6ae24912c2ee6c635f22092338e5a6815d346b6b'}
+first submit (201, 'accepted') | saved domain example.com
+-- the fault: new primary, old address removed
+   (201, 'accepted') | saved domain now example.org | audit auth.email_updated|{"source": "clerk-verified-primary"} | /api/auth/user domain example.org
+-- limit within one account
+   (201, 'accepted') (429, 'submission_limit') | counted example.org=3
+   moved to a third domain: (429, 'submission_limit') example.net
+   and back: (429, 'submission_limit') example.org | counted example.org=3
+-- ATTACK: two domains, a new account each round. Submit 3 from example.org, then move to example.net
+   account 1: ['accepted', 'accepted', 'accepted', 'submission_limit'] | after the move (429, 'submission_limit') saved at example.net | pending by sender: example.net=3 | total 3
+   account 2: ['accepted', 'accepted', 'accepted', 'submission_limit'] | after the move (429, 'submission_limit') saved at example.net | pending by sender: example.net=6 | total 6
+   account 3: ['accepted', 'accepted', 'accepted', 'submission_limit'] | after the move (429, 'submission_limit') saved at example.net | pending by sender: example.net=9 | total 9
+   account 4: ['accepted', 'accepted', 'accepted', 'submission_limit'] | after the move (429, 'submission_limit') saved at example.net | pending by sender: example.net=12 | total 12
+-- the same with suggested edits
+   account 1: ['accepted', 'accepted', 'accepted', 'edit_limit'] | after the move (429, 'edit_limit') | total 3
+   account 2: ['accepted', 'accepted', 'accepted', 'edit_limit'] | after the move (429, 'edit_limit') | total 6

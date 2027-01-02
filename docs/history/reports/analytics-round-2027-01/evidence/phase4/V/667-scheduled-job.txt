@@ -1,0 +1,14 @@
+Sat Jan  2 01:20:43 EST 2027
+base pid 74410 cpu  51.8   0:39.30
+head pid 74411 cpu   0.0   0:07.34
+base answers a page in: 200 0.007298s
+base jobs:
+email|queued|-|250
+head jobs:
+email|queued|-|230
+email|skipped|no_content|20
+base: 2027-01-02T06:19:41.897Z INFO  [digest] Digest cycle started 
+head: 2027-01-02T06:19:41.897Z INFO  [digest] Digest cycle started 
+head: 2027-01-02T06:19:42.144Z INFO  [digest] Digest cycle finished recovered=0 queued=250 processed=20 cleaned={"notifications":0,"jobs":0,"tokens":0,"failed":[]} ms=247 
+mail-sent lines in main.log:0
+mail-sent lines in 667.log:0

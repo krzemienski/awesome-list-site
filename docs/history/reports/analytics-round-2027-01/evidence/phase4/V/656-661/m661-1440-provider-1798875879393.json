@@ -1,0 +1,21 @@
+{
+ "variant": "m661",
+ "width": 1440,
+ "trail": [
+  [
+   314,
+   "accounts.google.com",
+   "GET"
+  ],
+  [
+   24188,
+   "net::ERR_TIMED_OUT"
+  ],
+  [
+   24192,
+   "AT chrome-error://chromewebdata/"
+  ]
+ ],
+ "providerERR": "page.evaluate: Execution context was destroyed, most likely because of a navigation",
+ "left": 0
+}

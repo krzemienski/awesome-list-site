@@ -1,0 +1,55 @@
+## revision 2e7332ff2 login 200
+-- reopen
+finished 13:16:05.858 | page done=true list 2/2 continue 100% done=true profile {"totalResources":1956,"completedResources":1,"streakDays":1} milestone rows done 1
+required step added: null | page done=false list 2/3 continue 67% done=false profile {"totalResources":1956,"completedResources":0,"streakDays":1} milestone rows done 0
+it is finished too: 13:16:05.966 | page done=true list 3/3 continue 100% done=true profile {"totalResources":1956,"completedResources":1,"streakDays":1} milestone rows done 1
+then deleted: 13:16:05.966 | page done=true list 2/2 continue 100% done=true profile {"totalResources":1956,"completedResources":1,"streakDays":1} milestone rows done 1
+optional row in a step: finished 13:16:06.032 -> made required null -> optional again 13:16:06.050
+-- first date stays
+{"first":"13:16:06.060","title":"13:16:06.060","groupMadeRequired":null,"backToOptional":"13:16:06.103","reorder":"13:16:06.103","journeyEdit":"13:16:06.103"}
+optional ticked 13:16:06.103
+same request again 13:16:06.103
+optional unticked 13:16:06.103
+required unticked null
+finished again 13:16:06.183
+four writes at once: before 13:16:06.191 after 13:16:06.191 200,200,200,200
+finished 13:16:06.231 admin adds required null member finishes it 13:16:06.263 journeyBecameComplete again is expected
+-- nobody finished by accident
+no steps done |  | optional added null | made required null | optional null | deleted null
+part way |  | optional added null | made required null | optional null | deleted null
+journey without steps |  | optional added null | made required null | optional null | deleted null
+only optional steps |  | optional added null | made required null | optional null | deleted null
+only optional, one of two done |  | optional added null | made required null | optional null | deleted null
+finished journey loses its only step: null
+unfinished step removed, the rest is done: 13:16:06.421
+-- reorder that splits a step (API only)
+reorder 200 finished date 13:16:06.429 should be finished false | page done=true list 1/2 continue 100% done=true profile {"totalResources":1956,"completedResources":7,"streakDays":1} milestone rows done 1
+-- empty and bad step updates
+{}                             400 Empty update: provide at least one updatable field | rows unchanged | audit +1
+{} group                       400 Empty update: provide at least one updatable field | rows unchanged | audit +1
+unknown only                   400 Empty update: provide at least one updatable field | rows unchanged | audit +1
+unknown only, group            400 Empty update: provide at least one updatable field | rows unchanged | audit +1
+title null                     400 Invalid input: expected string, received null | rows unchanged | audit +1
+isOptional null                400 Invalid input: expected boolean, received null | rows unchanged | audit +1
+array                          400 Invalid request body | rows unchanged | audit +1
+stepNumber only                400 Empty update: provide at least one updatable field | rows unchanged | audit +1
+{} missing step                404 Step not found for this journey | rows unchanged | audit +1
+resourceId null alone, group   400 Edit individual resource links separately from group content | rows unchanged | audit +1
+signed out 401 true
+as a plain member 403 403 true
+real edit: description null 200 ["S1",null,false],["S1",null,true]
+real edit: resourceId null 200 ["S1",null,false],["S1",null,true]
+real edit: title + unknown 200 ["Real edit",null,false],["S1",null,true]
+real edit: isOptional false 200 ["Real edit",null,false],["S1",null,false]
+-- races
+42 rounds, statuses {"200":140,"201":28} | lost steps 0 | wrong finished state 0
+20 rounds with a reorder {"reorder 200":20,"add 201":18,"member 200":20,"edit 200":16,"add 503":2,"edit 503":4} | wrong finished state 0
+20 rounds start + add {"200":40,"201":40}
+-- 1,000 members
+before {"done":"500","orig":"500","n":"1001"}
+title edit           200 4 ms | a member's write at the same time 4 ms (200) | {"done":"500","orig":"500","n":"1001"}
+make required        200 114 ms | a member's write at the same time 84 ms (200) | {"done":"0","orig":"0","n":"1001"}
+make optional        200 110 ms | a member's write at the same time 80 ms (200) | {"done":"500","orig":"0","n":"1001"}
+add required step    201 110 ms | a member's write at the same time 80 ms (200) | {"done":"0","orig":"0","n":"1001"}
+delete it            200 203 ms | a member's write at the same time 172 ms (200) | {"done":"500","orig":"0","n":"1001"}
+requests refused by the rate limiter: 0
