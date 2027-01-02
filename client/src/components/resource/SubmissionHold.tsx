@@ -2,19 +2,22 @@ import { useEffect, useRef } from "react";
 import { Link } from "wouter";
 import EmailVerifyPanel from "@/components/notifications/EmailVerifyPanel";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { openContactForm } from "@/lib/contact";
 import { ApiError } from "@/lib/queryClient";
 
 export type Hold =
   | { reason: "email" }
+  | { reason: "old-email" }
   | { reason: "limit"; of: "submissions" | "edits"; retryAt: string }
   | { reason: "confirmed" };
 
-/** The two refusals a member can act on; anything else stays an ordinary error. */
+/** The refusals a member can act on; anything else stays an ordinary error. */
 export function holdFrom(error: unknown): Hold | null {
   if (!(error instanceof ApiError)) return null;
   try {
     const body = JSON.parse(error.body) as { error?: string; retryAt?: string };
     if (body.error === "email_unconfirmed") return { reason: "email" };
+    if (body.error === "email_outdated") return { reason: "old-email" };
     if (body.error === "submission_limit" && body.retryAt) return { reason: "limit", of: "submissions", retryAt: body.retryAt };
     if (body.error === "edit_limit" && body.retryAt) return { reason: "limit", of: "edits", retryAt: body.retryAt };
   } catch {
@@ -43,6 +46,23 @@ export default function SubmissionHold({ hold, submitLabel, onConfirmed }: {
           reason="Confirm your email address before you send this. Your entries are still here."
           onVerified={onConfirmed}
         />
+      ) : hold.reason === "old-email" ? (
+        <Alert live="assertive">
+          <AlertTitle>Confirm your account’s first address</AlertTitle>
+          <AlertDescription>
+            <p>
+              Your account still uses the address it was opened with, which is not confirmed. It is the one shown on
+              your profile. This wasn’t sent, and your entries are still here.
+            </p>
+            <p className="mt-2">
+              Add and confirm that address in your{" "}
+              {/* A new tab, so the form keeps what was typed. */}
+              <a href="/profile?tab=security" target="_blank" rel="noreferrer" className="underline">account settings</a>,
+              then send again. If you can’t,{" "}
+              <button type="button" className="underline" onClick={openContactForm}>write to us through the contact form</button>.
+            </p>
+          </AlertDescription>
+        </Alert>
       ) : hold.reason === "confirmed" ? (
         <Alert live="polite">
           <AlertTitle>Email confirmed</AlertTitle>

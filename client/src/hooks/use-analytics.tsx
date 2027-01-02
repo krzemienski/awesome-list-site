@@ -1,6 +1,5 @@
 import { useEffect, useRef } from 'react';
 import { useLocation } from 'wouter';
-import { onCLS, onFCP, onINP, onLCP, onTTFB } from 'web-vitals';
 import {
   getAnalyticsConsent,
   trackError,
@@ -123,11 +122,19 @@ export const useAnalytics = () => {
 
       if (!vitalsStartedRef.current) {
         vitalsStartedRef.current = true;
-        onLCP((metric) => trackPerformance('lcp', metric.value, pageTypeOf(metric)));
-        onCLS((metric) => trackPerformance('cls', metric.value, pageTypeOf(metric)));
-        onINP((metric) => trackPerformance('inp', metric.value, pageTypeOf(metric)));
-        onFCP((metric) => trackPerformance('fcp', metric.value, pageTypeOf(metric)));
-        onTTFB((metric) => trackPerformance('ttfb', metric.value, pageTypeOf(metric)));
+        // Fetched now, outside the first load. The observers read what the
+        // browser kept from before the library arrives, with limits listed in
+        // docs/ANALYTICS.md (`performance`).
+        void import('web-vitals').then(
+          ({ onCLS, onFCP, onINP, onLCP, onTTFB }) => {
+            onLCP((metric) => trackPerformance('lcp', metric.value, pageTypeOf(metric)));
+            onCLS((metric) => trackPerformance('cls', metric.value, pageTypeOf(metric)));
+            onINP((metric) => trackPerformance('inp', metric.value, pageTypeOf(metric)));
+            onFCP((metric) => trackPerformance('fcp', metric.value, pageTypeOf(metric)));
+            onTTFB((metric) => trackPerformance('ttfb', metric.value, pageTypeOf(metric)));
+          },
+          () => { /* this visit sends no vitals; nothing else changes */ },
+        );
       }
 
       if (!errorsAttached) {
