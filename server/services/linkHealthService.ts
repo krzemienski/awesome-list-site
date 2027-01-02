@@ -338,6 +338,8 @@ export const linkHealthService = {
             statuses.set(r, 'healthy');
           }
           verdicts.set(r, v.verdict);
+          // A redirect only the browser saw. Not from a refusal: a login wall reached that way must not become a rewrite target.
+          if (v.confirmedAlive && v.finalUrl) r.finalUrl = v.finalUrl;
         }));
         verified += batch.length;
         // Reuse checkedLinks-style progress logging (throttled by batch).
