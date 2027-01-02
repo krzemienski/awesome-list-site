@@ -24,22 +24,32 @@ export class HeavyWorkBusyError extends ServiceUnavailableError {
 }
 
 type Waiter = {
+  label: HeavyWorkLabel;
   resolve: () => void;
   reject: (error: Error) => void;
   timer: NodeJS.Timeout;
 };
 
-const MAX_ACTIVE = 1;
+const MAX_ACTIVE = 2;
 const MAX_QUEUED = 2;
 const QUEUE_TIMEOUT_MS = 2_000;
 
-type Slot = { active: number; queue: Waiter[] };
+const running: HeavyWorkLabel[] = [];
+const queue: Waiter[] = [];
 
-// GitHub work spends most of its time waiting on the network, so it has its own
-// slot: an import or review preview must not refuse exports and backups.
-const githubSlot: Slot = { active: 0, queue: [] };
-const catalogSlot: Slot = { active: 0, queue: [] };
-const slotFor = (label: HeavyWorkLabel) => (label === "github-sync" ? githubSlot : catalogSlot);
+// One job at a time, with one exception: GitHub work, which mostly waits on the
+// network, may run beside a job that only reads the catalog. Seeds write it.
+const READ_ONLY: readonly HeavyWorkLabel[] = [
+  "catalog-export",
+  "catalog-validation",
+  "database-export",
+  "database-backup",
+  "link-health",
+];
+const mayShare = (a: HeavyWorkLabel, b: HeavyWorkLabel) =>
+  (a === "github-sync" && READ_ONLY.includes(b)) ||
+  (b === "github-sync" && READ_ONLY.includes(a));
+const canStart = (label: HeavyWorkLabel) => running.every((other) => mayShare(label, other));
 const counts = new Map<
   HeavyWorkLabel,
   { started: number; completed: number; failed: number; rejected: number; totalMs: number }
@@ -59,10 +69,8 @@ function metric(label: HeavyWorkLabel) {
 }
 
 async function acquire(label: HeavyWorkLabel): Promise<void> {
-  const slot = slotFor(label);
-  const { queue } = slot;
-  if (slot.active < MAX_ACTIVE) {
-    slot.active++;
+  if (canStart(label)) {
+    running.push(label);
     return;
   }
   if (queue.length >= MAX_QUEUED) {
@@ -71,6 +79,7 @@ async function acquire(label: HeavyWorkLabel): Promise<void> {
   }
   await new Promise<void>((resolve, reject) => {
     const waiter: Waiter = {
+      label,
       resolve,
       reject,
       timer: setTimeout(() => {
@@ -83,16 +92,17 @@ async function acquire(label: HeavyWorkLabel): Promise<void> {
     queue.push(waiter);
     peakQueued = Math.max(peakQueued, queue.length);
   });
-  slot.active++;
 }
 
 function release(label: HeavyWorkLabel): void {
-  const slot = slotFor(label);
-  slot.active = Math.max(0, slot.active - 1);
-  const next = slot.queue.shift();
-  if (next) {
-    clearTimeout(next.timer);
-    next.resolve();
+  const index = running.indexOf(label);
+  if (index >= 0) running.splice(index, 1);
+  for (const waiter of [...queue]) {
+    if (!canStart(waiter.label)) continue;
+    queue.splice(queue.indexOf(waiter), 1);
+    clearTimeout(waiter.timer);
+    running.push(waiter.label);
+    waiter.resolve();
   }
 }
 
@@ -154,13 +164,12 @@ export async function startHeavyWork(
 export function getHeavyWorkSnapshot() {
   return {
     policy: {
-      // Per slot: one for GitHub work, one for everything else.
       maxActive: MAX_ACTIVE,
       maxQueued: MAX_QUEUED,
       queueTimeoutMs: QUEUE_TIMEOUT_MS,
     },
-    active: githubSlot.active + catalogSlot.active,
-    queued: githubSlot.queue.length + catalogSlot.queue.length,
+    active: running.length,
+    queued: queue.length,
     peakQueued,
     operations: Object.fromEntries(counts.entries()),
   };
