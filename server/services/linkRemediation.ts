@@ -71,7 +71,9 @@ function normalizePath(path: string): string {
 }
 
 /** The address without its fragment and trailing slash: neither makes a different link. */
-export const comparableUrl = (url: string): string => url.replace(/#.*$/, "").replace(/\/+$/, "");
+export const comparableUrl = (url: string): string =>
+  // Parsed first, so host case and a default port do not make two addresses.
+  (URL.canParse(url) ? new URL(url).href : url).replace(/#.*$/, "").replace(/\/+$/, "");
 
 export function sameUrl(a: string, b: string): boolean {
   return comparableUrl(a) === comparableUrl(b);
