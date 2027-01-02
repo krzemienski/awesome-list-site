@@ -52,6 +52,8 @@ export function pdfSafeText(text: string): string {
   }).join("");
   return spelled
     .replace(/^\uE001[\uE001 ]*/, "")
+    // Between two spaces, the dropped character takes the one before it along.
+    .replace(/ \uE001+(?= )/g, "")
     .replace(/\uE001/g, "")
     .replace(/\uE000+/g, "[?]");
 }
