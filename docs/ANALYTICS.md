@@ -383,7 +383,7 @@ taxonomy further down and are not repeated here.
 | Catalog event (product name) | GA4 name | Tools | Properties | Helper / source |
 |---|---|---|---|---|
 | `page_viewed` | `page_view` | all four | `page_type`, `audience`, `page_title`, `referrer_origin` (GA4: page context only). After a move inside the site it is sent once the new page has set its title (`lib/page-title.ts`), or after 5 s; a page left before that sends none | `trackPageView` ← `use-analytics` |
-| `resource_viewed` | `select_content` | all four | `resource_id` + caller extras (GA4: `content_type`, `content_id`, extras) | `trackSelectContent('resource', …)` |
+| `resource_viewed` | `select_content` | all four | `resource_id` + caller extras (GA4: `content_type`, `content_id`, extras). Sent once per visit, when the server has answered for the resource; a failed or missing resource is not a view. A visitor who grants consent while the page is open is counted then, in the consented tools; Replit Analytics is not sent a second copy | `trackSelectContent('resource', …)` |
 | `resource_link_opened` | `resource_click` (+ GA4-only `outbound_link`) | all four | `resource_title`, `link_url` (origin+path), `link_domain`, `category`, `surface` (`resource_detail` \| `resource_card` \| `taxonomy_card` \| `home_card` \| `home_recent_rail` \| `home_recent_list`), `placement` (detail page only: `header` \| `canonical_url`; events before January 2027 may carry `after_description`, a second link below the description that was removed when the description moved under the main link) | `trackResourceClick` ← detail page, `ResourceCard`, home cards |
 | `search_performed` | `search` | all four | `search_term`, `result_count`, `surface` | `trackSearch` |
 | `search_page_requested` | — | PostHog, Amplitude | A search-page pagination control or online Retry starts a transition. `attempt_id` is unique to that action, with `requested_page` and `trigger`. | `startSearchPageAttempt` |
@@ -564,7 +564,7 @@ In DEV, `debug_mode: true` is added so events appear in GA4 DebugView.
 |---|---|---|
 | `page_view` | Every navigation — `use-analytics` on mount + route change | `page_location`, `page_path`, `page_title`, `page_referrer` |
 | `search` | Search dialog, once per debounced query — `search-dialog.tsx` | `search_term`, `result_count` |
-| `select_content` | Resource detail page mount — `ResourceDetail.tsx` | `content_type: "resource"`, `content_id`, `content_name`, `content_category` |
+| `select_content` | Resource detail loaded from the server — `use-resource-views.ts` | `content_type: "resource"`, `content_id`, `content_name`, `content_category` |
 | `login` | The page goes from signed out to a new Clerk session — `AuthConversionTracker.tsx`. One-step password sign-ins never expose an in-flight `signIn` status, so the transition itself is the trigger. Session restores, page reloads and token refreshes never fire it. | `method` (`client.lastAuthenticationStrategy`, e.g. `password`, `google`) + acquisition |
 | `sign_up` (catalog `sign_up_completed`) | Same transition, when the account was created within 10 s of the session (or a live `signUp` attempt was seen) and this browser has not already reported that account's sign-up — `AuthConversionTracker.tsx`. An OAuth sign-in transferred into a registration counts here, not as `login`. | `method` (the account's OAuth provider, else `password`) + acquisition |
 | `generate_lead` (catalog `resource_submitted`) | Successful resource submission — `SubmitResource.tsx` | `content_type: "resource_submission"`, `category` + acquisition |
