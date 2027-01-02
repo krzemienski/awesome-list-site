@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useQuery, useMutation } from '@tanstack/react-query';
-import { hasClerkSessionHint, whenClerkLoaded } from '@/lib/clerk-bridge';
+import { ClerkLoadError, hasClerkSessionHint, whenClerkLoaded } from '@/lib/clerk-bridge';
 import { queryClient, ApiError, renewSessionToken } from '@/lib/queryClient';
 import { notifyCrossTabSync } from '@/lib/crossTabSync';
 import { safeRemoveItem } from '@/lib/safeStorage';
@@ -14,7 +14,6 @@ import { hasOwnerSessionHint, isAdminAnalyticsSession, setAdminAnalyticsSession 
 import { useToast } from '@/hooks/use-toast';
 import type { AuthMethod } from '@shared/schema';
 import { apiFetch } from "@/lib/api-fetch";
-import { humanizeApiError } from "@/lib/apiError";
 
 /**
  * Per-device state that belongs to the person who just signed out: the
@@ -105,16 +104,47 @@ export async function signOutAndVerify(): Promise<void> {
   // (C3-V3-02). The bridged signOut skips Clerk's after-sign-out navigation;
   // callers do the full reload once the server confirms.
   const clerk = await whenClerkLoaded();
-  await clerk.signOut();
-  const authCheck = await apiFetch('/api/auth/user', {
-    credentials: 'include',
-    cache: 'no-store',
-    signal: logoutRequestSignal(),
+  await clerk.signOut(() => {
+    // Clerk's answer came after the failure was shown: the session is over.
+    clearSignedInClientState();
+    window.location.assign('/');
   });
-  const authState = authCheck.ok ? await authCheck.json() : null;
-  if (!authCheck.ok || authState?.isAuthenticated !== false) {
-    throw new Error('The server could not confirm that your session ended');
+  let authState: { isAuthenticated?: boolean } | null = null;
+  try {
+    const authCheck = await apiFetch('/api/auth/user', {
+      credentials: 'include',
+      cache: 'no-store',
+      signal: logoutRequestSignal(),
+    });
+    if (authCheck.ok) authState = await authCheck.json();
+  } catch {
+    // No answer from our server: handled with a refused one below.
   }
+  if (authState?.isAuthenticated === false) return;
+  // Clerk has ended the session even though our server could not be asked, so
+  // this device's private state goes. A "still signed in" answer keeps it.
+  if (!authState) clearSignedInClientState();
+  throw new Error('The server could not confirm that your session ended');
+}
+
+/** "Sign out all devices" failed at the server: its reason, when it gave one. */
+class SignOutAllError extends Error {
+  constructor(reason = 'Signing out all devices could not be confirmed. Try again') {
+    super(reason);
+  }
+}
+
+/** What a failed sign-out says, in the account menu and on /logout. */
+export function signOutFailureMessage(error: unknown): string {
+  if (error instanceof SignOutAllError) return `${error.message.replace(/\.$/, '')}.`;
+  // Whatever failed, the session may or may not have ended: claim neither.
+  const doubt = 'You may still be signed in on this device.';
+  if (error instanceof ClerkLoadError) {
+    return `${error.message}. ${doubt} Open this site in a new tab and sign out there.`;
+  }
+  return navigator.onLine
+    ? `${doubt} Try again.`
+    : `You're offline. ${doubt} Check your connection and try again.`;
 }
 
 /**
@@ -168,6 +198,7 @@ async function readAuthUser(): Promise<AuthResponse> {
 export function useAuth() {
   const { toast } = useToast();
   const [logoutError, setLogoutError] = useState<string | null>(null);
+  const [logoutRetryable, setLogoutRetryable] = useState(false);
   const { data, isLoading, isFetching, error, refetch } = useQuery<AuthResponse>({
     queryKey: ['/api/auth/user'],
     queryFn: fetchAuthUser,
@@ -215,9 +246,10 @@ export function useAuth() {
   };
 
   const handleLogoutError = (error: Error) => {
-    const reason = humanizeApiError(error, "Sign out failed.").trim();
-    const message = `${/[.!?]$/.test(reason) ? reason : `${reason}.`} You are still signed in; please try again.`;
+    const message = signOutFailureMessage(error);
     setLogoutError(message);
+    // Nothing in this tab can fetch the sign-in code again.
+    setLogoutRetryable(!(error instanceof ClerkLoadError));
     toast({
       title: 'Sign out failed',
       description: message,
@@ -228,7 +260,7 @@ export function useAuth() {
 
   const logoutMutation = useMutation({
     mutationFn: async () => {
-      setLogoutError(null);
+      toast({ title: 'Signing out…', duration: Infinity });
       await signOutAndVerify();
     },
     onSuccess: () => finishLogout('this_device'),
@@ -240,15 +272,15 @@ export function useAuth() {
   // local session is already dead, signOut() just clears the client state.
   const logoutAllMutation = useMutation({
     mutationFn: async () => {
-      setLogoutError(null);
+      toast({ title: 'Signing out…', duration: Infinity });
       const response = await apiFetch('/api/auth/logout-all', {
         method: 'POST',
         credentials: 'include',
         signal: logoutRequestSignal(),
-      });
+      }).catch(() => { throw new SignOutAllError(); });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        throw new Error(body?.message || 'Sign out failed');
+        throw new SignOutAllError(body?.message || undefined);
       }
       await signOutAndVerify();
     },
@@ -271,6 +303,7 @@ export function useAuth() {
     logout: logoutMutation.mutate,
     logoutAll: logoutAllMutation.mutate,
     logoutError,
+    retryLogout: logoutRetryable ? logoutMutation.mutate : undefined,
     isLoggingOut: logoutMutation.isPending || logoutAllMutation.isPending,
   };
 }

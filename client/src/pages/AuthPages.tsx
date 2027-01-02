@@ -7,8 +7,8 @@ import { lazy, Suspense, useEffect, useLayoutEffect, useRef, useState } from "re
 import { SignIn, SignUp } from "@clerk/react";
 import { useLocation, useSearch } from "wouter";
 import { foldInheritedHashIntoRedirect, sanitizeRedirectParam } from "@/lib/returnUrl";
-import { ClerkSlot } from "@/lib/clerk-bridge";
-import { clearSignedInClientState, signOutAndVerify } from "@/hooks/useAuth";
+import { ClerkLoadError, ClerkSlot } from "@/lib/clerk-bridge";
+import { clearSignedInClientState, signOutAndVerify, signOutFailureMessage } from "@/hooks/useAuth";
 import { trackLoggedOut } from "@/lib/analytics";
 import SEOHead from "@/components/layout/SEOHead";
 import { signInSeoDescription, signUpSeoDescription } from "@shared/seo-templates";
@@ -21,7 +21,7 @@ import { Alert } from "@/components/ui/alert";
 import { useOnlineStatus } from "@/hooks/use-online-status";
 import { toast } from "@/hooks/use-toast";
 import { useClerkFocusRepair } from "@/hooks/use-clerk-focus-repair";
-import { humanizeApiError, OFFLINE_MESSAGE } from "@/lib/apiError";
+import { OFFLINE_MESSAGE } from "@/lib/apiError";
 
 const basePath = import.meta.env.BASE_URL.replace(/\/$/, "");
 
@@ -194,6 +194,7 @@ export function SignUpPage() {
 // Clerk) and confirms invalidation before redirecting.
 export function Logout() {
   const [error, setError] = useState<string | null>(null);
+  const [canRetry, setCanRetry] = useState(true);
 
   useEffect(() => {
     let cancelled = false;
@@ -206,9 +207,8 @@ export function Logout() {
         if (!cancelled) window.location.replace("/");
       } catch (reason) {
         if (!cancelled) {
-          setError(
-            humanizeApiError(reason, "Sign out failed."),
-          );
+          setError(signOutFailureMessage(reason));
+          setCanRetry(!(reason instanceof ClerkLoadError));
         }
       }
     };
@@ -226,11 +226,13 @@ export function Logout() {
         {error ? (
           <>
             <p className="text-destructive font-medium" role="alert">
-              {error}. You are still signed in.
+              {error}
             </p>
-            <Button className="mt-4" onClick={() => window.location.reload()}>
-              Try again
-            </Button>
+            {canRetry && (
+              <Button className="mt-4" onClick={() => window.location.reload()}>
+                Try again
+              </Button>
+            )}
           </>
         ) : (
           <>

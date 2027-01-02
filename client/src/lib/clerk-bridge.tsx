@@ -29,8 +29,12 @@ import {
 
 /** The Clerk actions the eager (Clerk-free) app is allowed to call. */
 export interface BridgedClerk {
-  /** End the local Clerk session without Clerk's own after-sign-out navigation. */
-  signOut: () => Promise<void>;
+  /**
+   * End the local Clerk session without Clerk's own after-sign-out navigation.
+   * Rejects unless Clerk confirmed the end; `onLateEnd` runs if it does so
+   * after the rejection.
+   */
+  signOut: (onLateEnd: () => void) => Promise<void>;
   openUserProfile: () => void;
   /** Email the signed-in user a code that verifies their primary email address. */
   sendEmailCode: () => Promise<void>;
@@ -97,6 +101,17 @@ export function publishClerkState(state: {
 }
 
 /**
+ * The sign-in code never arrived. Trying again in this tab cannot help: the
+ * script is not requested again, and WebKit keeps a failed module across a
+ * reload. A new tab does, so callers say that.
+ */
+export class ClerkLoadError extends Error {
+  constructor() {
+    super("The sign-in service didn't load");
+  }
+}
+
+/**
  * Request Clerk and resolve once clerk-js has loaded. Rejects after
  * `timeoutMs` so callers surface an explicit "sign-in service didn't load"
  * failure instead of hanging.
@@ -107,7 +122,7 @@ export function whenClerkLoaded(timeoutMs = 10_000): Promise<BridgedClerk> {
   return new Promise<BridgedClerk>((resolve, reject) => {
     const timer = setTimeout(() => {
       loadedWaiters = loadedWaiters.filter((waiter) => waiter !== done);
-      reject(new Error("The sign-in service didn't load"));
+      reject(new ClerkLoadError());
     }, timeoutMs);
     const done = (clerk: BridgedClerk) => {
       clearTimeout(timer);

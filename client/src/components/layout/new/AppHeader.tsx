@@ -1,4 +1,5 @@
 import { Link, useLocation } from "wouter";
+import { Button } from "@/components/ui/button";
 import { Bookmark, Bell, History, Settings, User, LogOut, LogIn, Palette, Shield, UserPlus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useGuestBookmarkIds } from "@/lib/guestBookmarks";
@@ -21,6 +22,8 @@ interface AppHeaderProps {
   user?: ReturnType<typeof useAuth>["user"];
   onLogout?: () => void;
   logoutError?: string | null;
+  onRetryLogout?: () => void;
+  isLoggingOut?: boolean;
   categories?: AwesomeListNavNode[];
   siteName?: string;
   repoUrl?: string;
@@ -49,7 +52,7 @@ function SearchIcon() {
   </svg>;
 }
 
-export default function AppHeader({ onSearchOpen, user, onLogout, logoutError, categories = [], siteName, repoUrl, repoBranch }: AppHeaderProps) {
+export default function AppHeader({ onSearchOpen, user, onLogout, logoutError, onRetryLogout, isLoggingOut, categories = [], siteName, repoUrl, repoBranch }: AppHeaderProps) {
   const [location, navigate] = useLocation();
   const guestSavedCount = useGuestBookmarkIds().size;
   const { data: notificationState } = useQuery<{ unreadCount: number }>({
@@ -157,10 +160,10 @@ export default function AppHeader({ onSearchOpen, user, onLogout, logoutError, c
           </DropdownMenuItem>}
           <DropdownMenuItem onSelect={() => navigate("/settings/theme")} aria-label="Theme Settings" title="Theme settings"><Palette className="mr-2 h-4 w-4" />Theme Settings</DropdownMenuItem>
           {user?.role === "admin" && <DropdownMenuItem onSelect={() => navigate("/admin")}><Shield className="mr-2 h-4 w-4" />Admin</DropdownMenuItem>}
-          {user && <><DropdownMenuSeparator /><DropdownMenuItem onSelect={onLogout}><LogOut className="mr-2 h-4 w-4" />Sign out</DropdownMenuItem></>}
+          {user && <><DropdownMenuSeparator /><DropdownMenuItem onSelect={onLogout} disabled={isLoggingOut}><LogOut className="mr-2 h-4 w-4" />Sign out</DropdownMenuItem></>}
         </DropdownMenuContent>
       </DropdownMenu>
     </header>
-    {logoutError && <div className="w-full border-b border-destructive/40 bg-destructive/10 px-4 py-2 text-center text-sm font-medium text-destructive" role="alert" data-testid="banner-logout-error">Sign out failed. {logoutError}</div>}
+    {logoutError && <div className="w-full border-b border-destructive/40 bg-destructive/10 px-4 py-2 text-center text-sm font-medium text-destructive" role="alert" data-testid="banner-logout-error">Sign out failed. {logoutError}{onRetryLogout && <Button variant="outline" size="sm" className="ml-3" onClick={() => onRetryLogout()} disabled={isLoggingOut}>Try again</Button>}</div>}
   </>;
 }
