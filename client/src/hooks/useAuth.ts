@@ -18,12 +18,17 @@ import { apiFetch } from "@/lib/api-fetch";
 // Set while signOutAndVerify runs: its caller clears, after its own event.
 let signingOut = false;
 
+// The server only checks the token, which outlives an ended session by up to a
+// minute, so an early "still this member" proves nothing.
+const ASKED_SETTLED_AFTER_MS = 120_000;
+
 /** Another member signing in must not inherit the drafts of one who asked to leave. */
 function settleAskedSignOutFor(userId: string | undefined): void {
   const asked = safeGetItem(SIGN_OUT_ASKED_KEY);
   if (!asked || !userId) return;
-  if (userId !== asked) clearSignedInClientState();
-  else safeRemoveItem(SIGN_OUT_ASKED_KEY);
+  const [member, askedAt] = asked.split(' ');
+  if (userId !== member) clearSignedInClientState();
+  else if (Date.now() - Number(askedAt) > ASKED_SETTLED_AFTER_MS) safeRemoveItem(SIGN_OUT_ASKED_KEY);
 }
 
 /**
@@ -114,10 +119,11 @@ function logoutRequestSignal(): AbortSignal {
  */
 export async function signOutAndVerify(): Promise<void> {
   // A direct /logout load presses before it knows who is signed in.
-  const asking = await queryClient
-    .ensureQueryData<AuthResponse>({ queryKey: ['/api/auth/user'], queryFn: fetchAuthUser })
-    .catch(() => null);
-  if (asking?.user?.authMethod === 'clerk') safeSetItem(SIGN_OUT_ASKED_KEY, asking.user.id);
+  const asking = queryClient.getQueryData<AuthResponse>(['/api/auth/user']) ?? await Promise.race([
+    queryClient.ensureQueryData<AuthResponse>({ queryKey: ['/api/auth/user'], queryFn: fetchAuthUser }).catch(() => null),
+    new Promise<null>((resolve) => { setTimeout(resolve, LOGOUT_REQUEST_TIMEOUT_MS, null); }),
+  ]);
+  if (asking?.user?.authMethod === 'clerk') safeSetItem(SIGN_OUT_ASKED_KEY, `${asking.user.id} ${Date.now()}`);
   signingOut = true;
   try {
     await endSessions();
