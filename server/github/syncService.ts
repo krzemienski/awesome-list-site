@@ -525,6 +525,9 @@ export class GitHubSyncService {
     const beat = this.queueHeartbeat(options.queueId);
     logger.info('Import started', { repo: repoUrl, dryRun: !!options.dryRun });
 
+    // One queue row per run: the failure path reuses the one already written.
+    let queueRowId: number | undefined;
+
     try {
       if (!options.dryRun && normalizeGithubRepoInput(repoUrl)?.toLowerCase() === canonicalRepository.toLowerCase()) {
         throw new Error("Canonical blanket imports are disabled. Use contribution review.");
@@ -579,6 +582,10 @@ export class GitHubSyncService {
       // STEP 2: Parse the awesome list
       logger.info('Parsing awesome list content...');
       const parsedList = await parseAwesomeList(readmeContent);
+      const unread = parsedList.unreadLines;
+      if (unread.length > 0) {
+        result.warnings.push(`${unread.length} list ${unread.length === 1 ? 'line has a link that was' : 'lines have a link that was'} not understood and not imported (README line ${unread.slice(0, 5).join(', ')}${unread.length > 5 ? ', …' : ''})`);
+      }
       const dbResources = convertToDbResources(parsedList);
       await beat();
       
@@ -871,6 +878,7 @@ export class GitHubSyncService {
             errorMessages: result.errors,
           }
         }) : undefined;
+        queueRowId = queueRow?.id;
         if (queueRow && importOutcome === 'failed') {
           await this.syncRepo.updateGithubSyncStatus(queueRow.id, 'failed', scrubText(result.errors.join('; ')));
         }
@@ -915,15 +923,19 @@ export class GitHubSyncService {
       // Log failed import
       if (!options.dryRun) {
         if (recordQueueRow) {
-          const queueRow = await this.syncRepo.addToGithubSyncQueue({
-            repositoryUrl: repoUrl,
-            branch: result.branch ?? null,
-            action: 'import',
-            status: 'failed',
-            resourceIds: [],
-            metadata: { error: reason }
-          });
-          await this.syncRepo.updateGithubSyncStatus(queueRow.id, 'failed', reason);
+          try {
+            queueRowId ??= (await this.syncRepo.addToGithubSyncQueue({
+              repositoryUrl: repoUrl,
+              branch: result.branch ?? null,
+              action: 'import',
+              status: 'failed',
+              resourceIds: [],
+              metadata: { error: reason }
+            })).id;
+            await this.syncRepo.updateGithubSyncStatus(queueRowId, 'failed', reason);
+          } catch (queueErr) {
+            logger.error('Failed to record the failed import in the queue (non-fatal):', queueErr);
+          }
         }
         try {
           await this.syncRepo.saveSyncHistory({

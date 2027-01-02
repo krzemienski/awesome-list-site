@@ -328,9 +328,11 @@ export default function LinkHealthDashboard() {
     if (!isActiveJob && latestJob && ['completed', 'failed', 'cancelled'].includes(latestJob.status)) {
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/link-health/history'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/link-health/broken-links'] });
+      void queryClient.invalidateQueries({ queryKey: ['/api/admin/link-health/remediation'] });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- latestJob object identity changes every poll; keying on status is intentional
-  }, [isActiveJob, latestJob?.status]);
+    // A short scan can finish between two polls, so a new id with the same status counts too.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- latestJob object identity changes every poll; keying on id and status is intentional
+  }, [isActiveJob, latestJob?.id, latestJob?.status]);
 
   const calculateHealthPercentage = (job: LinkHealthJob | null | undefined) =>
     formatHealthPercentage(job?.healthyLinks || 0, job?.totalLinks || 0);

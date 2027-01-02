@@ -44,7 +44,6 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest, ApiError } from "@/lib/queryClient";
 import { useFavoriteToggle, useBookmarkToggle } from "@/hooks/useResourceToggle";
 import {
-  trackSelectContent,
   trackShare,
   trackResourceFavorite,
   trackResourceClick,
@@ -79,6 +78,7 @@ import {
 import { tagDisplayName, tagLandingPath, uniqueTags } from "@shared/tagNormalize";
 import { RESOURCE_KIND_LABELS, type ResourceKind } from "@shared/resourceKinds-core";
 import { findCachedResource } from "@/lib/cached-resource";
+import { useResourceViews } from "@/hooks/use-resource-views";
 import "@/styles/pages/resource.css";
 
 // Match resource cards: fetch the editor and form dependencies only on demand.
@@ -513,31 +513,17 @@ export default function ResourceDetail() {
     },
   });
 
-  // Track page view when resource loads
-  useEffect(() => {
-    if (resource && user?.id) {
+  useResourceViews(
+    Number(id),
+    resourceQuery.isPlaceholderData ? undefined : resource,
+    user?.id,
+    (resourceId) =>
       trackInteraction.mutate({
-        resourceId: resource.id.toString(),
+        resourceId: resourceId.toString(),
         interactionType: "view",
-        metadata: { timestamp: new Date().toISOString() }
-      });
-    }
-    // One view per resource per user; refetches of the same resource and the
-    // mutation object's per-render identity must not log extra views.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resource?.id, user?.id]);
-
-  // GA4 select_content — fires for all visitors when a resource detail loads.
-  useEffect(() => {
-    if (resource) {
-      trackSelectContent('resource', resource.id, {
-        content_name: resource.title,
-        content_category: resource.category,
-      });
-    }
-    // One select_content event per resource, not per refetch.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [resource?.id]);
+        metadata: { timestamp: new Date().toISOString() },
+      }),
+  );
 
   const handleShare = async () => {
     const url = window.location.href;
