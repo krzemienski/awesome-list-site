@@ -114,7 +114,8 @@ async function consentWasRevoked(runVersion: number): Promise<boolean> {
   ) {
     return false;
   }
-  // After a quick re-grant the queue holds only newer events: optOut emptied it.
+  // This buffer is ours. Events the SDK already holds are filtered by its
+  // transport (analytics-sdk-options.ts).
   if (disabled || getAnalyticsConsent() !== "granted") pendingEvents = [];
   if (coreInitialized) amplitudeClient?.setOptOut(true);
   await teardownAmplitudePlugins();
