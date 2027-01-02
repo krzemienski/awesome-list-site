@@ -1,12 +1,19 @@
 import { Link, useLocation } from "wouter";
+import { Bookmark, Bell, History, Settings, User, LogOut, LogIn, Palette, Shield, UserPlus } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { useGuestBookmarkIds } from "@/lib/guestBookmarks";
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import type { useAuth } from "@/hooks/useAuth";
 import type { AwesomeListNavNode } from "@/lib/static-data";
 import { isRealCategory } from "@shared/catalog-counts";
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar";
+import { getInitials } from "@/lib/utils";
+import { requestClerk } from "@/lib/clerk-bridge";
 import { docsUrl, shellRepo } from "@/lib/docs-url";
-import AccountMenuSlot from "./AccountMenuSlot";
+import {
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem,
+  DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
 import "@/styles/shell/header.css";
 
 interface AppHeaderProps {
@@ -60,6 +67,7 @@ export default function AppHeader({ onSearchOpen, user, onLogout, logoutError, c
   const count = categories
     .filter(c => isRealCategory(c.name))
     .reduce((sum, node) => sum + node.totalResourceCount, 0);
+  const firstName = user?.name?.trim() ? user.name.trim().split(/\s+/)[0] : "Account";
   const brand = shellBrand(siteName);
   const repo = shellRepo(repoUrl, repoBranch);
   const docsHref = docsUrl(repo.repoUrl, repo.repoBranch);
@@ -108,15 +116,50 @@ export default function AppHeader({ onSearchOpen, user, onLogout, logoutError, c
         {docsHref && <a className="nav-link" href={docsHref} target="_blank" rel="noopener noreferrer">Docs ↗</a>}
         {user?.role === "admin" && <Link href="/admin" className={`nav-link${location.startsWith("/admin") ? " active" : ""}`} aria-current={location.startsWith("/admin") ? "page" : undefined}>Admin<span className="header-live-dot" aria-hidden="true" /></Link>}
       </nav>
-      <AccountMenuSlot
-        user={user}
-        reviewAlert={reviewAlert}
-        unreadCount={unreadCount}
-        guestSavedCount={guestSavedCount}
-        navigate={navigate}
-        onSignIn={signIn}
-        onLogout={onLogout}
-      />
+      {/* Backlog X-03: Clerk loads on demand — warm it when the visitor
+          reaches for the account menu, ahead of the sign-in page. */}
+      <DropdownMenu modal={false} onOpenChange={(open) => { if (open) requestClerk(); }}>
+        <DropdownMenuTrigger asChild>
+          <button type="button" className="user-pill" onPointerEnter={requestClerk}>
+            {user ? <Avatar className="header-avatar" aria-hidden="true">
+              <AvatarImage src={user.avatar} alt="" />
+              {/* The header chip shows one letter, as in the reference design. */}
+              <AvatarFallback>{Array.from(getInitials(user.name, user.email))[0]}</AvatarFallback>
+            </Avatar> : <span className="header-avatar"><LogIn size={12} aria-hidden="true" /></span>}
+            {reviewAlert && <Bell size={15} aria-label={reviewAlert} />}
+            <span className="header-account-name hide-mobile" aria-hidden="true">{user ? firstName : "Sign in"}</span>
+            <span className="sr-only">{user ? firstName : "Sign in"}, account menu</span>
+          </button>
+        </DropdownMenuTrigger>
+        <DropdownMenuContent className="header-account-menu w-56" align="end" sideOffset={8}>
+          <DropdownMenuLabel className="font-normal">
+            {user ? <div className="flex min-w-0 flex-col space-y-1">
+              <p className="truncate text-sm font-medium">{user.name?.trim() ? user.name : user.email}</p>
+              <p className="break-all text-xs text-muted-foreground">{user.email}</p>
+            </div> : "Your account"}
+          </DropdownMenuLabel>
+          <DropdownMenuSeparator />
+          {!user && <DropdownMenuItem onSelect={signIn} aria-label="Sign in"><LogIn className="mr-2 h-4 w-4" />Sign in</DropdownMenuItem>}
+          {!user && <DropdownMenuItem onSelect={() => navigate("/sign-up")}><UserPlus className="mr-2 h-4 w-4" />Sign up</DropdownMenuItem>}
+          {user && <>
+            <DropdownMenuItem onSelect={() => navigate("/profile")}><User className="mr-2 h-4 w-4" />Profile</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate("/continue-learning")}><History className="mr-2 h-4 w-4" />Continue Learning</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate("/bookmarks")}><Bookmark className="mr-2 h-4 w-4" />Bookmarks</DropdownMenuItem>
+            {reviewAlert && <DropdownMenuItem onSelect={() => navigate("/admin/approvals")}><Shield className="mr-2 h-4 w-4 shrink-0" />{reviewAlert}</DropdownMenuItem>}
+            <DropdownMenuItem onSelect={() => navigate("/notifications")} data-testid="button-notifications" aria-label={unreadCount ? `Notifications, ${unreadCount} unread` : "Notifications"}>
+              <Bell className="mr-2 h-4 w-4" />Notifications
+              {unreadCount > 0 && <span className="ml-auto" data-testid="badge-notification-count">{unreadCount > 99 ? "99+" : unreadCount}</span>}
+            </DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => navigate("/settings")}><Settings className="mr-2 h-4 w-4" />Settings</DropdownMenuItem>
+          </>}
+          {!user && guestSavedCount > 0 && <DropdownMenuItem onSelect={() => navigate("/bookmarks")} data-testid="button-guest-saved" aria-label={`Saved resources, ${guestSavedCount} on this device`}>
+            <Bookmark className="mr-2 h-4 w-4" />Saved resources <span className="ml-auto" data-testid="badge-guest-saved-count">{guestSavedCount > 99 ? "99+" : guestSavedCount}</span>
+          </DropdownMenuItem>}
+          <DropdownMenuItem onSelect={() => navigate("/settings/theme")} aria-label="Theme Settings" title="Theme settings"><Palette className="mr-2 h-4 w-4" />Theme Settings</DropdownMenuItem>
+          {user?.role === "admin" && <DropdownMenuItem onSelect={() => navigate("/admin")}><Shield className="mr-2 h-4 w-4" />Admin</DropdownMenuItem>}
+          {user && <><DropdownMenuSeparator /><DropdownMenuItem onSelect={onLogout}><LogOut className="mr-2 h-4 w-4" />Sign out</DropdownMenuItem></>}
+        </DropdownMenuContent>
+      </DropdownMenu>
     </header>
     {logoutError && <div className="w-full border-b border-destructive/40 bg-destructive/10 px-4 py-2 text-center text-sm font-medium text-destructive" role="alert" data-testid="banner-logout-error">Sign out failed. {logoutError}</div>}
   </>;
