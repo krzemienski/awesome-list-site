@@ -395,7 +395,7 @@ taxonomy further down and are not repeated here.
 | `sort_changed` | `sort_change` | all four | `sort_type`, `surface` (`search_page` \| `taxonomy_*` \| `home` \| `categories_page`), `result_count`, `zero_results` | `trackSortChange` |
 | `tag_interaction` | `tag_interaction` | all four | `tag`, `action` (`apply` \| `remove` \| `card_click` \| `landing_viewed` \| `link_click` — a resource page's Keep exploring tag link), `surface` (adds `home`, `tag_page`, `resource_onward`), `result_count`, `zero_results` | `trackTagInteraction` (cards: `action: 'card_click'` only when the pill navigates; pages that filter in place via `onTagClick` keep their own `apply` event; `/tag/:slug` sends `landing_viewed` once per tag visit) |
 | `logged_in` | `login` | all four | `login_method` (GA4: `method`) + acquisition | `trackLogin` ← `AuthConversionTracker` |
-| `content_shared` | `share` | all four | `share_method` (GA4: `method`), `content_type`, `content_id` | `trackShare` |
+| `content_shared` | `share` | all four | `share_method` (GA4: `method`), `content_type`, `content_id`. Sent after the share sheet or the clipboard write succeeds; a closed sheet or a failed copy sends nothing | `trackShare` |
 | `journey_started` | `journey_start` | all four | `journey_id`, `journey_title`, `total_steps` | `trackJourneyStart` |
 | `journey_first_step_completed` | same | all four | `journey_id` | Server-confirmed transition from zero complete logical steps to at least one. Undoing all and completing again can repeat it. |
 | `journey_returned` | same | all four | `journey_id` | First detail load per mount with existing progress or enrollment older than one minute. Reloads count; very quick returns with no progress are excluded. Not a completion. |
