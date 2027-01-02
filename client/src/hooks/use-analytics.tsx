@@ -122,9 +122,10 @@ export const useAnalytics = () => {
 
       if (!vitalsStartedRef.current) {
         vitalsStartedRef.current = true;
-        // Fetched now, outside the first load: the observers are buffered, so
-        // entries from before the library arrives still count. Without the
-        // file this visit sends no vitals and nothing else changes.
+        // Fetched now, outside the first load. The observers read what the
+        // browser kept from before the library arrives, with limits listed in
+        // docs/ANALYTICS.md (`performance`). Without the file this visit sends
+        // no vitals and nothing else changes.
         void import('web-vitals').then(
           ({ onCLS, onFCP, onINP, onLCP, onTTFB }) => {
             onLCP((metric) => trackPerformance('lcp', metric.value, pageTypeOf(metric)));
