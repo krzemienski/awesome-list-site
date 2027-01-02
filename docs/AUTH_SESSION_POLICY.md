@@ -13,7 +13,9 @@ The application-specific policy is:
 - `GET /api/auth/user` is the canonical identity endpoint and always returns
   `200` with `{ user, isAuthenticated }`.
 - `POST /api/auth/logout-all` uses Clerk's backend API to revoke every active
-  session for the caller. Current-device sign-out is handled by Clerk's client.
+  session for the caller, and answers 502 with `sessionsRevoked` and
+  `sessionsActive` when some could not be ended. Current-device sign-out is
+  handled by Clerk's client.
 - The owner password session (`POST /api/auth/admin-login`, `OWNER_PASSWORD`)
   is a stateless signed cookie for `admin@example.com`. Sign-out
   (`POST /api/auth/admin-logout`, called by every client sign-out path) and
