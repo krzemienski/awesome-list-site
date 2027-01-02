@@ -25,6 +25,8 @@ interface ParsedAwesomeList {
   description: string;
   badges: string[];
   resources: ParsedResource[];
+  /** README line numbers of bulleted link entries that no pattern matched. */
+  unreadLines: number[];
   metadata: {
     license?: string;
     contributors?: string[];
@@ -50,11 +52,12 @@ export class AwesomeListParser {
       description: this.extractDescription(),
       badges: this.extractBadges(),
       resources: [],
+      unreadLines: [],
       metadata: this.extractMetadata()
     };
 
     // Parse resources with their categories
-    result.resources = this.extractResources();
+    result.resources = this.extractResources(result.unreadLines);
 
     return result;
   }
@@ -116,7 +119,7 @@ export class AwesomeListParser {
   /**
    * Extract resources with their category hierarchy
    */
-  private extractResources(): ParsedResource[] {
+  private extractResources(unreadLines: number[]): ParsedResource[] {
     const resources: ParsedResource[] = [];
     let currentCategory = '';
     let currentSubcategory = '';
@@ -151,6 +154,10 @@ export class AwesomeListParser {
       
       // Parse resource lines
       const resource = this.parseResourceLine(line);
+      // Badge and tag-link bullets ("[![", "[[") are not entries.
+      if (!resource && currentCategory && /^\s*[*-]\s+\[(?![![]).*?\]\(https?:\/\//.test(line)) {
+        unreadLines.push(i + 1);
+      }
       if (resource && currentCategory) {
         resources.push({
           ...resource,
@@ -204,10 +211,10 @@ export class AwesomeListParser {
     // an em dash or none, or carry one level of parentheses in its URL.
     if (!/^\s*[*-]\s+\[/.test(line)) return null;
     const looseMatch = cleanLine.match(
-      /^\[([^\]]+)\]\((https?:\/\/(?:[^()\s]|\([^()\s]*\))+)\)\s+(.+)$/
+      /^\[([^\]]+)\]\((https?:\/\/(?:[^()\s]|\([^()\s]*\))+)\)(?:\s+(.+))?$/
     );
     if (!looseMatch) return null;
-    const [, title, url, rest] = looseMatch;
+    const [, title, url, rest = ''] = looseMatch;
     const separator = /(?:^|\s)[-–—:]\s+/.exec(rest);
     // Drop what precedes the separator only when it holds no prose of its own.
     const onlyMarkers = separator !== null && !/[a-z]/i.test(

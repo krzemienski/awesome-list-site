@@ -579,6 +579,10 @@ export class GitHubSyncService {
       // STEP 2: Parse the awesome list
       logger.info('Parsing awesome list content...');
       const parsedList = await parseAwesomeList(readmeContent);
+      const unread = parsedList.unreadLines;
+      if (unread.length > 0) {
+        result.warnings.push(`${unread.length} list ${unread.length === 1 ? 'line has a link that was' : 'lines have a link that was'} not understood and not imported (README line ${unread.slice(0, 5).join(', ')}${unread.length > 5 ? ', …' : ''})`);
+      }
       const dbResources = convertToDbResources(parsedList);
       await beat();
       
