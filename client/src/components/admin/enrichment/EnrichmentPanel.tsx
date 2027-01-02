@@ -50,7 +50,10 @@ export default function EnrichmentPanel() {
   const closeRun = (id: number) => {
     if (running && running !== id) return setOpen({ id: running, focus: true });
     flushSync(() => setOpen(null));
-    focusElement(panelRef.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"], button:not(:disabled)'));
+    // Two queries, not one selector list: a list returns the first match in the
+    // page, which is the coverage Retry button when that request failed.
+    focusElement(panelRef.current?.querySelector<HTMLElement>('[role="radio"][aria-checked="true"]')
+      ?? panelRef.current?.querySelector<HTMLElement>('button:not(:disabled)'));
   };
 
   return (
