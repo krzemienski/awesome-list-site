@@ -49,6 +49,23 @@ const defaults = (): NotificationPreferencesUpdate => ({
 
 const PAUSE_DAYS = 7;
 
+const formValues = (data: NotificationPreferencesResponse): NotificationPreferencesUpdate => ({
+  emailDigestEnabled: data.emailDigestEnabled,
+  inAppEnabled: data.inAppEnabled,
+  includeNewResources: data.includeNewResources,
+  includeWatchNext: data.includeWatchNext,
+  includeJourneyStep: data.includeJourneyStep,
+  cadence: data.cadence,
+  timezone: data.timezone ?? localTimezone(),
+  pausedUntil: data.pausedUntil,
+});
+
+// The stored value of just the named fields.
+const storedFields = (data: NotificationPreferencesResponse, keys: string[]) => {
+  const stored = formValues(data);
+  return Object.fromEntries(keys.map((key) => [key, stored[key as keyof NotificationPreferencesUpdate]]));
+};
+
 function isEmailUnverifiedError(error: unknown): boolean {
   try {
     return (JSON.parse((error as { body?: string })?.body ?? "") as { code?: string }).code === "email_unverified";
@@ -118,20 +135,13 @@ export default function NotificationPreferencesCard() {
   // Unsaved edits survive a refetch and the quick actions below; only an
   // explicit "Save choices" commits them.
   const [dirty, setDirty] = useState(false);
-  const savedValues = useMemo<NotificationPreferencesUpdate | null>(() => {
-    const data = preferencesQuery.data;
-    if (!data) return null;
-    return {
-      emailDigestEnabled: data.emailDigestEnabled,
-      inAppEnabled: data.inAppEnabled,
-      includeNewResources: data.includeNewResources,
-      includeWatchNext: data.includeWatchNext,
-      includeJourneyStep: data.includeJourneyStep,
-      cadence: data.cadence,
-      timezone: data.timezone ?? localTimezone(),
-      pausedUntil: data.pausedUntil,
-    };
-  }, [preferencesQuery.data]);
+  const savedValues = useMemo<NotificationPreferencesUpdate | null>(
+    () => (preferencesQuery.data ? formValues(preferencesQuery.data) : null),
+    [preferencesQuery.data],
+  );
+  // Fields a failed quick action touched, until the stored values are read back.
+  // Save sends the whole form, so it waits for them.
+  const [unconfirmed, setUnconfirmed] = useState<string[]>([]);
 
   // C6-V3-02: the form is only rendered once real saved values exist (below),
   // and they are applied before paint, so the defaults above are never shown or
@@ -140,12 +150,17 @@ export default function NotificationPreferencesCard() {
     if (savedValues && !dirty) setValues(savedValues);
   }, [savedValues, dirty]);
 
-  const unavailable = queryUnavailableReason(preferencesQuery);
+  // A failed re-read keeps the values already loaded, so the form stays.
+  const unavailable = savedValues ? null : queryUnavailableReason(preferencesQuery);
   const saveMutation = useMutation({
     mutationFn: ({ action, body }: SaveRequest) =>
       apiRequest("/api/notification-preferences", { method: action === "save" ? "PUT" : "PATCH", body: JSON.stringify(body) }),
     onSuccess: (data: NotificationPreferencesResponse, request: SaveRequest) => {
       trackConfirmedSave(request, data);
+      if (unconfirmed.length) {
+        setValues((current) => ({ ...current, ...storedFields(data, unconfirmed) }));
+        setUnconfirmed([]);
+      }
       queryClient.setQueryData(["/api/notification-preferences"], data);
       void queryClient.invalidateQueries({ queryKey: ["/api/notification-preferences"] });
       void queryClient.invalidateQueries({ queryKey: ["/api/digests/preview"] });
@@ -172,8 +187,24 @@ export default function NotificationPreferencesCard() {
     if (key === "timezone") setTimezoneError(null);
     setValues((current) => ({ ...current, [key]: value }));
   };
+  // Puts what the server really holds into the named fields, over unsaved edits.
+  const readBack = async (keys: string[]) => {
+    const { data, isError } = await preferencesQuery.refetch();
+    if (!data || isError) return false;
+    setValues((current) => ({ ...current, ...storedFields(data, keys) }));
+    setUnconfirmed([]);
+    return true;
+  };
   const save = () => {
     if (saveMutation.isPending) return;
+    if (unconfirmed.length) {
+      setSavedMessage(null);
+      setRequestError("We couldn’t check what’s saved, so nothing was sent. Try Save choices again.");
+      void readBack(unconfirmed).then((ok) => {
+        if (ok) setRequestError("The choices below now show what’s saved. Check them, then save again.");
+      });
+      return;
+    }
     if (!isValidTimezone(values.timezone)) {
       setSavedMessage(null);
       setRequestError(null);
@@ -215,7 +246,9 @@ export default function NotificationPreferencesCard() {
       onError: () => {
         setValues((current) => ({ ...current, ...before }));
         // The write may have landed although its reply was lost.
-        void queryClient.invalidateQueries({ queryKey: ["/api/notification-preferences"] });
+        const keys = [...new Set([...unconfirmed, ...Object.keys(patch)])];
+        setUnconfirmed(keys);
+        void readBack(keys);
       },
     });
   };
