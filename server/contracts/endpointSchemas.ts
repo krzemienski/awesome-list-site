@@ -853,6 +853,9 @@ function registerDocumentedHandlerQueries(): void {
     ["get", "/api/collections", "CollectionsQuery", {
       includeArchived: trueFalse("Include archived collections (default false)"),
     }],
+    ["get", "/api/user/progress", "UserProgressQuery", {
+      timeZone: text("IANA time zone, such as Europe/Paris, whose calendar days streakDays is counted in; UTC when missing or unknown"),
+    }],
     ["get", "/api/user/contributions", "UserContributionsQuery", {
       type: z.enum(["all", "resource", "edit"]).optional().describe("Contribution type (default all)"),
       status: z.enum(["all", "pending", "approved", "rejected", "withdrawn", "superseded"]).optional().describe("Review status (default all)"),

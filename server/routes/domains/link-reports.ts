@@ -154,12 +154,18 @@ export function registerLinkReportRoutes(app: Express, ctx: LinkReportsContext):
     const parsed = handleBodySchema.safeParse(req.body ?? {});
     if (resourceId === null || !userId) return res.status(404).json({ message: "Report not found" });
     if (!parsed.success) return res.status(400).json({ message: "status must be resolved or dismissed" });
+    const thisReport = and(eq(resourceLinkReports.resourceId, resourceId), eq(resourceLinkReports.userId, userId));
+    // Only an open report can be handled, so a second admin cannot overwrite the first.
     const [report] = await db
       .update(resourceLinkReports)
       .set({ status: parsed.data.status, handledBy: req.dbUser.id, handledAt: sql`now()` })
-      .where(and(eq(resourceLinkReports.resourceId, resourceId), eq(resourceLinkReports.userId, userId)))
+      .where(and(thisReport, eq(resourceLinkReports.status, "open")))
       .returning(reportFields);
-    if (!report) return res.status(404).json({ message: "Report not found" });
+    if (!report) {
+      const [existing] = await db.select({ status: resourceLinkReports.status }).from(resourceLinkReports).where(thisReport);
+      if (!existing) return res.status(404).json({ message: "Report not found" });
+      return res.status(409).json({ message: `This report was already ${existing.status}.` });
+    }
     res.json({ report });
   }));
 }

@@ -38,6 +38,7 @@ import {
   groupLogicalJourneySteps,
   isLogicalJourneyStepComplete,
 } from "@shared/journeyProgress";
+import { listStepRows, reconcileJourneyProgress } from './journeyProgressReconcile';
 import { db } from "../db";
 import { eq, and, asc, desc, inArray, getTableColumns, sql } from "drizzle-orm";
 
@@ -457,6 +458,7 @@ export class LearningJourneyRepository {
         if (!resource) throw Object.assign(new Error('Selected resource no longer exists or is not approved. Choose another resource.'), { code: 'INVALID_STEP_RESOURCE' });
       }
       const [newStep] = await tx.insert(journeySteps).values(step).returning();
+      await reconcileJourneyProgress(tx, step.journeyId, await listStepRows(tx, step.journeyId));
       await tx
         .update(learningJourneys)
         .set({ updatedAt: new Date() })
@@ -509,6 +511,10 @@ export class LearningJourneyRepository {
       // Keep the historical contract: the anchor row (or first row) is returned.
       const updatedStep = updatedRows.find((row) => row.id === id) ?? updatedRows[0];
       if (updatedStep) {
+        // Only these two change which rows a member must finish.
+        if (step.isOptional !== undefined || step.stepNumber !== undefined) {
+          await reconcileJourneyProgress(tx, updatedStep.journeyId, await listStepRows(tx, updatedStep.journeyId));
+        }
         await tx
           .update(learningJourneys)
           .set({ updatedAt: new Date() })
@@ -606,16 +612,7 @@ export class LearningJourneyRepository {
     const removed = new Set(removedRows.map(s => s.id));
     if (!removed.size) return { removed: [], remainingCount: steps.length };
     const remaining = steps.filter(s => !removed.has(s.id));
-    const progressRows = await tx.select().from(userJourneyProgress)
-      .where(eq(userJourneyProgress.journeyId, journeyId)).for('update');
-    for (const progress of progressRows) {
-      const completedSteps = (progress.completedSteps ?? []).map(Number).filter(sid => !removed.has(sid));
-      await tx.update(userJourneyProgress).set({
-        completedSteps,
-        completedAt: areAllLogicalJourneyStepsComplete(remaining, new Set(completedSteps)) ? progress.completedAt ?? new Date() : null,
-        currentStepId: progress.currentStepId != null && removed.has(progress.currentStepId) ? null : progress.currentStepId,
-      }).where(eq(userJourneyProgress.id, progress.id));
-    }
+    await reconcileJourneyProgress(tx, journeyId, remaining, removed);
     await tx.delete(journeySteps).where(inArray(journeySteps.id, [...removed]));
     const numbers = [...new Set(remaining.map(s => s.stepNumber))].sort((a, b) => a - b);
     for (const step of remaining) {
@@ -797,7 +794,8 @@ export class LearningJourneyRepository {
           currentStepId: resolveCurrentStepId(allSteps, completedSet),
           completedSteps,
           lastAccessedAt: new Date(),
-          completedAt: allCompleted ? new Date() : null
+          // A finished journey keeps the date it was first finished.
+          completedAt: allCompleted ? current.completedAt ?? new Date() : null
         })
         .where(
           and(

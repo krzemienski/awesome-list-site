@@ -6,7 +6,7 @@ import type { Config as MixpanelConfig } from 'mixpanel-browser';
 import type { PostHogConfig } from 'posthog-js';
 import { scrubSdkUrlFields } from './analytics-hygiene';
 import { isAnalyticsSuppressed, isInternalTraffic } from './analytics-suppression';
-import { getAnalyticsConsent } from './analytics';
+import { consentWithdrawals, getAnalyticsConsent } from './analytics';
 
 export interface IdentityUser {
   id: string;
@@ -160,6 +160,8 @@ interface AmplitudeEnrichmentEvent {
   user_properties?: unknown;
 }
 
+type UploadSend = (url: string, payload: { events: { withdrawals?: number }[] }, compress?: boolean) => Promise<unknown>;
+
 /**
  * Amplitude enrichment plugin. Autocapture adds full URLs ("[Amplitude] Page
  * Location", Guides-Surveys page query/hash, referrers) to event and user
@@ -170,6 +172,26 @@ interface AmplitudeEnrichmentEvent {
 export const amplitudeUrlScrubPlugin = {
   name: 'awesome-video-url-scrub',
   type: 'enrichment' as const,
+  // setOptOut(true) stops new events only: a recorded one stays queued until an
+  // upload succeeds. Each carries `withdrawals` (set below); the transport sends
+  // only those recorded since the last refusal, and answers null when none are
+  // left, on which the SDK drops the batch from its queue and storage
+  // (analytics-core destination.js, which also removes the whole batch after a
+  // successful upload of part of it). Replacing config.transportProvider from a
+  // plugin is NOT a documented API: re-check this on every Amplitude upgrade.
+  setup: (config: { transportProvider: { send: (...args: never[]) => Promise<unknown> } }): Promise<void> => {
+    const transport = config.transportProvider as unknown as { send: UploadSend };
+    const filtered: UploadSend = (url, payload, compress) => {
+      if (isAnalyticsSuppressed() || getAnalyticsConsent() !== 'granted') return Promise.resolve(null);
+      const current = consentWithdrawals();
+      const events = payload.events
+        .filter(({ withdrawals = 0 }) => withdrawals === current)
+        .map((event) => ({ ...event, withdrawals: undefined })); // JSON drops the key
+      return events.length ? transport.send(url, { ...payload, events }, compress) : Promise.resolve(null);
+    };
+    config.transportProvider = { send: filtered };
+    return Promise.resolve();
+  },
   // Also drops every event (autocapture page views included) on a QA path or
   // in an admin session, like PostHog's before_send. Autocapture records the
   // Decline/Save click before React's handler stores the withdrawal, but the
@@ -177,6 +199,7 @@ export const amplitudeUrlScrubPlugin = {
   // that click instead of uploading it after the visitor said no.
   execute: <T extends AmplitudeEnrichmentEvent>(event: T): Promise<T | null> => {
     if (isAnalyticsSuppressed() || getAnalyticsConsent() !== 'granted') return Promise.resolve(null);
+    Object.assign(event, { withdrawals: consentWithdrawals() });
     for (const field of [event.event_properties, event.user_properties]) {
       if (field && typeof field === 'object') {
         const props = scrubSdkUrlFields(field as Record<string, unknown>);

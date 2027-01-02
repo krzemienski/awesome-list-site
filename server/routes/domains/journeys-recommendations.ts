@@ -486,6 +486,9 @@ export function registerJourneyRoutes(
           isOptional: z.boolean().optional(),
         });
         const parsed = updateSchema.parse(req.body);
+        if (Object.keys(parsed).length === 0) {
+          return res.status(400).json({ message: 'Empty update: provide at least one updatable field' });
+        }
 
         if (req.query.group !== undefined && req.query.group !== 'true') {
           return res.status(400).json({ message: 'group must be true when supplied' });

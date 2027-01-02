@@ -72,6 +72,7 @@ import {
 import { sanitizeUser, parseBoundedInt, PG_INT_MAX, validateBody } from "../../validation/inputs";
 import { decodeResourceTextFields } from "../../github/importHygiene";
 import { sendCategoryPathError } from "../../repositories/categoryPath";
+import { countResourcesByName } from "../../repositories/resourceNameCounts";
 import { StaleResourceError } from "../../repositories/resourcePublication";
 import { takeExpectedResource, staleEditorMessage } from "../../validation/expectedResource";
 import { staleEditFields } from "../../repositories/resourceEditStaleness";
@@ -1451,13 +1452,15 @@ export function registerAdminContentRoutes(
       // /api/categories resourceCount exactly. getCategoryResourceCount
       // (all-statuses) is intentionally left unchanged — it backs the
       // taxonomy delete guard, which must see pending/rejected rows too.
-      const [approvedCounts, subcategoryCounts] = await Promise.all([
+      const [approvedCounts, subcategoryCounts, heldCounts] = await Promise.all([
         categoryRepo.getResourceCountsByCategory(),
         categoryRepo.getSubcategoryCountsByCategory(),
+        countResourcesByName("category"),
       ]);
       const categoriesWithCounts = categories.map((cat) => ({
         ...cat,
         resourceCount: approvedCounts[cat.name] ?? 0,
+        blockingCount: heldCounts.get(cat.name) ?? 0,
         subcategoryCount: subcategoryCounts[cat.id] ?? 0,
       }));
 
@@ -1591,11 +1594,12 @@ export function registerAdminContentRoutes(
       const subcategories = await categoryRepo.listSubcategories(categoryId);
       const subSubcategoryCounts = await categoryRepo.getSubSubcategoryCountsBySubcategory();
       const resourceCounts = await categoryRepo.getScopedSubcategoryResourceCounts();
+      const heldCounts = await countResourcesByName("subcategory");
 
       const subcategoriesWithCounts = await Promise.all(
         subcategories.map(async (sub) => {
           const count = resourceCounts[sub.id] ?? 0;
-          return { ...sub, resourceCount: count, subSubcategoryCount: subSubcategoryCounts[sub.id] ?? 0 };
+          return { ...sub, resourceCount: count, blockingCount: heldCounts.get(sub.name) ?? 0, subSubcategoryCount: subSubcategoryCounts[sub.id] ?? 0 };
         })
       );
       
@@ -1775,8 +1779,9 @@ export function registerAdminContentRoutes(
       
       // D05: parent-chain-scoped display counts in one query (delete guards stay name-global).
       const resourceCounts = await categoryRepo.getScopedSubSubcategoryResourceCounts();
+      const heldCounts = await countResourcesByName("subSubcategory");
       const subSubcategoriesWithCounts = subSubcategories.map((subSub) => (
-        { ...subSub, resourceCount: resourceCounts[subSub.id] ?? 0 }
+        { ...subSub, resourceCount: resourceCounts[subSub.id] ?? 0, blockingCount: heldCounts.get(subSub.name) ?? 0 }
       ));
       
       res.json(subSubcategoriesWithCounts);
