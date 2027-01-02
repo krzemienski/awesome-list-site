@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } f
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import { useQuery } from "@tanstack/react-query";
 import { useCommandState } from "cmdk";
-import { focusPaletteOpener } from "@/lib/search-dialog-loader";
+import { focusPaletteOpener, notePaletteDraft } from "@/lib/search-dialog-loader";
 import { Command, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import { Clock, Folder, Grid2X2, Info, Plus, Search, X } from "lucide-react";
 import { useLocation } from "wouter";
@@ -124,6 +124,7 @@ function PaletteFooter({ showResults, shownResults, totalMatches }: { showResult
 
 export default function SearchDialog({ isOpen, setIsOpen, initialQuery, opener }: SearchDialogProps) {
   const [query, setQuery] = useState(initialQuery ?? "");
+  useEffect(() => notePaletteDraft(query), [query]);
   const [recentSearches, setRecentSearches] = useState<string[]>(readRecentSearches);
   const debouncedQuery = useDebounce(query, 300);
   const [, navigate] = useLocation();
