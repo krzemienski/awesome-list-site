@@ -24,6 +24,11 @@ function senderKey(email: string) {
     ? `mail:${mailbox.replaceAll('.', '')}@gmail.com` : `mail:${mailbox}@${domain}`;
 }
 
+/** The rows counted under each of a contributor's addresses. */
+function bySender<T extends { email: string | null }>(rows: T[], emails: string[]) {
+  return emails.map(senderKey).map(sender => rows.filter(row => sender && row.email && sender === senderKey(row.email)));
+}
+
 function siteKey(address: string) {
   try {
     const url = new URL(address);
@@ -45,6 +50,22 @@ function submissions() {
     .from(resources).innerJoin(users, eq(resources.submittedBy, users.id));
 }
 
+/** Every contribution a member has sent since this time passed the check on their
+ *  saved address. Production published that check on December 27; before it, an
+ *  address nobody had confirmed could send. */
+const EMAIL_CHECK_SINCE = new Date('2026-12-28T00:00:00Z');
+
+/** Whether the saved address of this account was confirmed at least once. Any
+ *  status counts: a declined or withdrawn row was checked when it was sent. */
+export async function sentSinceEmailCheck(userId: string): Promise<boolean> {
+  const [resource] = await db.select({ id: resources.id }).from(resources)
+    .where(and(eq(resources.submittedBy, userId), gte(resources.createdAt, EMAIL_CHECK_SINCE))).limit(1);
+  if (resource) return true;
+  const [edit] = await db.select({ id: resourceEdits.id }).from(resourceEdits)
+    .where(and(eq(resourceEdits.submittedBy, userId), gte(resourceEdits.createdAt, EMAIL_CHECK_SINCE))).limit(1);
+  return Boolean(edit);
+}
+
 const WEEKLY_LIMIT = 3;
 const WEEK_MS = 7 * 24 * 60 * 60_000;
 
@@ -55,21 +76,19 @@ export type LimitedSubmission<T> = { created: T } | { retryAt: Date };
 // contributor whose work is accepted keeps going. A short transaction lock
 // serializes check + creation across replicas, including two different accounts.
 export function submitWithinLimit<T>(
-  contributor: { email: string; isAdmin: boolean }, url: string, create: () => Promise<T>,
+  contributor: { emails: string[]; isAdmin: boolean }, url: string, create: () => Promise<T>,
 ): Promise<LimitedSubmission<T>> {
   return runInTransaction(async () => {
     if (contributor.isAdmin) return { created: await create() };
     await db.execute(sql`select pg_advisory_xact_lock(hashtext('catalog:weekly-submissions'))`);
-    const sender = senderKey(contributor.email);
     const site = siteKey(url);
     const recent = await submissions()
       .where(and(gte(resources.createdAt, sql`now() - interval '7 days'`), ne(resources.status, 'approved')))
       .orderBy(desc(resources.createdAt));
     const counted = recent.filter(row => row.role !== 'admin');
-    const fromSender = counted.filter(row => sender && row.email && sender === senderKey(row.email));
     const forSite = counted.filter(row => site && site === siteKey(row.url));
     // A place opens when the third-newest counted row leaves the window.
-    const blocking = [fromSender, forSite].flatMap(rows => rows[WEEKLY_LIMIT - 1]?.createdAt ?? []);
+    const blocking = [...bySender(counted, contributor.emails), forSite].flatMap(rows => rows[WEEKLY_LIMIT - 1]?.createdAt ?? []);
     if (blocking.length) {
       return { retryAt: new Date(Math.max(...blocking.map(date => date.getTime())) + WEEK_MS) };
     }
@@ -100,7 +119,7 @@ async function pendingTwin(resourceId: number, changes: unknown): Promise<number
 // Everyone takes the lock, admins too, so that two identical requests cannot
 // both pass the duplicate check before either row exists.
 export function editWithinLimit<T>(
-  contributor: { email: string; isAdmin: boolean },
+  contributor: { emails: string[]; isAdmin: boolean },
   suggestion: { resourceId: number; proposedChanges: unknown },
   create: () => Promise<T>,
 ): Promise<LimitedSubmission<T> | { duplicateId: number }> {
@@ -109,14 +128,15 @@ export function editWithinLimit<T>(
     const duplicateId = await pendingTwin(suggestion.resourceId, suggestion.proposedChanges);
     if (duplicateId !== undefined) return { duplicateId };
     if (!contributor.isAdmin) {
-      const sender = senderKey(contributor.email);
       const recent = await db.select({ createdAt: resourceEdits.createdAt, email: users.email, role: users.role })
         .from(resourceEdits).innerJoin(users, eq(resourceEdits.submittedBy, users.id))
         .where(and(gte(resourceEdits.createdAt, sql`now() - interval '7 days'`), ne(resourceEdits.status, 'approved')))
         .orderBy(desc(resourceEdits.createdAt));
-      const blocking = recent.filter(row => row.role !== 'admin' && sender && row.email && sender === senderKey(row.email))
-        [WEEKLY_LIMIT - 1];
-      if (blocking) return { retryAt: new Date(blocking.createdAt.getTime() + WEEK_MS) };
+      const counted = recent.filter(row => row.role !== 'admin');
+      const blocking = bySender(counted, contributor.emails).flatMap(rows => rows[WEEKLY_LIMIT - 1]?.createdAt ?? []);
+      if (blocking.length) {
+        return { retryAt: new Date(Math.max(...blocking.map(date => date.getTime())) + WEEK_MS) };
+      }
     }
     return { created: await create() };
   });

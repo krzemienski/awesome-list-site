@@ -97,6 +97,21 @@ export async function clerkUserHasVerifiedEmail(
   return holdsVerifiedEmail(await clerkClient.users.getUser(clerkUserId), email);
 }
 
+/** The addresses a contributor's weekly limit is counted under, or null to
+ *  refuse: the saved one if Clerk holds it as verified, else the saved one and
+ *  the verified primary. Their rows stay under the saved address, which is never
+ *  rewritten here, so a new primary cannot empty its count. Throws if Clerk
+ *  cannot be reached. */
+export async function contributorAddresses(
+  clerkUserId: string,
+  saved: string,
+): Promise<string[] | null> {
+  const clerkUser = await clerkClient.users.getUser(clerkUserId);
+  if (holdsVerifiedEmail(clerkUser, saved)) return [saved];
+  const primary = clerkUser.emailAddresses.find((e) => e.id === clerkUser.primaryEmailAddressId);
+  return primary?.verification?.status === "verified" ? [saved, primary.emailAddress] : null;
+}
+
 /** Same check starting from a users row id (no session): the row id is either
  *  the Clerk user id itself or the externalId of a linked Clerk user. */
 export async function rowEmailIsVerifiedInClerk(rowId: string, email: string): Promise<boolean> {
