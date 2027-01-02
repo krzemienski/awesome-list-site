@@ -49,11 +49,12 @@ interface NotFoundProps {
 }
 
 export default function NotFound({ suggestion: given, suggestFrom, removedResource, reason }: NotFoundProps) {
-  useMissingRouteTelemetry(true);
   const [pathname] = useLocation();
   const suggestion = given ?? (suggestFrom && findRouteSuggestion(pathname, suggestFrom.nav, suggestFrom.search));
   const seo = removedResource ? removedResourceSeo(removedResource.title) : null;
   const notFoundReason: NotFoundReason = reason ?? (removedResource ? "resource_removed" : "route_unknown");
+  // A removed resource answers 410 on purpose: no link of ours is broken.
+  useMissingRouteTelemetry(notFoundReason !== "resource_removed");
   const lastMissingPath = useRef<string | null>(null);
   // One report per missing path, including a second missing page reached by
   // in-app navigation while this component stays mounted.
