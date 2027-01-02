@@ -797,7 +797,8 @@ export class LearningJourneyRepository {
           currentStepId: resolveCurrentStepId(allSteps, completedSet),
           completedSteps,
           lastAccessedAt: new Date(),
-          completedAt: allCompleted ? new Date() : null
+          // A finished journey keeps the date it was first finished.
+          completedAt: allCompleted ? current.completedAt ?? new Date() : null
         })
         .where(
           and(
