@@ -129,14 +129,17 @@ export async function signOutAndVerify(): Promise<void> {
 
 /** "Sign out all devices" failed at the server: its reason, when it gave one. */
 class SignOutAllError extends Error {
-  constructor(reason = 'Signing out all devices could not be confirmed. Try again') {
+  constructor(reason = 'Signing out all devices could not be confirmed') {
     super(reason);
   }
 }
 
 /** What a failed sign-out says, in the account menu and on /logout. */
 export function signOutFailureMessage(error: unknown): string {
-  if (error instanceof SignOutAllError) return `${error.message.replace(/\.$/, '')}.`;
+  if (error instanceof SignOutAllError) {
+    const reason = `${error.message.replace(/\.$/, '')}.`;
+    return /try again/i.test(reason) ? reason : `${reason} Try again.`;
+  }
   // Whatever failed, the session may or may not have ended: claim neither.
   const doubt = 'You may still be signed in on this device.';
   if (error instanceof ClerkLoadError) {
@@ -280,7 +283,10 @@ export function useAuth() {
       }).catch(() => { throw new SignOutAllError(); });
       if (!response.ok) {
         const body = await response.json().catch(() => null);
-        throw new SignOutAllError(body?.message || undefined);
+        // Only these two say something the member can use; a generic
+        // "Unauthorized" or "Internal Server Error" does not.
+        const useful = response.status === 429 || (response.status === 502 && body?.sessionsActive);
+        throw new SignOutAllError(useful ? body?.message : undefined);
       }
       await signOutAndVerify();
     },
