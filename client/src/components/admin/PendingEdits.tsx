@@ -31,6 +31,8 @@ interface ResourceEditWithResource extends ResourceEdit {
   resource: Resource;
   /** Joined submitter email (null when the user row is gone). */
   submittedByEmail?: string | null;
+  /** Suggested fields (or "status") that moved since; the edit cannot merge. */
+  staleFields?: string[];
 }
 
 const MIN_REJECTION_REASON_LENGTH = 10;
@@ -246,12 +248,8 @@ export default function PendingEdits() {
     }
   };
 
-  const hasConflict = (edit: ResourceEditWithResource) => {
-    if (!edit.resource || !edit.originalResourceUpdatedAt) return false;
-    const originalTime = new Date(edit.originalResourceUpdatedAt).getTime();
-    const currentTime = edit.resource.updatedAt ? new Date(edit.resource.updatedAt).getTime() : Date.now();
-    return currentTime > originalTime;
-  };
+  // The server decides: only a change to what was suggested, or to the status, conflicts.
+  const hasConflict = (edit: ResourceEditWithResource) => (edit.staleFields?.length ?? 0) > 0;
 
   // BUG-027 (run19): shared site-wide date+time style from lib/utils.
   const formatDate = (dateString: string | Date) => formatAdminDateTime(dateString);
@@ -575,8 +573,9 @@ export default function PendingEdits() {
                         Conflict Detected
                       </h4>
                       <p className="text-sm text-foreground mt-1">
-                        The resource has been modified since this edit was suggested, so it
-                        can no longer be approved. Reject it, or ask the contributor to resubmit.
+                        The resource&apos;s {selectedEdit.staleFields?.join(", ")} changed since this edit
+                        was suggested, so it can no longer be approved. Reject it, or ask the contributor
+                        to resubmit.
                       </p>
                     </div>
                   </div>
@@ -665,8 +664,9 @@ export default function PendingEdits() {
                   <div className={"flex items-start gap-2 text-[var(--status-warn)]" /* DS-OK: status warn */}>
                     <AlertTriangle className="h-4 w-4 mt-0.5" />
                     <span>
-                      This edit can&apos;t be merged: "{editToApprove?.resource?.title}" was changed after it
-                      was suggested, and merging it could undo those newer changes.
+                      This edit can&apos;t be merged: the {editToApprove.staleFields?.join(", ")} of "
+                      {editToApprove.resource?.title}" changed after it was suggested, and merging it could
+                      undo those newer changes.
                     </span>
                   </div>
                   <p className="text-foreground">
