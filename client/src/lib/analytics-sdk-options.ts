@@ -170,6 +170,19 @@ interface AmplitudeEnrichmentEvent {
 export const amplitudeUrlScrubPlugin = {
   name: 'awesome-video-url-scrub',
   type: 'enrichment' as const,
+  // setOptOut(true) stops new events only: a failed upload stays queued and is
+  // retried. A transport that answers null makes the SDK drop the batch and
+  // remove it from storage (analytics-core destination.js). Replacing
+  // config.transportProvider from a plugin is NOT a documented API: re-check
+  // this on every Amplitude upgrade.
+  setup: (config: { transportProvider: { send: (...args: never[]) => Promise<unknown> } }): Promise<void> => {
+    const transport = config.transportProvider;
+    config.transportProvider = {
+      send: (...args: never[]) =>
+        isAnalyticsSuppressed() || getAnalyticsConsent() !== 'granted' ? Promise.resolve(null) : transport.send(...args),
+    };
+    return Promise.resolve();
+  },
   // Also drops every event (autocapture page views included) on a QA path or
   // in an admin session, like PostHog's before_send. Autocapture records the
   // Decline/Save click before React's handler stores the withdrawal, but the

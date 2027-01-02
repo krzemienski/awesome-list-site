@@ -84,7 +84,8 @@ typed helper (analytics.ts: trackSearch, trackJourneyStart, …)
   events) that holds an event only while `vendorSdksAllowed()` is true (a
   grant and not suppressed) and the SDK is not ready yet, and a revoke kill
   switch that clears it (`optOutGA` / `optOutMixpanel` / `optOutPostHog` /
-  `optOutAmplitude`). The buffer also covers the gap before init starts: with
+  `optOutAmplitude`). Amplitude uploads already queued for a retry are dropped by
+  its transport once consent is withdrawn (`analytics-sdk-options.ts`). The buffer also covers the gap before init starts: with
   a stored grant, `page_viewed` fires when React mounts, while `main.tsx`
   starts the SDKs only after first paint. The buffer is flushed once each SDK
   is ready. Page context (`page_path`, Mixpanel's `$current_url`) is read when
