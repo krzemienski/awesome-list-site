@@ -124,8 +124,7 @@ export const useAnalytics = () => {
         vitalsStartedRef.current = true;
         // Fetched now, outside the first load. The observers read what the
         // browser kept from before the library arrives, with limits listed in
-        // docs/ANALYTICS.md (`performance`). Without the file this visit sends
-        // no vitals and nothing else changes.
+        // docs/ANALYTICS.md (`performance`).
         void import('web-vitals').then(
           ({ onCLS, onFCP, onINP, onLCP, onTTFB }) => {
             onLCP((metric) => trackPerformance('lcp', metric.value, pageTypeOf(metric)));
@@ -134,7 +133,7 @@ export const useAnalytics = () => {
             onFCP((metric) => trackPerformance('fcp', metric.value, pageTypeOf(metric)));
             onTTFB((metric) => trackPerformance('ttfb', metric.value, pageTypeOf(metric)));
           },
-          () => {},
+          () => { /* this visit sends no vitals; nothing else changes */ },
         );
       }
 
