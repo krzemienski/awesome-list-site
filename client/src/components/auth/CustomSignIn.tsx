@@ -54,6 +54,7 @@ export default function CustomSignIn() {
   const finishing = useRef(false);
   const ticketTried = useRef(false);
   const returning = useRef(false);
+  const quiet = useRef(false);
 
   const finish = useCallback(async () => {
     finishing.current = true;
@@ -94,7 +95,8 @@ export default function CustomSignIn() {
 
   // The box is above the form: on a phone it is off screen when a button is pressed.
   useEffect(() => {
-    if (problem.global) alertRef.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+    if (problem.global && !quiet.current) alertRef.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+    quiet.current = false;
   }, [problem]);
 
   const fail = useCallback(
@@ -323,6 +325,8 @@ export default function CustomSignIn() {
     const timer = window.setTimeout(() => {
       setProviderToStart(null);
       setRedirecting(null);
+      // Not a response to anything just pressed: don't pull the page from a field in use.
+      quiet.current = document.activeElement instanceof HTMLInputElement;
       setProblem({ ...NO_PROBLEM, global: PROVIDER_DID_NOT_OPEN });
     }, PROVIDER_REDIRECT_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
