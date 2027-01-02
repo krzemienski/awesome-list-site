@@ -1,3 +1,7 @@
+import { hasClerkSessionHint } from "@/lib/clerk-bridge";
+import { hasOwnerSessionHint } from "@/lib/analytics-suppression";
+import { safeSessionGetItem, safeSessionSetItem } from "@/lib/safeStorage";
+
 /**
  * Search text that must not appear in the page address: the automatic page
  * views of Google and Replit send the address as it is. The address carries a
@@ -5,6 +9,7 @@
  * searches apart, and the text stays in this tab.
  */
 const STORAGE_KEY = "private-searches";
+const OWNER_KEY = "private-searches-owner";
 // Not `q`, `s`, `search` or `query`: GA4 reports those as search terms.
 export const PRIVATE_SEARCH_PARAM = "find";
 
@@ -47,7 +52,25 @@ export function forgetPrivateSearches(): void {
   texts = {};
   try {
     window.sessionStorage.removeItem(STORAGE_KEY);
+    window.sessionStorage.removeItem(OWNER_KEY);
   } catch {
     // Storage is blocked: nothing was saved.
   }
+}
+
+/**
+ * Runs on every answer to "who is signed in", before a page renders with it.
+ * Searches go when another account takes over, or the session has really ended:
+ * an expired token also answers "signed out" while the browser still holds the
+ * session, and then they stay for the member who made them. Stored text with
+ * no recorded owner is dropped too.
+ */
+export function settlePrivateSearches(userId: string | undefined): void {
+  if (!userId) {
+    if (!hasClerkSessionHint() && !hasOwnerSessionHint()) forgetPrivateSearches();
+    return;
+  }
+  const owner = safeSessionGetItem(OWNER_KEY);
+  if (owner ? owner !== userId : safeSessionGetItem(STORAGE_KEY) !== null) forgetPrivateSearches();
+  safeSessionSetItem(OWNER_KEY, userId);
 }
