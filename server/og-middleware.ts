@@ -63,6 +63,7 @@ import {
 } from "@shared/seo-templates";
 import {
   RESOURCE_FORMAT_LABELS,
+  NON_ORGANIZATION_PROVIDERS,
   RESOURCE_PROVIDER_LABELS,
   RESOURCE_SKILL_LEVEL_LABELS,
 } from "@shared/resourceFacets-core";
@@ -1828,7 +1829,7 @@ function homeShellChrome(): string {
               ? { description: String(resource.description).slice(0, 500) }
               : {}),
             url: resource.url,
-            ...(provider && provider !== "unknown"
+            ...(provider && !NON_ORGANIZATION_PROVIDERS.includes(provider)
               ? {
                   provider: {
                     "@type": "Organization",
