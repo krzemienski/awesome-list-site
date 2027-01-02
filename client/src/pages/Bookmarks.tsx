@@ -1,5 +1,6 @@
 import StatePanel, { RetryButton } from "@/components/layout/StatePanel";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { listedSaveCounts } from "@/lib/bookmark-counts";
 import { focusElement, focusPageHeading, handoffFocusOnUnmount, handoffFocusToSiblingControl } from "@/hooks/focus-handoff";
 import { useMutation, useQuery } from "@tanstack/react-query";
 import {
@@ -253,6 +254,8 @@ export default function Bookmarks() {
       done: active.filter((bookmark) => bookmark.queueStatus === "done").length,
     };
   }, [bookmarks]);
+
+  const listed = listedSaveCounts(bookmarks, archiveFilter === "archived");
 
   const filteredBookmarks = useMemo(() => {
     const rows = bookmarks.filter((bookmark) => {
@@ -573,7 +576,7 @@ export default function Bookmarks() {
                 <Bookmark className="h-4 w-4" aria-hidden="true" />
                 All saved
               </span>
-              <span>{bookmarks.length}</span>
+              <span>{listed.all}</span>
             </button>
             {collections.map((collection, index) => (
               <div key={collection.id} className="flex items-center gap-1">
@@ -596,7 +599,7 @@ export default function Bookmarks() {
                       {collection.archivedAt ? "Archived · " : ""}
                       {collection.name}
                     </span>
-                    <span className="shrink-0">{collection.itemCount}</span>
+                    <span className="shrink-0">{listed.in(collection.id)}</span>
                   </span>
                 </button>
                 {collections.length > 1 && <div className="flex" role="group" aria-label={`Reorder ${collection.name}`} data-reorder-collection={collection.id}>
@@ -637,11 +640,11 @@ export default function Bookmarks() {
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="all">All saved ({bookmarks.length})</SelectItem>
+                <SelectItem value="all">All saved ({listed.all})</SelectItem>
                 {collections.map((collection) => (
                   <SelectItem key={collection.id} value={String(collection.id)}>
                     {collection.archivedAt ? "Archived · " : ""}
-                    {collection.name} ({collection.itemCount})
+                    {collection.name} ({listed.in(collection.id)})
                   </SelectItem>
                 ))}
               </SelectContent>
@@ -662,8 +665,8 @@ export default function Bookmarks() {
                     {selectedCollection.archivedAt && <Badge variant="secondary">Archived</Badge>}
                   </div>
                   <p className="mt-1 text-sm text-muted-foreground">
-                    {selectedCollection.itemCount} saved{" "}
-                    {selectedCollection.itemCount === 1 ? "resource" : "resources"}
+                    {listed.in(selectedCollection.id)} saved{" "}
+                    {listed.in(selectedCollection.id) === 1 ? "resource" : "resources"}
                   </p>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -1127,7 +1130,7 @@ export default function Bookmarks() {
               Bookmark resources as you browse. They will land here ready to organize.
             </StatePanel>
           ) : selectedCollection &&
-            selectedCollection.itemCount === 0 &&
+            !bookmarks.some((bookmark) => bookmark.collectionIds.includes(selectedCollection.id)) &&
             statusFilter === "all" &&
             archiveFilter === "active" ? (
             <StatePanel tone="empty" label="Empty collection" title="This collection is empty" inline
