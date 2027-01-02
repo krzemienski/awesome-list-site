@@ -572,7 +572,13 @@ export default function Home({ nav, navLoading }: HomeProps) {
     const timer = window.setTimeout(() => setKindCountsWaitOver(true), KIND_COUNTS_MAX_WAIT_MS);
     return () => window.clearTimeout(timer);
   }, []);
-  const kindCountsLoading = !kindCountsWaitOver && kindCountsQuery.isLoading
+  // A tag filter counts its chips from the corpus, and an error card has none:
+  // neither waits, and neither may fall back to waiting afterwards.
+  const kindCountsUnneeded = selectedTags.length > 0 || queryUnavailableReason(homeQuery) !== null;
+  useEffect(() => {
+    if (kindCountsUnneeded) setKindCountsWaitOver(true);
+  }, [kindCountsUnneeded]);
+  const kindCountsLoading = !kindCountsWaitOver && !kindCountsUnneeded && kindCountsQuery.isLoading
     && !kindCountsQuery.isFetched && kindCountsQuery.failureCount === 0;
 
   // C4-V1-03: a fetch started offline is paused, not failed (no loading, no

@@ -10,9 +10,10 @@ import { transitionResourceInTransaction, withResourcePublication } from "../rep
 import type { SingleLinkCheck } from "../services/linkRemediation";
 import { decodeHtmlEntities } from "../github/importHygiene";
 import {
-  cleanDescription, cleanTags, cleanTitle, descriptionProblem, pageWasRead, providerFromUrl, quoteProblem, titleProblem,
+  cleanDescription, cleanTags, cleanTitle, descriptionProblem, pageWasRead, quoteProblem, titleProblem,
   type AgentAnswer,
 } from "./enrichmentFields";
+import { providerFromUrl } from "../lib/resourceProvider";
 import { REASONS, retryRead } from "./enrichmentRecovery";
 import { promoteEnrichmentSuggestions } from "./promoteEnrichmentSuggestions";
 import type { UrlMetadata } from "./urlScraper";
