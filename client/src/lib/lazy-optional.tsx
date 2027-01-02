@@ -22,17 +22,20 @@ export function retryOptionalChunks() {
 }
 
 /**
- * The address of the chunk that failed. WebKit's message has none ("Importing
- * a module script failed."), so it is then read from the importer's own
- * `import("./chunk-hash.js")`, which the build leaves as a literal. A failed
- * CSS preload is not a failed module, so the importer itself runs again.
+ * The address of the chunk the importer asks for, read from its own
+ * `import("./chunk-hash.js")`, which the build leaves as a literal. The error
+ * message is no guide when there is one: WebKit's names no file, and another
+ * browser's can name a shared dependency, whose module must never stand in for
+ * the chunk. A literal followed by `.then` picks a part of a merged file, so
+ * its address alone is not the same module. A failed CSS preload is not a
+ * failed module, so the importer itself runs again.
  */
 function failedChunkUrl(error: unknown, importer: () => unknown): string | undefined {
   const message = error instanceof Error ? error.message : "";
   if (message.startsWith("Unable to preload")) return undefined;
-  const raw =
-    /https?:\/\/[^\s"')]+/.exec(message)?.[0] ??
-    /\bimport\(\s*["'`]([^"'`]+)["'`]/.exec(String(importer))?.[1];
+  const literal = /\bimport\(\s*["'`]([^"'`]+)["'`]\s*\)(\s*\.then\b)?/.exec(String(importer));
+  if (literal?.[2]) return undefined;
+  const raw = literal?.[1] ?? /https?:\/\/[^\s"')]+/.exec(message)?.[0];
   if (!raw) return undefined;
   const url = new URL(raw, import.meta.url);
   return url.origin + url.pathname;
