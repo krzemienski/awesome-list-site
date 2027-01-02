@@ -9,11 +9,11 @@ import { Component, lazy, Suspense, type ComponentProps, type ComponentType } fr
  * browser's module map caches a failed `import()` per URL, so calling the same
  * import again rejects without a request. The lazy is therefore recreated, and
  * the retry imports the failed chunk's URL with a `?retry=n` suffix, which the
- * browser has never seen. The chunk's own dependencies keep their URLs and are
- * shared with the app. The retry is triggered when the browser reports
- * `online`, when the component mounts again, and when `retryOptionalChunks()`
- * is called (route change, user intent), never by a loop. A browser whose
- * error omits the URL cannot retry and keeps the chunk hidden until reload.
+ * browser has never seen (`retryingImport`). The chunk's own dependencies keep
+ * their URLs and are shared with the app. The retry is triggered when the
+ * browser reports `online`, when the component mounts again, and when
+ * `retryOptionalChunks()` is called (route change, user intent), never by a
+ * loop.
  */
 const RETRY_EVENT = "awesome:retry-optional-chunks";
 
@@ -21,11 +21,40 @@ export function retryOptionalChunks() {
   window.dispatchEvent(new Event(RETRY_EVENT));
 }
 
-function failedChunkUrl(error: unknown): string | undefined {
-  const raw = error instanceof Error ? /https?:\/\/[^\s"')]+/.exec(error.message)?.[0] : undefined;
+/**
+ * The address of the chunk the importer asks for, read from its own
+ * `import("./chunk-hash.js")`, which the build leaves as a literal. The error
+ * message is no guide when there is one: WebKit's names no file, and another
+ * browser's can name a shared dependency, whose module must never stand in for
+ * the chunk. A literal followed by `.then` picks a part of a merged file, so
+ * its address alone is not the same module. A failed CSS preload is not a
+ * failed module, so the importer itself runs again.
+ */
+function failedChunkUrl(error: unknown, importer: () => unknown): string | undefined {
+  const message = error instanceof Error ? error.message : "";
+  if (message.startsWith("Unable to preload")) return undefined;
+  const literal = /\bimport\(\s*["'`]([^"'`]+)["'`]\s*\)(\s*\.then\b)?/.exec(String(importer));
+  if (literal?.[2]) return undefined;
+  const raw = literal?.[1] ?? /https?:\/\/[^\s"')]+/.exec(message)?.[0];
   if (!raw) return undefined;
-  const url = new URL(raw);
+  const url = new URL(raw, import.meta.url);
   return url.origin + url.pathname;
+}
+
+/** `importer`, except that after a failure it asks for an address the browser
+ * has not cached as failed. */
+export function retryingImport<M>(importer: () => Promise<M>): () => Promise<M> {
+  let failedUrl: string | undefined;
+  let attempt = 0;
+  return () => {
+    const load = failedUrl
+      ? (import(/* @vite-ignore */ `${failedUrl}?retry=${++attempt}`) as Promise<M>)
+      : importer();
+    return load.catch((error: unknown) => {
+      failedUrl = failedChunkUrl(error, importer) ?? failedUrl;
+      throw error;
+    });
+  };
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any -- props are contravariant; any accepts every component's own props
@@ -34,17 +63,13 @@ export function lazyOptional<M, T extends ComponentType<any>>(
   pick: (module: M) => T = (module) => (module as { default: T }).default,
 ) {
   let failed = false;
-  let failedUrl: string | undefined;
-  let attempt = 0;
-  const load = (): Promise<M> =>
-    failedUrl ? import(/* @vite-ignore */ `${failedUrl}?retry=${++attempt}`) : importer();
+  const load = retryingImport(importer);
   const create = () =>
     lazy(() =>
       load().then(
         (module) => ({ default: pick(module) }),
         (error: unknown) => {
           failed = true;
-          failedUrl = failedChunkUrl(error) ?? failedUrl;
           throw error;
         },
       ),
