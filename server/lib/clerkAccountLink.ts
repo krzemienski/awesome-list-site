@@ -97,17 +97,19 @@ export async function clerkUserHasVerifiedEmail(
   return holdsVerifiedEmail(await clerkClient.users.getUser(clerkUserId), email);
 }
 
-/** The verified address a contributor passes on, from one read of the Clerk
- *  user: the saved one if Clerk still holds it as verified, else the primary if
- *  that is verified, else null. Throws if Clerk cannot be reached. */
-export async function verifiedContributorAddress(
+/** The addresses a contributor's weekly limit is counted under, or null to
+ *  refuse: the saved one if Clerk holds it as verified, else the saved one and
+ *  the verified primary. Their rows stay under the saved address, which is never
+ *  rewritten here, so a new primary cannot empty its count. Throws if Clerk
+ *  cannot be reached. */
+export async function contributorAddresses(
   clerkUserId: string,
-  saved: string | null,
-): Promise<string | null> {
+  saved: string,
+): Promise<string[] | null> {
   const clerkUser = await clerkClient.users.getUser(clerkUserId);
-  if (saved && holdsVerifiedEmail(clerkUser, saved)) return saved;
+  if (holdsVerifiedEmail(clerkUser, saved)) return [saved];
   const primary = clerkUser.emailAddresses.find((e) => e.id === clerkUser.primaryEmailAddressId);
-  return primary?.verification?.status === "verified" ? primary.emailAddress : null;
+  return primary?.verification?.status === "verified" ? [saved, primary.emailAddress] : null;
 }
 
 /** Same check starting from a users row id (no session): the row id is either

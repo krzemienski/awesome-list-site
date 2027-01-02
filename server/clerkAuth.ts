@@ -127,8 +127,8 @@ export function getSessionIdentity(req: Request): ClerkSessionIdentity | null {
  *
  * - Migrated users: found directly by the bridge id.
  * - First-time Clerk users: inserted once with identity snapshot from the
- *   session claims (identity stays Clerk-owned afterwards; the row is not
- *   re-synced here; only server/lib/contributorEmail.ts replaces its address). `onConflictDoNothing` + re-select keeps this race-safe.
+ *   session claims (identity stays Clerk-owned afterwards; the row is never
+ *   re-synced). `onConflictDoNothing` + re-select keeps this race-safe.
  * - Email collision (a pre-existing local row owns the email but has a
  *   different id): FAIL CLOSED. Session email claims are not proof of
  *   ownership strong enough to bind a session to an existing account —

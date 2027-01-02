@@ -1,7 +1,7 @@
 import { publicRead } from "../../db/publicRead";
 import { loadHomeNav } from "../../home-ssr-data";
 import { getSessionIdentity } from "../../clerkAuth";
-import { contributorEmail } from "../../lib/contributorEmail";
+import { contributorAddresses } from "../../lib/clerkAccountLink";
 import { editWithinLimit, submitWithinLimit } from "../../lib/submissionGroups";
 /**
  * ----------------------------------------------------------------------------
@@ -776,28 +776,26 @@ export function registerCatalogContributionsRoutes(
   // POST /api/resources - Submit new resource (authenticated)
   // Mounted on both the canonical path and the /api/submit alias (BUG-019) via a
   // shared handler so both inherit the identical auth + validation chain.
-  // Answers the request and returns true unless the member's email is confirmed.
-  // Admins can publish directly, and an owner-password session has no Clerk identity to check.
-  const refuseUnconfirmedEmail = async (req: Request, res: Response) => {
-    if (req.dbUser?.role === 'admin') return false;
+  // Returns the addresses to count the weekly limit under. Answers the request
+  // and returns null unless the member's email is confirmed. Admins can publish
+  // directly, and an owner-password session has no Clerk identity to check.
+  const confirmedSenders = async (req: Request, res: Response): Promise<string[] | null> => {
+    if (req.dbUser?.role === 'admin') return [];
     const identity = getSessionIdentity(req);
+    const saved = req.dbUser?.email;
     try {
-      const email = identity && req.dbUser ? await contributorEmail(req.dbUser, identity.clerkUserId) : null;
-      if (email && req.dbUser) {
-        // The limit below reads the address from the request's user.
-        req.dbUser = { ...req.dbUser, email };
-        return false;
-      }
+      const addresses = identity && saved ? await contributorAddresses(identity.clerkUserId, saved) : null;
+      if (addresses) return addresses;
     } catch (error) {
       logger.error('Could not check a contributor email with Clerk:', error);
       res.status(503).json({ message: 'We could not check your email. Please try again later.' });
-      return true;
+      return null;
     }
     res.status(403).json({
       error: 'email_unconfirmed',
       message: 'Confirm your email address before you send this for review. Nothing was sent.',
     });
-    return true;
+    return null;
   };
 
   const createResourceHandler = async (req: Request, res: Response) => {
@@ -906,11 +904,12 @@ export function registerCatalogContributionsRoutes(
         metadata: submitValidation.data.metadata,
       });
 
-      if (await refuseUnconfirmedEmail(req, res)) return;
+      const emails = await confirmedSenders(req, res);
+      if (!emails) return;
 
       // BUG-012: unique-constraint safety net (Postgres error code 23505)
       try {
-        const outcome = await submitWithinLimit({ email: req.dbUser.email ?? "", isAdmin: req.dbUser.role === 'admin' }, resourceData.url, () => resourceRepo.createResource({
+        const outcome = await submitWithinLimit({ emails, isAdmin: req.dbUser.role === 'admin' }, resourceData.url, () => resourceRepo.createResource({
           ...resourceData,
           ...filedUnder,
           submittedBy: userId,
@@ -1280,11 +1279,12 @@ export function registerCatalogContributionsRoutes(
         }
       }
       
-      if (await refuseUnconfirmedEmail(req as Request, res)) return;
+      const emails = await confirmedSenders(req as Request, res);
+      if (!emails) return;
 
       const contributor = (req as Request).dbUser;
       const outcome = await editWithinLimit(
-        { email: contributor?.email ?? "", isAdmin: contributor?.role === 'admin' },
+        { emails, isAdmin: contributor?.role === 'admin' },
         // BUG-041 (run25): re-submitting the exact same suggestion must not
         // pile identical rows into the review queue.
         { resourceId, proposedChanges: sanitizedChanges },
