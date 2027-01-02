@@ -183,9 +183,12 @@ export default function CustomSignIn() {
     });
   }, [online, signIn, run, fail, advance, setLocation]);
 
+  // A pending provider redirect holds the form too: a second attempt would replace it.
+  const waiting = busy || redirecting !== null;
+
   const submitPassword = (event: FormEvent) => {
     event.preventDefault();
-    if (busy) return;
+    if (waiting) return;
     const trimmed = (emailRef.current?.value ?? email).trim();
     setEmail(trimmed);
     const secret = passwordRef.current?.value ?? password;
@@ -206,7 +209,7 @@ export default function CustomSignIn() {
 
   // Both emailed codes start the same way: name the account, then ask for a code.
   const startCode = (next: "email-code" | "reset-code") => {
-    if (busy) return;
+    if (waiting) return;
     const trimmed = (emailRef.current?.value ?? email).trim();
     setEmail(trimmed);
     if (!trimmed) {
@@ -377,14 +380,14 @@ export default function CustomSignIn() {
               onChange={(event) => setPassword(event.target.value)}
             />
             {/* aria-disabled, not disabled: a disabled button drops keyboard focus. */}
-            <Button type="submit" className="aria-disabled:opacity-60" aria-disabled={busy} data-testid="button-sign-in-submit">
+            <Button type="submit" className="aria-disabled:opacity-60" aria-disabled={waiting} data-testid="button-sign-in-submit">
               {busy ? "Signing in…" : "Sign in"}
             </Button>
             <Button
               type="button"
               variant="outline"
               className="auth-edge aria-disabled:opacity-60"
-              aria-disabled={busy}
+              aria-disabled={waiting}
               onClick={() => startCode("email-code")}
               data-testid="button-sign-in-email-code"
             >
@@ -394,7 +397,7 @@ export default function CustomSignIn() {
               type="button"
               variant="link"
               className="min-h-11 aria-disabled:opacity-60"
-              aria-disabled={busy}
+              aria-disabled={waiting}
               onClick={() => startCode("reset-code")}
               data-testid="button-sign-in-forgot-password"
             >
