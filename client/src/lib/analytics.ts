@@ -18,7 +18,7 @@
 //    share) are ADDED with dedicated recommended parameters.
 //  - No PII is ever sent (no email/password/token/raw copied text).
 
-import { safeSessionGetItem, safeSessionSetItem } from '@/lib/safeStorage';
+import { safeGetItem, safeSetItem, safeSessionGetItem, safeSessionSetItem } from '@/lib/safeStorage';
 import { captureAcquisition, getAcquisition } from './acquisition';
 import type { AnalyticsDispatchRequest, SubmitAnalyticsFlow } from './analytics-dispatch';
 import { hasDeclinedAnalytics, isAnalyticsSuppressed, saveConsentChoice, syncReplitPageviewOptOut } from './analytics-suppression';
@@ -91,8 +91,16 @@ export const isConsentDecidedOrDismissed = (): boolean =>
 export const vendorSdksAllowed = (): boolean =>
   getAnalyticsConsent() === 'granted' && !isAnalyticsSuppressed();
 
+// How often analytics was refused here. Queued events carry the count they were
+// recorded under; a count, unlike a time, survives a clock that jumps.
+const WITHDRAWALS_KEY = 'analytics-consent-withdrawals';
+export const consentWithdrawals = (): number => Number(safeGetItem(WITHDRAWALS_KEY));
+
 export const setAnalyticsConsent = (value: 'granted' | 'denied') => {
-  if (value === 'denied') submissionConsentVersion++;
+  if (value === 'denied') {
+    submissionConsentVersion++;
+    safeSetItem(WITHDRAWALS_KEY, String(consentWithdrawals() + 1));
+  }
   saveConsentChoice(value);
   if (typeof window !== 'undefined') {
     syncReplitPageviewOptOut();

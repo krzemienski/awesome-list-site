@@ -50,8 +50,13 @@ export interface BaseEntityWithCount {
   name: string;
   slug: string;
   resourceCount: number;
+  /** Resources of every status, which the server's delete guard counts. */
+  blockingCount?: number;
   [key: string]: any;
 }
+
+/** What stops a delete. `resourceCount` is the published figure the table shows. */
+const heldCount = (item: BaseEntityWithCount): number => item.blockingCount ?? item.resourceCount;
 
 /**
  * Configuration for parent entity relationships.
@@ -1830,8 +1835,8 @@ export default function GenericCrudManager<T extends BaseEntityWithCount>({
 
   // Bulk selection helpers
   const selectableItems = useMemo(() => {
-    // Items that can be selected for bulk delete (resourceCount === 0)
-    return (paginatedItems || []).filter(item => item.resourceCount === 0);
+    // Items that can be selected for bulk delete (no resource holds them)
+    return (paginatedItems || []).filter(item => heldCount(item) === 0);
   }, [paginatedItems]);
 
   const allSelectableOnPageSelected = useMemo(() => {
@@ -1878,11 +1883,11 @@ export default function GenericCrudManager<T extends BaseEntityWithCount>({
 
   // Check if any selected items have resources (can't be deleted)
   const selectedWithResources = useMemo(() => {
-    return selectedItems.filter(item => item.resourceCount > 0);
+    return selectedItems.filter(item => heldCount(item) > 0);
   }, [selectedItems]);
 
   const deletableSelectedItems = useMemo(() => {
-    return selectedItems.filter(item => item.resourceCount === 0);
+    return selectedItems.filter(item => heldCount(item) === 0);
   }, [selectedItems]);
 
   // Create mutation
@@ -2626,7 +2631,12 @@ export default function GenericCrudManager<T extends BaseEntityWithCount>({
   const getDeleteBlocker = (item: T): { count: number; reason: string } | null => {
     const describe = (count: number, singular: string, plural: string) =>
       ({ count, reason: `${count} ${count === 1 ? singular : plural} still assigned` });
-    if (item.resourceCount > 0) return describe(item.resourceCount, "resource", "resources");
+    const held = heldCount(item);
+    // The table shows published resources, so say what else is counted.
+    if (held > 0) {
+      const blocker = describe(held, "resource", "resources");
+      return held > item.resourceCount ? { ...blocker, reason: `${blocker.reason} (counting every status)` } : blocker;
+    }
     const children = childCount ? Number(item[childCount.key] ?? 0) : 0;
     if (childCount && children > 0) return describe(children, childCount.singular, childCount.plural);
     return null;
@@ -2978,8 +2988,8 @@ export default function GenericCrudManager<T extends BaseEntityWithCount>({
                           onCheckedChange={(checked) => handleSelectItem(item.id, checked as boolean)}
                           aria-label={`Select ${item.name}`}
                           data-testid={`checkbox-select-${item.id}`}
-                          disabled={item.resourceCount > 0}
-                          title={item.resourceCount > 0 ? `Cannot select: has ${item.resourceCount} resources` : undefined}
+                          disabled={heldCount(item) > 0}
+                          title={heldCount(item) > 0 ? `Cannot select: has ${heldCount(item)} resources` : undefined}
                         />
                       </td>
                     )}

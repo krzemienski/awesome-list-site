@@ -510,6 +510,12 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
     });
   };
 
+  // BUG-023 (run14): resolve select IDs back to taxonomy NAMES before diffing
+  // and submitting — the edit queue stores/merges these values verbatim, and
+  // the old→new diff must compare like with like or no-op submits pass.
+  const idToName = (list: { id: number; name: string }[], id?: string) =>
+    id ? list.find((x) => x.id.toString() === id)?.name ?? id : "";
+
   const submitMutation = useMutation({
     mutationFn: async ({ data, changedFields }: { data: SuggestEditFormData; changedFields: string[] }) => {
       // C01/C02: send ONE value map of the changed fields only. The server
@@ -548,7 +554,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
       void queryClient.invalidateQueries({ queryKey: ['/api/resources'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/user/contributions'] });
     },
-    onError: (error: Error) => {
+    onError: (error: Error, { data }) => {
       // C05: a duplicate URL is a field problem — explain it next to the URL.
       const duplicate = duplicateFrom(error);
       if (duplicate) {
@@ -570,8 +576,11 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
         subcategory: filteredSubcategories.length > 0,
         subSubcategory: filteredSubSubcategories.length > 0,
       };
+      // The person can pick again while the request runs; a refusal of the
+      // old value belongs in the inline message, not on the new pick.
+      const lists = { category: categories, subcategory: subcategories, subSubcategory: subSubcategories };
       const level = (["category", "subcategory", "subSubcategory"] as const).find(
-        (name) => shown[name] && fieldErrors?.[name],
+        (name) => shown[name] && fieldErrors?.[name] && idToName(lists[name], form.getValues(name)) === data[name],
       );
       if (level) {
         form.setError(level, { type: "server", message: fieldErrors?.[level] }, { shouldFocus: true });
@@ -586,13 +595,7 @@ export function SuggestEditDialog({ resource, open, onOpenChange, entryPoint }: 
     },
   });
 
-  // BUG-023 (run14): resolve select IDs back to taxonomy NAMES before diffing
-  // and submitting — the edit queue stores/merges these values verbatim, and
-  // the old→new diff must compare like with like or no-op submits pass.
   const onSubmit = (data: SuggestEditFormData) => {
-    const idToName = (list: { id: number; name: string }[], id?: string) =>
-      id ? list.find((x) => x.id.toString() === id)?.name ?? id : "";
-
     const resolved: SuggestEditFormData = {
       ...data,
       category: idToName(categories, data.category),

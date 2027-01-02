@@ -127,8 +127,11 @@ function useToastsClearOfFocus(viewportRef: RefObject<HTMLOListElement>) {
       if (viewport.parentElement?.contains(document.activeElement)) return;
       if (!firstTime && reached && viewport.querySelector("li:hover")) return;
       // A button that disables itself drops its focus; it is still the one in use.
+      // Safari does not focus a tapped button: focus stays on the page or on the
+      // region around it, and the button pressed is the one in use.
       const focused = document.activeElement;
-      const control = focused === document.body ? lastUsed : focused;
+      const control = pressed && focused?.contains(pressed) ? pressed
+        : focused === document.body ? lastUsed : focused;
       if (!firstTime && !control?.matches(":focus-visible")) return;
       if (firstTime) placedInDialog = control?.closest("[role=dialog], [role=alertdialog]") ? control : null;
       if (!control?.isConnected) return lift(0);

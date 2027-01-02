@@ -9,6 +9,7 @@ import { navigateAfterAuth, ssoCallbackUrl, ssoRedirectUrl, standardFormHref } f
 import { clerkReason, describeNewPasswordError, describeSignInError, isAlreadySignedIn, type ClerkErrorLike } from "@/lib/clerk-errors";
 import { requestedReturnPath } from "@/lib/returnUrl";
 import { scrollBehavior } from "@/lib/scroll-behavior";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { AuthField } from "./forms/AuthField";
 import { CodeStep } from "./forms/CodeStep";
 import { OAuthButtons, type OAuthProvider } from "./forms/OAuthButtons";
@@ -38,6 +39,7 @@ export default function CustomSignIn() {
   const { signIn } = useSignIn();
   const { isSignedIn } = useAuth();
   const [, setLocation] = useLocation();
+  const online = useOnlineStatus();
   const [step, setStep] = useState<Step>("credentials");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -54,6 +56,7 @@ export default function CustomSignIn() {
   const finishing = useRef(false);
   const ticketTried = useRef(false);
   const returning = useRef(false);
+  const quiet = useRef(false);
 
   const finish = useCallback(async () => {
     finishing.current = true;
@@ -94,7 +97,8 @@ export default function CustomSignIn() {
 
   // The box is above the form: on a phone it is off screen when a button is pressed.
   useEffect(() => {
-    if (problem.global) alertRef.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+    if (problem.global && !quiet.current) alertRef.current?.scrollIntoView({ block: "nearest", behavior: scrollBehavior() });
+    quiet.current = false;
   }, [problem]);
 
   const fail = useCallback(
@@ -164,7 +168,8 @@ export default function CustomSignIn() {
   // Invitation link: __clerk_ticket signs an existing account in directly. A
   // link for a new account (__clerk_status=sign_up) belongs to the sign-up page.
   useEffect(() => {
-    if (ticketTried.current) return;
+    // A ticket opened offline is tried when the connection returns.
+    if (ticketTried.current || !online) return;
     const params = new URLSearchParams(window.location.search);
     const ticket = params.get("__clerk_ticket");
     if (!ticket) return;
@@ -178,11 +183,14 @@ export default function CustomSignIn() {
       if (error) return fail(error);
       await advance();
     });
-  }, [signIn, run, fail, advance, setLocation]);
+  }, [online, signIn, run, fail, advance, setLocation]);
+
+  // A pending provider redirect holds the form too: a second attempt would replace it.
+  const waiting = busy || redirecting !== null;
 
   const submitPassword = (event: FormEvent) => {
     event.preventDefault();
-    if (busy) return;
+    if (waiting) return;
     const trimmed = (emailRef.current?.value ?? email).trim();
     setEmail(trimmed);
     const secret = passwordRef.current?.value ?? password;
@@ -203,7 +211,7 @@ export default function CustomSignIn() {
 
   // Both emailed codes start the same way: name the account, then ask for a code.
   const startCode = (next: "email-code" | "reset-code") => {
-    if (busy) return;
+    if (waiting) return;
     const trimmed = (emailRef.current?.value ?? email).trim();
     setEmail(trimmed);
     if (!trimmed) {
@@ -272,13 +280,16 @@ export default function CustomSignIn() {
     });
   };
 
-  const startOver = () =>
-    void run(async () => {
-      await signIn.reset();
+  // Not through run(): reset() only drops the local attempt, so it works offline.
+  const startOver = () => {
+    if (busy) return;
+    setProblem(NO_PROBLEM);
+    void signIn.reset().then(() => {
       returning.current = true;
       setStep("credentials");
       setPassword("");
     });
+  };
 
   // Back from the provider can restore this page exactly as it was left, with
   // every provider button waiting on a redirect that already happened.
@@ -323,6 +334,8 @@ export default function CustomSignIn() {
     const timer = window.setTimeout(() => {
       setProviderToStart(null);
       setRedirecting(null);
+      // Not a response to anything just pressed: don't pull the page from a field in use.
+      quiet.current = document.activeElement instanceof HTMLInputElement;
       setProblem({ ...NO_PROBLEM, global: PROVIDER_DID_NOT_OPEN });
     }, PROVIDER_REDIRECT_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
@@ -371,14 +384,14 @@ export default function CustomSignIn() {
               onChange={(event) => setPassword(event.target.value)}
             />
             {/* aria-disabled, not disabled: a disabled button drops keyboard focus. */}
-            <Button type="submit" className="aria-disabled:opacity-60" aria-disabled={busy} data-testid="button-sign-in-submit">
+            <Button type="submit" className="aria-disabled:opacity-60" aria-disabled={waiting} data-testid="button-sign-in-submit">
               {busy ? "Signing in…" : "Sign in"}
             </Button>
             <Button
               type="button"
               variant="outline"
               className="auth-edge aria-disabled:opacity-60"
-              aria-disabled={busy}
+              aria-disabled={waiting}
               onClick={() => startCode("email-code")}
               data-testid="button-sign-in-email-code"
             >
@@ -388,7 +401,7 @@ export default function CustomSignIn() {
               type="button"
               variant="link"
               className="min-h-11 aria-disabled:opacity-60"
-              aria-disabled={busy}
+              aria-disabled={waiting}
               onClick={() => startCode("reset-code")}
               data-testid="button-sign-in-forgot-password"
             >

@@ -46,7 +46,7 @@ no PII (enforced by the shared sender's property hygiene).
 
 | Event | Fired when | Properties | Source |
 |---|---|---|---|
-| `page_viewed` | Every SPA navigation (single source, exactly once) | `page_path`, `page_title`, `referrer_origin` | `lib/analytics.ts trackPageView` via `use-analytics` |
+| `page_viewed` | Every SPA navigation that changes the path (single source, exactly once). A move that changes only the query is not a view, Replit Analytics excepted | `page_path`, `page_title`, `referrer_origin` | `lib/analytics.ts trackPageView` via `use-analytics` |
 | `resource_viewed` | Resource detail opened | `resource_id`, extras from caller | `trackSelectContent('resource', …)` |
 | `resource_link_opened` | A visitor attempts to open an external resource from a detail page or resource, taxonomy, or home card. | `resource_title`, `link_url`, `link_domain`, `category`, `surface`, `placement` (detail page only) | `trackResourceClick` |
 | `resource_card_opened` | A visitor opens the detail page from a card or the search palette. | `resource_id`, `surface`, `card_control`, and 1-based `result_rank` for ranked search results | `trackResourceCardOpened` |

@@ -322,6 +322,10 @@ export default function Profile({ user }: ProfileProps) {
   // Fetch learning progress
   const progressQuery = useQuery<LearningProgress>({
     queryKey: ['/api/user/progress'],
+    // The streak counts the member's calendar days. The key stays bare so every
+    // existing invalidation still matches it.
+    queryFn: () =>
+      apiRequest(`/api/user/progress?timeZone=${encodeURIComponent(Intl.DateTimeFormat().resolvedOptions().timeZone)}`),
     enabled: !!user
   });
 
