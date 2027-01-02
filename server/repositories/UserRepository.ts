@@ -98,10 +98,9 @@ export class UserRepository {
   /**
    * Upsert that also reports whether the row was CREATED by this call, read
    * atomically from the insert itself (`xmax = 0` is true only for a freshly
-   * inserted row, false when ON CONFLICT updated an existing one). Used by the
-   * account-provisioning path so the sign_up_completed conversion fires
-   * exactly once even under concurrent/retried callbacks — a separate
-   * read-then-upsert could double-report creation.
+   * inserted row, false when ON CONFLICT updated an existing one). Nothing calls
+   * it today: server/clerkAuth.ts provisions accounts, and the browser sends
+   * sign_up_completed (AuthConversionTracker).
    * @param userData - User data to insert or update
    * @returns The user plus a `created` flag
    */

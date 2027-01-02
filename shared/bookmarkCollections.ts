@@ -18,7 +18,7 @@ export type BookmarkQueueStatus = z.infer<typeof bookmarkQueueStatusSchema>;
 
 const COLLECTION_NAME_MAX = 80;
 const PERSONAL_TAG_MAX = 40;
-const PERSONAL_TAG_LIMIT = 20;
+export const PERSONAL_TAG_LIMIT = 20;
 
 const safeVisibleText = (value: string) =>
   hasVisibleChars(value) &&

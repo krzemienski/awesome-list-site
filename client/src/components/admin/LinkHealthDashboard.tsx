@@ -315,8 +315,9 @@ export default function LinkHealthDashboard() {
   };
 
   // Total and Healthy come from the scan; the problem counts come from the
-  // rows still listed. The gap is the scan's links whose resource was deleted
-  // since, so the summary names it instead of leaving the sum unexplained.
+  // rows still listed, which are the approved ones. The gap is the scan's other
+  // links: ones remediation archived (scans keep checking them, so they can be
+  // restored) and ones removed or changed since. The summary names all three.
   const unlistedLinks = Math.max(
     0,
     summaryCounts.total -
@@ -328,9 +329,11 @@ export default function LinkHealthDashboard() {
     if (!isActiveJob && latestJob && ['completed', 'failed', 'cancelled'].includes(latestJob.status)) {
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/link-health/history'] });
       void queryClient.invalidateQueries({ queryKey: ['/api/admin/link-health/broken-links'] });
+      void queryClient.invalidateQueries({ queryKey: ['/api/admin/link-health/remediation'] });
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- latestJob object identity changes every poll; keying on status is intentional
-  }, [isActiveJob, latestJob?.status]);
+    // A short scan can finish between two polls, so a new id with the same status counts too.
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- latestJob object identity changes every poll; keying on id and status is intentional
+  }, [isActiveJob, latestJob?.id, latestJob?.status]);
 
   const calculateHealthPercentage = (job: LinkHealthJob | null | undefined) =>
     formatHealthPercentage(job?.healthyLinks || 0, job?.totalLinks || 0);
@@ -572,10 +575,10 @@ export default function LinkHealthDashboard() {
               )}
               {approvedTotal != null && summaryCounts.total > 0 && (
                 <p className="text-xs text-muted-foreground" data-testid="text-linkhealth-scope">
-                  Scope: {summaryJob && summaryJob !== latestJob ? `scan #${summaryJob.id}` : 'this check'} covered {summaryCounts.total.toLocaleString()} approved resource URLs
+                  Scope: {summaryJob && summaryJob !== latestJob ? `scan #${summaryJob.id}` : 'this check'} covered {summaryCounts.total.toLocaleString()} resource URLs
                   {summaryCounts.total < approvedTotal
                     ? ` — the catalog has since grown to ${approvedTotal.toLocaleString()} approved resources, so run a new check for full coverage.`
-                    : " (the full approved catalog at check time)."}
+                    : " (the approved catalog, and links archived as broken, at check time)."}
                 </p>
               )}
               <div className="ops-link-health__summary-meta" aria-label="Detailed link counts">
@@ -598,7 +601,7 @@ export default function LinkHealthDashboard() {
               </div>
               {unlistedLinks > 0 && (
                 <p className="text-xs text-muted-foreground" data-testid="text-linkhealth-unlisted">
-                  Checked is every link the scan covered. {unlistedLinks.toLocaleString()} of them have since been removed or given a new address, so Healthy plus the problem counts adds up to {(summaryCounts.total - unlistedLinks).toLocaleString()}.
+                  Checked is every link the scan covered. {unlistedLinks.toLocaleString()} of them {unlistedLinks === 1 ? "belongs to a resource that is" : "belong to resources that are"} archived, removed or given a new address, so Healthy plus the problem counts adds up to {(summaryCounts.total - unlistedLinks).toLocaleString()}.
                 </p>
               )}
 

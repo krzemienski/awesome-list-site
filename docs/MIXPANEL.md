@@ -1,9 +1,9 @@
 # Mixpanel Tracking Plan
 
 Mixpanel runs **alongside GA4** (see `ANALYTICS.md`) using the `mixpanel-browser`
-npm SDK. Most events are client-side; the two **critical conversion events**
-(`sign_up_completed`, `resource_submitted`) are emitted **server-side** (Task
-#233) so ad blockers can't undercount them — see "Server-side conversions"
+npm SDK. Events are client-side except one **critical conversion event**,
+`resource_submitted`, emitted **server-side** (Task #233) so ad blockers can't
+undercount it — see "Server-side conversions"
 below.
 
 ## Architecture
@@ -54,7 +54,7 @@ no PII (enforced by the shared sender's property hygiene).
 | `related_category_opened` | "View all in …" clicked on a resource page | `from_resource_id`, `category` | `trackRelatedCategoryOpened` |
 | `search_performed` | Search executed with results | `search_term`, `result_count` | `trackSearch` |
 | `category_viewed` | Category / subcategory / sub-subcategory page, once per resolved node | `category` | `TaxonomyListing` via `trackCategoryView` |
-| `sign_up_completed` | Clerk user is first provisioned into the application DB | `sign_up_method: 'clerk'`, acquisition, `tracked_from: 'server'` | **server** — Clerk JIT provisioning (`server/clerkAuth.ts`) |
+| `sign_up_completed` | A new account's first session in this browser | `signup_method`, acquisition | client — `trackSignUp` ← `AuthConversionTracker` |
 | `logged_in` | A Clerk sign-in attempt completes and produces a session (never on a session restore or token refresh) | `login_method` (verification strategy), acquisition | `AuthConversionTracker` via `trackLogin` |
 | `resource_bookmarked` / `resource_unbookmarked` | Bookmark toggle server-confirmed | `resource_id` | `useResourceToggle` → `trackResourceSaveToggle` (choke point, all surfaces) |
 | `resource_favorited` / `resource_unfavorited` | Favorite toggle server-confirmed | `resource_id` | `useResourceToggle` → `trackResourceSaveToggle` |
@@ -64,7 +64,7 @@ no PII (enforced by the shared sender's property hygiene).
 | `resource_edit_cancelled` | Suggest-edit dialog closed without submitting | `resource_id`, `entry_point`, `form_changed`, `ai_suggestions_applied` | `suggest-edit-dialog` |
 | `resource_edit_submitted` | Edit suggestion accepted | `resource_id`, `entry_point`, `changed_field_count`, `ai_suggestions_applied` | `suggest-edit-dialog` → `trackResourceEditSubmitted` |
 | `contribution_*` / `contributions_page_changed` | Contributions page: filter changed or cleared, withdraw confirmed, page changed, public resource / submitted URL opened, submit CTA | ids, enums and counts only — see `ANALYTICS.md` catalog | `Contributions` → `lib/analytics-contributions.ts` |
-| `content_shared` | Share action | `share_method`, `content_type`, `content_id` | `trackShare` |
+| `content_shared` | Completed share (sheet or copied link) | `share_method`, `content_type`, `content_id` | `trackShare` |
 | `journey_started` | Genuinely new enrollment (listing one-click start or detail start button; resume re-POSTs never re-fire) | `journey_id`, `journey_title`, `total_steps` | `lib/analytics.ts trackJourneyStart` (Task #330) |
 | `journey_step_completed` / `journey_step_uncompleted` | Logical journey step toggled (server-confirmed; one event per logical step, not per row) | `journey_id`, `journey_title`, `step_number`, `step_position`, `total_steps`, `step_row_count` (uncompleted omits `step_position`/`total_steps`) | `JourneyDetail` via `trackJourneyStepComplete` / `trackJourneyStepUncomplete` |
 | `journey_resumed` | Server-confirmed resume from Continue Learning or the home preview (never re-fires `journey_started`) | `journey_id`, `surface`, `has_next_step`, `progress_percent` | `useResumeJourney` → `trackJourneyResumed` |
@@ -109,13 +109,12 @@ audiences, undercounting client-only conversions. The fix (Task #233):
 
 - **Module**: `server/lib/mixpanelServer.ts` — `trackServerEvent()` posts to
   Mixpanel's HTTP ingestion API (`api.mixpanel.com/track`) fire-and-forget.
-- **Events**: `sign_up_completed` (Clerk JIT provisioning) and
-  `resource_submitted` (resource-submit handler) are emitted **only**
-  server-side. The client
-  helpers (`trackSignUp` / `trackGenerateLead`) still fire the GA4 halves but
-  are marked GA4-only (`product: false`) — one producer per event, so
-  there is nothing to dedup. Server events carry `tracked_from: 'server'` and
-  a unique `$insert_id` (Mixpanel's retry-dedup key).
+- **Events**: `resource_submitted` (resource-submit handler) is emitted
+  **only** server-side. The client helper (`trackGenerateLead`) still fires the
+  GA4 half but is marked `product: false` — one producer per event, so there is
+  nothing to dedup. Server events carry `tracked_from: 'server'` and a unique
+  `$insert_id` (Mixpanel's retry-dedup key). `sign_up_completed` is a client
+  event: the requests that provision a new account carry no consent signal.
 - **Consent**: the server only tracks when the request carries
   `x-analytics-consent: granted`, attached by `serverConversionHeaders()`
   (`client/src/lib/mixpanel.ts`) from the same localStorage gate the browser
@@ -124,7 +123,7 @@ audiences, undercounting client-only conversions. The fix (Task #233):
   (`utm_*` + `referrer_domain` from `getAcquisition()`, PII-free) as a compact
   JSON header `x-mixpanel-acquisition`. The server validates it strictly
   (allowlisted keys only, values capped at 100 chars, header capped at 1&nbsp;KB)
-  and merges the props onto the two conversion events — so they keep the same
+  and merges the props onto the event — so it keeps the same
   acquisition properties the client-side events carried before Task #233.
 - **Identity**: the client also passes its current Mixpanel distinct_id via
   `x-mixpanel-distinct-id`; the server falls back to the immutable DB user id
@@ -132,10 +131,6 @@ audiences, undercounting client-only conversions. The fix (Task #233):
 - **Token**: server reads `MIXPANEL_TOKEN` (optional server-only override) or
   the shared `VITE_MIXPANEL_TOKEN` from env — never hardcoded, never shipped
   in any new client code.
-- **Clerk sign-ups**: the first request that successfully creates the local
-  Clerk bridge row emits `sign_up_completed` with `sign_up_method: 'clerk'`.
-  Consent and acquisition arrive through the same validated request headers;
-  existing users and failed email-collision provisioning do not emit it.
 
 ## Adding a new event
 

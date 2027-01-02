@@ -805,9 +805,10 @@ export function registerCoreEndpointSchemas(): void {
 
 /**
  * Query parameters the handlers below actually read. Routes not listed here
- * (and not given a schema above) document no query parameters at all; the
- * bounded generic guard still runs at request time for every route, so these
- * entries only change the OpenAPI description, never runtime behaviour.
+ * (and not given a schema above) document no query parameters at all. The
+ * shapes here only feed the OpenAPI description. The request-time guard is the
+ * bounded generic one, except for the paths in `singleValued` below (and routes
+ * above that set their own), where a repeated parameter is answered 400.
  */
 function registerDocumentedHandlerQueries(): void {
   const text = (description: string) =>

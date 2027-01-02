@@ -530,9 +530,10 @@ export default function ResourceDetail() {
   const handleShare = async () => {
     const url = window.location.href;
     const canWebShare = typeof navigator.share === 'function';
-    if (resource) {
-      trackShare(canWebShare ? 'web_share' : 'clipboard', 'resource', resource.id);
-    }
+    // Called once the link has left, so a closed sheet is not a share.
+    const shared = (method: 'web_share' | 'clipboard') => {
+      if (resource) trackShare(method, 'resource', resource.id);
+    };
     if (canWebShare) {
       try {
         await navigator.share({
@@ -540,12 +541,14 @@ export default function ResourceDetail() {
           text: resource?.description || `Check out ${resource?.title}`,
           url: url
         });
+        shared('web_share');
       } catch (err) {
         // Closing the share sheet is a choice, not a failure: change nothing.
         if ((err as Error).name === 'AbortError') return;
         // The share failed: fall back to the clipboard.
         try {
           await navigator.clipboard.writeText(url);
+          shared('clipboard');
           toast({
             title: "Link copied",
             description: "Resource link copied to clipboard"
@@ -561,6 +564,7 @@ export default function ResourceDetail() {
     } else {
       try {
         await navigator.clipboard.writeText(url);
+        shared('clipboard');
         toast({
           title: "Link copied",
           description: "Resource link copied to clipboard"

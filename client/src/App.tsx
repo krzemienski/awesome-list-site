@@ -64,10 +64,10 @@ const routeImportResets = new Set<() => void>();
 
 // A chunk that failed offline was never stale, whichever boundary meets the
 // cached rejection later, so it is retried in place rather than by a reload.
-let routeImportFailedOffline = false;
+// Kept per error: a later failure of another chunk must not inherit it.
+const offlineImportErrors = new WeakSet<object>();
 
 function retryFailedRouteImports(): void {
-  routeImportFailedOffline = false;
   routeImportResets.forEach((reset) => reset());
 }
 
@@ -86,7 +86,7 @@ function lazyRoute<T extends ComponentType<any>>(factory: () => Promise<{ defaul
       },
       (error: unknown) => {
         rejected = true;
-        if (navigator.onLine === false) routeImportFailedOffline = true;
+        if (navigator.onLine === false && error instanceof Error) offlineImportErrors.add(error);
         throw error;
       },
     );
@@ -457,7 +457,7 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
   componentDidCatch(error: Error) {
     // Failed offline, met once the connection is back (ErrorPage held the
     // screen meanwhile): retry now instead of reloading the document.
-    if (routeImportFailedOffline && navigator.onLine !== false && isChunkLoadError(error)) {
+    if (offlineImportErrors.has(error) && navigator.onLine !== false && isChunkLoadError(error)) {
       this.setState({ failedOffline: true });
       this.handleRetry();
       return;
@@ -544,6 +544,8 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
     // Navigating away clears the error so the next route renders normally.
     if (this.state.error && prevProps.location !== this.props.location) {
       window.clearTimeout(this.probeTimer);
+      // As when the card is closed by hand: the next open asks for the file again.
+      retryFailedRouteImports();
       this.setState({ error: null, retryBlocked: null, failedOffline: false });
     }
   }
@@ -876,7 +878,9 @@ function Router({
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
   }) => (
-    <RouteErrorBoundary location={location} onClosePalette={() => setIsOpen(false)}>
+    // The shell closes the palette on a query-only Back/Forward too, so its
+    // failure card has to clear on the same change.
+    <RouteErrorBoundary location={`${location}?${search}`} onClosePalette={() => setIsOpen(false)}>
       {isOpen ? <SearchPalette setIsOpen={setIsOpen} /> : null}
     </RouteErrorBoundary>
   );
