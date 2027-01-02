@@ -199,8 +199,25 @@ export class AwesomeListParser {
         description: ''
       };
     }
-    
-    return null;
+
+    // A bulleted entry may put markers or more links before the separator, use
+    // an em dash or none, or carry one level of parentheses in its URL.
+    if (!/^\s*[*-]\s+\[/.test(line)) return null;
+    const looseMatch = cleanLine.match(
+      /^\[([^\]]+)\]\((https?:\/\/(?:[^()\s]|\([^()\s]*\))+)\)\s+(.+)$/
+    );
+    if (!looseMatch) return null;
+    const [, title, url, rest] = looseMatch;
+    const separator = /(?:^|\s)[-–—:]\s+/.exec(rest);
+    // Drop what precedes the separator only when it holds no prose of its own.
+    const onlyMarkers = separator !== null && !/[a-z]/i.test(
+      rest.slice(0, separator.index).replace(/\[[^\]]*\]|\([^)]*\)|`[^`]*`/g, '')
+    );
+    return {
+      title: title.trim(),
+      url,
+      description: (onlyMarkers ? rest.slice(separator.index + separator[0].length) : rest).trim()
+    };
   }
 
   /**
