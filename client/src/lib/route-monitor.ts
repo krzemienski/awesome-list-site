@@ -34,10 +34,9 @@ function withoutQuery(url: string): string | null {
 /**
  * Route-resolution failure telemetry.
  *
- * Any time the SPA lands on a 404 surface (hard unknown route via the wouter
- * catch-all, or a soft-404 rendered inline by Category/Subcategory pages —
- * both render <NotFound />, which calls this on mount), we report the dead
- * link so broken inbound/internal links surface in monitoring. The referrer
+ * <NotFound /> calls this, whether the wouter catch-all or a page with a
+ * missing entity rendered it, so broken inbound/internal links surface in
+ * monitoring. A removed resource is not reported: its 410 is intended. The referrer
  * is the previous in-app page when the 404 was reached by client-side
  * navigation, document.referrer when it is the first route of the document
  * (an external or typed entry), and null when it was reached by Back/Forward.
