@@ -14,12 +14,6 @@ import { Input } from "@/components/ui/input"
 import { Separator } from "@/components/ui/separator"
 import { Skeleton } from "@/components/ui/skeleton"
 import { SheetDescription } from "@/components/ui/sheet"
-import {
-  Tooltip,
-  TooltipContent,
-  TooltipProvider,
-  TooltipTrigger,
-} from "@/components/ui/tooltip"
 
 function matchesViewport(query: string): boolean {
   return typeof window !== "undefined" && window.matchMedia(query).matches
@@ -275,30 +269,28 @@ const SidebarProvider = React.forwardRef<
 
     return (
       <SidebarContext.Provider value={contextValue}>
-        <TooltipProvider delayDuration={0}>
-          <div
-            style={
-              {
-                "--sidebar-width": SIDEBAR_WIDTH,
-                "--sidebar-width-tablet": SIDEBAR_WIDTH_TABLET,
-                "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
-                ...style,
-              } as React.CSSProperties
-            }
-            className={cn(
-              // Run22 BUG-014: overflow-x-HIDDEN made this wrapper a scroll
-              // container, so the sticky header stuck to the wrapper's (never
-              // scrolling) scrollport instead of the viewport. `clip` prevents
-              // horizontal overflow WITHOUT creating a scroll container.
-              "group/sidebar-wrapper flex min-h-svh w-full has-[[data-variant=inset]]:bg-sidebar overflow-x-clip",
-              className
-            )}
-            ref={ref}
-            {...props}
-          >
-            {children}
-          </div>
-        </TooltipProvider>
+        <div
+          style={
+            {
+              "--sidebar-width": SIDEBAR_WIDTH,
+              "--sidebar-width-tablet": SIDEBAR_WIDTH_TABLET,
+              "--sidebar-width-icon": SIDEBAR_WIDTH_ICON,
+              ...style,
+            } as React.CSSProperties
+          }
+          className={cn(
+            // Run22 BUG-014: overflow-x-HIDDEN made this wrapper a scroll
+            // container, so the sticky header stuck to the wrapper's (never
+            // scrolling) scrollport instead of the viewport. `clip` prevents
+            // horizontal overflow WITHOUT creating a scroll container.
+            "group/sidebar-wrapper flex min-h-svh w-full has-[[data-variant=inset]]:bg-sidebar overflow-x-clip",
+            className
+          )}
+          ref={ref}
+          {...props}
+        >
+          {children}
+        </div>
       </SidebarContext.Provider>
     )
   }
@@ -844,7 +836,6 @@ const SidebarMenuButton = React.forwardRef<
   React.ComponentProps<"button"> & {
     asChild?: boolean
     isActive?: boolean
-    tooltip?: string | React.ComponentProps<typeof TooltipContent>
   } & VariantProps<typeof sidebarMenuButtonVariants>
 >(
   (
@@ -853,16 +844,14 @@ const SidebarMenuButton = React.forwardRef<
       isActive = false,
       variant = "default",
       size = "default",
-      tooltip,
       className,
       ...props
     },
     ref
   ) => {
     const Comp = asChild ? Slot : "button"
-    const { isMobile, isDrawer, state } = useSidebar()
 
-    const button = (
+    return (
       <Comp
         ref={ref}
         data-sidebar="menu-button"
@@ -871,37 +860,6 @@ const SidebarMenuButton = React.forwardRef<
         className={cn(sidebarMenuButtonVariants({ variant, size }), className)}
         {...props}
       />
-    )
-
-    // BUG-019 (run26): never wrap in Tooltip inside the mobile drawer.
-    // Tooltips only matter in collapsed icon mode, which mobile never uses —
-    // and the mount/unmount of the (hidden) tooltip node on focus/blur is a
-    // DOM mutation that Radix FocusScope's MutationObserver treats as "focused
-    // element removed", bouncing Tab focus back to the sheet container and
-    // making the drawer's nav unreachable by keyboard.
-    // The tablet drawer is a Radix focus scope too. Mounting Tooltip around a
-    // focused control mutates that scope and can bounce keyboard focus out of
-    // the open drawer, just as it does on phones.
-    if (!tooltip || isMobile || isDrawer) {
-      return button
-    }
-
-    if (typeof tooltip === "string") {
-      tooltip = {
-        children: tooltip,
-      }
-    }
-
-    return (
-      <Tooltip>
-        <TooltipTrigger asChild>{button}</TooltipTrigger>
-        <TooltipContent
-          side="right"
-          align="center"
-          hidden={state !== "collapsed" || isMobile}
-          {...tooltip}
-        />
-      </Tooltip>
     )
   }
 )

@@ -21,7 +21,7 @@ export function retryOptionalChunks() {
   window.dispatchEvent(new Event(RETRY_EVENT));
 }
 
-function failedChunkUrl(error: unknown): string | undefined {
+export function failedChunkUrl(error: unknown): string | undefined {
   const raw = error instanceof Error ? /https?:\/\/[^\s"')]+/.exec(error.message)?.[0] : undefined;
   if (!raw) return undefined;
   const url = new URL(raw);

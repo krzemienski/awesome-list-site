@@ -8,7 +8,6 @@ import {
 import { Router } from "wouter";
 import App from "./App";
 import { navigateAfterFeedback } from "@/lib/link-navigation";
-import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/toaster";
 import { ThemeProvider } from "@/components/ui/theme-provider";
 import { HomeBootProvider, type HomeBoot } from "@/lib/home-boot";
@@ -34,10 +33,8 @@ export function AppProviders({
       <HydrationBoundary state={dehydratedState}>
         <HomeBootProvider value={homeBoot}>
           <ThemeProvider>
-            <TooltipProvider>
-              <Toaster />
-              <Router aroundNav={navigateAfterFeedback}>{children ?? <App />}</Router>
-            </TooltipProvider>
+            <Toaster />
+            <Router aroundNav={navigateAfterFeedback}>{children ?? <App />}</Router>
           </ThemeProvider>
         </HomeBootProvider>
       </HydrationBoundary>
