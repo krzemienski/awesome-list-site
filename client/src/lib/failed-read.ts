@@ -32,5 +32,5 @@ export function failedRead({ error, queryKey, meta }: FailedRead) {
     (meta?.errorPage && status !== 400) ||
     isCancelledRequestError(error) || navigator.onLine === false
   ) return null;
-  return { url, status, message: `${url}: ${error instanceof Error ? error.message : "Unknown error"}` };
+  return { url, status, reason: error instanceof Error ? error.message : "Unknown error" };
 }

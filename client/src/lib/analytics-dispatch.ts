@@ -126,7 +126,9 @@ const send = (request: AnalyticsDispatchRequest) => {
     const read = failedRead(source);
     if (!read) return;
     source = { kind: 'api', url: read.url, status: read.status };
-    if (ga) ga = { name: ga.name, params: { ...ga.params, error_message: read.message } };
+    // The route template, never the address: it can hold an id or a share id.
+    const route = siteErrorDetail(source).replace(/ \S+$/, '');
+    if (ga) ga = { name: ga.name, params: { ...ga.params, error_message: `${route}: ${read.reason}` } };
   }
 
   const path = new URL(request.pageUrl).pathname;
