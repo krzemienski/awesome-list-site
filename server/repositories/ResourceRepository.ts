@@ -35,6 +35,7 @@ import {
   type InsertResource,
 } from "@shared/schema";
 import { db, runInTransaction } from "../db";
+import { resolvedProviderSql } from "../lib/resourceProvider";
 import { eq, ne, and, sql, asc, desc, like, inArray, isNull, getTableColumns } from "drizzle-orm";
 import { isLiteralSearchToken, isSearchableQuery, isSearchStopWord, normalizeSearchQuery, tokenizeSearchQuery } from "@shared/searchNormalize";
 import { searchTermGroups } from "@shared/video-search-terms";
@@ -642,7 +643,7 @@ export class ResourceRepository {
       if (subcategory && omit !== "subcategory") conditions.push(eq(resources.subcategory, subcategory));
       if (subSubcategory && omit !== "subSubcategory") conditions.push(eq(resources.subSubcategory, subSubcategory));
       if (userId) conditions.push(eq(resources.submittedBy, userId));
-      if (provider && omit !== "provider") conditions.push(eq(resources.provider, provider));
+      if (provider && omit !== "provider") conditions.push(sql`${resolvedProviderSql} = ${provider}`);
       if (resourceFormat && omit !== "resourceFormat") conditions.push(eq(resources.resourceFormat, resourceFormat));
       if (skillLevel && omit !== "skillLevel") conditions.push(eq(resources.skillLevel, skillLevel));
       if (generalScope === "category") conditions.push(isNull(resources.subcategory));
@@ -740,7 +741,7 @@ export class ResourceRepository {
         has("categories") && plainBranch("category", sql`${resources.category}`, "category"),
         has("subcategories") && plainBranch("subcategory", sql`coalesce(${resources.subcategory}, '')`, "subcategory", sql`${resources.subcategory} IS NOT NULL`),
         has("subSubcategories") && plainBranch("subSubcategory", sql`coalesce(${resources.subSubcategory}, '')`, "subSubcategory", sql`${resources.subSubcategory} IS NOT NULL`),
-        has("providers") && plainBranch("provider", sql`${resources.provider}`, "provider"),
+        has("providers") && plainBranch("provider", resolvedProviderSql, "provider"),
         has("formats") && plainBranch("resourceFormat", sql`${resources.resourceFormat}`, "resourceFormat"),
         has("skillLevels") && plainBranch("skillLevel", sql`${resources.skillLevel}`, "skillLevel"),
         has("tags") && !wholeVocabulary && sql`
