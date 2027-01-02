@@ -77,14 +77,38 @@ export function submitWithinLimit<T>(
   });
 }
 
+// NOTE: jsonb round-trips reorder object keys ({old,new} comes back as
+// {new,old}), so the fingerprint sorts keys recursively.
+function stableStringify(value: unknown): string {
+  if (value === null || typeof value !== 'object') return JSON.stringify(value);
+  if (Array.isArray(value)) return `[${value.map(stableStringify).join(',')}]`;
+  const record = value as Record<string, unknown>;
+  return `{${Object.keys(record).sort().map(key => `${JSON.stringify(key)}:${stableStringify(record[key])}`).join(',')}}`;
+}
+
+/** The pending edit of this resource that proposes exactly the same change set. */
+async function pendingTwin(resourceId: number, changes: unknown): Promise<number | undefined> {
+  const pending = await db.select({ id: resourceEdits.id, proposedChanges: resourceEdits.proposedChanges })
+    .from(resourceEdits)
+    .where(and(eq(resourceEdits.resourceId, resourceId), eq(resourceEdits.status, 'pending')));
+  const wanted = stableStringify(changes);
+  return pending.find(edit => stableStringify(edit.proposedChanges || {}) === wanted)?.id;
+}
+
 // Suggested edits have their own count, by sender only: several people may
 // correct one website. Shares the lock and sender key with submissions.
+// Everyone takes the lock, admins too, so that two identical requests cannot
+// both pass the duplicate check before either row exists.
 export function editWithinLimit<T>(
-  contributor: { email: string; isAdmin: boolean }, create: () => Promise<T>,
-): Promise<LimitedSubmission<T>> {
+  contributor: { email: string; isAdmin: boolean },
+  suggestion: { resourceId: number; proposedChanges: unknown },
+  create: () => Promise<T>,
+): Promise<LimitedSubmission<T> | { duplicateId: number }> {
   return runInTransaction(async () => {
+    await db.execute(sql`select pg_advisory_xact_lock(hashtext('catalog:weekly-submissions'))`);
+    const duplicateId = await pendingTwin(suggestion.resourceId, suggestion.proposedChanges);
+    if (duplicateId !== undefined) return { duplicateId };
     if (!contributor.isAdmin) {
-      await db.execute(sql`select pg_advisory_xact_lock(hashtext('catalog:weekly-submissions'))`);
       const sender = senderKey(contributor.email);
       const recent = await db.select({ createdAt: resourceEdits.createdAt, email: users.email, role: users.role })
         .from(resourceEdits).innerJoin(users, eq(resourceEdits.submittedBy, users.id))

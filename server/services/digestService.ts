@@ -8,6 +8,7 @@ import {
   gte,
   inArray,
   isNull,
+  or,
   sql,
 } from "drizzle-orm";
 import {
@@ -353,11 +354,16 @@ async function selectNewResources(
     .where(
       and(
         eq(resources.status, "approved"),
-        gte(resources.createdAt, cutoff),
+        // New to a member means newly published, however long it waited in
+        // moderation. Rows without an approval date were published on creation.
+        or(
+          gte(resources.approvedAt, cutoff),
+          and(isNull(resources.approvedAt), gte(resources.createdAt, cutoff)),
+        ),
         inArray(resources.category, categories),
       ),
     )
-    .orderBy(desc(resources.createdAt), asc(resources.id))
+    .orderBy(desc(sql`coalesce(${resources.approvedAt}, ${resources.createdAt})`), asc(resources.id))
     .limit(MAX_SELECTOR_ITEMS);
   return matches.map((resource) => ({
     kind: "new_resource",
