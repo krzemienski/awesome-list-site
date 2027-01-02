@@ -526,7 +526,7 @@ export async function enqueueDueDigestJobs(now = new Date()): Promise<number> {
       .innerJoin(users, eq(notificationPreferences.userId, users.id))
       .where(
         and(
-          sql`${notificationPreferences.emailDigestEnabled} = true OR ${notificationPreferences.inAppEnabled} = true`,
+          or(eq(notificationPreferences.emailDigestEnabled, true), eq(notificationPreferences.inAppEnabled, true)),
           gt(notificationPreferences.userId, afterUserId),
         ),
       )
