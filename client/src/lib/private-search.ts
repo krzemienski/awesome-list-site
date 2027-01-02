@@ -70,6 +70,7 @@ export function settlePrivateSearches(userId: string | undefined): void {
     return;
   }
   const owner = safeSessionGetItem(OWNER_KEY);
-  if (owner && owner !== userId) forgetPrivateSearches();
+  // Text saved before owners were recorded belongs to nobody we can name.
+  if (owner ? owner !== userId : safeSessionGetItem(STORAGE_KEY) !== null) forgetPrivateSearches();
   safeSessionSetItem(OWNER_KEY, userId);
 }
