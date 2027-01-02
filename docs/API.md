@@ -297,7 +297,7 @@ unknown kind is `400 invalid_kind` with the allowed values.
 | GET/PUT/PATCH | `/api/notification-preferences` | Reminder/digest preferences (PUT saves the whole form; PATCH changes only the fields sent) |
 | GET/PATCH/POST | `/api/notifications`, `/api/notifications/:id/read`, `/api/notifications/read-all` | Notification inbox |
 | GET | `/api/digests/preview` | Preview the caller's next digest |
-| GET | `/api/user/progress` | Learning progress |
+| GET | `/api/user/progress` | Learning progress; optional `?timeZone=` (IANA name, such as `Europe/Paris`) sets the calendar days `streakDays` is counted in (UTC when missing or unknown) |
 | GET | `/api/user/submissions` | Submitted resources |
 | GET | `/api/user/contributions` | Contribution history |
 | GET | `/api/user/journeys` | Started journeys |
