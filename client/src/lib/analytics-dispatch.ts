@@ -36,6 +36,7 @@ import { isAdminAnalyticsSession } from './analytics-suppression';
 import { safeSessionGetItem, safeSessionSetItem } from "./safeStorage";
 import { siteErrorDetail, type SiteErrorSource } from './site-error-detail';
 import { failedRead } from './failed-read';
+import { unlessLeaving } from './left-page';
 
 type EventProps = Record<string, unknown>;
 
@@ -94,7 +95,18 @@ function repeatedReport(request: AnalyticsDispatchRequest, detail: unknown) {
   return false;
 }
 
+// A read or listing that got no response, which leaving the page also causes.
+function gotNoResponse(source: SiteErrorSource | undefined) {
+  if (source?.kind === 'read') return !(source.error as { status?: number }).status;
+  return source?.kind === 'page' && source.network && !source.status;
+}
+
 export const dispatchAnalyticsEvent = (request: AnalyticsDispatchRequest) => {
+  if (gotNoResponse(request.siteErrorSource)) unlessLeaving(() => send(request));
+  else send(request);
+};
+
+const send = (request: AnalyticsDispatchRequest) => {
   // Re-checked here as well as in track(): events queued while this chunk
   // was loading must not go out if consent was revoked in the meantime.
   // Same for an admin session that started while this chunk was loading.
