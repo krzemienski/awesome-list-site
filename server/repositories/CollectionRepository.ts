@@ -444,11 +444,12 @@ export class CollectionRepository {
         const wanted = action.tag.toLocaleLowerCase();
         for (const resourceId of succeeded) {
           const current = bookmarkById.get(resourceId)?.personalTags ?? [];
+          const hasTag = current.some((tag) => tag.toLocaleLowerCase() === wanted);
+          // Nothing to write, and parsing would refuse a list already over the limit.
+          if (action.mode === "add" && hasTag) continue;
           const next =
             action.mode === "add"
-              ? current.some((tag) => tag.toLocaleLowerCase() === wanted)
-                ? current
-                : [...current, action.tag]
+              ? [...current, action.tag]
               : current.filter((tag) => tag.toLocaleLowerCase() !== wanted);
           await tx
             .update(userBookmarks)
