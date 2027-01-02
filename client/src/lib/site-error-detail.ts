@@ -1,3 +1,4 @@
+import type { FailedRead } from './failed-read';
 // The `detail` of a site_error event (docs/ANALYTICS.md). This module is
 // imported only by analytics-dispatch.ts, so it loads with the first event and
 // never ships in the entry bundle. It is built only from
@@ -36,7 +37,7 @@ const HASHED_ASSET = /^[A-Za-z0-9_.-]{1,60}-[A-Za-z0-9_-]{8}\.(?:m?js|css)$/;
 // value (an id, slug, tag or typed text) and is replaced by a placeholder.
 const API_PATH_WORDS = new Set(
   (
-    'admin admin-login ai api-keys apply approve audit-logs auth awesome-list bookmarks brief ' +
+    'admin admin-login ai api-keys apply approve audit-logs auth awesome-list nav bookmarks brief ' +
     'broken-links bulk bulk-delete categories check-email check-links check-url collections config ' +
     'consent contact contact-submissions continue-learning contributions counts database-backups ' +
     'dead-link deletion-request digests discoveries edits enrichment events export export-csv ' +
@@ -155,15 +156,18 @@ function apiDetail(rawUrl: string, status?: number): string {
 }
 
 /** What a site_error call site knows; turned into `detail` only in the dispatch chunk. */
-export type SiteErrorSource =
+export type DetailSource =
   | { kind: 'error'; error: unknown; filename?: string; lineno?: number; colno?: number }
   | { kind: 'chunk'; error: unknown }
   | { kind: 'api'; url: string; status?: number }
   | { kind: 'page'; error: unknown; status?: number; network: boolean };
 
+/** A `read` is resolved to `api`, or dropped, before the detail is built. */
+export type SiteErrorSource = DetailSource | ({ kind: 'read' } & FailedRead);
+
 // Reading an error can itself throw (a revoked Proxy, a throwing `stack` or
 // `name` getter), and this runs inside the app's crash handlers: never let it.
-export function siteErrorDetail(source: SiteErrorSource): string {
+export function siteErrorDetail(source: DetailSource): string {
   try {
     switch (source.kind) {
       case 'error':

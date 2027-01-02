@@ -35,6 +35,7 @@
  * `/api/public/*` surface and recommendations — gains both fields at once;
  * journey step embeds must call this same projection after checking status.
  */
+import { resolveProvider } from "./resourceProvider";
 import { withResourceKindFields, type ResourceKind } from "./resourceKinds";
 
 export interface PublicResourceFields {
@@ -75,6 +76,9 @@ export function stripInternalResourceFields<T extends Record<string, any>>(r: T)
       }
     }
     rest.metadata = meta;
+  }
+  if (typeof rest.provider === "string" && typeof r.url === "string") {
+    rest.provider = resolveProvider(rest.provider, r.url);
   }
   return withResourceKindFields(rest as T);
 }

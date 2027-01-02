@@ -1,6 +1,14 @@
 import { useEffect, useRef } from "react";
 import type { Resource } from "@shared/schema";
-import { trackSelectContent } from "@/lib/analytics";
+import { getAnalyticsConsent, trackSelectContent } from "@/lib/analytics";
+
+const sendView = (resource: Resource, replit?: boolean) =>
+  trackSelectContent(
+    "resource",
+    resource.id,
+    { content_name: resource.title, content_category: resource.category },
+    replit,
+  );
 
 /**
  * Counts one view per resource visit, for analytics and for the signed-in
@@ -15,6 +23,8 @@ export function useResourceViews(
 ) {
   const tracked = useRef<number>();
   const recorded = useRef<{ resourceId: number; userId: string }>();
+  // A view sent without a grant, which the consented tools have not seen.
+  const awaitingGrant = useRef<{ resourceId: number; replit: boolean | undefined }>();
 
   // Another address is another visit, except the move from a combined
   // duplicate to the entry that was just counted.
@@ -35,11 +45,30 @@ export function useResourceViews(
   useEffect(() => {
     if (!loaded || tracked.current === loaded.id) return;
     tracked.current = loaded.id;
-    trackSelectContent("resource", loaded.id, {
-      content_name: loaded.title,
-      content_category: loaded.category,
-    });
+    const consent = getAnalyticsConsent();
+    // Without a choice this view reaches Replit Analytics only; after a
+    // decline it reaches nobody.
+    awaitingGrant.current =
+      consent === "granted"
+        ? undefined
+        : { resourceId: loaded.id, replit: consent === "denied" ? undefined : false };
+    sendView(loaded);
     // One event per visit, not per refetch.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [loaded?.id]);
+
+  // Accepting analytics while the page is open counts the view that is on
+  // screen, as it does for the page view.
+  useEffect(() => {
+    if (!loaded) return;
+    const replay = () => {
+      const pending = awaitingGrant.current;
+      if (pending?.resourceId !== loaded.id || getAnalyticsConsent() !== "granted") return;
+      awaitingGrant.current = undefined;
+      // After the click that granted has also started the tools.
+      queueMicrotask(() => sendView(loaded, pending.replit));
+    };
+    window.addEventListener("analytics-consent-changed", replay);
+    return () => window.removeEventListener("analytics-consent-changed", replay);
+  }, [loaded]);
 }

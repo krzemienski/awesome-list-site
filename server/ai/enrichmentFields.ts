@@ -1,5 +1,5 @@
 import type { Resource } from "@shared/schema";
-import type { ResourceFormat, ResourceProvider, ResourceSkillLevel } from "@shared/resourceFacets-core";
+import type { ResourceFormat, ResourceSkillLevel } from "@shared/resourceFacets-core";
 import { decodeHtmlEntities, humanizeTitle, sanitizeDescription, MAX_TITLE_LENGTH, MIN_DESCRIPTION_LENGTH } from "../github/importHygiene";
 import type { UrlMetadata } from "./urlScraper";
 
@@ -74,34 +74,6 @@ export function cleanTags(raw: unknown[]): string[] {
     if (tag && !seen.has(tag.toLowerCase())) seen.set(tag.toLowerCase(), tag);
   }
   return [...seen.values()];
-}
-
-const PROVIDER_HOSTS: [RegExp, ResourceProvider][] = [
-  [/(^|\.)(github\.com|github\.io|githubusercontent\.com)$/, "github"],
-  [/(^|\.)(youtube\.com|youtu\.be)$/, "youtube"],
-  [/(^|\.)vimeo\.com$/, "vimeo"],
-  [/(^|\.)(amazon|amazonaws)\.com$/, "aws"],
-  [/^(cloud|developers?\.cloud)\.google\.com$/, "google-cloud"],
-  [/(^|\.)azure\.(com|microsoft\.com)$/, "azure"],
-  [/(^|\.)cloudflare(stream)?\.com$/, "cloudflare"],
-  [/(^|\.)mux\.com$/, "mux"],
-  [/(^|\.)akamai\.com$/, "akamai"],
-  [/(^|\.)wowza\.com$/, "wowza"],
-  [/(^|\.)brightcove\.com$/, "brightcove"],
-  [/(^|\.)bitmovin\.com$/, "bitmovin"],
-];
-
-/** Who serves the resource, read from its address. Null when the address has no host. */
-export function providerFromUrl(url: string): ResourceProvider | null {
-  let host: string;
-  try {
-    host = new URL(url).hostname.toLowerCase();
-  } catch {
-    return null;
-  }
-  // aws.amazon.com and docs.aws.amazon.com are AWS; amazon.com itself is a shop.
-  if (/(^|\.)amazon\.com$/.test(host) && !/(^|\.)aws\.amazon\.com$/.test(host)) return "other";
-  return PROVIDER_HOSTS.find(([pattern]) => pattern.test(host))?.[1] ?? "other";
 }
 
 /** One submission from an agent, after the tool schema accepted its shape. */
