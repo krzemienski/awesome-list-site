@@ -9,6 +9,7 @@ import { navigateAfterAuth, ssoCallbackUrl, ssoRedirectUrl, standardFormHref } f
 import { clerkReason, describeNewPasswordError, describeSignInError, isAlreadySignedIn, type ClerkErrorLike } from "@/lib/clerk-errors";
 import { requestedReturnPath } from "@/lib/returnUrl";
 import { scrollBehavior } from "@/lib/scroll-behavior";
+import { useOnlineStatus } from "@/hooks/use-online-status";
 import { AuthField } from "./forms/AuthField";
 import { CodeStep } from "./forms/CodeStep";
 import { OAuthButtons, type OAuthProvider } from "./forms/OAuthButtons";
@@ -38,6 +39,7 @@ export default function CustomSignIn() {
   const { signIn } = useSignIn();
   const { isSignedIn } = useAuth();
   const [, setLocation] = useLocation();
+  const online = useOnlineStatus();
   const [step, setStep] = useState<Step>("credentials");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -164,7 +166,8 @@ export default function CustomSignIn() {
   // Invitation link: __clerk_ticket signs an existing account in directly. A
   // link for a new account (__clerk_status=sign_up) belongs to the sign-up page.
   useEffect(() => {
-    if (ticketTried.current) return;
+    // A ticket opened offline is tried when the connection returns.
+    if (ticketTried.current || !online) return;
     const params = new URLSearchParams(window.location.search);
     const ticket = params.get("__clerk_ticket");
     if (!ticket) return;
@@ -178,7 +181,7 @@ export default function CustomSignIn() {
       if (error) return fail(error);
       await advance();
     });
-  }, [signIn, run, fail, advance, setLocation]);
+  }, [online, signIn, run, fail, advance, setLocation]);
 
   const submitPassword = (event: FormEvent) => {
     event.preventDefault();
@@ -272,13 +275,16 @@ export default function CustomSignIn() {
     });
   };
 
-  const startOver = () =>
-    void run(async () => {
-      await signIn.reset();
+  // Not through run(): reset() only drops the local attempt, so it works offline.
+  const startOver = () => {
+    if (busy) return;
+    setProblem(NO_PROBLEM);
+    void signIn.reset().then(() => {
       returning.current = true;
       setStep("credentials");
       setPassword("");
     });
+  };
 
   // Back from the provider can restore this page exactly as it was left, with
   // every provider button waiting on a redirect that already happened.
