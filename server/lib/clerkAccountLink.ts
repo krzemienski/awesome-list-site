@@ -97,6 +97,19 @@ export async function clerkUserHasVerifiedEmail(
   return holdsVerifiedEmail(await clerkClient.users.getUser(clerkUserId), email);
 }
 
+/** The verified address a contributor passes on, from one read of the Clerk
+ *  user: the saved one if Clerk still holds it as verified, else the primary if
+ *  that is verified, else null. Throws if Clerk cannot be reached. */
+export async function verifiedContributorAddress(
+  clerkUserId: string,
+  saved: string | null,
+): Promise<string | null> {
+  const clerkUser = await clerkClient.users.getUser(clerkUserId);
+  if (saved && holdsVerifiedEmail(clerkUser, saved)) return saved;
+  const primary = clerkUser.emailAddresses.find((e) => e.id === clerkUser.primaryEmailAddressId);
+  return primary?.verification?.status === "verified" ? primary.emailAddress : null;
+}
+
 /** Same check starting from a users row id (no session): the row id is either
  *  the Clerk user id itself or the externalId of a linked Clerk user. */
 export async function rowEmailIsVerifiedInClerk(rowId: string, email: string): Promise<boolean> {

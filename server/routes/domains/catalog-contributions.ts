@@ -1,7 +1,7 @@
 import { publicRead } from "../../db/publicRead";
 import { loadHomeNav } from "../../home-ssr-data";
 import { getSessionIdentity } from "../../clerkAuth";
-import { clerkUserHasVerifiedEmail } from "../../lib/clerkAccountLink";
+import { contributorEmail } from "../../lib/contributorEmail";
 import { editWithinLimit, submitWithinLimit } from "../../lib/submissionGroups";
 /**
  * ----------------------------------------------------------------------------
@@ -781,9 +781,13 @@ export function registerCatalogContributionsRoutes(
   const refuseUnconfirmedEmail = async (req: Request, res: Response) => {
     if (req.dbUser?.role === 'admin') return false;
     const identity = getSessionIdentity(req);
-    const email = req.dbUser?.email;
     try {
-      if (identity && email && await clerkUserHasVerifiedEmail(identity.clerkUserId, email)) return false;
+      const email = identity && req.dbUser ? await contributorEmail(req.dbUser, identity.clerkUserId) : null;
+      if (email && req.dbUser) {
+        // The limit below reads the address from the request's user.
+        req.dbUser = { ...req.dbUser, email };
+        return false;
+      }
     } catch (error) {
       logger.error('Could not check a contributor email with Clerk:', error);
       res.status(503).json({ message: 'We could not check your email. Please try again later.' });
