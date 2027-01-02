@@ -1529,6 +1529,14 @@ STOP TARGET: this run ends AUTOMATICALLY once ${targetDiscoveries} new discoveri
     }
     const activeJob = this.activeJobs.get(jobId);
     if (activeJob) activeJob.abortController.abort();
+    // No run in this process will close a job it does not hold.
+    else if (changed) {
+      try {
+        await recordResearchFinished(jobId);
+      } catch (err) {
+        logger.error({ jobId, err }, 'failed to record research_finished audit for a cancelled run');
+      }
+    }
   }
 
   async getJob(jobId: number): Promise<ResearchJob | undefined> {
