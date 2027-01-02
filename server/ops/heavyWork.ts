@@ -69,7 +69,7 @@ function metric(label: HeavyWorkLabel) {
 }
 
 async function acquire(label: HeavyWorkLabel): Promise<void> {
-  if (canStart(label)) {
+  if (canStart(label) && queue.every((waiter) => mayShare(label, waiter.label))) {
     running.push(label);
     return;
   }
@@ -87,6 +87,7 @@ async function acquire(label: HeavyWorkLabel): Promise<void> {
         if (index >= 0) queue.splice(index, 1);
         metric(label).rejected++;
         reject(new HeavyWorkBusyError("Heavy operation capacity is temporarily full"));
+        startWaiting();
       }, QUEUE_TIMEOUT_MS),
     };
     queue.push(waiter);
@@ -97,8 +98,17 @@ async function acquire(label: HeavyWorkLabel): Promise<void> {
 function release(label: HeavyWorkLabel): void {
   const index = running.indexOf(label);
   if (index >= 0) running.splice(index, 1);
+  startWaiting();
+}
+
+// In order of arrival: no job passes an earlier one that it may not run beside.
+function startWaiting(): void {
+  const passedOver: HeavyWorkLabel[] = [];
   for (const waiter of [...queue]) {
-    if (!canStart(waiter.label)) continue;
+    if (!canStart(waiter.label) || !passedOver.every((other) => mayShare(waiter.label, other))) {
+      passedOver.push(waiter.label);
+      continue;
+    }
     queue.splice(queue.indexOf(waiter), 1);
     clearTimeout(waiter.timer);
     running.push(waiter.label);
