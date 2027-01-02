@@ -2,6 +2,8 @@
 // connection. Firefox and WebKit do so after `beforeunload`, while the page is
 // still up; Chromium does so as the page goes, when no later task runs. So a
 // report of "no response" waits one task and is dropped if the page was leaving.
+// Safari on iOS never fires `beforeunload` and fires `pagehide` too late, so
+// there a left page is still reported.
 // Imported only by analytics-dispatch.ts, so it loads with the first event.
 
 /** How long a leave signal counts; a cancelled leave must not silence the page. */
