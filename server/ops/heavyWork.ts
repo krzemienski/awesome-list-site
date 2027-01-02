@@ -33,8 +33,13 @@ const MAX_ACTIVE = 1;
 const MAX_QUEUED = 2;
 const QUEUE_TIMEOUT_MS = 2_000;
 
-let active = 0;
-const queue: Waiter[] = [];
+type Slot = { active: number; queue: Waiter[] };
+
+// GitHub work spends most of its time waiting on the network, so it has its own
+// slot: an import or review preview must not refuse exports and backups.
+const githubSlot: Slot = { active: 0, queue: [] };
+const catalogSlot: Slot = { active: 0, queue: [] };
+const slotFor = (label: HeavyWorkLabel) => (label === "github-sync" ? githubSlot : catalogSlot);
 const counts = new Map<
   HeavyWorkLabel,
   { started: number; completed: number; failed: number; rejected: number; totalMs: number }
@@ -54,8 +59,10 @@ function metric(label: HeavyWorkLabel) {
 }
 
 async function acquire(label: HeavyWorkLabel): Promise<void> {
-  if (active < MAX_ACTIVE) {
-    active++;
+  const slot = slotFor(label);
+  const { queue } = slot;
+  if (slot.active < MAX_ACTIVE) {
+    slot.active++;
     return;
   }
   if (queue.length >= MAX_QUEUED) {
@@ -76,12 +83,13 @@ async function acquire(label: HeavyWorkLabel): Promise<void> {
     queue.push(waiter);
     peakQueued = Math.max(peakQueued, queue.length);
   });
-  active++;
+  slot.active++;
 }
 
-function release(): void {
-  active = Math.max(0, active - 1);
-  const next = queue.shift();
+function release(label: HeavyWorkLabel): void {
+  const slot = slotFor(label);
+  slot.active = Math.max(0, slot.active - 1);
+  const next = slot.queue.shift();
   if (next) {
     clearTimeout(next.timer);
     next.resolve();
@@ -105,7 +113,7 @@ export async function runHeavyWork<T>(
     throw error;
   } finally {
     stats.totalMs += Date.now() - startedAt;
-    release();
+    release(label);
   }
 }
 
@@ -139,19 +147,20 @@ export async function startHeavyWork(
     .finally(() => {
       releaseInstance();
       stats.totalMs += Date.now() - startedAt;
-      release();
+      release(label);
     });
 }
 
 export function getHeavyWorkSnapshot() {
   return {
     policy: {
+      // Per slot: one for GitHub work, one for everything else.
       maxActive: MAX_ACTIVE,
       maxQueued: MAX_QUEUED,
       queueTimeoutMs: QUEUE_TIMEOUT_MS,
     },
-    active,
-    queued: queue.length,
+    active: githubSlot.active + catalogSlot.active,
+    queued: githubSlot.queue.length + catalogSlot.queue.length,
     peakQueued,
     operations: Object.fromEntries(counts.entries()),
   };
