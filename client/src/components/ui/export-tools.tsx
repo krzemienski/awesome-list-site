@@ -257,23 +257,21 @@ export default function ExportTools({
 
     let content = headers.join(',') + '\n';
     
+    // Every cell is quoted: URLs, like any text, can hold commas and quotes.
+    const cell = (value: string) => `"${value.replace(/"/g, '""')}"`;
+
     resources.forEach(resource => {
-      const row = [
-        `"${resource.title.replace(/"/g, '""')}"`,
-        resource.url
-      ];
+      const row = [cell(resource.title), cell(resource.url)];
       
       if (exportOptions.includeCategories) {
-        row.push(`"${resource.category}"`);
+        row.push(cell(resource.category));
       }
       if (exportOptions.includeDescriptions) {
-        row.push(`"${(resource.description || '').replace(/"/g, '""')}"`);
+        row.push(cell(resource.description || ''));
       }
       if (exportOptions.includeTags) {
-        // NB-012 (run18): real tags from metadata.tags, semicolon-joined and
-        // CSV-escaped (doubled quotes).
-        const tags = getResourceTags(resource);
-        row.push(`"${tags.join('; ').replace(/"/g, '""')}"`);
+        // NB-012 (run18): real tags from metadata.tags, semicolon-joined.
+        row.push(cell(getResourceTags(resource).join('; ')));
       }
       
       content += row.join(',') + '\n';
