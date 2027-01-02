@@ -876,7 +876,9 @@ function Router({
     isOpen: boolean;
     setIsOpen: (open: boolean) => void;
   }) => (
-    <RouteErrorBoundary location={location} onClosePalette={() => setIsOpen(false)}>
+    // The shell closes the palette on a query-only Back/Forward too, so its
+    // failure card has to clear on the same change.
+    <RouteErrorBoundary location={`${location}?${search}`} onClosePalette={() => setIsOpen(false)}>
       {isOpen ? <SearchPalette setIsOpen={setIsOpen} /> : null}
     </RouteErrorBoundary>
   );
