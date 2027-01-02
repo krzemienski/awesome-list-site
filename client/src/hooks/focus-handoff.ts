@@ -92,28 +92,36 @@ export function handoffFocusToSiblingControl(
   });
 }
 
+const PRESSES = ["pointerdown", "wheel", "touchmove"] as const;
+const SCROLL_KEYS = /^(Page|Home|End|Arrow[UD])/;
+
 /**
  * For an Undo in a toast that brings a removed card back: call on click, then
  * call the result once the restore has succeeded. It focuses `selector` when
- * that renders, unless the person has moved since (a press, or a key that moved
- * focus). Nothing happens on a page where `selector` never renders.
+ * that renders, unless the person has moved since (a press, a scroll, or a key
+ * that moved focus or scrolls the page). Nothing happens on a page where `selector` never renders.
  */
 export function followRestoredControl(selector: string): () => void {
   if (!document.activeElement?.closest(".system-toast-viewport")) return () => undefined;
   let keyed = false;
   let moved = false;
-  const onKey = () => { keyed = true; };
+  const onKey = (event: KeyboardEvent) => {
+    keyed = true;
+    moved ||= SCROLL_KEYS.test(event.key);
+  };
   // The toast's own hand-back moves focus with no key pressed.
   const onFocus = () => { moved ||= keyed; };
   const onPress = () => { moved = true; };
+  // Focusing the control would scroll back to it.
+  const passive = { capture: true, passive: true };
   const stop = () => {
     document.removeEventListener("keydown", onKey, true);
     document.removeEventListener("focusin", onFocus, true);
-    document.removeEventListener("pointerdown", onPress, true);
+    PRESSES.forEach((type) => document.removeEventListener(type, onPress, true));
   };
   document.addEventListener("keydown", onKey, true);
   document.addEventListener("focusin", onFocus, true);
-  document.addEventListener("pointerdown", onPress, true);
+  PRESSES.forEach((type) => document.addEventListener(type, onPress, passive));
   // A restore that fails never calls back.
   const expire = window.setTimeout(stop, GIVE_UP_MS);
   return () => {
