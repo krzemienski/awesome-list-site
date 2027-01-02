@@ -225,12 +225,11 @@ export const mpReset = () => {
 // ---------------------------------------------------------------------------
 // Server-side conversion tracking support (Task #233)
 // ---------------------------------------------------------------------------
-// The two critical conversion events (sign_up_completed, resource_submitted)
-// are emitted SERVER-side from the Express handlers that confirm them, so ad
-// blockers can't undercount them. The client's job is only to signal consent
+// resource_submitted is emitted SERVER-side from the Express handler that
+// confirms it, so ad blockers can't undercount it. The client's job is only to signal consent
 // (same localStorage gate as the SDKs) and pass its current Mixpanel
 // distinct_id so server events land on the same profile. Attach these headers
-// to the register / resource-submit requests. Empty object = no consent =
+// to the resource-submit request. Empty object = no consent =
 // server tracks nothing.
 export const serverConversionHeaders = (): Record<string, string> => {
   if (!vendorSdksAllowed()) return {};

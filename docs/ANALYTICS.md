@@ -100,7 +100,7 @@ typed helper (analytics.ts: trackSearch, trackJourneyStart, …)
   receives the same name by default; events that predate this plan keep their
   live GA4 name via `{ ga: { name } }` (e.g. `search` ↔ `search_performed`).
   `{ ga: false }` skips GA4; `{ product: false }` marks the legacy GA4-only
-  events (performance/error/engagement telemetry and the two conversions whose
+  events (performance/error/engagement telemetry and the conversion whose
   product half is server-side), so their vendor coverage did not change.
 - **Auto props.** Mixpanel, PostHog and Amplitude add `platform: "web"` and a
   query-free `page_path` to every event; GA4 adds its page context (below).
@@ -176,7 +176,7 @@ the naming rules).
 | 6 | **Recommendation quality** — are recommendations opened, and from which position? Is feedback positive? | `recommendations_viewed` (`recommendation_count`, `signed_in`, `source`) → `recommendation_opened` (`position`, `resource_id`, `recommendation_type`) → value event on that resource; quality via `recommendation_feedback_saved` (`feedback`) and `recommendation_restored`; guest upgrade via `recommendation_sign_in_clicked` | `recommendations_viewed`, `recommendations_refreshed`, `recommendations_retried`, `recommendation_opened`, `recommendation_feedback_saved`, `recommendation_restored`, `recommendation_sign_in_clicked` | live |
 | 7 | **Onboarding drop-off** — where do new accounts abandon onboarding? | `onboarding_step_viewed` (`step_number`, `step_name`) → `onboarding_step_completed` → … → `onboarding_completed` (`answer_count` + choice values); exits via `onboarding_skipped` (`step_number` it was left on); hesitation via `onboarding_navigated_back` | `onboarding_step_viewed`, `onboarding_step_completed`, `onboarding_navigated_back`, `onboarding_skipped`, `onboarding_completed` | live |
 | — | **Learning journeys** (existing funnel) | `journey_started` → `journey_step_completed` → `journey_completed` | listed | live |
-| — | **Guest → account** (existing funnel) | `guest_bookmark_added` → `auth_prompt_shown` → `sign_up_completed` (server) / `logged_in` → `bookmarks_merged` | listed | live |
+| — | **Guest → account** (existing funnel) | `guest_bookmark_added` → `auth_prompt_shown` → `sign_up_completed` / `logged_in` → `bookmarks_merged` | listed | live |
 | — | **Discovery** (existing) | `search_performed` / `category_viewed` / `filter_applied` → `resource_viewed` → `resource_link_opened` | listed | live |
 
 | 8 | **Feature reach & account health** — which site-wide tools (palette, export, API keys, layout, shortcuts) do people actually use, and how often do accounts leave? | share of weekly active users firing each tool event; palette `open_method` mix; `export_started` → `export_downloaded`; `api_key_created` → `api_key_copied` (→ `api_key_revoked`); `account_deletion_dialog_opened` → `account_deletion_requested` (→ `account_deletion_withdrawn`) | `command_palette_opened`, `export_started`, `export_downloaded`, `api_key_created`, `api_key_copied`, `api_key_revoked`, `profile_name_updated`, `logged_out`, `account_deletion_*`, `account_security_opened`, `home_layout_changed`, `sidebar_toggled` | live |
@@ -232,11 +232,10 @@ adds the script, a website id or an env var for it, and `script-src` /
   text (`search_term`). GA4-only legacy events (`{ product: false }`) are not
   sent, except the ones marked `{ replit: true }`: `performance` (web vitals),
   `page_not_found` (path and reason), `site_error` (error type and allowlisted detail) and the client
-  halves of the two server-side conversions, `sign_up_completed` and
-  `resource_submitted`. Mixpanel still gets those two conversions from the
-  server only (`product: false` on the client keeps them from double-counting
-  there); Replit Analytics has no server feed, so it gets them from the
-  browser under the same catalog name.
+  half of the server-side conversion `resource_submitted`. Mixpanel still gets
+  that conversion from the server only (`product: false` on the client keeps it
+  from double-counting there); Replit Analytics has no server feed, so it gets
+  it from the browser under the same catalog name.
 - **Not sent to Replit:** `page_engaged` (Replit computes visit duration from
   its own page views) and every GA4-only legacy row not listed above.
 - **Consent:** the tracker is cookie-free and the events carry no identity,
@@ -463,7 +462,7 @@ taxonomy further down and are not repeated here.
 | `notifications_marked_all_read` | same | all four | `marked_count` (server's updated count) | `trackNotificationsMarkedAllRead` ← "Mark all read" |
 | `digest_preview_item_opened` | same | all four | `notification_kind`, `digest_section` (`new_resources` \| `watch_next` \| `journey_step`), `item_position` (1-based) | `trackDigestPreviewItemOpened` ← preferences card preview |
 | `learning_preferences_saved` / `learning_preferences_reset` | same | all four | `surface: 'settings'`; saved adds `first_save` — preference values are never sent | `trackLearningPreferencesSaved` / `Reset` ← `Settings` (after the server confirms) |
-| `sign_up_completed` | `sign_up` | GA4 + Replit (client); Mixpanel (**server**) | client: `signup_method` + acquisition (GA4: `method` + acquisition); server: see `MIXPANEL.md` | `trackSignUp` ← `AuthConversionTracker`; server — Clerk JIT provisioning |
+| `sign_up_completed` | `sign_up` | all four + Replit | `signup_method` + acquisition (GA4: `method` + acquisition). Sent once, and again to the consented tools if analytics is allowed later on the same page | `trackSignUp` ← `AuthConversionTracker` |
 | `resource_submitted` | `generate_lead` | GA4 + Replit (client); Mixpanel (**server**) | client: `content_type: "resource_submission"`, `category` (taxonomy name) + acquisition — never title, URL or description; server: see `MIXPANEL.md` | `trackGenerateLead` ← `SubmitResource` (server-confirmed); server — resource-submit handler |
 | `page_not_found` | same (legacy `event_category: "navigation"`, `event_label`: path only, no query, ≤200 chars, plus `reason`) | all four + Replit | `page_type`, `audience`, `page_path` (path only, no query, ≤200 chars); `reason`: `resource_removed` (a settled 410 for an archived resource), `resource_missing` (a settled 404 or an invalid resource id), `tag_unknown` (`/tag/:slug` with no tag or no resources), `route_unknown` (every other missing path, taxonomy slug, journey or collection). Sent once per missing path (a second missing page reached by in-app navigation reports too); `NotFound` renders only after the request has settled, so a resource still loading never reports. | `trackPageNotFound` ← `NotFound` (every 404 surface; callers pass `reason`) |
 | `site_error` | — (GA4 keeps its legacy `error` event) | Replit, Amplitude | `error_type` (`javascript_error` \| `unhandled_promise_rejection` \| `api_error` \| `component_crash` \| `route_crash` \| `chunk_load_failed` \| `page_load_failed`) and `detail` (≤200 chars), built only from allowlisted parts in `lib/site-error-detail.ts`: a known error name plus the file, line and column of the first frame in this site's own hashed bundle (`TypeError at index-AbCd1234.js:3:4512`; events recorded before the column was added end at the line); a failed chunk's hashed file name (`chunk Category-AbCd1234.js`); an API route template and status (`/api/resources/:id/related 503`, `network` when no response arrived); for `page_load_failed`, `api <status>` or `network`. Origins, queries, fragments, ids and slugs never appear; anything else becomes `unrecognized`. Never the message. | `trackSiteError` ← `trackError`, `ErrorBoundary`, `RouteErrorBoundary`, `ErrorPage`. `api_error` covers every API read that fails after its retries (`queryClient.ts` `QueryCache.onError`, `lib/failed-read.ts`), except 401, 404, 410, cancelled and offline reads; listing reads are counted once, as `page_load_failed` |

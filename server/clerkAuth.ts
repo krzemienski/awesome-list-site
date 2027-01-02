@@ -24,7 +24,6 @@ import { getAuth } from "@clerk/express";
 import { eq, or, sql } from "drizzle-orm";
 import { db } from "./db";
 import { deletedUserTombstones, users, type AuthMethod, type User } from "@shared/schema";
-import { trackServerEvent } from "./lib/mixpanelServer";
 import { asyncHandler } from "./middleware/asyncHandler";
 import { createLogger } from "./lib/logger";
 import { logDatabaseError } from "./db/errors";
@@ -139,7 +138,6 @@ export function getSessionIdentity(req: Request): ClerkSessionIdentity | null {
  *   data or an attack; it needs manual/admin reconciliation, not a bridge.
  */
 export async function ensureDbUser(
-  req: Request,
   identity: ClerkSessionIdentity,
 ): Promise<User | undefined> {
   const [existing] = await db
@@ -189,13 +187,9 @@ export async function ensureDbUser(
     .where(eq(users.id, identity.bridgeUserId))
     .limit(1);
   if (created) {
-    // Only the request whose insert won is the Clerk-era "sign_up_completed"
-    // moment; a new session fires several API calls at once and the others
-    // just re-select the row. Consent-gated internally.
+    // A new session fires several API calls at once; only the request whose
+    // insert won records the registration.
     if (inserted.length > 0) {
-      trackServerEvent(req, "sign_up_completed", created.id, {
-        sign_up_method: "clerk",
-      });
       logger.info("New account provisioned from Clerk sign-up", { user: created.id });
       // Registration has no later replay; the idempotent writer also makes a lost commit acknowledgement safe to retry.
       retryOnDatabaseDrop(logger, "auth.register audit row", () => writeRegisterAudit(created.id, "Account created from Clerk sign-up")).catch((error) => {
@@ -478,7 +472,7 @@ export const clerkUserContext: RequestHandler = asyncHandler(async function cler
   if (!identity) return next();
   req.clerkIdentity = identity;
   try {
-    req.dbUser = await ensureDbUser(req, identity);
+    req.dbUser = await ensureDbUser(identity);
     req.authMethod = "clerk";
   } catch (error) {
     logger.error("[clerkAuth] Failed to resolve local user for Clerk session:", error);
