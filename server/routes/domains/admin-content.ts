@@ -72,6 +72,7 @@ import {
 import { sanitizeUser, parseBoundedInt, PG_INT_MAX, validateBody } from "../../validation/inputs";
 import { decodeResourceTextFields } from "../../github/importHygiene";
 import { sendCategoryPathError } from "../../repositories/categoryPath";
+import { staleEditFields } from "../../repositories/resourceEditStaleness";
 import { isDatabaseUnavailableError } from "../../db/errors";
 import { runInTransaction } from "../../db";
 import { isUniqueViolation } from "../../errors/pgErrors";
@@ -1212,7 +1213,8 @@ export function registerAdminContentRoutes(
           const resource = await resourceRepo.getResource(edit.resourceId);
           return {
             ...edit,
-            resource
+            resource,
+            staleFields: resource ? staleEditFields(edit, resource) : [],
           };
         })
       );
