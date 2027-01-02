@@ -238,7 +238,7 @@ export default function MainLayout({ productProfile, nav, isLoading, navError, o
   useEffect(() => {
     const pending = takePendingPalette();
     if (!pending?.open) return;
-    trackCommandPaletteOpened(pending.method);
+    if (!pending.restored) trackCommandPaletteOpened(pending.method);
     setSearchOpen(true);
   }, []);
 

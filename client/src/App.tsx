@@ -46,6 +46,8 @@ import { isChunkLoadError } from "@/lib/chunk-load-error";
 import { reloadFailedStylesheets } from "@/lib/reload-failed-stylesheets";
 import {
   clearPendingPalette,
+  keepPaletteForReload,
+  notePaletteDraft,
   focusPaletteOpener,
   loadSearchDialog,
   stopPalettePrehydrationCapture,
@@ -286,6 +288,7 @@ function SearchDialogFallback({
 function SearchPalette({ setIsOpen }: { setIsOpen: (open: boolean) => void }) {
   const [draft, setDraft] = useState(() => window.__awvPendingPalette?.draft ?? "");
   useEffect(() => clearPendingPalette, []);
+  useEffect(() => notePaletteDraft(draft), [draft]);
   const [painted, setPainted] = useState(false);
   useEffect(() => afterPaint(() => startTransition(() => setPainted(true))), []);
   // Captured during this render, before the fallback's autofocused input exists.
@@ -510,6 +513,7 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
             // ignore
           }
         }
+        if (this.props.onClosePalette) keepPaletteForReload();
         window.location.reload();
         return;
       }
@@ -620,6 +624,7 @@ class RouteErrorBoundary extends Component<RouteErrorBoundaryProps, RouteErrorBo
     } catch {
       // ignore
     }
+    if (this.props.onClosePalette) keepPaletteForReload();
     window.location.reload();
   };
 

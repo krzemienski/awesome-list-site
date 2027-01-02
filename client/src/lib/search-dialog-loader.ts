@@ -18,6 +18,8 @@ export interface PendingPalette {
   open: boolean;
   draft: string;
   method: "keyboard_shortcut" | "slash_key";
+  /** Reopened after a reload: the visitor's open was already counted. */
+  restored?: boolean;
 }
 
 declare global {
@@ -32,9 +34,45 @@ export function stopPalettePrehydrationCapture(): void {
   window.__awvStopPaletteCapture?.();
 }
 
-/** The request captured before hydration, if any. Stops the capture. */
+const RELOAD_DRAFT_KEY = "awv-palette-reload-draft";
+let openDraft = "";
+
+/** What the open palette holds, so a reload can bring it back. */
+export function notePaletteDraft(draft: string): void {
+  openDraft = draft;
+}
+
+/** Called before the reload that recovers a palette chunk lost to a release. */
+export function keepPaletteForReload(): void {
+  try {
+    sessionStorage.setItem(RELOAD_DRAFT_KEY, openDraft);
+  } catch {
+    // Storage unavailable: the reload still happens, the palette stays closed.
+  }
+}
+
+function takeReloadDraft(): string | null {
+  try {
+    const draft = sessionStorage.getItem(RELOAD_DRAFT_KEY);
+    sessionStorage.removeItem(RELOAD_DRAFT_KEY);
+    return draft;
+  } catch {
+    return null;
+  }
+}
+
+/** The request captured before hydration, or kept across a recovery reload, if
+ * any. Stops the capture. */
 export function takePendingPalette(): PendingPalette | undefined {
   stopPalettePrehydrationCapture();
+  const kept = takeReloadDraft();
+  if (kept !== null) {
+    // Keys typed while the new document was still starting come after it.
+    const draft = kept + (window.__awvPendingPalette?.draft ?? "");
+    const restored: PendingPalette = { open: true, draft, method: "keyboard_shortcut", restored: true };
+    window.__awvPendingPalette = { ...restored, open: false };
+    return restored;
+  }
   const pending = window.__awvPendingPalette;
   if (!pending?.open) return undefined;
   // Consumed: a second read (remount, StrictMode) must not open it again. The
