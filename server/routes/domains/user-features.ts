@@ -508,7 +508,8 @@ export function registerUserFeatureRoutes(
         parsed.data.action,
       );
       const status = result.succeeded.length === 0 ? 400 : result.failed.length > 0 ? 207 : 200;
-      res.status(status).json(result);
+      // A refusal of every item says why, in the field the page reads.
+      res.status(status).json(status === 400 ? { ...result, message: result.failed[0]?.message } : result);
     } catch (error) {
       if (error instanceof CollectionNotFoundError) {
         return res.status(404).json({ message: 'Collection not found' });

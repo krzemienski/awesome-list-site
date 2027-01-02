@@ -2,7 +2,7 @@ import { useEffect } from "react";
 import { useClerk } from "@clerk/react";
 import type { ClientResource, UserResource } from "@clerk/react/types";
 import { safeGetItem, safeSetItem } from "@/lib/safeStorage";
-import { trackLogin, trackSignUp } from "@/lib/analytics";
+import { getAnalyticsConsent, trackLogin, trackSignUp } from "@/lib/analytics";
 
 // Task #393: the GA4 `login` / `sign_up` conversion senders lost their call
 // sites in the Clerk migration (task #307) — the app-owned auth forms that used
@@ -84,14 +84,35 @@ export function isNewAccount(user: UserResource | null | undefined, sessionCreat
   return Math.abs(sessionAt - userCreatedAt) <= SIGN_UP_SESSION_WINDOW_MS;
 }
 
+/**
+ * A sign-up happens once, so one made before the visitor allowed analytics is
+ * sent again on the grant. Replit Analytics already had it, except after a
+ * Decline. Returns the cleanup.
+ */
+function reportSignUp(method: string): (() => void) | undefined {
+  const consent = getAnalyticsConsent();
+  trackSignUp(method);
+  if (consent === "granted") return undefined;
+  const stop = () => window.removeEventListener("analytics-consent-changed", onChange);
+  function onChange() {
+    if (getAnalyticsConsent() !== "granted") return;
+    stop();
+    // After the other listeners, which start the tools this event goes to.
+    queueMicrotask(() => trackSignUp(method, consent === "denied" ? undefined : false));
+  }
+  window.addEventListener("analytics-consent-changed", onChange);
+  return stop;
+}
+
 export default function AuthConversionTracker() {
   const clerk = useClerk();
 
   useEffect(() => {
     let pending: PendingAttempt | null = null;
     let sawSignedOut = false;
+    let stopSignUpReplay: (() => void) | undefined;
 
-    return clerk.addListener(({ client, session, user }) => {
+    const unsubscribe = clerk.addListener(({ client, session, user }) => {
       // Clerk runs its listeners inline while it propagates auth state, so an
       // exception here would escape into the sign-in itself. Measurement must
       // never be able to break the flow it measures.
@@ -123,7 +144,7 @@ export default function AuthConversionTracker() {
         const alreadySignedUp = !!user && safeGetItem(SIGNED_UP_USER_KEY) === user.id;
         if (!alreadySignedUp && (attempt?.kind === "sign-up" || isNewAccount(user, session.createdAt))) {
           if (user) safeSetItem(SIGNED_UP_USER_KEY, user.id);
-          trackSignUp(signUpMethodFromUser(user) ?? attempt?.method ?? "unknown");
+          stopSignUpReplay = reportSignUp(signUpMethodFromUser(user) ?? attempt?.method ?? "unknown");
         } else {
           trackLogin(methodFromStrategy(client?.lastAuthenticationStrategy) ?? attempt?.method ?? "unknown");
         }
@@ -131,6 +152,10 @@ export default function AuthConversionTracker() {
         /* analytics is never worth a failed sign-in */
       }
     });
+    return () => {
+      unsubscribe();
+      stopSignUpReplay?.();
+    };
   }, [clerk]);
 
   return null;

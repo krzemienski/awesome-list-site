@@ -337,7 +337,7 @@ and `server/routes/domains/` for the complete set):
 |--------|------|
 | GET | `/api/admin/resources`, `/api/admin/pending-resources` |
 | POST | `/api/admin/resources` |
-| PUT/DELETE | `/api/admin/resources/:id` |
+| GET/PUT/DELETE | `/api/admin/resources/:id` — GET returns the stored row, for the editor |
 | PATCH | `/api/admin/resources/:id/kind` — body `{ "kind": ResourceKind \| null }`, sets or clears the stored kind (audit-logged) |
 | PATCH | `/api/admin/resources/:id/featured` — body `{ "featured": boolean }`, toggles `metadata.featured` (audit-logged) |
 | POST | `/api/admin/resources/:id/approve` \| `/reject` \| `/unapprove` |
