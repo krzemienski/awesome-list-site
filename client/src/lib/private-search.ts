@@ -62,7 +62,8 @@ export function forgetPrivateSearches(): void {
  * Runs on every answer to "who is signed in", before a page renders with it.
  * Searches go when another account takes over, or the session has really ended:
  * an expired token also answers "signed out" while the browser still holds the
- * session, and then they stay for the member who made them.
+ * session, and then they stay for the member who made them. Stored text with
+ * no recorded owner is dropped too.
  */
 export function settlePrivateSearches(userId: string | undefined): void {
   if (!userId) {
@@ -70,7 +71,6 @@ export function settlePrivateSearches(userId: string | undefined): void {
     return;
   }
   const owner = safeSessionGetItem(OWNER_KEY);
-  // Text saved before owners were recorded belongs to nobody we can name.
   if (owner ? owner !== userId : safeSessionGetItem(STORAGE_KEY) !== null) forgetPrivateSearches();
   safeSessionSetItem(OWNER_KEY, userId);
 }
